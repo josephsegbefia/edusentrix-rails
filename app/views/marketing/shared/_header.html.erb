@@ -83,9 +83,11 @@
       <%= link_to "For schools", for_schools_path %>
       <%= link_to "About", about_path %>
       <%= link_to "Request a demo", request_demo_path %>
+      <%= link_to "Sign in", sign_in_path %>
     </nav>
 
     <div class="es-mkt-header__actions">
+      <%= link_to "Register school", register_path, class: "es-mkt-header__secondary" %>
       <%= render Ui::ButtonComponent.new(label: "Get early access", variant: :primary, size: :sm, href: get_started_path, class: "es-mkt-cta") %>
       <button
         type="button"
@@ -126,6 +128,8 @@
       <%= link_to "About", about_path, data: { action: "marketing-nav#close" } %>
       <a href="<%= root_path %>#faq" data-action="marketing-nav#close">FAQ</a>
       <%= link_to "Request a demo", request_demo_path, data: { action: "marketing-nav#close" } %>
+      <%= link_to "Sign in", sign_in_path, data: { action: "marketing-nav#close" } %>
+      <%= link_to "Register school", register_path, data: { action: "marketing-nav#close" } %>
       <%= render Ui::ButtonComponent.new(label: "Get early access", variant: :primary, href: get_started_path, full_width: true) %>
     </nav>
   </div>

@@ -1,0 +1,59 @@
+<header class="es-page-header">
+  <div>
+    <h1 class="es-page-header__title">System health</h1>
+    <p class="es-page-header__desc">Read-only checks for infrastructure that already exists. No invented operational statistics.</p>
+  </div>
+</header>
+
+<%
+  db_ok = begin
+    ActiveRecord::Base.connection.select_value("SELECT 1") == 1
+  rescue StandardError
+    false
+  end
+  flash_notice = flash[:notice]
+  flash_alert = flash[:alert]
+%>
+
+<% if flash_notice.present? %>
+  <p class="es-devlab-callout es-devlab-callout--ok"><%= flash_notice %></p>
+<% end %>
+<% if flash_alert.present? %>
+  <p class="es-devlab-callout"><%= flash_alert %></p>
+<% end %>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">System</h2>
+  <ul class="es-devlab-list">
+    <li>Rails env: <code><%= Rails.env %></code></li>
+    <li>Dev Lab enabled: <code><%= DevLab.enabled? %></code></li>
+    <li>Database connectivity: <strong><%= db_ok ? "ok" : "failed" %></strong></li>
+    <li>Active Job adapter: <code><%= ActiveJob::Base.queue_adapter.class.name %></code></li>
+    <li>Action Cable adapter: <code><%= ActionCable.server.config.cable&.fetch("adapter", "unknown") %></code></li>
+    <li>Active Storage service: <code><%= Rails.configuration.active_storage.service %></code></li>
+    <li>Liveness: <%= link_to "/up", rails_health_check_path %></li>
+    <li>Readiness: <%= link_to "/ready", readiness_check_path %></li>
+    <li>API ping: <%= link_to "/api/v1/ping", "/api/v1/ping" %></li>
+  </ul>
+</section>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Platform service counts</h2>
+  <ul class="es-devlab-stats">
+    <li><strong><%= OutboxEvent.count %></strong><span>Outbox events</span></li>
+    <li><strong><%= BackgroundTask.count %></strong><span>Background tasks</span></li>
+    <li><strong><%= AuditEvent.count %></strong><span>Audit events</span></li>
+    <li><strong><%= Notification.count %></strong><span>Notifications</span></li>
+    <li><strong><%= InstitutionalFile.count %></strong><span>Institutional files</span></li>
+  </ul>
+</section>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Still deferred</h2>
+  <ul class="es-devlab-list">
+    <li>Persona session switching — ED2-03</li>
+    <li>External email/SMS delivery — later phases</li>
+    <li>Production S3 provisioning / file scanning quarantine — gated</li>
+    <li>Observability stack expansion — ED2-02G</li>
+  </ul>
+</section>

@@ -1,0 +1,37 @@
+<header class="es-page-header">
+  <div>
+    <h1 class="es-page-header__title">Permission catalogue</h1>
+    <p class="es-page-header__desc">Read-only view of the canonical authorization catalogue used by Authorization::Gate.</p>
+  </div>
+</header>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Roles</h2>
+  <ul class="es-devlab-list">
+    <% Authorization::RoleCatalogue.all.each do |role| %>
+      <li>
+        <strong><%= role.name %></strong>
+        <code><%= role.key %></code>
+        — <%= role.permissions.size %> permissions · scopes <%= role.allowed_scopes.join(", ") %>
+      </li>
+    <% end %>
+  </ul>
+</section>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Permissions</h2>
+  <table class="es-devlab-table">
+    <thead>
+      <tr><th>Key</th><th>Name</th><th>Domain</th></tr>
+    </thead>
+    <tbody>
+      <% Authorization::PermissionCatalogue.all.each do |permission| %>
+        <tr>
+          <td><code><%= permission.key %></code></td>
+          <td><%= permission.name %></td>
+          <td><%= permission.domain %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>

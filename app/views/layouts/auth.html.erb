@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for?(:title) ? yield(:title) : "EduSentrix" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="application-name" content="EduSentrix">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <script>
+      document.documentElement.classList.remove("dark");
+      document.documentElement.dataset.theme = "light";
+      document.documentElement.style.colorScheme = "light";
+    </script>
+    <link rel="icon" href="/favicon.ico?v=o09-illustrated" sizes="any">
+    <link rel="icon" href="/icon.svg?v=o09-illustrated" type="image/svg+xml">
+    <link rel="icon" href="/icon.png?v=o09-illustrated" type="image/png" sizes="512x512">
+    <link rel="apple-touch-icon" href="/icon.png?v=o09-illustrated">
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <% auth_entry = content_for?(:auth_layout) && yield(:auth_layout).to_s == "entry" %>
+  <body class="es-auth<%= " es-auth--entry" if auth_entry %>">
+    <a class="es-mkt-skip" href="#main">Skip to content</a>
+    <header class="es-auth-top">
+      <div class="es-auth-top__inner">
+        <%= link_to root_path, class: "es-mkt-brand es-auth-top__brand", "aria-label": "EduSentrix home" do %>
+          <%= render "marketing/shared/brand_mark", size: :md, decorative: false %>
+          <span class="es-mkt-brand__text">EduSentrix</span>
+        <% end %>
+        <nav class="es-auth-top__nav" aria-label="Account">
+          <%= link_to "Sign in", sign_in_path %>
+          <%= link_to "Register school", register_path, class: "es-auth-top__cta" %>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="es-auth-main">
+      <div class="es-auth-shell<%= " es-auth-shell--entry" if auth_entry %>">
+        <aside class="es-auth-visual" aria-hidden="true">
+          <%= image_tag "marketing/illustrations/#{content_for?(:auth_illustration) ? yield(:auth_illustration) : "getting-started"}.webp",
+                class: "es-auth-visual__image",
+                alt: "" %>
+        </aside>
+        <section class="es-auth-panel<%= " es-auth-panel--entry" if auth_entry %>">
+          <% if flash[:notice].present? %>
+            <div class="es-auth-flash es-auth-flash--notice" role="status"><%= flash[:notice] %></div>
+          <% end %>
+          <% if flash[:alert].present? %>
+            <div class="es-auth-flash es-auth-flash--alert" role="alert"><%= flash[:alert] %></div>
+          <% end %>
+          <%= yield %>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

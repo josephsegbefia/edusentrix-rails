@@ -1,12 +1,42 @@
 Rails.application.routes.draw do
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   get "up" => "rails/health#show", as: :rails_health_check
+  get "ready" => "health/readiness#show", as: :readiness_check
+
+  namespace :api do
+    namespace :v1 do
+      get "ping", to: "ping#show"
+    end
+  end
 
   root "marketing/pages#home"
   get "get-started", to: "marketing/pages#get_started", as: :get_started
   get "request-demo", to: "marketing/pages#request_demo", as: :request_demo
   post "enquiries", to: "marketing/enquiries#create", as: :marketing_enquiries
   get "thank-you", to: "marketing/enquiries#thank_you", as: :thank_you
+
+  get "sign-in", to: "sessions#new", as: :sign_in
+  post "sign-in", to: "sessions#create"
+  delete "sign-out", to: "sessions#destroy", as: :sign_out
+
+  get "register", to: "registrations#new", as: :register
+  post "register", to: "registrations#create"
+
+  resource :otp_verification, only: %i[show create], path: "verify", controller: "otp_verifications" do
+    post :resend
+  end
+
+  resource :onboarding, only: %i[show update], controller: "onboarding"
+  resource :workspace, only: :show, controller: "workspace"
+  resource :institutional_context, only: %i[show update], controller: "institutional_contexts"
+  resource :account_recovery, only: :show, controller: "account_recoveries"
+
+  get "invitations/:token", to: "invitations#show", as: :invitation
+  post "invitations/:token/start", to: "invitations#start", as: :start_invitation
+
+  namespace :workspace do
+    resources :invitations, only: %i[new create]
+  end
 
   get "solutions", to: "marketing/solutions#index", as: :solutions
   get "solutions/:slug", to: "marketing/solutions#show", as: :solution,
@@ -21,6 +51,9 @@ Rails.application.routes.draw do
 
   get "sitemap.xml", to: "marketing/sitemaps#show", as: :sitemap
 
+  # Protected institutional downloads — authorization required; not default AS blob routes.
+  get "institutional-files/:id", to: "institutional_files#show", as: :institutional_file
+
   constraints ->(_req) { DesignStudio.enabled? } do
     get "design-studio", to: "design_studio#show", as: :design_studio
     get "design-studio/:section", to: "design_studio#show", as: :design_studio_section
@@ -29,5 +62,16 @@ Rails.application.routes.draw do
       resource :demo_table, only: :show, controller: "demo_tables"
       get "demo_options", to: "demo_options#index"
     end
+  end
+
+  # Dev Lab: development testing portal. Explicit opt-in only; never production/staging.
+  constraints ->(_req) { DevLab.enabled? } do
+    get "dev-lab", to: "dev_lab#show", as: :dev_lab
+    get "dev-lab/:section", to: "dev_lab#show", as: :dev_lab_section,
+        constraints: { section: /overview|institutions|personas|permissions|events|jobs|tasks|audit|notifications|storage|diagnostics|roadmap|deliveries/ }
+    post "dev-lab/demo/:demo_action", to: "dev_lab#demo", as: :dev_lab_demo,
+         constraints: { demo_action: /create_event|process_job|report_task_progress|simulate_job_failure|create_audit|create_notification|validate_file_access|test_realtime/ }
+    post "dev-lab/persona-sessions", to: "dev_lab/persona_sessions#create", as: :dev_lab_persona_sessions
+    delete "dev-lab/persona-sessions", to: "dev_lab/persona_sessions#destroy"
   end
 end

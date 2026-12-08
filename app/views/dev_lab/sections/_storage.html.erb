@@ -1,0 +1,46 @@
+<header class="es-page-header">
+  <div>
+    <h1 class="es-page-header__title">Local storage</h1>
+    <p class="es-page-header__desc">Institutional file metadata and authorized download paths. Signed blob ids alone are not enough.</p>
+  </div>
+</header>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Allowlisted demos</h2>
+  <div class="es-devlab-actions">
+    <%= button_to "7. Validate authorized local file access", dev_lab_demo_path(demo_action: "validate_file_access"), method: :post, class: "es-btn es-btn--secondary es-btn--sm" %>
+  </div>
+  <p class="es-devlab-callout">Active Storage service: <code><%= Rails.configuration.active_storage.service %></code> · root under local disk (dev/test).</p>
+</section>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Recent institutional files</h2>
+  <% if @institutional_files.blank? %>
+    <p class="es-devlab-callout">No institutional files yet.</p>
+  <% else %>
+    <div class="es-devlab-table-wrap">
+      <table class="es-devlab-table">
+        <thead>
+          <tr>
+            <th>Filename</th>
+            <th>Type</th>
+            <th>Bytes</th>
+            <th>Status</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @institutional_files.each do |file| %>
+            <tr>
+              <td><%= file.original_filename %></td>
+              <td><code><%= file.content_type %></code></td>
+              <td><%= file.byte_size %></td>
+              <td><%= file.status %></td>
+              <td><%= file.purpose %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

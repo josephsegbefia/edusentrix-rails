@@ -1,0 +1,51 @@
+<header class="es-page-header">
+  <div>
+    <h1 class="es-page-header__title">Task progress</h1>
+    <p class="es-page-header__desc">Persistent background task records. Percentages appear only for measurable demos.</p>
+  </div>
+</header>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Allowlisted demos</h2>
+  <div class="es-devlab-actions">
+    <%= button_to "3. Report task progress", dev_lab_demo_path(demo_action: "report_task_progress"), method: :post, class: "es-btn es-btn--secondary es-btn--sm" %>
+  </div>
+</section>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Recent tasks</h2>
+  <% if @background_tasks.blank? %>
+    <p class="es-devlab-callout">No background tasks yet.</p>
+  <% else %>
+    <div class="es-devlab-table-wrap">
+      <table class="es-devlab-table">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Progress</th>
+            <th>Queue</th>
+            <th>Queued</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @background_tasks.each do |task| %>
+            <tr>
+              <td><code><%= task.task_type %></code></td>
+              <td><%= task.status %></td>
+              <td>
+                <% if task.progress_measurable? %>
+                  <%= task.progress_percent || 0 %>% · <%= task.progress_stage || "—" %>
+                <% else %>
+                  <%= task.progress_stage.presence || "n/a" %>
+                <% end %>
+              </td>
+              <td><%= task.queue_name %></td>
+              <td><%= task.queued_at&.utc&.iso8601 %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

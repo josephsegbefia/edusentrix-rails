@@ -2,29 +2,40 @@
 
 require "test_helper"
 
-# ED2-01B-M1-H1: browser geometry assertions against a live Studio URL.
+# ED2-01B-M1-H1 / ED2-02G: browser geometry against an ephemeral in-process app server.
 # Uses Selenium directly (not ActionDispatch::SystemTestCase) to avoid CDP reset flakiness.
+# Does not start a detached long-lived Puma and does not use the owner's :3000 process.
 class SelectGeometryBrowserTest < ActiveSupport::TestCase
-  LIVE_URL = ENV.fetch("EDUSENTRIX_STUDIO_URL", "http://127.0.0.1:3001")
-
-  test "standard select panel geometry matches trigger on live studio" do
+  test "standard select panel geometry matches trigger on design studio" do
     require "selenium-webdriver"
-  rescue LoadError
-    skip "selenium-webdriver not available"
+    require "capybara/server"
+  rescue LoadError => e
+    skip "browser test dependencies unavailable: #{e.message}"
   else
     skip "Design Studio disabled" unless DesignStudio.enabled?
+
+    previous = ENV["DESIGN_STUDIO_ENABLED"]
+    ENV["DESIGN_STUDIO_ENABLED"] = "true"
+
+    Capybara.server = :puma, { Silent: true }
+    server = Capybara::Server.new(Rails.application)
+    server.boot
 
     opts = Selenium::WebDriver::Chrome::Options.new
     opts.add_argument("--headless=new")
     opts.add_argument("--window-size=1440,900")
     opts.add_argument("--disable-gpu")
 
-    driver = Selenium::WebDriver.for(:chrome, options: opts)
+    driver = begin
+      Selenium::WebDriver.for(:chrome, options: opts)
+    rescue StandardError => e
+      skip "browser driver unavailable: #{e.class}: #{e.message}"
+    end
     begin
-      driver.navigate.to("#{LIVE_URL}/design-studio/selection")
-      sleep 1.0
+      driver.navigate.to("http://#{server.host}:#{server.port}/design-studio/selection")
+      sleep 0.8
       driver.find_element(css: ".es-select__trigger").click
-      sleep 0.5
+      sleep 0.4
 
       metrics = driver.execute_script(<<~JS)
         const trigger = document.querySelector('.es-select__trigger[aria-expanded="true"]');
@@ -62,10 +73,13 @@ class SelectGeometryBrowserTest < ActiveSupport::TestCase
       refute metrics["hasOverlayRootClass"]
       refute metrics["overflowRight"]
       refute metrics["overflowLeft"]
-    rescue Selenium::WebDriver::Error::UnknownError => e
-      skip "Live studio unreachable at #{LIVE_URL}: #{e.message}"
     ensure
       driver&.quit
+      if previous.nil?
+        ENV.delete("DESIGN_STUDIO_ENABLED")
+      else
+        ENV["DESIGN_STUDIO_ENABLED"] = previous
+      end
     end
   end
 end

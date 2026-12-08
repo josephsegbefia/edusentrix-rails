@@ -27,6 +27,7 @@ export default class extends Controller {
     url: String,
     parent: String,
     maxSelected: Number,
+    matchWidth: { type: Boolean, default: true },
   }
 
   connect() {
@@ -91,9 +92,12 @@ export default class extends Controller {
     this.unbindReposition = bindReposition(this.triggerTarget, this.panelTarget, {
       placement: "bottom-start",
       offset: 6,
-      matchWidth: true,
+      matchWidth: this.matchWidthValue,
       padding: 8,
     })
+    if (!this.matchWidthValue) {
+      this.panelTarget.style.minWidth = Math.max(this.triggerTarget.getBoundingClientRect().width, 240) + "px"
+    }
 
     this.filterOptions("")
     if (this.hasSearchTarget) {
@@ -496,7 +500,7 @@ export default class extends Controller {
         this.valueTarget.hidden = false
       }
     } else if (this.hasValueTarget) {
-      const label = this.labelForValue(values[0])
+      const label = this.labelForValue(values[0], { trigger: true })
       const empty = !values[0]
       this.valueTarget.textContent = empty ? this.placeholderValue : label
       this.valueTarget.classList.toggle("is-placeholder", empty)
@@ -529,9 +533,12 @@ export default class extends Controller {
     })
   }
 
-  labelForValue(value) {
+  labelForValue(value, { trigger = false } = {}) {
     const el = this.optionTargets.find((o) => o.dataset.value === value)
-    if (el) return el.dataset.label
+    if (el) {
+      if (trigger && el.dataset.triggerLabel) return el.dataset.triggerLabel
+      return el.dataset.label
+    }
     const opt = Array.from(this.nativeTarget.options).find((o) => o.value === value)
     return opt?.textContent?.trim() || value
   }

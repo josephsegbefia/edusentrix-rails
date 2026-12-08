@@ -232,6 +232,22 @@ html.dark .es-backdrop {
   gap: var(--es-space-1);
   width: 100%;
 }
+.es-select--compact {
+  width: auto;
+  min-width: 6.75rem;
+}
+.es-select--compact .es-select__trigger {
+  padding-inline: 0.7rem 0.55rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.es-select--compact .es-select__value {
+  font-size: var(--es-font-size-sm);
+}
+.es-select--compact .es-select__panel {
+  z-index: var(--es-z-index-dropdown, 40);
+  max-height: min(16rem, 42vh);
+}
 .es-select__trigger {
   box-sizing: border-box;
   display: flex;
@@ -723,17 +739,74 @@ html.dark .es-backdrop {
 .es-phone,
 .es-currency {
   display: flex;
-  gap: var(--es-space-2);
+  gap: 0;
   align-items: stretch;
 }
+.es-phone {
+  border: 1px solid var(--es-color-border-default);
+  border-radius: var(--es-comp-input-radius);
+  background: var(--es-color-bg-surface);
+  overflow: visible;
+  min-height: var(--es-control-height-md);
+}
+.es-phone:focus-within {
+  border-color: var(--es-color-border-brand);
+  box-shadow: var(--es-shadow-focus);
+}
 .es-phone__country {
-  flex: 0 0 auto;
-  min-width: 5.5rem;
+  flex: 0 0 7.25rem;
+  width: 7.25rem;
+  max-width: 38%;
+  position: relative;
+}
+.es-phone__country::after {
+  content: "";
+  position: absolute;
+  inset-block: 0.65rem;
+  inset-inline-end: 0;
+  width: 1px;
+  background: var(--es-color-border-default);
+  pointer-events: none;
+}
+.es-phone__country .es-select,
+.es-phone__country .es-select--compact {
+  width: 100%;
+  min-width: 0;
+  gap: 0;
+}
+.es-phone__country .es-select__trigger {
+  border: 0 !important;
+  border-radius: var(--es-comp-input-radius) 0 0 var(--es-comp-input-radius);
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  min-height: calc(var(--es-control-height-md) - 2px);
+}
+.es-phone__country .es-select__trigger:hover,
+.es-phone__country .es-select__trigger[aria-expanded="true"],
+.es-phone__country .es-select__trigger:focus-visible {
+  background: color-mix(in oklab, var(--es-color-bg-brand-soft) 45%, transparent) !important;
 }
 .es-phone__national,
 .es-currency__amount {
   flex: 1 1 auto;
   min-width: 0;
+}
+.es-phone__national.es-input {
+  width: auto;
+  border: 0 !important;
+  border-radius: 0 var(--es-comp-input-radius) var(--es-comp-input-radius) 0;
+  box-shadow: none !important;
+  outline: none !important;
+  background: transparent !important;
+  min-height: calc(var(--es-control-height-md) - 2px);
+}
+.es-phone__national.es-input:hover:not(:disabled),
+.es-phone__national.es-input:focus {
+  border: 0 !important;
+  background: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 .es-currency__symbol {
   display: grid;

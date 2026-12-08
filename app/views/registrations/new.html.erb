@@ -1,0 +1,51 @@
+<% content_for :title, "Register your school · EduSentrix" %>
+<% content_for :auth_layout, "entry" %>
+<% content_for :auth_illustration, "getting-started" %>
+
+<div class="es-auth-brand-lockup">
+  <%= link_to root_path, class: "es-auth-brand", "aria-label": "EduSentrix home" do %>
+    <%= render "marketing/shared/brand_mark", size: :lg, decorative: false %>
+    <span class="es-auth-brand__text">
+      <strong>EduSentrix</strong>
+      <em>Better schools. Brighter futures.</em>
+    </span>
+  <% end %>
+</div>
+
+<div class="es-auth-copy">
+  <p class="es-auth-eyebrow">School owners</p>
+  <h1 class="es-auth-title">Create your EduSentrix account</h1>
+  <p class="es-auth-lead">Verify your phone, then we’ll guide you through setting up your school.</p>
+</div>
+
+<%= form_with url: register_path, method: :post, class: "es-auth-form", data: { turbo: false } do %>
+  <%= render Ui::TextFieldComponent.new(
+        name: "display_name",
+        label: "Your name",
+        required: true,
+        autocomplete: "name"
+      ) %>
+
+  <%= render Ui::TextFieldComponent.new(
+        name: "email",
+        label: "Work email (optional)",
+        type: "email",
+        autocomplete: "email",
+        hint: "Stored as a contact. Email sign-in is not enabled yet."
+      ) %>
+
+  <%= render Ui::PhoneInputComponent.new(
+        name: "phone",
+        label: "Mobile number",
+        country: Auth::PhoneNormalizer.default_country_code,
+        required: true,
+        hint: "Used for sign-in. We will send a verification code."
+      ) %>
+
+  <%= render Ui::ButtonComponent.new(label: "Continue with phone", variant: :primary, type: :submit, full_width: true) %>
+<% end %>
+
+<p class="es-auth-footer">
+  Already registered?
+  <%= link_to "Sign in", sign_in_path %>
+</p>

@@ -47,24 +47,52 @@
     <section class="es-mkt-demo" data-controller="marketing-demo-schools" data-marketing-reveal-target="item" aria-label="Solution discovery demonstration" style="margin-top:2rem;">
       <div class="es-mkt-demo__chrome"><p>Solution discovery · Marketing recommendation</p><em>Demo</em></div>
       <div class="es-mkt-demo__toolbar">
-        <label>Institution type
-          <select data-marketing-demo-schools-target="type" data-action="change->marketing-demo-schools#update">
-            <option value="primary">Primary school</option>
-            <option value="secondary">Secondary school</option>
-            <option value="early">Early childhood</option>
-            <option value="group">Multi-school group</option>
-          </select>
-        </label>
-        <label>Current priority
-          <select data-marketing-demo-schools-target="priority" data-action="change->marketing-demo-schools#update">
-            <option value="fees">School fees clarity</option>
-            <option value="schedule">Timetable organization</option>
-            <option value="families">Family communication</option>
-            <option value="learning">Student progress</option>
-            <option value="intake">Admissions journey</option>
-            <option value="presence">Daily attendance</option>
-          </select>
-        </label>
+        <div class="es-mkt-demo__control">
+          <%= render Ui::SelectComponent.new(
+                name: "demo_schools_type",
+                id: "demo_schools_type",
+                label: "Institution type",
+                options: [
+                  { value: "primary", label: "Primary school" },
+                  { value: "secondary", label: "Secondary school" },
+                  { value: "early", label: "Early childhood" },
+                  { value: "group", label: "Multi-school group" }
+                ],
+                value: "primary",
+                clearable: false,
+                searchable: false,
+                native_html: {
+                  data: {
+                    marketing_demo_schools_target: "type",
+                    action: "change->marketing-demo-schools#update"
+                  }
+                }
+              ) %>
+        </div>
+        <div class="es-mkt-demo__control">
+          <%= render Ui::SelectComponent.new(
+                name: "demo_schools_priority",
+                id: "demo_schools_priority",
+                label: "Current priority",
+                options: [
+                  { value: "fees", label: "School fees clarity" },
+                  { value: "schedule", label: "Timetable organization" },
+                  { value: "families", label: "Family communication" },
+                  { value: "learning", label: "Student progress" },
+                  { value: "intake", label: "Admissions journey" },
+                  { value: "presence", label: "Daily attendance" }
+                ],
+                value: "fees",
+                clearable: false,
+                searchable: false,
+                native_html: {
+                  data: {
+                    marketing_demo_schools_target: "priority",
+                    action: "change->marketing-demo-schools#update"
+                  }
+                }
+              ) %>
+        </div>
       </div>
       <div class="es-mkt-schools-result" data-marketing-demo-schools-target="result"></div>
       <p class="es-mkt-demo__hint">This is a marketing recommendation demonstration, not an actual school configuration engine. Useful content is visible without completing a questionnaire.</p>

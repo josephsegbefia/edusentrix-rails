@@ -1,0 +1,37 @@
+<% content_for :title, "Sign in · EduSentrix" %>
+<% content_for :auth_layout, "entry" %>
+<% content_for :auth_illustration, "leadership" %>
+
+<div class="es-auth-brand-lockup">
+  <%= link_to root_path, class: "es-auth-brand", "aria-label": "EduSentrix home" do %>
+    <%= render "marketing/shared/brand_mark", size: :lg, decorative: false %>
+    <span class="es-auth-brand__text">
+      <strong>EduSentrix</strong>
+      <em>Better schools. Brighter futures.</em>
+    </span>
+  <% end %>
+</div>
+
+<div class="es-auth-copy">
+  <p class="es-auth-eyebrow">Welcome back</p>
+  <h1 class="es-auth-title">Sign in with your mobile number</h1>
+  <p class="es-auth-lead">We’ll send a one-time code. No passwords to remember.</p>
+</div>
+
+<%= form_with url: sign_in_path, method: :post, class: "es-auth-form", data: { turbo: false } do %>
+  <%= render Ui::PhoneInputComponent.new(
+        name: "phone",
+        label: "Mobile number",
+        country: Auth::PhoneNormalizer.default_country_code,
+        required: true,
+        hint: "Ghana is selected by default. Choose your country if you use another number."
+      ) %>
+  <%= render Ui::ButtonComponent.new(label: "Send code", variant: :primary, type: :submit, full_width: true) %>
+<% end %>
+
+<p class="es-auth-footer">
+  New school?
+  <%= link_to "Register as a school owner", register_path %>
+  ·
+  <%= link_to "Account recovery", account_recovery_path %>
+</p>

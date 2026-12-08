@@ -1,0 +1,43 @@
+<header class="es-page-header">
+  <div>
+    <h1 class="es-page-header__title">Audit history</h1>
+    <p class="es-page-header__desc">Durable audit events. Ordinary users cannot modify these records.</p>
+  </div>
+</header>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Allowlisted demos</h2>
+  <div class="es-devlab-actions">
+    <%= button_to "5. Create audit record", dev_lab_demo_path(demo_action: "create_audit"), method: :post, class: "es-btn es-btn--secondary es-btn--sm" %>
+  </div>
+</section>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Recent audit events</h2>
+  <% if @audit_events.blank? %>
+    <p class="es-devlab-callout">No audit events yet.</p>
+  <% else %>
+    <div class="es-devlab-table-wrap">
+      <table class="es-devlab-table">
+        <thead>
+          <tr>
+            <th>Action</th>
+            <th>Resource</th>
+            <th>Outcome</th>
+            <th>Occurred</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @audit_events.each do |event| %>
+            <tr>
+              <td><code><%= event.action %></code></td>
+              <td><%= event.resource_type %><% if event.resource_id %> · <code><%= event.resource_id.to_s.first(8) %></code><% end %></td>
+              <td><%= event.outcome %></td>
+              <td><%= event.occurred_at&.utc&.iso8601 %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

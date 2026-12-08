@@ -1,7 +1,7 @@
 # EduSentrix V2 — Development roadmap
 
 **Authority:** `docs/specs/EDUSENTRIX_V2_MASTER_SPEC.md` §14
-**Updated:** 2026-12-08 (ED2-WEB-01/02 CLOSED; ED2-WEB-03 product & brand pages authorized)
+**Updated:** 2026-12-08 (ED2-03 auth/onboarding complete — awaiting acceptance; ED2-02 technical closure recommended)
 **Rule:** Do not mark later phases complete without evidence. Discovery ≠ implementation.
 
 ## Development strategy (owner-authorized 2026-12-08)
@@ -17,6 +17,16 @@ From ED2-WEB-01 onward EduSentrix V2 proceeds as **feature-driven application de
 
 **ED2-01A** remains CLOSED. **ED2-01B** remains implemented but not fully accepted — selection positioning/trigger defects (M1 / M1-H1) stay open until owner retest; fix at the reusable layer when those controls are needed. Do not silently close 01B.
 
+## Staging strategy (owner-revised 2026-12-08 — deferred until after ED2-03)
+
+- **Proposed staging (unchanged):** https://rails.edusentrix.app on **Hetzner + Docker + Coolify + Cloudflare**
+- **V1 hard constraint:** tryedusentrix.app domain, database and infrastructure remain untouched
+- **Sequence revision:** staging infrastructure and deployment preparations (**ED2-DEP-01A/B**, Hetzner, Coolify, Cloudflare) occur **after ED2-03 authentication and onboarding**
+- **Hosted integration verification:** tracked as **ED2-DEP-01C** (not claimed during ED2-02)
+- **Acceptance:** ED2-02/03 local gates first; later owner acceptance primarily on hosted staging
+- **Dev Lab:** keep foundation, seeds and deterministic scenarios; elaborate dashboards remain deferred
+- Detail: `docs/architecture/ED2_STAGING_STRATEGY.md`
+
 ## Stage status
 
 | ID | Stage | Status | Required outcome |
@@ -29,10 +39,17 @@ From ED2-WEB-01 onward EduSentrix V2 proceeds as **feature-driven application de
 | **ED2-01B** | Advanced Design Studio controls | **COMPLETE — awaiting acceptance** | Select/date/overlays/tables/specialized/uploaders; M1 ON HOLD / M1-H1 corrective work delivered — owner retest pending; see `ED2-01B_COMPLETION_REPORT.md` + `ED2-01B-M1-H1_COMPLETION_REPORT.md` |
 | **ED2-WEB-01** | Public marketing website | **CLOSED** (2026-12-08) | Owner accepted H2; final report `ED2-WEB-01_FINAL_ACCEPTANCE_REPORT.md` |
 | **ED2-WEB-02** | Dedicated solution marketing pages | **CLOSED** (2026-12-08) | Owner accepted 10/10; see `ED2-WEB-02_FINAL_ACCEPTANCE_REPORT.md` |
-| **ED2-WEB-03** | Product, institutional & brand pages | **COMPLETE — awaiting acceptance** | `/products`, Konect, Learn, `/for-schools`, `/about`; see `ED2-WEB-03_COMPLETION_REPORT.md` |
+| **ED2-WEB-03** | Product, institutional & brand pages | **CLOSED** (2026-12-08) | Owner accepted 10/10; see `ED2-WEB-03_FINAL_ACCEPTANCE_REPORT.md` |
+| **Marketing phase** | Public marketing website | **CLOSED** (2026-12-08) | WEB-01–03 accepted; preserve marketing surfaces |
 | **ED2-01C**–L | Design Studio continued | **Deferred / as-needed** | No longer a hard blocker for feature work; Studio remains catalogue |
-| ED2-02 | Rails foundation | Not started | Keep scaffold; tenancy, audit, S3 storage, outbox/realtime, queue/tasks, notifications, API skeleton, observability, tests; **Hetzner self-host + Coolify/Docker staging PoC (P-HOST-*); backups/PITR runbooks** |
-| ED2-03 | Identity/permissions | Not started | OTP + SMS invitation PoC, memberships, owner, step-up/recovery, isolation tests |
+| **ED2-02A–C** | Platform / tenancy / identity-authz foundation | **Technically complete — owner closure recommended** | See `ED2-02A-C_CONSOLIDATED_REPORT.md` |
+| **ED2-02D–F** | Outbox/realtime, jobs/tasks, audit/notifications/storage | **Technically complete — owner closure recommended** | See `ED2-02D-F_CONSOLIDATED_REPORT.md` |
+| **ED2-02G** | Integrated platform verification and closure | **Technically complete — owner closure recommended** | See `ED2-02G_PLATFORM_ACCEPTANCE_REPORT.md`; hosted verify = ED2-DEP-01C |
+| **ED2-DEV-01** | Development testing infrastructure | **Foundation + ED2-03 persona sessions** | Canonical session persona switch + delivery inspection; no auth bypass |
+| **ED2-DEP-01A/B** | Staging infra + Coolify/Cloudflare prep | **Deferred until after ED2-03 acceptance** | No Hetzner/Coolify/Cloudflare work in this checkpoint |
+| **ED2-DEP-01C** | Hosted integration verification | **Deferred** | Track after staging exists; not claimed locally |
+| ED2-02 | Rails foundation | **Technically complete — owner closure recommended** | Local gates verified; hosted outstanding |
+| ED2-03 | Auth / registration / onboarding | **COMPLETE — awaiting acceptance** | See `ED2-03_CONSOLIDATED_COMPLETION_REPORT.md` |
 | ED2-04 | Core school workspace | Not started | People, structure, imports, onboarding, country packs |
 | ED2-05 | Communications | Not started | Inbound/outbound mail + SMS, routing, inbox |
 | ED2-06 | Commercial foundation | Not started | Entitlements, Solutions Centre, billing, trials, usage |
@@ -61,7 +78,7 @@ From ED2-WEB-01 onward EduSentrix V2 proceeds as **feature-driven application de
 - [x] Hosting architecture (Hetzner self-host, Coolify/Docker evaluation) — docs only, not provisioned
 - [ ] Owner review / acceptance (manual gate — **ED2-00-M**)
 
-**Discovery CLOSED.** **ED2-01A CLOSED** (M8). **ED2-01B COMPLETE — awaiting owner acceptance** (M1 defects remain open). **Feature-driven development authorized** — **ED2-WEB-01** marketing site implemented (awaiting acceptance). ED2-02+ and authenticated school onboarding remain not started.
+**Discovery CLOSED.** **ED2-01A CLOSED** (M8). **ED2-01B COMPLETE — awaiting owner acceptance** (M1 defects remain open). **Marketing phase CLOSED** (WEB-01–03). **ED2-02A–C authorized.** Authenticated school onboarding remains ED2-03+.
 
 Accepted UI baseline for all subsequent EduSentrix web work: Modern Violet `#6D28D9`, accepted light theme, refined Violet Midnight dark theme, canonical tokens, `Ui::*` ViewComponents, Design Studio reference at `/design-studio` (non-production by default). See `docs/reports/ED2-01A-M8_FINAL_ACCEPTANCE_REPORT.md`.
 

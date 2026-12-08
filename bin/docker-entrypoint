@@ -1,7 +1,28 @@
 #!/bin/bash -e
 
-# If running the rails server then create or migrate existing database
-if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
+# Coolify / Docker entrypoint.
+# - Web containers may run migrations before boot (default for rails server / thrust).
+# - Workers should set RUN_DB_PREPARE=false to avoid concurrent migrate races when a
+#   dedicated release/migrate step already ran.
+# - Set RUN_DB_PREPARE=true to force prepare for one-shot release containers.
+
+run_prepare=false
+
+if [ "${RUN_DB_PREPARE}" = "true" ]; then
+  run_prepare=true
+elif [ "${RUN_DB_PREPARE}" = "false" ]; then
+  run_prepare=false
+else
+  # Auto-prepare when starting the web server (Thruster or rails server).
+  case " $* " in
+    *" ./bin/rails server "*|*" bin/rails server "*|*" ./bin/thrust "*|*" bin/thrust "*)
+      run_prepare=true
+      ;;
+  esac
+fi
+
+if [ "${run_prepare}" = "true" ]; then
+  echo "[entrypoint] Running db:prepare"
   ./bin/rails db:prepare
 fi
 

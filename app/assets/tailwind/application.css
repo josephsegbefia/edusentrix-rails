@@ -3,6 +3,10 @@
 @import "../stylesheets/edusentrix.css";
 @import "../stylesheets/edusentrix-advanced.css";
 @import "../stylesheets/edusentrix-marketing.css";
+@import "../stylesheets/edusentrix-auth.css";
+@import "../stylesheets/edusentrix-devlab.css";
+
+
 
 @theme {
   --font-sans: var(--es-fontfamily-sans);

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for?(:title) ? yield(:title) : "Workspace · EduSentrix" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="application-name" content="EduSentrix">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <script>
+      document.documentElement.classList.remove("dark");
+      document.documentElement.dataset.theme = "light";
+      document.documentElement.style.colorScheme = "light";
+    </script>
+    <link rel="icon" href="/favicon.ico?v=o09-illustrated" sizes="any">
+    <link rel="icon" href="/icon.svg?v=o09-illustrated" type="image/svg+xml">
+    <link rel="icon" href="/icon.png?v=o09-illustrated" type="image/png" sizes="512x512">
+    <link rel="apple-touch-icon" href="/icon.png?v=o09-illustrated">
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="es-workspace">
+    <a class="es-mkt-skip" href="#main">Skip to content</a>
+    <header class="es-workspace-top">
+      <div class="es-workspace-top__inner">
+        <%= link_to workspace_path, class: "es-mkt-brand", "aria-label": "EduSentrix workspace" do %>
+          <%= render "marketing/shared/brand_mark", size: :sm %>
+          <span class="es-mkt-brand__text">EduSentrix</span>
+        <% end %>
+        <div class="es-workspace-top__actions">
+          <% if current_user %>
+            <span class="es-workspace-top__user"><%= current_user.display_name %></span>
+            <%= button_to "Sign out", sign_out_path, method: :delete, class: "es-btn es-btn--ghost es-btn--sm" %>
+          <% end %>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="es-workspace-main">
+      <% if flash[:notice].present? %>
+        <div class="es-auth-flash es-auth-flash--notice" role="status"><%= flash[:notice] %></div>
+      <% end %>
+      <% if flash[:alert].present? %>
+        <div class="es-auth-flash es-auth-flash--alert" role="alert"><%= flash[:alert] %></div>
+      <% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

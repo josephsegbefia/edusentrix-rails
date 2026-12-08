@@ -1,0 +1,43 @@
+<% content_for :title, "#{@school&.display_name || @organisation.display_name} · Workspace" %>
+
+<section class="es-workspace-hero">
+  <div>
+    <p class="es-auth-eyebrow">Authenticated workspace</p>
+    <h1 class="es-workspace-title"><%= @school&.display_name || @organisation.display_name %></h1>
+    <p class="es-workspace-lead">A minimal home for your real identity and institutional context. Full school operations arrive in ED2-04.</p>
+  </div>
+  <%= image_tag "marketing/illustrations/leadership.webp", class: "es-workspace-hero__art", alt: "" %>
+</section>
+
+<section class="es-workspace-grid" aria-label="Current context">
+  <article>
+    <h2>Identity</h2>
+    <p><strong><%= current_user.display_name %></strong></p>
+    <p><%= current_user.primary_phone_e164 %></p>
+    <% if current_user.primary_email.present? %><p><%= current_user.primary_email %></p><% end %>
+  </article>
+  <article>
+    <h2>Institution</h2>
+    <p>Organisation: <%= @organisation.display_name %></p>
+    <p>School: <%= @school&.display_name || "—" %></p>
+    <p>Campus: <%= @campus&.display_name || "—" %></p>
+  </article>
+  <article>
+    <h2>Authorization</h2>
+    <p>Roles: <%= @roles.map(&:humanize).join(", ").presence || "None" %></p>
+    <p>Onboarding: <%= @onboarding_completed ? "Completed" : "In progress" %></p>
+    <p>Membership status: <%= @membership.status %></p>
+  </article>
+</section>
+
+<section class="es-workspace-actions" aria-label="Available actions">
+  <h2>Available now</h2>
+  <ul>
+    <li><%= link_to "Switch school context", institutional_context_path %></li>
+    <% if Authorization::Gate.new(actor: current_user, membership: @membership, organisation: @organisation, school: @school, campus: @campus).allow?("invitations.sms.manage") %>
+      <li><%= link_to "Invite a teammate", new_workspace_invitation_path %></li>
+    <% end %>
+    <li><%= button_to "Sign out", sign_out_path, method: :delete, class: "es-linkish" %></li>
+  </ul>
+  <p class="es-workspace-note">Finance dashboards, student records, and staff directories are not available here yet. Unimplemented features are intentionally omitted.</p>
+</section>

@@ -1,0 +1,45 @@
+<header class="es-page-header">
+  <div>
+    <h1 class="es-page-header__title">Notifications</h1>
+    <p class="es-page-header__desc">Persistent in-app notifications (not toasts, not email/SMS).</p>
+  </div>
+</header>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Allowlisted demos</h2>
+  <div class="es-devlab-actions">
+    <%= button_to "6. Create fictional notification", dev_lab_demo_path(demo_action: "create_notification"), method: :post, class: "es-btn es-btn--secondary es-btn--sm" %>
+  </div>
+</section>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Recent notifications</h2>
+  <% if @notifications.blank? %>
+    <p class="es-devlab-callout">No notifications yet.</p>
+  <% else %>
+    <div class="es-devlab-table-wrap">
+      <table class="es-devlab-table">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Title</th>
+            <th>Recipient</th>
+            <th>Read</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @notifications.each do |notification| %>
+            <tr>
+              <td><code><%= notification.category %></code></td>
+              <td><%= notification.title %></td>
+              <td><code><%= notification.recipient_id.to_s.first(8) %></code></td>
+              <td><%= notification.read? ? "yes" : "unread" %></td>
+              <td><%= notification.created_at&.utc&.iso8601 %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

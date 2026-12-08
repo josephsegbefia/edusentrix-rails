@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for?(:title) ? yield(:title) : "EduSentrix Dev Lab" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="application-name" content="EduSentrix Dev Lab">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <script>
+      // Dev Lab is light-mode only for clear operational testing.
+      document.documentElement.classList.remove("dark");
+      document.documentElement.dataset.theme = "light";
+      document.documentElement.style.colorScheme = "light";
+    </script>
+    <link rel="icon" href="/favicon.ico?v=o09-illustrated" sizes="any">
+    <link rel="icon" href="/icon.svg?v=o09-illustrated" type="image/svg+xml">
+    <link rel="icon" href="/icon.png?v=o09-illustrated" type="image/png" sizes="512x512">
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="es-devlab">
+    <% if flash[:notice].present? %>
+      <p class="es-devlab-flash es-devlab-flash--ok" role="status"><%= flash[:notice] %></p>
+    <% end %>
+    <% if flash[:alert].present? %>
+      <p class="es-devlab-flash es-devlab-flash--alert" role="alert"><%= flash[:alert] %></p>
+    <% end %>
+    <%= yield %>
+  </body>
+</html>

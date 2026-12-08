@@ -1,0 +1,28 @@
+<% content_for :title, "Account recovery · EduSentrix" %>
+<% content_for :auth_illustration, "connect" %>
+
+<div class="es-auth-copy">
+  <p class="es-auth-eyebrow">Recovery</p>
+  <h1 class="es-auth-title">Additional recovery is not enabled yet</h1>
+  <p class="es-auth-lead">
+    If you can still receive SMS on your verified mobile number, use
+    <%= link_to "Sign in", sign_in_path %> with a one-time code.
+  </p>
+</div>
+
+<div class="es-auth-callout">
+  <p>
+    Contact-change recovery, knowledge-based questions, universal recovery codes, and
+    SMS-only step-up for privileged changes remain
+    <strong>disabled</strong> until owner decisions on O-02 (providers, email sign-in,
+    recovery, step-up, and child identity) are completed.
+  </p>
+  <p>
+    Changing a verified phone or email will require a reviewed step-up mechanism —
+    SMS possession alone is not sufficient for those operations.
+  </p>
+</div>
+
+<p class="es-auth-footer">
+  <%= link_to "Back to sign in", sign_in_path %>
+</p>

@@ -1,0 +1,28 @@
+<% content_for :title, "Verify code · EduSentrix" %>
+<% content_for :auth_illustration, "faq-conversation" %>
+
+<div class="es-auth-copy">
+  <p class="es-auth-eyebrow">Verification</p>
+  <h1 class="es-auth-title">Enter your one-time code</h1>
+  <p class="es-auth-lead">
+    Sent to <strong><%= @pending["masked_phone"] %></strong>.
+    Codes expire quickly and can only be used once.
+  </p>
+</div>
+
+<%= form_with url: otp_verification_path, method: :post, class: "es-auth-form", data: { turbo: false } do %>
+  <%= render Ui::OtpInputComponent.new(
+        name: "code",
+        label: "6-digit code",
+        required: true,
+        hint: "Paste works. Keyboard navigation moves between digits."
+      ) %>
+
+  <%= render Ui::ButtonComponent.new(label: "Verify", variant: :primary, type: :submit, full_width: true) %>
+<% end %>
+
+<%= button_to "Resend code", resend_otp_verification_path, method: :post, class: "es-btn es-btn--ghost es-btn--md es-auth-resend", form: { data: { turbo: false } } %>
+
+<p class="es-auth-footer">
+  <%= link_to "Start over", (@pending["flow"] == "registration" ? register_path : sign_in_path) %>
+</p>

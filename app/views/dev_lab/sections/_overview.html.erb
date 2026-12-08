@@ -1,0 +1,34 @@
+<header class="es-page-header">
+  <div>
+    <h1 class="es-page-header__title">Development Lab</h1>
+    <p class="es-page-header__desc">
+      Exercise institutional, identity and authorization foundations with fictional demo data.
+      This portal is development-only and requires <code>DEV_LAB_ENABLED=true</code>.
+    </p>
+  </div>
+</header>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Quick status</h2>
+  <ul class="es-devlab-stats">
+    <li><strong><%= @demo_organisations.size %></strong><span>Demo organisations</span></li>
+    <li><strong><%= @demo_schools.size %></strong><span>Demo schools</span></li>
+    <li><strong><%= @demo_users.size %></strong><span>Demo personas</span></li>
+    <li><strong><%= @demo_memberships.size %></strong><span>Demo memberships</span></li>
+  </ul>
+  <% if @demo_organisations.empty? %>
+    <p class="es-devlab-callout">No demo data yet. Run <code>bin/rails demo:seed</code>.</p>
+  <% else %>
+    <p class="es-devlab-callout es-devlab-callout--ok">Demo scenario records are present and tagged with <code>demo_key</code>.</p>
+  <% end %>
+</section>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Safety</h2>
+  <ul class="es-devlab-list">
+    <li>No authentication bypass in this checkpoint.</li>
+    <li>Persona session switching waits for ED2-03 canonical sessions.</li>
+    <li>Marketing enquiries are never deleted by demo tasks.</li>
+    <li>Production and staging must keep Dev Lab disabled.</li>
+  </ul>
+</section>

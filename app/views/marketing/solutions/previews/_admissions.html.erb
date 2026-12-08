@@ -4,16 +4,29 @@
     <em>Demo data</em>
   </div>
   <div class="es-mkt-demo__toolbar">
-    <label>
-      Status
-      <select data-marketing-demo-admissions-target="status" data-action="change->marketing-demo-admissions#filter">
-        <option value="all" selected>All stages</option>
-        <option value="applied">Applied</option>
-        <option value="review">In review</option>
-        <option value="offered">Offered</option>
-        <option value="enrolled">Enrolled</option>
-      </select>
-    </label>
+    <div class="es-mkt-demo__control">
+      <%= render Ui::SelectComponent.new(
+            name: "demo_admissions_status",
+            id: "demo_admissions_status",
+            label: "Status",
+            options: [
+              { value: "all", label: "All stages" },
+              { value: "applied", label: "Applied" },
+              { value: "review", label: "In review" },
+              { value: "offered", label: "Offered" },
+              { value: "enrolled", label: "Enrolled" }
+            ],
+            value: "all",
+            clearable: false,
+            searchable: false,
+            native_html: {
+              data: {
+                marketing_demo_admissions_target: "status",
+                action: "change->marketing-demo-admissions#filter"
+              }
+            }
+          ) %>
+    </div>
   </div>
   <div class="es-mkt-demo__pipeline" data-marketing-demo-admissions-target="pipeline" aria-hidden="true"></div>
   <ul class="es-mkt-demo__list" data-marketing-demo-admissions-target="list"></ul>

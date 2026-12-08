@@ -4,13 +4,26 @@
     <em>Demo data</em>
   </div>
   <div class="es-mkt-demo__toolbar">
-    <label>
-      Class
-      <select data-marketing-demo-timetable-target="klass" data-action="change->marketing-demo-timetable#changeClass">
-        <option value="jhs2a" selected>JHS 2A</option>
-        <option value="jhs2b">JHS 2B</option>
-      </select>
-    </label>
+    <div class="es-mkt-demo__control">
+      <%= render Ui::SelectComponent.new(
+            name: "demo_timetable_class",
+            id: "demo_timetable_class",
+            label: "Class",
+            options: [
+              { value: "jhs2a", label: "JHS 2A" },
+              { value: "jhs2b", label: "JHS 2B" }
+            ],
+            value: "jhs2a",
+            clearable: false,
+            searchable: false,
+            native_html: {
+              data: {
+                marketing_demo_timetable_target: "klass",
+                action: "change->marketing-demo-timetable#changeClass"
+              }
+            }
+          ) %>
+    </div>
     <label class="es-mkt-demo__check">
       <input type="checkbox" data-marketing-demo-timetable-target="conflict" data-action="change->marketing-demo-timetable#toggleConflict">
       Show illustrative conflict

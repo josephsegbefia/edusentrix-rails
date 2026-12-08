@@ -1,0 +1,22 @@
+<% content_for :title, "Accept invitation · EduSentrix" %>
+<% content_for :auth_illustration, "cta-community" %>
+
+<div class="es-auth-copy">
+  <p class="es-auth-eyebrow">Invitation</p>
+  <h1 class="es-auth-title">Join <%= @invitation.organisation.display_name %></h1>
+  <p class="es-auth-lead">
+    You were invited as <strong><%= @invitation.role_key.humanize %></strong>
+    <% if @invitation.school %> for <%= @invitation.school.display_name %><% end %>.
+    Verify the invited phone number to continue.
+  </p>
+</div>
+
+<%= form_with url: start_invitation_path(token: @raw_token), method: :post, class: "es-auth-form", data: { turbo: false } do %>
+  <%= render Ui::TextFieldComponent.new(
+        name: "display_name",
+        label: "Your name",
+        required: true,
+        autocomplete: "name"
+      ) %>
+  <%= render Ui::ButtonComponent.new(label: "Send verification code", variant: :primary, type: :submit, full_width: true) %>
+<% end %>

@@ -1,8 +1,8 @@
 # EduSentrix V2 — Product & Engineering Master Specification
 
-**Version:** 0.1.2 · **Date:** 2026-12-08 · **Status:** Feature-driven implementation in progress; discovery CLOSED; ED2-01A CLOSED  
+**Version:** 0.2.0 · **Date:** 2026-12-08 · **Status:** Feature-driven implementation in progress; discovery CLOSED; ED2-01A CLOSED; marketing phase CLOSED; ED2-02 technically complete (owner closure recommended); ED2-03 COMPLETE — awaiting acceptance  
 **Owner:** Appsentrix · **Target:** Africa-first · **Implementation:** Separate Ruby on Rails application  
-**Current checkpoint:** **ED2-WEB-03** product/institutional/brand marketing pages **COMPLETE — awaiting owner acceptance**. **ED2-WEB-01 CLOSED**. **ED2-WEB-02 CLOSED**. Light-mode-only public surfaces (dark deferred). **ED2-01A CLOSED**. **ED2-01B** still open (M1 selection defects). Feature-driven development continues. Do not begin ED2-02 until WEB-03 is accepted.
+**Current checkpoint:** **ED2-03** authentication, school registration and onboarding (**COMPLETE — awaiting acceptance**). **ED2-02** locally verified — owner closure recommended; hosted verify = ED2-DEP-01C. **Do not begin ED2-DEP-01A/B/C or ED2-04 until ED2-03 is accepted.** Preserve accepted marketing website. Light-mode-only public surfaces (dark deferred). **ED2-01B** still open (M1 selection defects).
 
 ## 0. Authority, decision status and change control
 
@@ -230,8 +230,8 @@ Maintain V1 separately, critical fixes only as appropriate. Map MongoDB IDs and 
 | ED2-00-M | Discovery acceptance | **CLOSED** 2026-12-08 — Groups A–H approved; see `docs/reports/ED2-00-M_ARCHITECTURE_ACCEPTANCE_REPORT.md` |
 | ED2-00-M | Discovery acceptance | Owner reviews reconciled master spec, traceability, gaps, proposed decisions and approved initial scope; no silent feature loss |
 | ED2-01A–L | Design Studio | Brand, tokens, foundations, advanced controls, shells, wizards, loading/motion, toasts, tasks, persona layouts, mobile alignment, acceptance |
-| ED2-02 | Rails foundation | Repository, DB/tenancy, audit, storage, event/outbox/real-time, queue/tasks, notification, API skeleton, observability, test harness, **Hetzner/Coolify staging topology (no unapproved prod)** |
-| ED2-03 | Identity/permissions | OTP and SMS invitation proof of concept, memberships, owner, step-up/recovery, roles and isolation tests |
+| ED2-02 | Rails foundation | Repository, DB/tenancy, audit, storage, event/outbox/real-time, queue/tasks, notification, API skeleton, test harness — **02A–G locally verified; awaiting owner closure; observability expansion optional** |
+| ED2-03 | Identity/permissions | OTP and SMS invitation proof of concept, sessions, school owner onboarding, step-up/recovery, roles and isolation tests — **next authorized phase after ED2-02 closure** |
 | ED2-04 | Core school workspace | People, academic structure, imports, guided onboarding, country packs, minimal module setup |
 | ED2-05 | Communications | Inbound/outbound mail and SMS, secure routing, shared inbox and delivery recovery |
 | ED2-06 | Commercial foundation | Entitlement enforcement, Solutions Centre, billing, trials and usage |
@@ -280,3 +280,5 @@ Representative release scenarios: SMS invite existing/new identity, wrong-phone 
 - 0.1.6 (2026-12-08): **ED2-WEB-02** implemented — `/solutions` index + six dedicated solution landings with interactive previews; awaiting owner acceptance.
 - 0.1.7 (2026-12-08): **ED2-WEB-02 CLOSED** (owner acceptance). **ED2-WEB-03** authorized — product, institutional and brand marketing pages.
 - 0.1.8 (2026-12-08): **ED2-WEB-03** implemented — products index/detail, Konect/Learn pages, for-schools, about, product enquiry taxonomy; awaiting acceptance.
+- 0.1.9 (2026-12-08): **ED2-WEB-03 CLOSED** (owner 10/10). Marketing phase CLOSED. **ED2-02 / ED2-02A–C AUTHORIZED**.
+- 0.1.10 (2026-12-08): **ED2-02A–C implemented** — platform/tenancy/identity-authorization foundation; awaiting acceptance before ED2-02D.

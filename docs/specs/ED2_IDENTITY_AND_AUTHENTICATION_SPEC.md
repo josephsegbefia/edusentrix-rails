@@ -1,30 +1,38 @@
 # ED2 — Identity and authentication specification
 
-**Status:** Proposed UX is **approved** (D-004); providers/implementation **PROPOSED** pending PoC (O-02, P-IAM-001)
+**Status:** Approved UX (D-004) · **ED2-03 PoC implemented** (2026-12-08) · Remaining O-02 provider/recovery/child decisions OPEN
 
 ## Approved UX
 
 - Phone-first passwordless OTP sign-in.
-- Invitations delivered by **SMS**, not email.
+- Invitations delivered by **SMS**, not email (simulated locally until provider authorized).
 - Email is optional communication attribute — **not** mandatory sign-in identifier.
 
-## Lifecycles
+## Implemented (ED2-03)
 
-1. **Invitation:** create → SMS send → expiring single-use token → accept/claim → membership active. Resend cooldown; revoke; audit.
-2. **OTP challenge:** issue → verify → session. Attempt limits; cooldown; rate limits; anti-enumeration (uniform responses).
-3. **Verified phone match** required to claim invitation (BR-IAM-0009).
-4. Existing account: add membership without duplicate identity merge surprises.
+1. **OTP challenge:** issue → verify → session. Purpose-bound (`registration`, `sign_in`, `invitation_accept`, `step_up`). Attempt limits; cooldown; destination/IP rate limits; anti-enumeration; HMAC digests; single-use atomic consume.
+2. **Sessions:** revocable `AuthSession` cookie `edusentrix_session`; rotation; logout; inactive rejection; membership-aware context switch.
+3. **Invitation:** create → simulated SMS → expiring single-use token → OTP accept → membership + role. Restricted invitable roles; audited.
+4. **School owner registration + guided onboarding** with transactional idempotent institutional provisioning.
+5. **Cable:** session cookie identity; suspended/revoked memberships cannot keep institutional subscriptions.
+6. **Dev Lab:** persona sessions via canonical `Auth::SessionManager` only; delivery inspection for OTP/invitation secrets (encrypted payload / adapter memory — not app logs).
 
 ## Security
 
-- E.164 international normalization (P-IAM-001) — Ghana pack is one country config (R-02).
-- SMS abuse prevention; provider fail-closed dispatch.
-- Session management; device list; remote revoke.
-- Secure recovery + phone change with step-up; SIM-swap / recycled number risks documented — stronger verification for sensitive ops.
-- Guardian-managed access for younger students.
-- Web + mobile auth contracts; Learn child credentials OPEN.
-- Dev teacher login must not exist in V2 production (BR-IAM-0023).
+- E.164 international normalization (P-IAM-001) — Ghana default country configuration.
+- SMS abuse prevention; provider dispatch fail-closed (`Edusentrix::ExternalDispatch`).
+- Contact-change recovery and SMS-only privileged step-up remain **disabled** until O-02 completes.
+- No administrator override recovery, KBA, or universal recovery codes.
+- Dev Lab persona routes unavailable outside local opt-in development/test.
+
+## Remaining O-02
+
+- Production SMS provider
+- Email sign-in (if ever)
+- Recovery beyond verified-phone OTP
+- Step-up factor for contact changes / privileged grants / financial authority
+- Child / Learn identity
 
 ## Non-goals this checkpoint
 
-No provider selection finalized; no live SMS; Clerk not assumed as V2 SoT.
+No live SMS/email; no Clerk/IdP; no ED2-04 dashboards; no DEP-01 hosting.

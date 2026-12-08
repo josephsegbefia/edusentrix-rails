@@ -6,7 +6,7 @@
 
 | ID | Area | Finding | Severity | Evidence | Validation plan |
 |---|---|---|---|---|---|
-| R-01 | Identity | V2 requires passwordless phone OTP; V1 primary auth is Clerk; `OTPChallenge` is unused email password OTP | S1 | `User.ts` email required; `OTPChallenge.ts`; sign-in Clerk UI | ED2-00C/03 provider decision (O-02); do not treat OTPChallenge as solution |
+| R-01 | Identity | V2 requires passwordless phone OTP; V1 primary auth is Clerk; `OTPChallenge` is unused email password OTP | S1 → **mitigated in V2 PoC** | V2: first-party OTP + sessions (ED2-03) | Remaining O-02: production SMS provider, recovery, step-up, child identity; do not treat V1 OTPChallenge as solution |
 | R-02 | Identity | SMS invitations Ghana-only normalization; dispatch disabled by default | S1 | `channel.ts:25-40,60-62`; `phone/ghana.ts` | International E.164 design; flag-safe PoC; no live SMS until approved |
 | R-03 | Persona | No School Owner role; `billing_owner` is narrower payment persona | S1 | `roles.ts:6-14`; billing-owner sidebar | Explicit owner permission matrix in ED2-00C (O-03) |
 | R-04 | Tenancy | No Organisation/campus hierarchy model | S1 | No Organisation model; `School.ts` root | Decide TEN-01 semantics before Rails schema |
@@ -18,7 +18,7 @@
 | R-10 | Mobile | Konect & Learn **app repos missing**; only APIs/docs in V1 tree | S1 | No mobile repos at supplied paths; O-08 | Obtain repos before rewrite-vs-adapt decision |
 | R-11 | Mobile | `MOBILE_API_CONTRACT_CHECKLIST.md` stale vs implemented `/api/parent` | S2 | Checklist vs `src/app/api/parent` | Rebuild contract from code + OpenAPI in ED2-00C/11 |
 | R-12 | Mobile | Parent docs describe email invite + password; V2 forbids email invites for school personas | S1 | `PARENT_MOBILE_API_CONTRACT.md` auth section | Align mobile onboarding to SMS/OTP |
-| R-13 | Real-time | No universal committed-event sync; SSE partial + polling | S1 | `useFeesSSE.ts`; React Query intervals | RT outbox design ED2-02; acceptance latency targets |
+| R-13 | Real-time | No universal committed-event sync; SSE partial + polling | S1 → **mitigated in V2 foundation** | V1: `useFeesSSE.ts`; V2: transactional outbox + Cable (ED2-02D); local verify ED2-02G | Hosted Cable soak = ED2-DEP-01C after ED2-03; production sessions required |
 | R-14 | UX | Custom controls exist but inconsistent (Radix select vs premium; direct sonner imports; Ghana phone widget) | S2 | `components/ui/*`; toast usage | Design Studio ED2-01 |
 | R-15 | Entitlements | `FEATURE_KEYS` omit clear timetable/library/attendance/store keys while UI exists | S1 | `feature-keys.ts:16-78` vs admin pages | Inventory all gates; fail-closed unknown keys |
 | R-16 | RBAC | `bursar`/`staff`/`parent`/`student` empty baseline permissions in rbac; subroles ignored for auth | S1 | `rbac.ts` (~197-274 per inventory) | Full permission matrix O-03 |

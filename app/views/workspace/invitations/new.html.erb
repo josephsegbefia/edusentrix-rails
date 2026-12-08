@@ -1,0 +1,27 @@
+<% content_for :title, "Invite teammate · EduSentrix" %>
+
+<section class="es-workspace-hero es-workspace-hero--compact">
+  <div>
+    <p class="es-auth-eyebrow">Invitations</p>
+    <h1 class="es-workspace-title">Invite school staff</h1>
+    <p class="es-workspace-lead">Issues a single-use invitation bound to a phone number and role. Delivery is simulated locally — no live SMS.</p>
+  </div>
+</section>
+
+<%= form_with url: workspace_invitations_path, method: :post, class: "es-auth-form es-workspace-form", data: { turbo: false } do %>
+  <%= render Ui::PhoneInputComponent.new(name: "phone", label: "Teammate mobile number", country: "GH", required: true) %>
+
+  <%= render Ui::SelectComponent.new(
+        name: "role_key",
+        id: "role_key",
+        label: "Role",
+        required: true,
+        clearable: false,
+        searchable: false,
+        value: @roles.first,
+        options: @roles.map { |role| { value: role, label: role.humanize } }
+      ) %>
+
+  <%= render Ui::ButtonComponent.new(label: "Send invitation", variant: :primary, type: :submit) %>
+  <%= link_to "Cancel", workspace_path, class: "es-btn es-btn--ghost es-btn--md" %>
+<% end %>

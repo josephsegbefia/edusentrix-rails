@@ -1,0 +1,24 @@
+<% content_for :title, "Choose school · EduSentrix" %>
+
+<section class="es-workspace-hero es-workspace-hero--compact">
+  <div>
+    <p class="es-auth-eyebrow">Institutional context</p>
+    <h1 class="es-workspace-title">Choose where to work</h1>
+    <p class="es-workspace-lead">Only memberships you are authorized to use are listed.</p>
+  </div>
+</section>
+
+<ul class="es-context-list">
+  <% @memberships.each do |membership| %>
+    <li>
+      <%= form_with url: institutional_context_path, method: :patch, data: { turbo: false } do %>
+        <input type="hidden" name="membership_id" value="<%= membership.id %>">
+        <div>
+          <strong><%= membership.school&.display_name || membership.organisation.display_name %></strong>
+          <span><%= membership.organisation.display_name %> · <%= membership.role_assignments.map(&:role_key).map(&:humanize).join(", ") %></span>
+        </div>
+        <%= render Ui::ButtonComponent.new(label: "Continue", variant: :secondary, type: :submit, size: :sm) %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

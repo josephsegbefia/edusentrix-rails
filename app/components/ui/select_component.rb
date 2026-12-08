@@ -20,6 +20,10 @@ module Ui
       max_selected: nil,
       async_url: nil,
       dependent_of: nil,
+      variant: :default,
+      bare: false,
+      match_width: nil,
+      native_html: {},
       **html
     )
       @name = field_name(name, multiple: multiple)
@@ -39,18 +43,24 @@ module Ui
       @max_selected = max_selected
       @async_url = async_url
       @dependent_of = dependent_of
+      @variant = variant.to_sym
+      @bare = bare
+      @match_width = match_width.nil? ? (@variant != :compact) : match_width
+      @native_html = native_html.to_h.deep_symbolize_keys
       @html = html
     end
 
     def call
-      content_tag(:div, class: token_list("es-field", { "is-invalid" => @error.present? }, @html.delete(:class))) do
-        safe_join([
-          (@label ? render(Ui::LabelComponent.new(text: @label, for_id: trigger_id, required: @required)) : nil),
-          select_root,
-          (@hint ? render(Ui::FieldHintComponent.new(text: @hint, id: "#{@id}-hint")) : nil),
-          render(Ui::FieldErrorComponent.new(text: @error, id: "#{@id}-error"))
-        ].compact)
-      end
+      body = safe_join([
+        (@label ? render(Ui::LabelComponent.new(text: @label, for_id: trigger_id, required: @required)) : nil),
+        select_root,
+        (@hint ? render(Ui::FieldHintComponent.new(text: @hint, id: "#{@id}-hint")) : nil),
+        (@error.present? || !@bare ? render(Ui::FieldErrorComponent.new(text: @error, id: "#{@id}-error")) : nil)
+      ].compact)
+
+      return body if @bare
+
+      content_tag(:div, class: token_list("es-field", { "is-invalid" => @error.present? }, @html.delete(:class))) { body }
     end
 
     private
@@ -58,7 +68,7 @@ module Ui
     def select_root
       content_tag(
         :div,
-        class: "es-select",
+        class: token_list("es-select", "es-select--#{@variant}", (@html.delete(:class) if @bare)),
         data: stimulus_data
       ) do
         safe_join([
@@ -76,7 +86,8 @@ module Ui
         select_searchable_value: @searchable,
         select_clearable_value: @clearable,
         select_readonly_value: @readonly,
-        select_placeholder_value: @placeholder
+        select_placeholder_value: @placeholder,
+        select_match_width_value: @match_width
       }
       data[:select_url_value] = @async_url if @async_url.present?
       data[:select_parent_value] = @dependent_of if @dependent_of.present?
@@ -85,6 +96,8 @@ module Ui
     end
 
     def native_select
+      native_data = { select_target: "native" }.merge(@native_html[:data] || {})
+      attrs = @native_html.except(:data, :class)
       tag.select(
         safe_join(native_options),
         name: @name,
@@ -92,10 +105,11 @@ module Ui
         multiple: (@multiple || nil),
         disabled: @disabled,
         required: (@required && !@multiple || nil),
-        class: "es-sr-only",
+        class: token_list("es-sr-only", @native_html[:class]),
         tabindex: "-1",
         "aria-hidden": "true",
-        data: { select_target: "native" }
+        data: native_data,
+        **attrs
       )
     end
 
@@ -287,6 +301,7 @@ module Ui
         label: opt[:label],
         action: "click->select#chooseOption"
       }
+      data[:trigger_label] = opt[:trigger_label] if opt[:trigger_label].present?
       data[:disabled] = true if opt[:disabled]
       data
     end
@@ -326,7 +341,8 @@ module Ui
       if @multiple
         @placeholder
       else
-        selected_option&.dig(:label) || @value.first || @placeholder
+        opt = selected_option
+        opt&.dig(:trigger_label).presence || opt&.dig(:label) || @value.first || @placeholder
       end
     end
 
@@ -356,13 +372,14 @@ module Ui
           {
             value: opt[:value] || opt["value"],
             label: (opt[:label] || opt["label"] || opt[:value] || opt["value"]).to_s,
+            trigger_label: opt[:trigger_label] || opt["trigger_label"],
             description: opt[:description] || opt["description"],
             icon: opt[:icon] || opt["icon"],
             disabled: opt[:disabled] || opt["disabled"],
             group: opt[:group] || opt["group"]
           }
         else
-          { value: opt, label: opt.to_s, description: nil, icon: nil, disabled: false, group: nil }
+          { value: opt, label: opt.to_s, trigger_label: nil, description: nil, icon: nil, disabled: false, group: nil }
         end
       end
     end

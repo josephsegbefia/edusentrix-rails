@@ -4,14 +4,27 @@
     <em>Demo data</em>
   </div>
   <div class="es-mkt-demo__toolbar">
-    <label>
-      Subject
-      <select data-marketing-demo-academics-target="subject" data-action="change->marketing-demo-academics#changeSubject">
-        <option value="math" selected>Mathematics</option>
-        <option value="science">Science</option>
-        <option value="english">English</option>
-      </select>
-    </label>
+    <div class="es-mkt-demo__control">
+      <%= render Ui::SelectComponent.new(
+            name: "demo_academics_subject",
+            id: "demo_academics_subject",
+            label: "Subject",
+            options: [
+              { value: "math", label: "Mathematics" },
+              { value: "science", label: "Science" },
+              { value: "english", label: "English" }
+            ],
+            value: "math",
+            clearable: false,
+            searchable: false,
+            native_html: {
+              data: {
+                marketing_demo_academics_target: "subject",
+                action: "change->marketing-demo-academics#changeSubject"
+              }
+            }
+          ) %>
+    </div>
     <span class="es-mkt-demo__badge" data-marketing-demo-academics-target="status">Ready for review</span>
   </div>
   <div class="es-mkt-demo__split">

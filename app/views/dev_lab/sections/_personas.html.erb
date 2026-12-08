@@ -1,0 +1,66 @@
+<header class="es-page-header">
+  <div>
+    <h1 class="es-page-header__title">Demo personas</h1>
+    <p class="es-page-header__desc">
+      Allowlisted fictional identities. Session switching uses the canonical Auth::SessionManager —
+      never an authorization bypass. Unavailable outside local Dev Lab.
+    </p>
+  </div>
+</header>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Establish persona session</h2>
+  <table class="es-devlab-table">
+    <thead>
+      <tr><th>Persona</th><th>Scope</th><th>Institution</th><th>Roles</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+      <% @demo_memberships.each do |membership| %>
+        <tr>
+          <td><%= membership.user.display_name %></td>
+          <td><%= membership.scope_type %></td>
+          <td>
+            <%= membership.organisation.display_name %>
+            <% if membership.school %>/ <%= membership.school.display_name %><% end %>
+          </td>
+          <td><%= membership.role_assignments.map(&:role_key).join(", ") %></td>
+          <td><%= membership.status %></td>
+          <td>
+            <% if membership.active? && membership.user.active? %>
+              <%= button_to "Use session",
+                    dev_lab_persona_sessions_path(membership_id: membership.id),
+                    method: :post,
+                    class: "es-btn es-btn--secondary es-btn--sm" %>
+            <% else %>
+              —
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <%= button_to "Clear persona session",
+        dev_lab_persona_sessions_path,
+        method: :delete,
+        class: "es-btn es-btn--ghost es-btn--sm" %>
+</section>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Identities</h2>
+  <table class="es-devlab-table">
+    <thead>
+      <tr><th>Name</th><th>Demo key</th><th>Status</th><th>Platform</th><th>Contact</th></tr>
+    </thead>
+    <tbody>
+      <% @demo_users.each do |user| %>
+        <tr>
+          <td><%= user.display_name %></td>
+          <td><code><%= user.demo_key %></code></td>
+          <td><%= user.status %></td>
+          <td><%= user.platform_operator? ? "Yes" : "No" %></td>
+          <td><%= user.primary_email || user.primary_phone_e164 %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>

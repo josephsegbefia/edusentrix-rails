@@ -1,0 +1,24 @@
+<header class="es-page-header">
+  <div>
+    <h1 class="es-page-header__title">Background jobs</h1>
+    <p class="es-page-header__desc">Solid Queue diagnostics from the primary development database.</p>
+  </div>
+</header>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Queue counts</h2>
+  <ul class="es-devlab-stats">
+    <li><strong><%= @solid_queue_jobs %></strong><span>solid_queue_jobs</span></li>
+    <li><strong><%= @solid_queue_ready %></strong><span>ready executions</span></li>
+    <li><strong><%= @solid_queue_failed %></strong><span>failed executions</span></li>
+  </ul>
+  <p class="es-devlab-callout">Worker: <code>bin/jobs</code> (also started via <code>bin/dev</code> / Procfile.dev).</p>
+</section>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Allowlisted demos</h2>
+  <div class="es-devlab-actions">
+    <%= button_to "2. Process background job", dev_lab_demo_path(demo_action: "process_job"), method: :post, class: "es-btn es-btn--secondary es-btn--sm" %>
+    <%= button_to "4. Recover from simulated failure", dev_lab_demo_path(demo_action: "simulate_job_failure"), method: :post, class: "es-btn es-btn--secondary es-btn--sm" %>
+  </div>
+</section>

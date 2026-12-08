@@ -1,0 +1,57 @@
+<header class="es-page-header">
+  <div>
+    <h1 class="es-page-header__title">OTP &amp; invitation deliveries</h1>
+    <p class="es-page-header__desc">
+      Local inspection only. OTP values are stored in an encrypted secure payload / test adapter memory —
+      never in general application logs. External SMS remains disabled.
+    </p>
+  </div>
+</header>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Recent communication deliveries</h2>
+  <table class="es-devlab-table">
+    <thead>
+      <tr><th>When</th><th>Template</th><th>Destination</th><th>Status</th><th>Inspection</th></tr>
+    </thead>
+    <tbody>
+      <% @communication_deliveries.each do |delivery| %>
+        <% inspected = Communications::SecurePayload.decrypt(delivery.secure_payload) %>
+        <tr>
+          <td><%= delivery.created_at %></td>
+          <td><code><%= delivery.template_key %></code></td>
+          <td><code><%= delivery.destination %></code></td>
+          <td><%= delivery.status %></td>
+          <td>
+            <% if inspected.present? %>
+              <code><%= inspected %></code>
+            <% else %>
+              —
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">OTP challenges (no codes)</h2>
+  <table class="es-devlab-table">
+    <thead>
+      <tr><th>When</th><th>Purpose</th><th>Destination</th><th>Status</th><th>Attempts</th><th>Expires</th></tr>
+    </thead>
+    <tbody>
+      <% @otp_challenges.each do |challenge| %>
+        <tr>
+          <td><%= challenge.created_at %></td>
+          <td><%= challenge.purpose %></td>
+          <td><code><%= challenge.destination_e164 %></code></td>
+          <td><%= challenge.status %></td>
+          <td><%= challenge.attempt_count %>/<%= challenge.max_attempts %></td>
+          <td><%= challenge.expires_at %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>

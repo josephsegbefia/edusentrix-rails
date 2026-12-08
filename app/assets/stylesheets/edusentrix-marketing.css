@@ -1804,6 +1804,28 @@ html.dark .es-mkt-form__errors {
   color: var(--mkt-ink);
   background: #fff;
 }
+.es-mkt-demo__control {
+  min-width: min(14rem, 100%);
+}
+.es-mkt-demo__control .es-field {
+  margin-bottom: 0;
+  gap: 0.3rem;
+}
+.es-mkt-demo__control .es-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--mkt-muted);
+}
+.es-mkt-demo__control .es-select__trigger {
+  min-height: 2.4rem;
+  border-radius: 0.7rem;
+  background: #fff;
+}
+.es-mkt-demo__hint--inline {
+  margin: 0;
+  align-self: center;
+  max-width: 18rem;
+}
 .es-mkt-demo__check {
   display: inline-flex !important;
   align-items: center;

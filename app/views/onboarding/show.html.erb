@@ -1,0 +1,108 @@
+<% content_for :title, "School setup · EduSentrix" %>
+<% content_for :auth_illustration, "hero-community" %>
+
+<% steps = Onboarding::Wizard::STEPS %>
+<% current = @step %>
+<% payload = @draft.payload %>
+<% titles = {
+  "school_details" => "Tell us about your school",
+  "country_configuration" => "Country and education context",
+  "institutional_structure" => "How is your institution structured?",
+  "main_campus" => "Main campus",
+  "solution_interests" => "What would you like to explore?",
+  "review" => "Review and confirm",
+  "welcome" => "Welcome to EduSentrix"
+} %>
+
+<div class="es-auth-copy">
+  <p class="es-auth-eyebrow">Guided onboarding</p>
+  <h1 class="es-auth-title"><%= titles.fetch(current, "School setup") %></h1>
+  <p class="es-auth-lead">You can leave and resume anytime. Progress is saved securely to your account.</p>
+</div>
+
+<ol class="es-onboard-steps" aria-label="Onboarding progress">
+  <% steps.each_with_index do |step, index| %>
+    <li class="<%= 'is-current' if step == current %> <%= 'is-done' if steps.index(current).to_i > index %>">
+      <span><%= index + 1 %></span>
+      <%= step.tr("_", " ").capitalize %>
+    </li>
+  <% end %>
+</ol>
+
+<% if current == "welcome" %>
+  <div class="es-auth-callout">
+    <p>Your school workspace is ready. Operational dashboards arrive in later releases — this home shows your real identity and institutional context.</p>
+  </div>
+  <%= render Ui::ButtonComponent.new(label: "Open workspace", variant: :primary, href: workspace_path, full_width: true) %>
+<% else %>
+  <%= form_with url: onboarding_path, method: :patch, class: "es-auth-form", data: { turbo: false } do %>
+    <input type="hidden" name="step" value="<%= current %>">
+
+    <% if current == "school_details" %>
+      <%= render Ui::TextFieldComponent.new(name: "onboarding[school_name]", label: "School name", required: true, value: payload.dig("school_details", "school_name")) %>
+      <%= render Ui::TextFieldComponent.new(name: "onboarding[organisation_name]", label: "Organisation name (optional)", hint: "Defaults to the school name for independent schools.", value: payload.dig("school_details", "organisation_name")) %>
+      <%= render Ui::TextFieldComponent.new(name: "onboarding[legal_name]", label: "Legal name (optional)", value: payload.dig("school_details", "legal_name")) %>
+    <% elsif current == "country_configuration" %>
+      <%= render Ui::SelectComponent.new(
+            name: "onboarding[country_code]",
+            id: "country_code",
+            label: "Country",
+            required: true,
+            clearable: false,
+            searchable: false,
+            value: payload.dig("country_configuration", "country_code") || "GH",
+            options: [
+              { value: "GH", label: "Ghana" },
+              { value: "NG", label: "Nigeria" },
+              { value: "KE", label: "Kenya" }
+            ]
+          ) %>
+      <%= render Ui::TextFieldComponent.new(name: "onboarding[timezone]", label: "Timezone", value: payload.dig("country_configuration", "timezone") || "Africa/Accra", hint: "Example: Africa/Accra") %>
+      <%= render Ui::TextareaComponent.new(name: "onboarding[education_note]", label: "Education notes (optional)", value: payload.dig("country_configuration", "education_note")) %>
+    <% elsif current == "institutional_structure" %>
+      <fieldset class="es-auth-fieldset">
+        <legend>Structure</legend>
+        <label class="es-auth-choice">
+          <input type="radio" name="onboarding[structure]" value="independent" <%= "checked" if (payload.dig("institutional_structure", "structure") || "independent") == "independent" %>>
+          <span><strong>Independent school</strong><em>One school under one organisation — recommended default.</em></span>
+        </label>
+        <label class="es-auth-choice">
+          <input type="radio" name="onboarding[structure]" value="multi_school" <%= "checked" if payload.dig("institutional_structure", "structure") == "multi_school" %>>
+          <span><strong>Multi-school organisation</strong><em>We’ll create your first school now; advanced group setup comes later.</em></span>
+        </label>
+      </fieldset>
+    <% elsif current == "main_campus" %>
+      <%= render Ui::TextFieldComponent.new(name: "onboarding[campus_name]", label: "Main campus name", value: payload.dig("main_campus", "campus_name") || "Main campus") %>
+      <%= render Ui::TextFieldComponent.new(name: "onboarding[location_label]", label: "Location label (optional)", value: payload.dig("main_campus", "location_label")) %>
+    <% elsif current == "solution_interests" %>
+      <p class="es-field-hint">Interests are recorded only. No subscriptions, trials, or commercial entitlements are created.</p>
+      <div class="es-auth-interest-grid">
+        <% Onboarding::Wizard::INTEREST_KEYS.each do |key| %>
+          <label class="es-auth-choice">
+            <input type="checkbox" name="onboarding[interests][]" value="<%= key %>" <%= "checked" if Array(payload.dig("solution_interests", "interests")).include?(key) %>>
+            <span><%= key.capitalize %></span>
+          </label>
+        <% end %>
+      </div>
+    <% elsif current == "review" %>
+      <dl class="es-auth-review">
+        <div><dt>School</dt><dd><%= payload.dig("school_details", "school_name") %></dd></div>
+        <div><dt>Country</dt><dd><%= payload.dig("country_configuration", "country_code") %></dd></div>
+        <div><dt>Structure</dt><dd><%= payload.dig("institutional_structure", "structure")&.humanize %></dd></div>
+        <div><dt>Campus</dt><dd><%= payload.dig("main_campus", "campus_name") %></dd></div>
+        <div><dt>Interests</dt><dd><%= Array(payload.dig("solution_interests", "interests")).presence&.join(", ") || "None selected" %></dd></div>
+      </dl>
+      <label class="es-auth-choice">
+        <input type="checkbox" name="onboarding[confirmed]" value="1" required>
+        <span>I confirm these details and want to create this school workspace.</span>
+      </label>
+    <% end %>
+
+    <%= render Ui::ButtonComponent.new(
+          label: (current == "review" ? "Create school workspace" : "Continue"),
+          variant: :primary,
+          type: :submit,
+          full_width: true
+        ) %>
+  <% end %>
+<% end %>

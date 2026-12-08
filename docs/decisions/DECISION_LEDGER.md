@@ -28,7 +28,7 @@
 | ID | Decision pending | Gate | ED2-00A discovery note |
 |---|---|---|---|
 | O-01 | V2 repository location/name; Rails/Ruby/PostgreSQL version pins | ED2-00-M/02 | Path `edusentrix-rails` confirmed. Scaffold observed Ruby **4.0.10** / Rails **8.1.4.1** / PostgreSQL via `pg` — **official pin approval still OPEN** |
-| O-02 | OTP/SMS providers, passkeys/step-up, recovery, child learner identity | ED2-03 | **Direction approved 2026-12-08:** first-party phone OTP adapters + step-up; exact provider/recovery/child identity gated by ED2-03 PoC |
+| O-02 | OTP/SMS providers, passkeys/step-up, recovery, child learner identity | ED2-03 PoC done — decisions still OPEN | **PoC complete 2026-12-08** (first-party OTP + sessions). Still OPEN: production SMS provider, email sign-in, recovery beyond verified-phone OTP, step-up factor for contact/privileged/financial changes, child Learn identity. Contact-change recovery remains disabled. |
 | O-03 | Organisation/campus semantics; full role/permission matrix | ED2-03/04 | **Approved 2026-12-08** hierarchy + permission architecture direction; record-level auth required |
 | O-04 | First launch countries/languages/curriculum packs; regulatory review | ED2-00C / market | Candidates in master; Ghana pack evidence dense |
 | O-05 | Email provider, alias/domain pattern, inbound security, DNS ownership | ED2-05 | Brevo/Resend/Spaceship/IMAP in V1 |
@@ -102,7 +102,20 @@ Rename note: rows above marked **Approved** retain original proposal wording; im
 | 2026-12-08 | ED2-WEB-01-H2 | **Accepted** | Visual polish + illustrated FAQ; owner mandate to preserve all illustrations. See `ED2-WEB-01-H2_COMPLETION_REPORT.md`. |
 | 2026-12-08 | ED2-WEB-01 | **CLOSED** | Owner accepted H2 (8/8 homepage checks). Baseline locked. See `ED2-WEB-01_FINAL_ACCEPTANCE_REPORT.md`. |
 | 2026-12-08 | ED2-WEB-02 | **CLOSED** | Owner accepted 10/10. See `ED2-WEB-02_FINAL_ACCEPTANCE_REPORT.md`. |
-| 2026-12-08 | ED2-WEB-03 | **COMPLETE — awaiting acceptance** | Product, institutional and brand marketing pages. See `ED2-WEB-03_COMPLETION_REPORT.md`. |
+| 2026-12-08 | ED2-WEB-03 | **CLOSED** | Owner accepted 10/10 final marketing checks. See `ED2-WEB-03_FINAL_ACCEPTANCE_REPORT.md`. |
+| 2026-12-08 | Marketing phase | **CLOSED** | WEB-01–03 accepted; preserve marketing website. |
+| 2026-12-08 | ED2-02 / ED2-02A–C | **AUTHORIZED** | Platform configuration, institutional tenancy, identity & authorization foundation. Do not begin ED2-02D until 02A–C accepted. |
+| 2026-12-08 | ED2-02A–C | **COMPLETE — awaiting acceptance** | UUID institutional hierarchy, Current tenancy context, identity/memberships/RBAC/entitlement fail-closed boundary, `/api/v1` ping, `/ready`. See `ED2-02A-C_CONSOLIDATED_REPORT.md`. ED2-02D not started. |
+| 2026-12-08 | ED2-DEV-01 | **Foundation delivered** | `/dev-lab` (opt-in `DEV_LAB_ENABLED`), demo institutions/personas/tasks; no auth bypass. See `ED2_DEV_LAB_SPEC.md`. |
+| 2026-12-08 | ED2-02A–C security review | **GO** | VC 3.27.0: GHSA-8qw7 is 4.x patch line; 3.27 has 3.x backport / CVE-2026-54497 unaffected `<4`. Design Studio/Dev Lab allowlisted partials; Brakeman warnings 0. Dev Lab local-only. Demo restore hardened. See `ED2-02A-C_SECURITY_REVIEW.md`. |
+| 2026-12-08 | ED2-02D–F | **COMPLETE — awaiting acceptance** | Outbox+Cable, Solid Queue/tasks, audit, notifications, authorized storage, Dev Lab diagnostics. See `ED2-02D-F_CONSOLIDATED_REPORT.md`. **GO for ED2-02G.** ED2-03 not started. |
+| 2026-12-08 | Staging strategy | **Proposed — deferred until after ED2-03** | Staging host remains `rails.edusentrix.app`; V1 untouched. **ED2-DEP-01A/B** (Hetzner/Coolify/Cloudflare) and **ED2-DEP-01C** hosted verification deferred until after authentication/onboarding. See `ED2_STAGING_STRATEGY.md`. |
+| 2026-12-08 | ED2-02D–F deploy readiness | **Hardened (no deploy)** | Container web/worker/release roles, SSL/Cable/host env, solid-on-primary option, readiness for Coolify, external dispatch off by default, Dev Lab/Design Studio denied on staging/production. |
+| 2026-12-08 | ED2-02G | **COMPLETE — awaiting acceptance** | Integrated local verification of ED2-02A–F; Select geometry test fixed; Brakeman 0; VC advisory disposition unchanged. **Recommend ED2-02 closure + GO ED2-03.** Hosted checks tracked as ED2-DEP-01C. See `ED2-02G_PLATFORM_ACCEPTANCE_REPORT.md`. |
+| 2026-12-08 | ED2-02 | **Technically complete — owner closure recommended** | 02A–G locally verified (159→194 suite growth includes ED2-03). Hosted verification remains ED2-DEP-01C. Do not begin DEP-01 until ED2-03 accepted. |
+| 2026-12-08 | ED2-03 | **COMPLETE — awaiting acceptance** | First-party phone OTP, revocable sessions, school-owner registration/onboarding, invitations, minimal workspace, Dev Lab persona sessions. External SMS off. Recovery/step-up beyond verified-phone OTP disabled pending remaining O-02 items. See `ED2-03_CONSOLIDATED_COMPLETION_REPORT.md`. **NO-GO ED2-DEP-01A** until accepted. |
+| 2026-12-08 | P-RT-001 | **Implemented (foundation)** | Transactional outbox + Action Cable with server-side subscription auth; at-least-once + idempotent receipts. Production auth plug-in waits for ED2-03. |
+| 2026-12-08 | P-RT-001 / Cable auth | **Session-backed** | `Cable::Authenticator` resolves `edusentrix_session`; suspended memberships lose institutional Cable identity. |
 | 2026-12-08 | O-09 logo | **Owner mark adopted (partial O-09)** | Owner-provided e + mortarboard logo restyled to illustration language; wired into marketing/Design Studio brand marks and `public/favicon.ico` / `icon.png` / `icon.svg`. Remaining O-09 supporting tokens/mobile branding/a11y-perf budgets still open. |
 | 2026-12-08 | ED2-00B business-rule extraction complete (120 rules); proposals P-ACA-001, P-COMCL-001, P-RT-001, P-IAM-001 recorded. |
 | 2026-12-08 | ED2-00B CLOSED under conditional acceptance; ED2-00C started. |

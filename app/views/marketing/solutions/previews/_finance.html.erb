@@ -4,15 +4,29 @@
     <em>Demo data</em>
   </div>
   <div class="es-mkt-demo__toolbar">
-    <label>
-      Period
-      <select data-marketing-demo-finance-target="period" data-action="change->marketing-demo-finance#changePeriod">
-        <option value="week" selected>This week</option>
-        <option value="month">This month</option>
-        <option value="term">This term</option>
-      </select>
-    </label>
-    <p class="es-mkt-demo__hint">Totals update from the demonstration payments below.</p>
+    <div class="es-mkt-demo__control">
+      <%= render Ui::SelectComponent.new(
+            name: "demo_finance_period",
+            id: "demo_finance_period",
+            label: "Period",
+            options: [
+              { value: "week", label: "This week" },
+              { value: "month", label: "This month" },
+              { value: "term", label: "This term" }
+            ],
+            value: "week",
+            clearable: false,
+            searchable: false,
+            bare: false,
+            native_html: {
+              data: {
+                marketing_demo_finance_target: "period",
+                action: "change->marketing-demo-finance#changePeriod"
+              }
+            }
+          ) %>
+    </div>
+    <p class="es-mkt-demo__hint es-mkt-demo__hint--inline">Totals update from the demonstration payments below.</p>
   </div>
   <div class="es-mkt-demo__metrics">
     <article><p>Collected</p><strong data-marketing-demo-finance-target="collected">GHS 84,200</strong></article>

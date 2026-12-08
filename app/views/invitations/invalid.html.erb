@@ -1,0 +1,26 @@
+<% content_for :title, "Invitation unavailable · EduSentrix" %>
+<% content_for :auth_illustration, "faq-conversation" %>
+
+<% detail =
+     if @error == :expired
+       "It has expired."
+     elsif @error == :revoked
+       "It was revoked by the school."
+     elsif @error == :accepted
+       "It was already accepted."
+     else
+       "The link is invalid or incomplete."
+     end %>
+
+<div class="es-auth-copy">
+  <p class="es-auth-eyebrow">Invitation</p>
+  <h1 class="es-auth-title">This invitation is no longer available</h1>
+  <p class="es-auth-lead">
+    <%= detail %>
+    Ask your school administrator for a new invitation if you still need access.
+  </p>
+</div>
+
+<p class="es-auth-footer">
+  <%= link_to "Sign in", sign_in_path %> · <%= link_to "Home", root_path %>
+</p>

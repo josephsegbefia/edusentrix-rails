@@ -1,7 +1,8 @@
 # ED2 — Hosting and deployment architecture
 
-**Status:** Proposed · Owner direction incorporated during ED2-00C · **Not provisioned**
-**Authority links:** ENG-01 · O-10 · D-001 · Localization data-residency readiness
+**Status:** Proposed · Owner direction incorporated during ED2-00C · **Not provisioned**  
+**Staging amendment (2026-12-08):** early permanent V2 staging proposed at **https://rails.edusentrix.app** — see `ED2_STAGING_STRATEGY.md` · checkpoint **ED2-DEP-01**  
+**Authority links:** ENG-01 · O-10 · D-001 · Localization data-residency readiness  
 **References:** System architecture · Rails scaffold assessment · Realtime · Background tasks · Communications · Localization
 
 ## 0. Owner direction (REQUIRED product hosting stance)
@@ -11,7 +12,9 @@ Appsentrix already operates **Hetzner** servers. EduSentrix V2 **shall be design
 **Preferred deployment-management evaluation:** **Coolify + Docker** (containers as the unit of deploy).
 Scaffold also ships **Kamal + Docker + Thruster** — treat as an alternate path to evaluate, not an approved final choice.
 
-Exact **server capacity, topology, Hetzner product SKUs, regions/locations, Coolify vs Kamal selection, and object-storage vendor** remain **PROPOSED pending validation**. This document does not authorize provisioning, installs, production access, or deployment.
+**V1 isolation:** tryedusentrix.app production must remain untouched (domain, database, infrastructure).
+
+Exact **server capacity, topology, Hetzner product SKUs, regions/locations, Coolify vs Kamal selection, and object-storage vendor** remain **PROPOSED pending validation**. This document does not authorize provisioning, installs, production access, or deployment. **ED2-DEP-01** is the staging provisioning gate.
 
 ---
 

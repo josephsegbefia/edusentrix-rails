@@ -10,9 +10,220 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+  enable_extension "pgcrypto"
+
+  create_table "active_storage_attachments", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "record_type", null: false
+    t.bigint "record_id", null: false
+    t.bigint "blob_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
+    t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
+  end
+
+  create_table "active_storage_blobs", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "filename", null: false
+    t.string "content_type"
+    t.text "metadata"
+    t.string "service_name", null: false
+    t.bigint "byte_size", null: false
+    t.string "checksum"
+    t.datetime "created_at", null: false
+    t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
+  end
+
+  create_table "active_storage_variant_records", force: :cascade do |t|
+    t.bigint "blob_id", null: false
+    t.string "variation_digest", null: false
+    t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "audit_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "actor_id"
+    t.uuid "organisation_id"
+    t.uuid "school_id"
+    t.uuid "campus_id"
+    t.string "action", null: false
+    t.string "resource_type", null: false
+    t.uuid "resource_id"
+    t.string "correlation_id"
+    t.string "request_id"
+    t.string "outcome", default: "success", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "occurred_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["actor_id"], name: "index_audit_events_on_actor_id"
+    t.index ["occurred_at"], name: "index_audit_events_on_occurred_at"
+    t.index ["organisation_id"], name: "index_audit_events_on_organisation_id"
+    t.index ["resource_type", "resource_id"], name: "index_audit_events_on_resource_type_and_resource_id"
+    t.index ["school_id"], name: "index_audit_events_on_school_id"
+    t.check_constraint "outcome::text = ANY (ARRAY['success'::character varying::text, 'failure'::character varying::text, 'rejected'::character varying::text])", name: "audit_events_outcome_allowed"
+  end
+
+  create_table "auth_sessions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "token_digest", null: false
+    t.uuid "membership_id"
+    t.string "ip"
+    t.string "user_agent_digest"
+    t.datetime "expires_at", null: false
+    t.datetime "revoked_at"
+    t.datetime "last_seen_at", null: false
+    t.datetime "absolute_expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_auth_sessions_on_expires_at"
+    t.index ["membership_id"], name: "index_auth_sessions_on_membership_id"
+    t.index ["token_digest"], name: "index_auth_sessions_on_token_digest_unique", unique: true
+    t.index ["user_id", "revoked_at"], name: "index_auth_sessions_user_revoked"
+    t.index ["user_id"], name: "index_auth_sessions_on_user_id"
+    t.check_constraint "expires_at <= absolute_expires_at", name: "auth_sessions_expiry_order"
+    t.check_constraint "revoked_at IS NULL OR revoked_at >= created_at", name: "auth_sessions_revoked_after_create"
+  end
+
+  create_table "background_tasks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "task_type", null: false
+    t.string "status", default: "queued", null: false
+    t.uuid "organisation_id"
+    t.uuid "school_id"
+    t.uuid "actor_id"
+    t.string "correlation_id"
+    t.string "queue_name", default: "default", null: false
+    t.string "active_job_id"
+    t.integer "progress_percent"
+    t.string "progress_stage"
+    t.boolean "progress_measurable", default: false, null: false
+    t.jsonb "input_payload", default: {}, null: false
+    t.jsonb "result_payload", default: {}, null: false
+    t.text "error_message"
+    t.datetime "queued_at", null: false
+    t.datetime "started_at"
+    t.datetime "completed_at"
+    t.datetime "cancelled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["actor_id"], name: "index_background_tasks_on_actor_id"
+    t.index ["organisation_id"], name: "index_background_tasks_on_organisation_id"
+    t.index ["school_id"], name: "index_background_tasks_on_school_id"
+    t.index ["status"], name: "index_background_tasks_on_status"
+    t.index ["task_type"], name: "index_background_tasks_on_task_type"
+    t.check_constraint "progress_percent IS NULL OR progress_percent >= 0 AND progress_percent <= 100", name: "background_tasks_progress_range"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying::text, 'running'::character varying::text, 'completed'::character varying::text, 'failed'::character varying::text, 'cancelled'::character varying::text])", name: "background_tasks_status_allowed"
+  end
+
+  create_table "campuses", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id", null: false
+    t.string "display_name", null: false
+    t.string "status", default: "active", null: false
+    t.string "location_label"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "demo_key"
+    t.index ["demo_key"], name: "index_campuses_on_demo_key", unique: true, where: "(demo_key IS NOT NULL)"
+    t.index ["organisation_id"], name: "index_campuses_on_organisation_id"
+    t.index ["school_id", "id"], name: "index_campuses_on_school_id_and_id", unique: true
+    t.index ["status"], name: "index_campuses_on_status"
+    t.check_constraint "char_length(btrim(display_name::text)) > 0", name: "campuses_display_name_present"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'suspended'::character varying::text, 'archived'::character varying::text])", name: "campuses_status_allowed"
+  end
+
+  create_table "communication_deliveries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "channel", default: "sms", null: false
+    t.string "destination", null: false
+    t.string "template_key", null: false
+    t.string "status", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.text "secure_payload"
+    t.datetime "created_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.index ["created_at"], name: "index_communication_deliveries_on_created_at"
+    t.index ["destination", "created_at"], name: "index_communication_deliveries_destination_created"
+    t.index ["template_key"], name: "index_communication_deliveries_on_template_key"
+    t.check_constraint "channel::text = 'sms'::text", name: "communication_deliveries_channel_sms"
+    t.check_constraint "status::text = ANY (ARRAY['simulated'::character varying::text, 'suppressed'::character varying::text])", name: "communication_deliveries_status_allowed"
+  end
+
+  create_table "country_configurations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "country_code", limit: 2, null: false
+    t.string "display_name", null: false
+    t.string "default_currency", limit: 3, null: false
+    t.string "default_locale", default: "en", null: false
+    t.string "default_timezone", default: "UTC", null: false
+    t.string "phone_country_code", null: false
+    t.jsonb "education_system_metadata", default: {}, null: false
+    t.boolean "commercially_supported", default: false, null: false
+    t.string "status", default: "active", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["country_code"], name: "index_country_configurations_on_country_code", unique: true
+    t.check_constraint "country_code::text ~ '^[A-Z]{2}$'::text", name: "country_configurations_country_code_format"
+    t.check_constraint "default_currency::text ~ '^[A-Z]{3}$'::text", name: "country_configurations_currency_format"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'suspended'::character varying::text, 'archived'::character varying::text])", name: "country_configurations_status_allowed"
+  end
+
+  create_table "event_processing_receipts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.string "consumer_key", null: false
+    t.datetime "processed_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "consumer_key"], name: "index_event_processing_receipts_unique", unique: true
+  end
+
+  create_table "institutional_files", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id"
+    t.uuid "uploaded_by_id"
+    t.string "purpose", default: "general", null: false
+    t.string "original_filename", null: false
+    t.string "content_type", null: false
+    t.bigint "byte_size", default: 0, null: false
+    t.string "status", default: "available", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organisation_id"], name: "index_institutional_files_on_organisation_id"
+    t.index ["school_id"], name: "index_institutional_files_on_school_id"
+    t.check_constraint "status::text = ANY (ARRAY['available'::character varying::text, 'quarantined'::character varying::text, 'deleted'::character varying::text])", name: "institutional_files_status_allowed"
+  end
+
+  create_table "invitations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id"
+    t.uuid "campus_id"
+    t.uuid "invited_by_id", null: false
+    t.string "destination_e164", null: false
+    t.string "role_key", null: false
+    t.string "token_digest", null: false
+    t.string "status", default: "pending", null: false
+    t.string "scope_type", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "accepted_at"
+    t.datetime "revoked_at"
+    t.uuid "accepted_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["accepted_by_id"], name: "index_invitations_on_accepted_by_id"
+    t.index ["campus_id"], name: "index_invitations_on_campus_id"
+    t.index ["destination_e164", "status"], name: "index_invitations_destination_status"
+    t.index ["invited_by_id"], name: "index_invitations_on_invited_by_id"
+    t.index ["organisation_id"], name: "index_invitations_on_organisation_id"
+    t.index ["school_id"], name: "index_invitations_on_school_id"
+    t.index ["status"], name: "index_invitations_on_status"
+    t.index ["token_digest"], name: "index_invitations_on_token_digest_unique", unique: true
+    t.check_constraint "accepted_at IS NULL OR status::text = 'accepted'::text", name: "invitations_accepted_status_shape"
+    t.check_constraint "destination_e164::text ~ '^[+][1-9][0-9]{7,14}$'::text", name: "invitations_destination_e164_format"
+    t.check_constraint "revoked_at IS NULL OR status::text = 'revoked'::text", name: "invitations_revoked_status_shape"
+    t.check_constraint "role_key::text = ANY (ARRAY['organisation_owner'::character varying::text, 'school_owner'::character varying::text, 'school_administrator'::character varying::text, 'bursar'::character varying::text, 'teacher'::character varying::text, 'admissions_officer'::character varying::text, 'librarian'::character varying::text, 'general_staff'::character varying::text, 'parent_guardian'::character varying::text, 'student'::character varying::text, 'independent_learner'::character varying::text])", name: "invitations_role_key_allowed"
+    t.check_constraint "scope_type::text = 'organisation'::text AND school_id IS NULL AND campus_id IS NULL OR scope_type::text = 'school'::text AND school_id IS NOT NULL AND campus_id IS NULL OR scope_type::text = 'campus'::text AND school_id IS NOT NULL AND campus_id IS NOT NULL", name: "invitations_scope_shape"
+    t.check_constraint "scope_type::text = ANY (ARRAY['organisation'::character varying::text, 'school'::character varying::text, 'campus'::character varying::text])", name: "invitations_scope_type_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'accepted'::character varying::text, 'expired'::character varying::text, 'revoked'::character varying::text])", name: "invitations_status_allowed"
+  end
 
   create_table "marketing_enquiries", force: :cascade do |t|
     t.string "kind", default: "early_access", null: false
@@ -30,4 +241,442 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_170000) do
     t.index ["created_at"], name: "index_marketing_enquiries_on_created_at"
     t.index ["kind"], name: "index_marketing_enquiries_on_kind"
   end
+
+  create_table "memberships", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id"
+    t.uuid "campus_id"
+    t.string "scope_type", null: false
+    t.string "status", default: "active", null: false
+    t.datetime "invited_at"
+    t.datetime "activated_at"
+    t.datetime "suspended_at"
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "demo_key"
+    t.index ["campus_id"], name: "index_memberships_on_campus_id"
+    t.index ["demo_key"], name: "index_memberships_on_demo_key", unique: true, where: "(demo_key IS NOT NULL)"
+    t.index ["organisation_id"], name: "index_memberships_on_organisation_id"
+    t.index ["school_id"], name: "index_memberships_on_school_id"
+    t.index ["status"], name: "index_memberships_on_status"
+    t.index ["user_id", "campus_id"], name: "index_memberships_unique_campus_scope", unique: true, where: "((scope_type)::text = 'campus'::text)"
+    t.index ["user_id", "organisation_id"], name: "index_memberships_unique_organisation_scope", unique: true, where: "((scope_type)::text = 'organisation'::text)"
+    t.index ["user_id", "school_id"], name: "index_memberships_unique_school_scope", unique: true, where: "((scope_type)::text = 'school'::text)"
+    t.index ["user_id"], name: "index_memberships_on_user_id"
+    t.check_constraint "scope_type::text = 'organisation'::text AND school_id IS NULL AND campus_id IS NULL OR scope_type::text = 'school'::text AND school_id IS NOT NULL AND campus_id IS NULL OR scope_type::text = 'campus'::text AND school_id IS NOT NULL AND campus_id IS NOT NULL", name: "memberships_scope_shape"
+    t.check_constraint "scope_type::text = ANY (ARRAY['organisation'::character varying::text, 'school'::character varying::text, 'campus'::character varying::text])", name: "memberships_scope_type_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'invited'::character varying::text, 'suspended'::character varying::text, 'revoked'::character varying::text])", name: "memberships_status_allowed"
+  end
+
+  create_table "notifications", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "recipient_id", null: false
+    t.uuid "organisation_id"
+    t.uuid "school_id"
+    t.string "category", null: false
+    t.string "title", null: false
+    t.text "body", null: false
+    t.string "resource_type"
+    t.uuid "resource_id"
+    t.string "dedupe_key"
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["dedupe_key"], name: "index_notifications_on_dedupe_key", unique: true, where: "(dedupe_key IS NOT NULL)"
+    t.index ["organisation_id"], name: "index_notifications_on_organisation_id"
+    t.index ["recipient_id", "created_at"], name: "index_notifications_on_recipient_id_and_created_at"
+    t.index ["school_id"], name: "index_notifications_on_school_id"
+  end
+
+  create_table "onboarding_drafts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "current_step", null: false
+    t.jsonb "payload", default: {}, null: false
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_onboarding_drafts_on_user_id", unique: true
+    t.check_constraint "char_length(btrim(current_step::text)) > 0", name: "onboarding_drafts_current_step_present"
+  end
+
+  create_table "organisations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "display_name", null: false
+    t.string "legal_name"
+    t.string "status", default: "active", null: false
+    t.string "country_code", limit: 2, null: false
+    t.string "default_timezone", default: "UTC", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "demo_key"
+    t.index ["country_code"], name: "index_organisations_on_country_code"
+    t.index ["demo_key"], name: "index_organisations_on_demo_key", unique: true, where: "(demo_key IS NOT NULL)"
+    t.index ["status"], name: "index_organisations_on_status"
+    t.check_constraint "char_length(btrim(display_name::text)) > 0", name: "organisations_display_name_present"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'suspended'::character varying::text, 'archived'::character varying::text])", name: "organisations_status_allowed"
+  end
+
+  create_table "otp_challenges", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "purpose", null: false
+    t.string "destination_e164", null: false
+    t.string "country_code", null: false
+    t.string "code_digest", null: false
+    t.uuid "user_id"
+    t.integer "attempt_count", default: 0, null: false
+    t.integer "max_attempts", default: 5, null: false
+    t.datetime "expires_at", null: false
+    t.datetime "consumed_at"
+    t.datetime "last_sent_at", null: false
+    t.string "request_ip"
+    t.string "user_agent_digest"
+    t.string "status", default: "pending", null: false
+    t.string "correlation_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["correlation_id"], name: "index_otp_challenges_on_correlation_id"
+    t.index ["destination_e164", "purpose", "status"], name: "index_otp_challenges_destination_purpose_status"
+    t.index ["expires_at"], name: "index_otp_challenges_on_expires_at"
+    t.index ["user_id"], name: "index_otp_challenges_on_user_id"
+    t.check_constraint "attempt_count >= 0 AND max_attempts > 0", name: "otp_challenges_attempt_bounds"
+    t.check_constraint "char_length(btrim(country_code::text)) = 2", name: "otp_challenges_country_code_iso2"
+    t.check_constraint "consumed_at IS NULL OR status::text = 'consumed'::text", name: "otp_challenges_consumed_status_shape"
+    t.check_constraint "destination_e164::text ~ '^[+][1-9][0-9]{7,14}$'::text", name: "otp_challenges_destination_e164_format"
+    t.check_constraint "purpose::text = ANY (ARRAY['registration'::character varying::text, 'sign_in'::character varying::text, 'invitation_accept'::character varying::text, 'step_up'::character varying::text])", name: "otp_challenges_purpose_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'consumed'::character varying::text, 'expired'::character varying::text, 'locked'::character varying::text])", name: "otp_challenges_status_allowed"
+  end
+
+  create_table "outbox_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "event_id", null: false
+    t.string "event_type", null: false
+    t.integer "schema_version", default: 1, null: false
+    t.uuid "organisation_id"
+    t.uuid "school_id"
+    t.uuid "campus_id"
+    t.uuid "actor_id"
+    t.string "resource_type"
+    t.uuid "resource_id"
+    t.string "correlation_id"
+    t.jsonb "payload", default: {}, null: false
+    t.bigint "stream_seq"
+    t.string "delivery_status", default: "pending", null: false
+    t.integer "attempt_count", default: 0, null: false
+    t.datetime "available_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.datetime "claimed_at"
+    t.string "claimed_by"
+    t.datetime "delivered_at"
+    t.datetime "failed_at"
+    t.text "last_error"
+    t.datetime "occurred_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["correlation_id"], name: "index_outbox_events_on_correlation_id"
+    t.index ["delivery_status", "available_at"], name: "index_outbox_events_claimable"
+    t.index ["event_id"], name: "index_outbox_events_on_event_id", unique: true
+    t.index ["organisation_id"], name: "index_outbox_events_on_organisation_id"
+    t.index ["school_id", "stream_seq"], name: "index_outbox_events_school_stream_seq", unique: true, where: "((school_id IS NOT NULL) AND (stream_seq IS NOT NULL))"
+    t.check_constraint "delivery_status::text = ANY (ARRAY['pending'::character varying::text, 'claimed'::character varying::text, 'delivered'::character varying::text, 'failed'::character varying::text, 'dead'::character varying::text])", name: "outbox_events_delivery_status_allowed"
+  end
+
+  create_table "permission_overrides", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "membership_id", null: false
+    t.string "permission_key", null: false
+    t.string "effect", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["membership_id", "permission_key"], name: "index_permission_overrides_unique", unique: true
+    t.index ["membership_id"], name: "index_permission_overrides_on_membership_id"
+    t.check_constraint "effect::text = ANY (ARRAY['grant'::character varying::text, 'revoke'::character varying::text])", name: "permission_overrides_effect_allowed"
+  end
+
+  create_table "role_assignments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "membership_id", null: false
+    t.string "role_key", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["membership_id", "role_key"], name: "index_role_assignments_unique", unique: true
+    t.index ["membership_id"], name: "index_role_assignments_on_membership_id"
+    t.check_constraint "role_key::text = ANY (ARRAY['organisation_owner'::character varying::text, 'school_owner'::character varying::text, 'school_administrator'::character varying::text, 'bursar'::character varying::text, 'teacher'::character varying::text, 'admissions_officer'::character varying::text, 'librarian'::character varying::text, 'general_staff'::character varying::text, 'parent_guardian'::character varying::text, 'student'::character varying::text, 'independent_learner'::character varying::text])", name: "role_assignments_role_key_allowed"
+  end
+
+  create_table "schools", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organisation_id", null: false
+    t.string "display_name", null: false
+    t.string "status", default: "active", null: false
+    t.string "school_classification", default: "other", null: false
+    t.string "country_code", limit: 2, null: false
+    t.string "timezone", default: "UTC", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "demo_key"
+    t.index ["demo_key"], name: "index_schools_on_demo_key", unique: true, where: "(demo_key IS NOT NULL)"
+    t.index ["organisation_id", "id"], name: "index_schools_on_organisation_id_and_id", unique: true
+    t.index ["organisation_id"], name: "index_schools_on_organisation_id"
+    t.index ["status"], name: "index_schools_on_status"
+    t.check_constraint "char_length(btrim(display_name::text)) > 0", name: "schools_display_name_present"
+    t.check_constraint "school_classification::text = ANY (ARRAY['early_childhood'::character varying::text, 'primary'::character varying::text, 'secondary'::character varying::text, 'mixed'::character varying::text, 'other'::character varying::text])", name: "schools_classification_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'suspended'::character varying::text, 'archived'::character varying::text])", name: "schools_status_allowed"
+  end
+
+  create_table "solid_cable_messages", force: :cascade do |t|
+    t.binary "channel", null: false
+    t.binary "payload", null: false
+    t.datetime "created_at", null: false
+    t.bigint "channel_hash", null: false
+    t.index ["channel_hash"], name: "index_solid_cable_messages_on_channel_hash"
+    t.index ["created_at"], name: "index_solid_cable_messages_on_created_at"
+  end
+
+  create_table "solid_cache_entries", force: :cascade do |t|
+    t.binary "key", null: false
+    t.binary "value", null: false
+    t.datetime "created_at", null: false
+    t.bigint "key_hash", null: false
+    t.integer "byte_size", null: false
+    t.index ["byte_size"], name: "index_solid_cache_entries_on_byte_size"
+    t.index ["key_hash", "byte_size"], name: "index_solid_cache_entries_on_key_hash_and_byte_size"
+    t.index ["key_hash"], name: "index_solid_cache_entries_on_key_hash", unique: true
+  end
+
+  create_table "solid_queue_batch_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.bigint "batch_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["batch_id"], name: "index_solid_queue_batch_executions_on_batch_id"
+    t.index ["job_id"], name: "index_solid_queue_batch_executions_on_job_id", unique: true
+  end
+
+  create_table "solid_queue_batches", force: :cascade do |t|
+    t.string "active_job_batch_id"
+    t.string "description"
+    t.text "on_finish"
+    t.text "on_success"
+    t.text "on_failure"
+    t.text "metadata"
+    t.integer "total_jobs", default: 0, null: false
+    t.integer "completed_jobs", default: 0, null: false
+    t.integer "failed_jobs", default: 0, null: false
+    t.datetime "enqueued_at"
+    t.datetime "finished_at"
+    t.datetime "failed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active_job_batch_id"], name: "index_solid_queue_batches_on_active_job_batch_id", unique: true
+    t.index ["finished_at"], name: "index_solid_queue_batches_on_finished_at"
+  end
+
+  create_table "solid_queue_blocked_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.string "queue_name", null: false
+    t.integer "priority", default: 0, null: false
+    t.string "concurrency_key", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.index ["concurrency_key", "priority", "job_id"], name: "index_solid_queue_blocked_executions_for_release"
+    t.index ["expires_at", "concurrency_key"], name: "index_solid_queue_blocked_executions_for_maintenance"
+    t.index ["job_id"], name: "index_solid_queue_blocked_executions_on_job_id", unique: true
+  end
+
+  create_table "solid_queue_claimed_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.bigint "process_id"
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_claimed_executions_on_job_id", unique: true
+    t.index ["process_id", "job_id"], name: "index_solid_queue_claimed_executions_on_process_id_and_job_id"
+  end
+
+  create_table "solid_queue_failed_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.text "error"
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_failed_executions_on_job_id", unique: true
+  end
+
+  create_table "solid_queue_jobs", force: :cascade do |t|
+    t.string "queue_name", null: false
+    t.string "class_name", null: false
+    t.text "arguments"
+    t.integer "priority", default: 0, null: false
+    t.string "active_job_id"
+    t.datetime "scheduled_at"
+    t.datetime "finished_at"
+    t.string "concurrency_key"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "batch_id"
+    t.index ["active_job_id"], name: "index_solid_queue_jobs_on_active_job_id"
+    t.index ["batch_id"], name: "index_solid_queue_jobs_on_batch_id"
+    t.index ["class_name"], name: "index_solid_queue_jobs_on_class_name"
+    t.index ["finished_at"], name: "index_solid_queue_jobs_on_finished_at"
+    t.index ["queue_name", "finished_at"], name: "index_solid_queue_jobs_for_filtering"
+    t.index ["scheduled_at", "finished_at"], name: "index_solid_queue_jobs_for_alerting"
+  end
+
+  create_table "solid_queue_pauses", force: :cascade do |t|
+    t.string "queue_name", null: false
+    t.datetime "created_at", null: false
+    t.index ["queue_name"], name: "index_solid_queue_pauses_on_queue_name", unique: true
+  end
+
+  create_table "solid_queue_processes", force: :cascade do |t|
+    t.string "kind", null: false
+    t.datetime "last_heartbeat_at", null: false
+    t.bigint "supervisor_id"
+    t.integer "pid", null: false
+    t.string "hostname"
+    t.text "metadata"
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.index ["last_heartbeat_at"], name: "index_solid_queue_processes_on_last_heartbeat_at"
+    t.index ["name", "supervisor_id"], name: "index_solid_queue_processes_on_name_and_supervisor_id", unique: true
+    t.index ["supervisor_id"], name: "index_solid_queue_processes_on_supervisor_id"
+  end
+
+  create_table "solid_queue_ready_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.string "queue_name", null: false
+    t.integer "priority", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_ready_executions_on_job_id", unique: true
+    t.index ["priority", "job_id"], name: "index_solid_queue_poll_all"
+    t.index ["queue_name", "priority", "job_id"], name: "index_solid_queue_poll_by_queue"
+  end
+
+  create_table "solid_queue_recurring_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.string "task_key", null: false
+    t.datetime "run_at", null: false
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_recurring_executions_on_job_id", unique: true
+    t.index ["task_key", "run_at"], name: "index_solid_queue_recurring_executions_on_task_key_and_run_at", unique: true
+  end
+
+  create_table "solid_queue_recurring_tasks", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "schedule", null: false
+    t.string "command", limit: 2048
+    t.string "class_name"
+    t.text "arguments"
+    t.string "queue_name"
+    t.integer "priority", default: 0
+    t.boolean "static", default: true, null: false
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_solid_queue_recurring_tasks_on_key", unique: true
+    t.index ["static"], name: "index_solid_queue_recurring_tasks_on_static"
+  end
+
+  create_table "solid_queue_scheduled_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.string "queue_name", null: false
+    t.integer "priority", default: 0, null: false
+    t.datetime "scheduled_at", null: false
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_scheduled_executions_on_job_id", unique: true
+    t.index ["scheduled_at", "priority", "job_id"], name: "index_solid_queue_dispatch_all"
+  end
+
+  create_table "solid_queue_semaphores", force: :cascade do |t|
+    t.string "key", null: false
+    t.integer "value", default: 1, null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_solid_queue_semaphores_on_expires_at"
+    t.index ["key", "value"], name: "index_solid_queue_semaphores_on_key_and_value"
+    t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
+  end
+
+  create_table "solution_entitlements", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id"
+    t.string "solution_key", null: false
+    t.string "status", default: "active", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "demo_key"
+    t.index ["demo_key"], name: "index_solution_entitlements_on_demo_key", unique: true, where: "(demo_key IS NOT NULL)"
+    t.index ["organisation_id", "solution_key"], name: "index_solution_entitlements_unique_org_scope", unique: true, where: "(school_id IS NULL)"
+    t.index ["school_id", "solution_key"], name: "index_solution_entitlements_unique_school_scope", unique: true, where: "(school_id IS NOT NULL)"
+    t.index ["status"], name: "index_solution_entitlements_on_status"
+    t.check_constraint "solution_key::text = ANY (ARRAY['finance'::character varying::text, 'timetable'::character varying::text, 'academics'::character varying::text, 'connect'::character varying::text, 'attendance'::character varying::text, 'admissions'::character varying::text, 'learn'::character varying::text, 'commercial'::character varying::text])", name: "solution_entitlements_solution_key_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'suspended'::character varying::text, 'expired'::character varying::text])", name: "solution_entitlements_status_allowed"
+  end
+
+  create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "display_name", null: false
+    t.string "status", default: "active", null: false
+    t.string "primary_email"
+    t.string "primary_phone_e164"
+    t.datetime "email_verified_at"
+    t.datetime "phone_verified_at"
+    t.boolean "platform_operator", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "demo_key"
+    t.index ["demo_key"], name: "index_users_on_demo_key", unique: true, where: "(demo_key IS NOT NULL)"
+    t.index ["primary_email"], name: "index_users_on_primary_email_unique", unique: true, where: "(primary_email IS NOT NULL)"
+    t.index ["primary_phone_e164"], name: "index_users_on_primary_phone_unique", unique: true, where: "(primary_phone_e164 IS NOT NULL)"
+    t.index ["status"], name: "index_users_on_status"
+    t.check_constraint "char_length(btrim(display_name::text)) > 0", name: "users_display_name_present"
+    t.check_constraint "email_verified_at IS NULL OR primary_email IS NOT NULL", name: "users_email_verified_requires_email"
+    t.check_constraint "phone_verified_at IS NULL OR primary_phone_e164 IS NOT NULL", name: "users_phone_verified_requires_phone"
+    t.check_constraint "primary_phone_e164 IS NULL OR primary_phone_e164::text ~ '^\\+[1-9][0-9]{7,14}$'::text", name: "users_phone_e164_format"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'suspended'::character varying::text, 'archived'::character varying::text])", name: "users_status_allowed"
+  end
+
+  add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "audit_events", "organisations"
+  add_foreign_key "audit_events", "schools"
+  add_foreign_key "audit_events", "users", column: "actor_id"
+  add_foreign_key "auth_sessions", "memberships"
+  add_foreign_key "auth_sessions", "users"
+  add_foreign_key "background_tasks", "organisations"
+  add_foreign_key "background_tasks", "schools"
+  add_foreign_key "background_tasks", "users", column: "actor_id"
+  add_foreign_key "campuses", "organisations"
+  add_foreign_key "campuses", "schools"
+  add_foreign_key "campuses", "schools", column: ["school_id", "organisation_id"], primary_key: ["id", "organisation_id"], name: "fk_campuses_school_organisation_ancestry"
+  add_foreign_key "institutional_files", "organisations"
+  add_foreign_key "institutional_files", "schools"
+  add_foreign_key "institutional_files", "users", column: "uploaded_by_id"
+  add_foreign_key "invitations", "campuses"
+  add_foreign_key "invitations", "campuses", column: ["campus_id", "school_id"], primary_key: ["id", "school_id"], name: "fk_invitations_campus_school_ancestry"
+  add_foreign_key "invitations", "organisations"
+  add_foreign_key "invitations", "schools"
+  add_foreign_key "invitations", "schools", column: ["school_id", "organisation_id"], primary_key: ["id", "organisation_id"], name: "fk_invitations_school_organisation_ancestry"
+  add_foreign_key "invitations", "users", column: "accepted_by_id"
+  add_foreign_key "invitations", "users", column: "invited_by_id"
+  add_foreign_key "memberships", "campuses"
+  add_foreign_key "memberships", "campuses", column: ["campus_id", "school_id"], primary_key: ["id", "school_id"], name: "fk_memberships_campus_school_ancestry"
+  add_foreign_key "memberships", "organisations"
+  add_foreign_key "memberships", "schools"
+  add_foreign_key "memberships", "schools", column: ["school_id", "organisation_id"], primary_key: ["id", "organisation_id"], name: "fk_memberships_school_organisation_ancestry"
+  add_foreign_key "memberships", "users"
+  add_foreign_key "notifications", "organisations"
+  add_foreign_key "notifications", "schools"
+  add_foreign_key "notifications", "users", column: "recipient_id"
+  add_foreign_key "onboarding_drafts", "users"
+  add_foreign_key "organisations", "country_configurations", column: "country_code", primary_key: "country_code"
+  add_foreign_key "otp_challenges", "users"
+  add_foreign_key "outbox_events", "campuses"
+  add_foreign_key "outbox_events", "organisations"
+  add_foreign_key "outbox_events", "schools"
+  add_foreign_key "outbox_events", "users", column: "actor_id"
+  add_foreign_key "permission_overrides", "memberships"
+  add_foreign_key "role_assignments", "memberships"
+  add_foreign_key "schools", "country_configurations", column: "country_code", primary_key: "country_code"
+  add_foreign_key "schools", "organisations"
+  add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
+  add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solution_entitlements", "organisations"
+  add_foreign_key "solution_entitlements", "schools"
+  add_foreign_key "solution_entitlements", "schools", column: ["school_id", "organisation_id"], primary_key: ["id", "organisation_id"], name: "fk_solution_entitlements_school_organisation_ancestry"
 end

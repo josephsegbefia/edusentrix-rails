@@ -1,0 +1,35 @@
+<% content_for :title, "Dev Lab · #{@section.humanize} — EduSentrix" %>
+
+<div class="es-devlab-shell">
+  <aside class="es-devlab-sidebar" aria-label="Dev Lab">
+    <div class="es-devlab-brand">
+      <%= image_tag "branding/edusentrix-logo.webp", alt: "", width: 36, height: 36, class: "es-devlab-brand__logo" %>
+      <div>
+        <strong>EduSentrix Dev Lab</strong>
+        <span>Development testing only</span>
+      </div>
+    </div>
+
+    <p class="es-devlab-note">Separate from Design Studio. No production bypass. Persona sessions use the canonical session service only.</p>
+
+    <nav class="es-devlab-nav" aria-label="Sections">
+      <% @nav.each do |item| %>
+        <%= link_to item[:label],
+              (item[:id] == "overview" ? dev_lab_path : dev_lab_section_path(item[:id])),
+              class: [ "es-devlab-nav__link", (@section == item[:id] ? "is-active" : nil) ] %>
+      <% end %>
+    </nav>
+
+    <div class="es-devlab-sidebar__footer">
+      <%= link_to "Marketing site", root_path, class: "es-btn es-btn--ghost es-btn--sm" %>
+      <% if DesignStudio.enabled? %>
+        <%= link_to "Design Studio", design_studio_path, class: "es-btn es-btn--ghost es-btn--sm" %>
+      <% end %>
+
+    </div>
+  </aside>
+
+  <main class="es-devlab-main" id="main">
+    <%= render @section_partial %>
+  </main>
+</div>

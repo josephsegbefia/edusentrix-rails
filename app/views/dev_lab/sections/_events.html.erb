@@ -1,0 +1,48 @@
+<header class="es-page-header">
+  <div>
+    <h1 class="es-page-header__title">Events / transactional outbox</h1>
+    <p class="es-page-header__desc">Actual outbox rows from development. At-least-once delivery with idempotent consumers.</p>
+  </div>
+</header>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Allowlisted demos</h2>
+  <div class="es-devlab-actions">
+    <%= button_to "1. Create durable event", dev_lab_demo_path(demo_action: "create_event"), method: :post, class: "es-btn es-btn--secondary es-btn--sm" %>
+    <%= button_to "8. Test realtime delivery", dev_lab_demo_path(demo_action: "test_realtime"), method: :post, class: "es-btn es-btn--secondary es-btn--sm" %>
+  </div>
+</section>
+
+<section class="es-devlab-card">
+  <h2 class="es-section-header__title">Recent outbox events</h2>
+  <% if @outbox_events.blank? %>
+    <p class="es-devlab-callout">No outbox events yet.</p>
+  <% else %>
+    <div class="es-devlab-table-wrap">
+      <table class="es-devlab-table">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Status</th>
+            <th>School</th>
+            <th>Seq</th>
+            <th>Attempts</th>
+            <th>Occurred</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @outbox_events.each do |event| %>
+            <tr>
+              <td><code><%= event.event_type %></code></td>
+              <td><%= event.delivery_status %></td>
+              <td><code><%= event.school_id.to_s.first(8).presence || "—" %></code></td>
+              <td><%= event.stream_seq || "—" %></td>
+              <td><%= event.attempt_count %></td>
+              <td><%= event.occurred_at&.utc&.iso8601 %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>
