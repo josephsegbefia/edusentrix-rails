@@ -1,0 +1,543 @@
+# ED2-00B — Identity and authorization rules
+
+Snapshot: `git:f87810e83069868108a49ea0498d483923962015@feat/sms-arkesel-s1`
+
+## Critical invariants
+- Membership is tenant access SoT (BR-IAM-0002).
+- SMS claim requires verified matching phone; email never auto-verified (BR-IAM-0009).
+- SMS dispatch fail-closed by default (BR-IAM-0007).
+- No school_owner role today (BR-IAM-0004).
+
+## Conflicts / gaps
+- Required email vs phone-first V2.
+- Empty bursar/parent/student RBAC baselines.
+- OTPChallenge unused dead path.
+
+### BR-IAM-0001
+- **domain:** IAM
+- **description:** User email is required and lowercased; phone optional
+- **business_purpose:** Canonical person record for login linkage
+- **trigger:** User create/update
+- **preconditions:** Valid email string
+- **authorized_actors:** system/auth pipelines
+- **inputs_outputs:** in:email,phone out:User
+- **state_transitions:** n/a
+- **validation:** email required lowercase
+- **invariants:** One Clerk user id sparse unique; email indexed
+- **exceptions_edge_cases:** Multi-tenant email uniqueness partial on schoolId
+- **evidence:** `src/models/User.ts:8-13,48-53,91-107`
+- **test_evidence:** tests/account-identity.test.ts;tests/multi-tenant.identity.test.ts
+- **v1_feature_ids:** V1-F-0010;V1-F-0011
+- **v2_requirement_ids:** IAM-01;TEN-01;D-004
+- **v2_disposition:** improve
+- **localization_implications:** Phone-first conflicts with required email
+- **migration_implications:** Crosswalk email→optional; phone E.164 canonical
+- **confidence:** high
+- **outstanding_decisions:** How to migrate email-required users without phones
+- **behaviour_class:** verified-source
+
+### BR-IAM-0002
+- **domain:** IAM
+- **description:** User.role and User.schoolId deprecated; membership is access SoT
+- **business_purpose:** Prevent dual-source tenant grants
+- **trigger:** Authorization resolution
+- **preconditions:** Membership preferred
+- **authorized_actors:** auth services
+- **inputs_outputs:** in:user out:membership roles
+- **state_transitions:** legacy fields retained
+- **validation:** Must not treat role/schoolId as SoT
+- **invariants:** Membership unique (userId,schoolId)
+- **exceptions_edge_cases:** Legacy paths still read role in callbacks
+- **evidence:** `src/models/User.ts:16-25;src/models/UserMembership.ts:15-47;src/lib/auth/canonical-user.ts`
+- **test_evidence:** tests/multi-tenant.identity.test.ts
+- **v1_feature_ids:** V1-F-0010
+- **v2_requirement_ids:** TEN-01;IAM-04
+- **v2_disposition:** improve
+- **localization_implications:** n/a
+- **migration_implications:** Migrate all gates off User.role
+- **confidence:** high
+- **outstanding_decisions:** Cutover when legacy fields ignored
+- **behaviour_class:** verified-source
+
+### BR-IAM-0003
+- **domain:** IAM
+- **description:** Membership roles enum excludes platform_admin
+- **business_purpose:** Platform ops separate from school membership
+- **trigger:** Membership create
+- **preconditions:** school context
+- **authorized_actors:** school_admin/platform provisioning
+- **inputs_outputs:** roles[] status active|invited|suspended
+- **state_transitions:** status transitions invited→active; suspended
+- **validation:** role must be MembershipRole
+- **invariants:** No platform_admin in membership
+- **exceptions_edge_cases:** subroles stored but ignored for auth
+- **evidence:** `src/models/UserMembership.ts:19-42;src/lib/rbac/rbac.ts:260-274`
+- **test_evidence:** tests/role-gates.test.ts
+- **v1_feature_ids:** V1-F-0010;V1-F-0020
+- **v2_requirement_ids:** TEN-02;IAM-04
+- **v2_disposition:** keep
+- **localization_implications:** n/a
+- **migration_implications:** Preserve membership rows
+- **confidence:** high
+- **outstanding_decisions:** none
+- **behaviour_class:** verified-source
+
+### BR-IAM-0004
+- **domain:** IAM
+- **description:** AppRole set includes billing_owner not school_owner
+- **business_purpose:** Financial authority persona
+- **trigger:** Role assignment/invite
+- **preconditions:** invitation/membership flows
+- **authorized_actors:** school_admin
+- **inputs_outputs:** role enum
+- **state_transitions:** n/a
+- **validation:** role in AppRole
+- **invariants:** No school_owner role
+- **exceptions_edge_cases:** billing_owner routes to payment-setup
+- **evidence:** `src/lib/roles.ts:6-14,62-71`
+- **test_evidence:** tests/role-gates.test.ts
+- **v1_feature_ids:** V1-F-0015
+- **v2_requirement_ids:** D-003;IAM-04;O-03
+- **v2_disposition:** improve
+- **localization_implications:** n/a
+- **migration_implications:** Map to School Owner + billing roles per P-001
+- **confidence:** high
+- **outstanding_decisions:** Owner role matrix approval
+- **behaviour_class:** verified-source
+
+### BR-IAM-0005
+- **domain:** IAM
+- **description:** BASE_ROLE_PERMISSIONS: school_admin=all; billing_owner payment perms; bursar/staff/parent/student empty
+- **business_purpose:** Permission resolution from roles
+- **trigger:** resolvePermissions
+- **preconditions:** roles array
+- **authorized_actors:** RBAC consumers
+- **inputs_outputs:** in:roles out:Permission[]
+- **state_transitions:** n/a
+- **validation:** unknown roles yield empty add
+- **invariants:** Subroles ignored for authorization
+- **exceptions_edge_cases:** Empty baselines may rely on other gates
+- **evidence:** `src/lib/rbac/rbac.ts:197-274`
+- **test_evidence:** tests/role-gates.test.ts
+- **v1_feature_ids:** V1-F-0020
+- **v2_requirement_ids:** IAM-04;O-03
+- **v2_disposition:** improve
+- **localization_implications:** n/a
+- **migration_implications:** Rebuild persona permission matrix
+- **confidence:** high
+- **outstanding_decisions:** O-03
+- **behaviour_class:** verified-source
+
+### BR-IAM-0006
+- **domain:** IAM
+- **description:** Active school context via cookie edusentrix_active_school among memberships
+- **business_purpose:** Multi-school switching
+- **trigger:** Request with multi membership
+- **preconditions:** User has memberships
+- **authorized_actors:** authenticated user
+- **inputs_outputs:** cookie schoolId
+- **state_transitions:** switch clears unauthorized cache expectation V2
+- **validation:** school must be membership
+- **invariants:** Server must re-auth on switch
+- **exceptions_edge_cases:** Stale client cache risk
+- **evidence:** `src/lib/auth/active-school-context.ts:20-57`
+- **test_evidence:** tests/multi-tenant.identity.test.ts
+- **v1_feature_ids:** V1-F-0010
+- **v2_requirement_ids:** IAM-01;IAM-04;RT-02
+- **v2_disposition:** improve
+- **localization_implications:** n/a
+- **migration_implications:** Server-side context in Rails
+- **confidence:** medium
+- **outstanding_decisions:** Cookie vs session design
+- **behaviour_class:** verified-source
+
+### BR-IAM-0007
+- **domain:** IAM
+- **description:** SMS invitation dispatch disabled unless SMS_INVITATION_DISPATCH_ENABLED=true
+- **business_purpose:** Cost/safety gate for live SMS
+- **trigger:** Issue SMS invitation
+- **preconditions:** channel=sms
+- **authorized_actors:** authorized inviter
+- **inputs_outputs:** feature state enabled|disabled
+- **state_transitions:** delivery status disabled when off
+- **validation:** env must be true
+- **invariants:** Default fail-closed for dispatch
+- **exceptions_edge_cases:** Persists failed/disabled when off
+- **evidence:** `src/lib/invitations/channel.ts:13-40,49-62`
+- **test_evidence:** tests/invitations;docs/reports/S3B*
+- **v1_feature_ids:** V1-F-0013
+- **v2_requirement_ids:** IAM-02;D-004;COM-04
+- **v2_disposition:** improve
+- **localization_implications:** Ghana phone required today
+- **migration_implications:** Preserve status machine; internationalize phone
+- **confidence:** high
+- **outstanding_decisions:** Provider O-02
+- **behaviour_class:** verified-source
+
+### BR-IAM-0008
+- **domain:** IAM
+- **description:** SMS invitations require valid Ghana E.164 via normalizeGhanaE164
+- **business_purpose:** Contact validation for SMS channel
+- **trigger:** validateInvitationContact channel=sms
+- **preconditions:** phone present
+- **authorized_actors:** inviter
+- **inputs_outputs:** phone→E.164
+- **state_transitions:** n/a
+- **validation:** Must normalize Ghana
+- **invariants:** Reject non-Ghana numbers
+- **exceptions_edge_cases:** Blocks Africa-first
+- **evidence:** `src/lib/invitations/channel.ts:60-62;src/lib/notifications/arkesel.ts`
+- **test_evidence:** tests/notifications/arkesel.test.ts;tests/ghana-phone.test.ts
+- **v1_feature_ids:** V1-F-0013
+- **v2_requirement_ids:** IAM-01;LOC-01;D-002
+- **v2_disposition:** improve
+- **localization_implications:** Replace with international E.164 + country packs
+- **migration_implications:** Legacy phone mapping
+- **confidence:** high
+- **outstanding_decisions:** Country phone packs
+- **behaviour_class:** verified-source
+
+### BR-IAM-0009
+- **domain:** IAM
+- **description:** SMS claim requires pending invite, exact verified Clerk phone match, no email auto-verify
+- **business_purpose:** Secure single-use membership grant
+- **trigger:** POST activation claim
+- **preconditions:** Clerk session + token
+- **authorized_actors:** invitee
+- **inputs_outputs:** in:invitation,session out:ok|failure codes
+- **state_transitions:** pending→accepted on claim
+- **validation:** PHONE_MISMATCH/UNVERIFIED/EXPIRED/REVOKED/IDENTITY_CONFLICT
+- **invariants:** emailAutoVerification never; link alone insufficient
+- **exceptions_edge_cases:** SIM swap/recycled not fully modeled
+- **evidence:** `src/lib/auth/clerk-identity-policy.ts:61-118`
+- **test_evidence:** tests/invitations
+- **v1_feature_ids:** V1-F-0013;V1-F-0014
+- **v2_requirement_ids:** IAM-02;IAM-03;D-004
+- **v2_disposition:** improve
+- **localization_implications:** Phone-first auth redesign
+- **migration_implications:** Atomic claim preserve
+- **confidence:** high
+- **outstanding_decisions:** OTP provider vs Clerk
+- **behaviour_class:** verified-source
+
+### BR-IAM-0010
+- **domain:** IAM
+- **description:** Invitation channels email|sms; email invites still implemented via Clerk
+- **business_purpose:** Dual invitation channels in V1
+- **trigger:** Issue invitation
+- **preconditions:** canIssueInvitations
+- **authorized_actors:** school_admin etc
+- **inputs_outputs:** Invitation record
+- **state_transitions:** pending|accepted|expired|revoked|failed
+- **validation:** contact required per channel
+- **invariants:** V2 bans email invites for school personas
+- **exceptions_edge_cases:** Pending email invites migration
+- **evidence:** `src/lib/invitations/clerk-invitation.ts;src/models/Invitation.ts;src/lib/roles.ts:20-26`
+- **test_evidence:** tests/invitations
+- **v1_feature_ids:** V1-F-0012;V1-F-0013
+- **v2_requirement_ids:** IAM-02;D-004
+- **v2_disposition:** consolidate
+- **localization_implications:** n/a
+- **migration_implications:** Migrate pending email invites
+- **confidence:** high
+- **outstanding_decisions:** Cutover for pending invites
+- **behaviour_class:** verified-source
+
+### BR-IAM-0011
+- **domain:** IAM
+- **description:** Legacy Invite model school_admin email-only
+- **business_purpose:** Deprecated platform invite path
+- **trigger:** Legacy flows
+- **preconditions:** type school_admin
+- **authorized_actors:** platform
+- **inputs_outputs:** Invite doc
+- **state_transitions:** n/a
+- **validation:** email only
+- **invariants:** Superseded by Invitation
+- **exceptions_edge_cases:** May still exist in DB
+- **evidence:** `src/models/Invite.ts`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-1607
+- **v2_requirement_ids:** IAM-02
+- **v2_disposition:** remove-candidate
+- **localization_implications:** n/a
+- **migration_implications:** Confirm no live dependency then drop
+- **confidence:** medium
+- **outstanding_decisions:** Dependency confirmation
+- **behaviour_class:** verified-source
+
+### BR-IAM-0012
+- **domain:** IAM
+- **description:** OTPChallenge is email set_password/reset_password only and unused outside model
+- **business_purpose:** Dead email OTP path
+- **trigger:** n/a if unused
+- **preconditions:** n/a
+- **authorized_actors:** n/a
+- **inputs_outputs:** otpHash TTL
+- **state_transitions:** expires via TTL index
+- **validation:** purposes enum
+- **invariants:** Not phone OTP
+- **exceptions_edge_cases:** Do not migrate as IAM-03
+- **evidence:** `src/models/OTPChallenge.ts:4-36`
+- **test_evidence:** none (unused)
+- **v1_feature_ids:** V1-F-1608
+- **v2_requirement_ids:** IAM-03
+- **v2_disposition:** remove-candidate
+- **localization_implications:** n/a
+- **migration_implications:** Do not migrate
+- **confidence:** high
+- **outstanding_decisions:** Confirm no runtime import
+- **behaviour_class:** verified-source
+
+### BR-IAM-0013
+- **domain:** IAM
+- **description:** Guardian links userId to studentId with relationship and isPrimary; email required denormalized
+- **business_purpose:** Parent-student authority linkage
+- **trigger:** Guardian create
+- **preconditions:** student and user exist
+- **authorized_actors:** school_admin/parent flows
+- **inputs_outputs:** Guardian row
+- **state_transitions:** n/a
+- **validation:** relationship enum; email required
+- **invariants:** Parent access via Guardian
+- **exceptions_edge_cases:** Authority levels limited; email-centric
+- **evidence:** `src/models/Guardian.ts:16-40,45-80`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-0006
+- **v2_requirement_ids:** TEN-01;IAM-04
+- **v2_disposition:** improve
+- **localization_implications:** Phone optional on guardian
+- **migration_implications:** Preserve links; authority model
+- **confidence:** high
+- **outstanding_decisions:** Authority levels design
+- **behaviour_class:** verified-source
+
+### BR-IAM-0014
+- **domain:** IAM
+- **description:** Clerk middleware protects app; Learn mobile API public at middleware (handler auth)
+- **business_purpose:** Transport auth boundary
+- **trigger:** HTTP request
+- **preconditions:** route matchers
+- **authorized_actors:** all clients
+- **inputs_outputs:** 401 or redirect
+- **state_transitions:** n/a
+- **validation:** public route list
+- **invariants:** Learn uses separate session auth
+- **exceptions_edge_cases:** Misconfig risk if handler weak
+- **evidence:** `src/middleware.ts:48-86,184-209`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-0011;V1-F-1101
+- **v2_requirement_ids:** ENG-01;MOB-01
+- **v2_disposition:** improve
+- **localization_implications:** n/a
+- **migration_implications:** Rails auth middleware redesign
+- **confidence:** high
+- **outstanding_decisions:** O-02
+- **behaviour_class:** verified-source
+
+### BR-IAM-0015
+- **domain:** IAM
+- **description:** Password gate: users without passwordEnabled and without verified phone redirected to set-password
+- **business_purpose:** Force credential completion
+- **trigger:** Authenticated page
+- **preconditions:** Clerk user flags
+- **authorized_actors:** end user
+- **inputs_outputs:** redirect /account/set-password
+- **state_transitions:** n/a
+- **validation:** password or verified phone
+- **invariants:** Conflicts with pure passwordless goal
+- **exceptions_edge_cases:** Phone verified path exists
+- **evidence:** `src/middleware.ts:194-209`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-0014
+- **v2_requirement_ids:** IAM-01;IAM-03;D-004
+- **v2_disposition:** improve
+- **localization_implications:** n/a
+- **migration_implications:** Replace with phone OTP sessions
+- **confidence:** medium
+- **outstanding_decisions:** Passwordless cutover
+- **behaviour_class:** verified-source
+
+### BR-IAM-0016
+- **domain:** IAM
+- **description:** Platform bootstrap OTP distinct from school auth
+- **business_purpose:** Operator bootstrap safety
+- **trigger:** Platform bootstrap
+- **preconditions:** platform bootstrap session
+- **authorized_actors:** platform operators
+- **inputs_outputs:** PlatformBootstrapOtp
+- **state_transitions:** challenge lifecycle
+- **validation:** OTP hashed
+- **invariants:** Must not conflate with school OTP
+- **exceptions_edge_cases:** Stronger MFA OPEN
+- **evidence:** `src/models/PlatformBootstrapOtp.ts;src/app/api/platform/bootstrap`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-0018
+- **v2_requirement_ids:** TEN-02;IAM-03
+- **v2_disposition:** improve
+- **localization_implications:** n/a
+- **migration_implications:** Separate operator IdP
+- **confidence:** medium
+- **outstanding_decisions:** O-02 step-up
+- **behaviour_class:** verified-source
+
+### BR-IAM-0017
+- **domain:** IAM
+- **description:** Tenant isolation intended via schoolId on records + membership checks
+- **business_purpose:** Multi-tenant data safety
+- **trigger:** Every school-scoped query
+- **preconditions:** active school membership
+- **authorized_actors:** all school personas
+- **inputs_outputs:** scoped reads/writes
+- **state_transitions:** n/a
+- **validation:** schoolId required on school records
+- **invariants:** No Postgres RLS; app-level only
+- **exceptions_edge_cases:** Hypothesis: under-scoped queries
+- **evidence:** `src/models/UserMembership.ts;TEN pattern across models`
+- **test_evidence:** tests/multi-tenant.identity.test.ts;tests/background-engine/email-dispatch.test.ts
+- **v1_feature_ids:** V1-F-0010
+- **v2_requirement_ids:** TEN-02
+- **v2_disposition:** improve
+- **localization_implications:** n/a
+- **migration_implications:** Explicit FK + policies; RLS OPEN
+- **confidence:** medium
+- **outstanding_decisions:** Route-by-route audit 00B/00C
+- **behaviour_class:** verified-source
+
+### BR-IAM-0018
+- **domain:** IAM
+- **description:** Membership status suspended blocks access (intended)
+- **business_purpose:** Revocation
+- **trigger:** Suspend membership
+- **preconditions:** admin action
+- **authorized_actors:** school_admin
+- **inputs_outputs:** status suspended
+- **state_transitions:** active↔suspended
+- **validation:** status enum
+- **invariants:** Access changes should be immediate server-side
+- **exceptions_edge_cases:** Session revocation completeness unknown
+- **evidence:** `src/models/UserMembership.ts:39-42`
+- **test_evidence:** tests/role-gates.test.ts
+- **v1_feature_ids:** V1-F-0020
+- **v2_requirement_ids:** IAM-04
+- **v2_disposition:** improve
+- **localization_implications:** n/a
+- **migration_implications:** Revoke sessions/subscriptions on suspend
+- **confidence:** medium
+- **outstanding_decisions:** Session revoke design
+- **behaviour_class:** partial
+
+### BR-IAM-0019
+- **domain:** IAM
+- **description:** Delegations exist; teacher subroles ignored by resolvePermissions
+- **business_purpose:** Delegated authority partial
+- **trigger:** Delegation grant
+- **preconditions:** delegation models
+- **authorized_actors:** school_admin
+- **inputs_outputs:** Delegation docs
+- **state_transitions:** expiry cron
+- **validation:** spec says subroles not auth
+- **invariants:** Permissions from base roles + separate delegation feature
+- **exceptions_edge_cases:** Confusion between subroles and delegations
+- **evidence:** `src/lib/rbac/rbac.ts:209-274;src/models/Delegation.ts;docs/DELEGATIONS_FEATURE_SPEC.md`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-0801
+- **v2_requirement_ids:** IAM-04;S-08
+- **v2_disposition:** improve
+- **localization_implications:** n/a
+- **migration_implications:** Clarify delegation vs roles in V2
+- **confidence:** medium
+- **outstanding_decisions:** O-03
+- **behaviour_class:** verified-source
+
+### BR-IAM-0020
+- **domain:** IAM
+- **description:** School environmentType production|demo
+- **business_purpose:** Isolate demo from production school data
+- **trigger:** School create
+- **preconditions:** platform/demo flows
+- **authorized_actors:** platform_admin
+- **inputs_outputs:** environmentType
+- **state_transitions:** n/a
+- **validation:** enum
+- **invariants:** Demo must not hold real PII
+- **exceptions_edge_cases:** Seed scripts exist
+- **evidence:** `src/models/School.ts:26,178-181`
+- **test_evidence:** tests/demo*.test.ts
+- **v1_feature_ids:** V1-F-1604
+- **v2_requirement_ids:** ENG-01
+- **v2_disposition:** keep
+- **localization_implications:** n/a
+- **migration_implications:** Preserve env flag
+- **confidence:** high
+- **outstanding_decisions:** none
+- **behaviour_class:** verified-source
+
+### BR-IAM-0021
+- **domain:** IAM
+- **description:** Invitation roles exclude student; students typically provisioned differently
+- **business_purpose:** Avoid SMS/email invite for learners by default
+- **trigger:** Issue invitation
+- **preconditions:** role in InvitationRole
+- **authorized_actors:** school_admin
+- **inputs_outputs:** Invitation
+- **state_transitions:** pending…
+- **validation:** role enum
+- **invariants:** Students not invitation roles
+- **exceptions_edge_cases:** Child identity design pending
+- **evidence:** `src/lib/roles.ts:20-26;src/models/Invitation.ts`
+- **test_evidence:** tests/invitations
+- **v1_feature_ids:** V1-F-0012;V1-F-0013
+- **v2_requirement_ids:** IAM-02;MOB-03
+- **v2_disposition:** improve
+- **localization_implications:** n/a
+- **migration_implications:** Align with Learn/guardian mediation
+- **confidence:** high
+- **outstanding_decisions:** Child learner identity
+- **behaviour_class:** verified-source
+
+### BR-IAM-0022
+- **domain:** IAM
+- **description:** Canonical user ensures one person per email/Clerk and ensureMembershipForUser
+- **business_purpose:** Prevent duplicate identities
+- **trigger:** Invite accept / auth callback
+- **preconditions:** Clerk user
+- **authorized_actors:** system
+- **inputs_outputs:** User+Membership
+- **state_transitions:** create or attach
+- **validation:** fail-closed bind
+- **invariants:** No auto-merge ambiguous accounts (V2)
+- **exceptions_edge_cases:** Email-centric canonicalization
+- **evidence:** `src/lib/auth/canonical-user.ts;src/lib/auth/resolveTenantUserForClerkSession.ts`
+- **test_evidence:** tests/account-identity.test.ts
+- **v1_feature_ids:** V1-F-0010
+- **v2_requirement_ids:** IAM-01;IAM-03
+- **v2_disposition:** improve
+- **localization_implications:** Phone canonical key
+- **migration_implications:** Identity crosswalk
+- **confidence:** high
+- **outstanding_decisions:** Phone uniqueness rules
+- **behaviour_class:** verified-source
+
+### BR-IAM-0023
+- **domain:** IAM
+- **description:** Dev teacher login API exists (non-production concern)
+- **business_purpose:** Dev convenience
+- **trigger:** dev login
+- **preconditions:** dev env presumed
+- **authorized_actors:** developers
+- **inputs_outputs:** session
+- **state_transitions:** n/a
+- **validation:** must not ship unsafe
+- **invariants:** Security review for prod disable
+- **exceptions_edge_cases:** Unknown prod guards
+- **evidence:** `src/app/api/auth/dev-teacher-login/route.ts`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-0011
+- **v2_requirement_ids:** ENG-01
+- **v2_disposition:** remove-candidate
+- **localization_implications:** n/a
+- **migration_implications:** Ensure absent in V2 prod
+- **confidence:** medium
+- **outstanding_decisions:** Confirm guards
+- **behaviour_class:** partial

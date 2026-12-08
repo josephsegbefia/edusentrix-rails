@@ -1,0 +1,474 @@
+# ED2-00B — Financial rules
+
+Snapshot: `git:f87810e83069868108a49ea0498d483923962015@feat/sms-arkesel-s1`
+
+## Critical invariants
+- Minor-unit exact arithmetic for installments (BR-FIN-0002).
+- Invoice paid iff totalPaid≥totalAmount (BR-FIN-0004).
+- Paystack posting idempotent on provider reference; intent—not metadata—authoritative (BR-FIN-0007).
+- Auto-allocation priority sortOrder then createdAt (BR-FIN-0006).
+- Default GHS/×100 is localization debt (BR-FIN-0001).
+
+## Unknown / conflicts
+- Full refund/reversal symmetry not confirmed (BR-FIN-0016).
+- Historic payout fee caps need extraction before migration.
+
+### BR-FIN-0001
+- **domain:** FIN
+- **description:** Money stored/converted as minor units with ×100; default currency GHS locale en-GH
+- **business_purpose:** Consistent cash display/storage
+- **trigger:** Any money format/convert
+- **preconditions:** numeric amount
+- **authorized_actors:** finance UI/services
+- **inputs_outputs:** major↔minor
+- **state_transitions:** n/a
+- **validation:** Math.round on toMinor
+- **invariants:** Assumes 2-decimal currencies
+- **exceptions_edge_cases:** Breaks LOC-03 non-100 exponents
+- **evidence:** `src/lib/fees/money.ts:9-19,52-58,94-96`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-0211
+- **v2_requirement_ids:** LOC-03;FIN-01;D-002
+- **v2_disposition:** improve
+- **localization_implications:** Currency exponent packs required
+- **migration_implications:** Audit all amounts on migrate
+- **confidence:** high
+- **outstanding_decisions:** Multi-currency rules
+- **behaviour_class:** verified-source
+
+### BR-FIN-0002
+- **domain:** FIN
+- **description:** Installment split: floor division; remainder +1 to first N installments; sum must equal total
+- **business_purpose:** Exact installment schedule
+- **trigger:** calculateInstallmentAmounts
+- **preconditions:** totalMinor, n>0
+- **authorized_actors:** bursar/fee setup
+- **inputs_outputs:** amounts[]
+- **state_transitions:** n/a
+- **validation:** validateAmountSum exact equality
+- **invariants:** No fractional minor units lost
+- **exceptions_edge_cases:** n=0 returns []
+- **evidence:** `src/lib/fees/money.ts:128-155`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-0203
+- **v2_requirement_ids:** FIN-01
+- **v2_disposition:** keep
+- **localization_implications:** Currency exponent may change remainder math
+- **migration_implications:** Preserve schedules as minor units
+- **confidence:** high
+- **outstanding_decisions:** none
+- **behaviour_class:** verified-source
+
+### BR-FIN-0003
+- **domain:** FIN
+- **description:** Invoice number format INV-{year}-{padded sequence} via school counter
+- **business_purpose:** Unique human invoice ids
+- **trigger:** allocateInvoiceNumber(s)
+- **preconditions:** schoolId year
+- **authorized_actors:** bursar/system
+- **inputs_outputs:** invoiceNumber
+- **state_transitions:** n/a
+- **validation:** duplicate key retry
+- **invariants:** Per-school sequence
+- **exceptions_edge_cases:** Legacy/manual numbers need review
+- **evidence:** `src/lib/fees/invoice-utils.ts:8-27;src/lib/fees/invoice-numbering.ts`
+- **test_evidence:** tests/regression/invoice-numbering.test.ts
+- **v1_feature_ids:** V1-F-0202
+- **v2_requirement_ids:** FIN-01
+- **v2_disposition:** keep
+- **localization_implications:** Year/locale formatting
+- **migration_implications:** Preserve numbers
+- **confidence:** high
+- **outstanding_decisions:** none
+- **behaviour_class:** verified-source
+
+### BR-FIN-0004
+- **domain:** FIN
+- **description:** Invoice totals = sum line amountMinor/paid; outstanding = total-paid
+- **business_purpose:** Balance integrity
+- **trigger:** Invoice calc
+- **preconditions:** line items
+- **authorized_actors:** finance services
+- **inputs_outputs:** totals
+- **state_transitions:** draft→issued→partially_paid→paid|overdue|cancelled
+- **validation:** issueDate null => draft
+- **invariants:** paid when totalPaid>=totalAmount
+- **exceptions_edge_cases:** Overdue if any line overdue while partial
+- **evidence:** `src/lib/fees/invoice-utils.ts:33-102`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-0202
+- **v2_requirement_ids:** FIN-01
+- **v2_disposition:** keep
+- **localization_implications:** n/a
+- **migration_implications:** Reconcile balances pre-cutover
+- **confidence:** high
+- **outstanding_decisions:** none
+- **behaviour_class:** verified-source
+
+### BR-FIN-0005
+- **domain:** FIN
+- **description:** Line item status paid/partially_paid/pending/overdue by paid vs amount and dueDate
+- **business_purpose:** Line-level AR state
+- **trigger:** After payment/date change
+- **preconditions:** line amounts dueDate
+- **authorized_actors:** system
+- **inputs_outputs:** status
+- **state_transitions:** n/a
+- **validation:** paid if paid>=amount
+- **invariants:** Clock-dependent overdue
+- **exceptions_edge_cases:** Timezone school-local vs server now
+- **evidence:** `src/lib/fees/invoice-utils.ts:54-67`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-0202
+- **v2_requirement_ids:** FIN-01;LOC-02
+- **v2_disposition:** improve
+- **localization_implications:** Use school TZ for overdue
+- **migration_implications:** Preserve
+- **confidence:** medium
+- **outstanding_decisions:** TZ policy
+- **behaviour_class:** verified-source
+
+### BR-FIN-0006
+- **domain:** FIN
+- **description:** Auto allocation fills outstanding by sortOrder asc then createdAt; manual cannot exceed outstanding or payment
+- **business_purpose:** Payment application order
+- **trigger:** allocate payment/credit
+- **preconditions:** mode auto|manual
+- **authorized_actors:** bursar
+- **inputs_outputs:** allocations + unallocatedMinor
+- **state_transitions:** n/a
+- **validation:** manual throws on excess
+- **invariants:** unallocatedMinor retained for credit path
+- **exceptions_edge_cases:** Invalid line id throws
+- **evidence:** `src/lib/fees/allocateToInvoiceLineItems.ts:17-136`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-0204;V1-F-0206
+- **v2_requirement_ids:** FIN-01
+- **v2_disposition:** keep
+- **localization_implications:** n/a
+- **migration_implications:** Preserve allocation ledger
+- **confidence:** high
+- **outstanding_decisions:** Credit posting coupling
+- **behaviour_class:** verified-source
+
+### BR-FIN-0007
+- **domain:** FIN
+- **description:** Paystack fee posting uses persisted PaymentIntent ids not metadata labels; duplicate reference returns already_posted
+- **business_purpose:** Idempotent payment confirmation
+- **trigger:** Webhook/provider success
+- **preconditions:** valid reference + intent
+- **authorized_actors:** system webhook
+- **inputs_outputs:** Payment + allocations
+- **state_transitions:** intent→succeeded; reconciliation_required on mismatch
+- **validation:** Reject invalid metadata
+- **invariants:** Never treat redirect alone as paid; provider reference unique
+- **exceptions_edge_cases:** Charge amount mismatches → reconciliation
+- **evidence:** `src/lib/fees/post-paystack-fee-payment.ts:306-420`
+- **test_evidence:** tests/regression/payment-webhook-integrity.test.ts
+- **v1_feature_ids:** V1-F-0205
+- **v2_requirement_ids:** FIN-01;D-010
+- **v2_disposition:** keep
+- **localization_implications:** Provider adapters per market
+- **migration_implications:** Preserve payment refs; no double post
+- **confidence:** high
+- **outstanding_decisions:** O-06 providers
+- **behaviour_class:** verified-source
+
+### BR-FIN-0008
+- **domain:** FIN
+- **description:** Fee checkout guard: grace 2m, unknown status window 24h, intent TTL 1h; blocks concurrent checkouts
+- **business_purpose:** Prevent duplicate checkouts
+- **trigger:** startFeeCheckoutAttempt
+- **preconditions:** student/invoice
+- **authorized_actors:** parent/bursar
+- **inputs_outputs:** intent lock
+- **state_transitions:** pending intents evaluated
+- **validation:** PAYMENT_PENDING_RECONCILIATION codes
+- **invariants:** One active checkout slot semantics
+- **exceptions_edge_cases:** Stale intents releasable after windows
+- **evidence:** `src/lib/fees/fee-checkout-guard.ts:21-43,192-329`
+- **test_evidence:** tests/regression/fee-checkout-attempt.test.ts
+- **v1_feature_ids:** V1-F-0205
+- **v2_requirement_ids:** FIN-01
+- **v2_disposition:** keep
+- **localization_implications:** n/a
+- **migration_implications:** Port guard windows
+- **confidence:** high
+- **outstanding_decisions:** none
+- **behaviour_class:** verified-source
+
+### BR-FIN-0009
+- **domain:** FIN
+- **description:** School fee checkout charge preference payer_pays|school_absorbs|waived resolved per school
+- **business_purpose:** Who pays processor fees
+- **trigger:** Checkout charge resolve
+- **preconditions:** school billing settings
+- **authorized_actors:** billing_owner/admin
+- **inputs_outputs:** charge config
+- **state_transitions:** n/a
+- **validation:** preference normalized
+- **invariants:** Affects amount charged to parent
+- **exceptions_edge_cases:** Historic fee caps need review
+- **evidence:** `src/lib/fees/school-fee-checkout-charges.ts;src/lib/subscriptions/transaction-fees.ts`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-0210
+- **v2_requirement_ids:** FIN-01;FIN-02
+- **v2_disposition:** improve
+- **localization_implications:** Market fee rules
+- **migration_implications:** No silent obligation change
+- **confidence:** high
+- **outstanding_decisions:** O-06 fee policy
+- **behaviour_class:** verified-source
+
+### BR-FIN-0010
+- **domain:** FIN
+- **description:** Deterministic reconciliation matches ingestions to payments; manual match supported; SLA hours configurable
+- **business_purpose:** Bank/gateway reconciliation
+- **trigger:** runDeterministicReconciliation
+- **preconditions:** ingestion items
+- **authorized_actors:** bursar/finance
+- **inputs_outputs:** match statuses
+- **state_transitions:** payment status updates
+- **validation:** reference normalize
+- **invariants:** Auditable matches
+- **exceptions_edge_cases:** Ambiguous matches need human
+- **evidence:** `src/lib/fees/reconciliation/deterministic.ts:12,69,526-612`
+- **test_evidence:** tests/background-engine/stale-reconciliation.test.ts
+- **v1_feature_ids:** V1-F-0209
+- **v2_requirement_ids:** FIN-01;FIN-02
+- **v2_disposition:** keep
+- **localization_implications:** Bank formats per country
+- **migration_implications:** Per-school reconcile before cutover
+- **confidence:** high
+- **outstanding_decisions:** Ingestion formats
+- **behaviour_class:** verified-source
+
+### BR-FIN-0011
+- **domain:** FIN
+- **description:** Expense maker-checker approvals exist
+- **business_purpose:** Separation of duties on expenses
+- **trigger:** Expense decision
+- **preconditions:** pending expense
+- **authorized_actors:** authorized approvers
+- **inputs_outputs:** expense status
+- **state_transitions:** pending→approved/rejected
+- **validation:** approver ≠ maker intended
+- **invariants:** SoD
+- **exceptions_edge_cases:** Exact SoD enforcement extent needs 00B depth
+- **evidence:** `src/lib/finance/expense-decisions.ts;tests/approvals/expense-maker-checker.test.ts`
+- **test_evidence:** tests/approvals/expense-maker-checker.test.ts
+- **v1_feature_ids:** V1-F-0207
+- **v2_requirement_ids:** FIN-01;IAM-04
+- **v2_disposition:** keep
+- **localization_implications:** n/a
+- **migration_implications:** Preserve approval logs
+- **confidence:** medium
+- **outstanding_decisions:** Full SoD matrix
+- **behaviour_class:** verified-source
+
+### BR-FIN-0012
+- **domain:** FIN
+- **description:** Cash closure records cashier sessions
+- **business_purpose:** Cash handling control
+- **trigger:** Close cash
+- **preconditions:** open session
+- **authorized_actors:** bursar/cashier
+- **inputs_outputs:** CashClosure
+- **state_transitions:** open→closed
+- **validation:** permissions
+- **invariants:** Immutable after close intended
+- **exceptions_edge_cases:** Actor roles thin bursar UX
+- **evidence:** `src/models/CashClosure.ts;src/app/(app)/admin/finance/cash-close`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-0208
+- **v2_requirement_ids:** FIN-01
+- **v2_disposition:** keep
+- **localization_implications:** n/a
+- **migration_implications:** Preserve closures
+- **confidence:** medium
+- **outstanding_decisions:** Cashier persona
+- **behaviour_class:** verified-source
+
+### BR-FIN-0013
+- **domain:** FIN
+- **description:** Student credit balance supports unallocated funds
+- **business_purpose:** Overpayment/credit handling
+- **trigger:** unallocatedMinor>0 paths
+- **preconditions:** payment excess
+- **authorized_actors:** bursar/system
+- **inputs_outputs:** StudentCreditBalance
+- **state_transitions:** credit apply/consume
+- **validation:** non-negative balances
+- **invariants:** Credits not silently deleted
+- **exceptions_edge_cases:** Scholarship/waiver completeness varies
+- **evidence:** `src/models/StudentCreditBalance.ts;src/lib/fees/allocateToInvoiceLineItems.ts:132-136`
+- **test_evidence:** content/docs/fees/managing-student-credit.md
+- **v1_feature_ids:** V1-F-0206
+- **v2_requirement_ids:** FIN-01
+- **v2_disposition:** keep
+- **localization_implications:** n/a
+- **migration_implications:** Preserve credits
+- **confidence:** medium
+- **outstanding_decisions:** Waiver/scholarship rules depth
+- **behaviour_class:** verified-source
+
+### BR-FIN-0014
+- **domain:** FIN
+- **description:** School bank sort codes Ghana seed; payout fields on School
+- **business_purpose:** Payout destination integrity
+- **trigger:** Payment setup / disbursement
+- **preconditions:** bank fields
+- **authorized_actors:** billing_owner/platform
+- **inputs_outputs:** bank sortCode account
+- **state_transitions:** provisioning states
+- **validation:** sortCode from seed not trusted client alone (comment)
+- **invariants:** Provider subaccount Paystack
+- **exceptions_edge_cases:** Country bank directories needed
+- **evidence:** `src/models/School.ts:44-50;data/bank_sort_codes.csv;src/lib/banks`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-0213
+- **v2_requirement_ids:** LOC-01;FIN-01
+- **v2_disposition:** improve
+- **localization_implications:** Replace Ghana-only banks
+- **migration_implications:** Map bank data packs
+- **confidence:** high
+- **outstanding_decisions:** O-06
+- **behaviour_class:** verified-source
+
+### BR-FIN-0015
+- **domain:** FIN
+- **description:** Disbursements/payouts and fundraising payouts tracked separately from school fee ledger
+- **business_purpose:** Payout obligations
+- **trigger:** Disbursement create/approve
+- **preconditions:** payment ready
+- **authorized_actors:** platform/bursar
+- **inputs_outputs:** SchoolDisbursement
+- **state_transitions:** approval workflow
+- **validation:** permissions
+- **invariants:** Do not silently change fee caps
+- **exceptions_edge_cases:** Policy extraction pending
+- **evidence:** `src/models/SchoolDisbursement.ts;src/lib/finance/disbursements.ts`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-0210
+- **v2_requirement_ids:** FIN-02;O-06
+- **v2_disposition:** improve
+- **localization_implications:** Settlement currency per market
+- **migration_implications:** Preserve refs
+- **confidence:** high
+- **outstanding_decisions:** Fee policy review
+- **behaviour_class:** verified-source
+
+### BR-FIN-0016
+- **domain:** FIN
+- **description:** Refunds/reversals: not fully confirmed as first-class symmetric API in fees lib skim
+- **business_purpose:** Correction path uncertainty
+- **trigger:** unknown
+- **preconditions:** unknown
+- **authorized_actors:** unknown
+- **inputs_outputs:** unknown
+- **state_transitions:** unknown
+- **validation:** unknown
+- **invariants:** FIN-01 requires auditable corrections not destructive edits
+- **exceptions_edge_cases:** May be adjustment events only
+- **evidence:** `src/lib/fees/post-paystack-fee-payment.ts adjustment_added mentions`
+- **test_evidence:** tests/regression/payment-webhook-integrity.test.ts
+- **v1_feature_ids:** V1-F-0204
+- **v2_requirement_ids:** FIN-01
+- **v2_disposition:** unknown
+- **localization_implications:** n/a
+- **migration_implications:** Deep extract adjustments vs refunds
+- **confidence:** low
+- **outstanding_decisions:** Confirm refund support
+- **behaviour_class:** unknown
+
+### BR-FIN-0017
+- **domain:** FIN
+- **description:** Internal payment references generated per school outside txn to avoid counter abort gaps
+- **business_purpose:** Reference uniqueness UX
+- **trigger:** Posting start
+- **preconditions:** schoolId
+- **authorized_actors:** system
+- **inputs_outputs:** internalReference
+- **state_transitions:** n/a
+- **validation:** gap acceptable on abort
+- **invariants:** Provider ref remains idempotency key
+- **exceptions_edge_cases:** Gaps in sequence possible
+- **evidence:** `src/lib/fees/post-paystack-fee-payment.ts:325-334`
+- **test_evidence:** tests/regression/payment-webhook-integrity.test.ts
+- **v1_feature_ids:** V1-F-0205
+- **v2_requirement_ids:** FIN-01
+- **v2_disposition:** keep
+- **localization_implications:** n/a
+- **migration_implications:** Preserve both refs
+- **confidence:** high
+- **outstanding_decisions:** none
+- **behaviour_class:** verified-source
+
+### BR-FIN-0018
+- **domain:** FIN
+- **description:** Budgets create/track school budgets in finance workspace
+- **business_purpose:** Planning vs actuals
+- **trigger:** Budget CRUD
+- **preconditions:** school finance
+- **authorized_actors:** bursar/admin
+- **inputs_outputs:** Budget
+- **state_transitions:** n/a
+- **validation:** school scoped
+- **invariants:** Not full double-entry GL
+- **exceptions_edge_cases:** Accounting scope OPEN
+- **evidence:** `src/models/Budget.ts;src/app/(app)/admin/finance/budgets`
+- **test_evidence:** docs/FINANCIAL_CENTER_SPEC.md
+- **v1_feature_ids:** V1-F-0207
+- **v2_requirement_ids:** FIN-02;O-06
+- **v2_disposition:** defer
+- **localization_implications:** Currency
+- **migration_implications:** Preserve
+- **confidence:** medium
+- **outstanding_decisions:** Accounting review
+- **behaviour_class:** verified-source
+
+### BR-FIN-0019
+- **domain:** FIN
+- **description:** Overdue risk snapshot buckets invoices by age for collections
+- **business_purpose:** Collections prioritization
+- **trigger:** buildOverdueRiskSnapshot
+- **preconditions:** issued unpaid invoices
+- **authorized_actors:** bursar
+- **inputs_outputs:** bucket summaries
+- **state_transitions:** n/a
+- **validation:** now vs dueDate
+- **invariants:** Uses server now
+- **exceptions_edge_cases:** TZ sensitivity
+- **evidence:** `src/lib/fees/overdue-risk.ts:203`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-0202
+- **v2_requirement_ids:** FIN-02
+- **v2_disposition:** keep
+- **localization_implications:** School TZ
+- **migration_implications:** Preserve
+- **confidence:** medium
+- **outstanding_decisions:** TZ
+- **behaviour_class:** verified-source
+
+### BR-FIN-0020
+- **domain:** FIN
+- **description:** Invoice events record payment_recorded and adjustment_added style audit trail
+- **business_purpose:** Financial event sourcing lite
+- **trigger:** Payment post/adjust
+- **preconditions:** invoice
+- **authorized_actors:** system
+- **inputs_outputs:** InvoiceEvent
+- **state_transitions:** append events
+- **validation:** idempotent where keyed
+- **invariants:** Prefer adjustments over destructive edits
+- **exceptions_edge_cases:** Refund symmetry unknown
+- **evidence:** `src/models/InvoiceEvent.ts;src/lib/fees/post-paystack-fee-payment.ts`
+- **test_evidence:** tests/regression/payment-webhook-integrity.test.ts
+- **v1_feature_ids:** V1-F-0204
+- **v2_requirement_ids:** FIN-01
+- **v2_disposition:** keep
+- **localization_implications:** n/a
+- **migration_implications:** Preserve events
+- **confidence:** high
+- **outstanding_decisions:** Refund model
+- **behaviour_class:** verified-source

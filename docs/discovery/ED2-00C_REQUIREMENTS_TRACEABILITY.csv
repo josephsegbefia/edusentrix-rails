@@ -1,0 +1,24 @@
+requirement_id,statement_summary,spec_refs,architecture_refs,rule_refs,feature_refs,status
+D-001,Rails rebuild modular solutions,ED2_PRODUCT_AND_SOLUTIONS_SPEC.md,ED2_SYSTEM_ARCHITECTURE.md,many,V1-F-*,approved_direction
+D-002,Africa-first localization,ED2_LOCALIZATION_SPEC.md,ED2_DOMAIN_AND_DATA_ARCHITECTURE.md,BR-LOC-*;BR-FIN-0001,V1-F-0211,approved_direction
+D-003,Personas incl School Owner,ED2_PERSONAS_AND_PERMISSIONS_SPEC.md,,BR-IAM-0004,V1-F-0015,approved_direction
+D-004,SMS invite + phone OTP,ED2_IDENTITY_AND_AUTHENTICATION_SPEC.md,,BR-IAM-0007..0009,V1-F-0013;V1-F-0014,approved_direction
+D-005,Bidirectional email,ED2_COMMUNICATIONS_SPEC.md,,BR-COM-*,V1-F-0301,approved_direction
+D-006,Konect + Learn,ED2_MOBILE_API_ARCHITECTURE.md;ED2_PRODUCT_AND_SOLUTIONS_SPEC.md,,BR-KON-*;BR-LEARN-*,V1-F-1401;V1-F-1101,approved_direction
+D-007,Modern Violet UX,ED2_DESIGN_SYSTEM_SPEC.md,,BR-PLAT-0012,V1-F-1609,approved_direction
+D-008,Design system + wizards,ED2_COMPONENT_INVENTORY.md;ED2_DESIGN_STUDIO_ACCEPTANCE_PLAN.md,,BR-PLAT-0011,V1-F-1505;V1-F-1507,approved_direction
+D-009,Loading/tasks/toasts,ED2_BACKGROUND_TASK_ARCHITECTURE.md;ED2_NOTIFICATION_ARCHITECTURE.md,,BR-PLAT-0001..0005,V1-F-1501..1503,approved_direction
+D-010,Realtime without refresh,ED2_REALTIME_ARCHITECTURE.md,,BR-PLAT-0004,V1-F-1504,approved_direction
+MOD-01,Independent adoption,ED2_PRODUCT_AND_SOLUTIONS_SPEC.md;ED2_COMMERCIAL_SPEC.md,,BR-COMCL-0002,,approved_direction
+FIN-01,Finance integrity,ED2_FINANCIAL_ENGINE_SPEC.md,,BR-FIN-*,V1-F-0202..,approved_direction
+ACA-01,Academic integrity,ED2_ACADEMIC_ENGINE_SPEC.md,,BR-ACA-*,V1-F-0601,approved_direction
+TIM-01,Timetable constraints,ED2_TIMETABLE_SPEC.md,,BR-TIM-*,V1-F-0101,approved_direction
+P-ACA-001,Canonical assessment-engine,ED2_ACADEMIC_ENGINE_SPEC.md,,BR-ACA-0004,V1-F-0601,proposed_pending
+P-001,Owner vs billing_owner,ED2_PERSONAS_AND_PERMISSIONS_SPEC.md,,BR-IAM-0004,V1-F-0015,proposed_pending
+P-COMCL-001,Feature keys + fail-closed,ED2_COMMERCIAL_SPEC.md,,BR-COMCL-0002;0003,V1-F-1301,proposed_pending
+P-RT-001,Outbox realtime,ED2_REALTIME_ARCHITECTURE.md,,BR-PLAT-0004,V1-F-1504,proposed_pending
+P-IAM-001,International E.164,ED2_IDENTITY_AND_AUTHENTICATION_SPEC.md;ED2_LOCALIZATION_SPEC.md,,BR-IAM-0008,V1-F-0013,proposed_pending
+R-32,Refund semantics gap,ED2_FINANCIAL_ENGINE_SPEC.md,,BR-FIN-0016,V1-F-0204,unresolved_gap
+HOST-01,Self-hosted Hetzner Appsentrix-controlled,ED2_HOSTING_AND_DEPLOYMENT_ARCHITECTURE.md,ED2_SYSTEM_ARCHITECTURE.md,ENG-01,,approved_direction
+P-HOST-001,Coolify+Docker vs Kamal primary path,ED2_HOSTING_AND_DEPLOYMENT_ARCHITECTURE.md,ED2_RAILS_SCAFFOLD_ASSESSMENT.md,O-10,,proposed_pending
+P-HOST-003,PostgreSQL PITR + encrypted off-server backups,ED2_HOSTING_AND_DEPLOYMENT_ARCHITECTURE.md,ED2_SYSTEM_ARCHITECTURE.md,ENG-01,,proposed_pending

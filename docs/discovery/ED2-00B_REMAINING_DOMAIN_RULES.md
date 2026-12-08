@@ -1,0 +1,373 @@
+# ED2-00B — Remaining domain rules
+
+Snapshot: `git:f87810e83069868108a49ea0498d483923962015@feat/sms-arkesel-s1`
+
+Covers admissions, attendance, workforce, library, commerce, community, Leo, reporting, meetings. Incomplete V1 implementation is still recorded — not omitted.
+
+### BR-ADM-0001
+- **domain:** ADM
+- **description:** Admission cycles forms applications public apply tokens and provisioning
+- **business_purpose:** Admissions pipeline
+- **trigger:** Apply/decide/provision
+- **preconditions:** cycle open
+- **authorized_actors:** public applicant / admin
+- **inputs_outputs:** AdmissionApplication
+- **state_transitions:** cycle statuses
+- **validation:** token security
+- **invariants:** Optional finance integration
+- **exceptions_edge_cases:** Thin automated tests (R-29)
+- **evidence:** `src/lib/admissions;src/app/(public)/apply`
+- **test_evidence:** docs/ADMISSIONS_DEVELOPMENT_SPEC.md
+- **v1_feature_ids:** V1-F-0501;V1-F-0502
+- **v2_requirement_ids:** S-05
+- **v2_disposition:** keep
+- **localization_implications:** Local application rules
+- **migration_implications:** Preserve applications
+- **confidence:** medium
+- **outstanding_decisions:** Test gaps
+- **behaviour_class:** verified-source
+
+### BR-ADM-0002
+- **domain:** ADM
+- **description:** Public admissions apply supports embed channel and tracking tokens
+- **business_purpose:** No forced app install applications
+- **trigger:** Public apply
+- **preconditions:** cycle slug
+- **authorized_actors:** applicant
+- **inputs_outputs:** Application
+- **state_transitions:** submitted…
+- **validation:** token auth
+- **invariants:** Abuse controls needed
+- **exceptions_edge_cases:** Paystack init optional
+- **evidence:** `src/app/(public)/apply;src/lib/admissions/tokens.ts`
+- **test_evidence:** docs/ADMISSIONS_*
+- **v1_feature_ids:** V1-F-0502
+- **v2_requirement_ids:** S-05;LOC-04
+- **v2_disposition:** keep
+- **localization_implications:** Local forms
+- **migration_implications:** Preserve tokens carefully
+- **confidence:** medium
+- **outstanding_decisions:** Abuse limits
+- **behaviour_class:** verified-source
+
+### BR-ATT-0001
+- **domain:** ATT
+- **description:** Student attendance via homeroom/period and lesson attendance models
+- **business_purpose:** Attendance capture
+- **trigger:** Record attendance
+- **preconditions:** roster
+- **authorized_actors:** teacher
+- **inputs_outputs:** StudentAttendance/LessonAttendance
+- **state_transitions:** present/absent/etc
+- **validation:** class/session scoped
+- **invariants:** Multiple sources need consolidation
+- **exceptions_edge_cases:** Independent of Timetable subscription
+- **evidence:** `src/models/StudentAttendance.ts;src/models/LessonAttendance.ts`
+- **test_evidence:** tests/assessment-engine.build-attendance-snapshot.test.ts
+- **v1_feature_ids:** V1-F-0401
+- **v2_requirement_ids:** S-04
+- **v2_disposition:** consolidate
+- **localization_implications:** n/a
+- **migration_implications:** Preserve history
+- **confidence:** medium
+- **outstanding_decisions:** Unify sources
+- **behaviour_class:** verified-source
+
+### BR-ATT-0002
+- **domain:** ATT
+- **description:** Staff attendance and leave requests with approvals
+- **business_purpose:** Workforce attendance
+- **trigger:** Leave/attendance
+- **preconditions:** teacher
+- **authorized_actors:** admin/approver
+- **inputs_outputs:** TeacherAttendance leaveDecision
+- **state_transitions:** request→decision
+- **validation:** maker-checker tests
+- **invariants:** SoD
+- **exceptions_edge_cases:** HR depth partial
+- **evidence:** `src/models/TeacherAttendance.ts;src/lib/teachers/leave-requests.ts`
+- **test_evidence:** tests/approvals/teacher-leave-decisions.test.ts
+- **v1_feature_ids:** V1-F-0402
+- **v2_requirement_ids:** S-04;S-08
+- **v2_disposition:** keep
+- **localization_implications:** n/a
+- **migration_implications:** Preserve
+- **confidence:** medium
+- **outstanding_decisions:** none
+- **behaviour_class:** verified-source
+
+### BR-ATT-0003
+- **domain:** ATT
+- **description:** Report attendance snapshots freeze attendance into report cards
+- **business_purpose:** Academic reporting integrity
+- **trigger:** Report compile
+- **preconditions:** period attendance
+- **authorized_actors:** system
+- **inputs_outputs:** ReportAttendanceSnapshot
+- **state_transitions:** immutable snapshot intent
+- **validation:** period scoped
+- **invariants:** Corrections need re-release path
+- **exceptions_edge_cases:** Homeroom vs lesson sources
+- **evidence:** `src/lib/academics/reporting/build-attendance-snapshot.ts;src/models/ReportAttendanceSnapshot.ts`
+- **test_evidence:** tests/assessment-engine.build-attendance-snapshot.test.ts
+- **v1_feature_ids:** V1-F-0401;V1-F-0603
+- **v2_requirement_ids:** S-04;ACA-01
+- **v2_disposition:** keep
+- **localization_implications:** n/a
+- **migration_implications:** Preserve snapshots
+- **confidence:** high
+- **outstanding_decisions:** none
+- **behaviour_class:** verified-source
+
+### BR-COMMU-0001
+- **domain:** COMMU
+- **description:** Community polls and fundraising campaigns with public donate
+- **business_purpose:** Community engagement
+- **trigger:** Create poll/campaign
+- **preconditions:** school community features
+- **authorized_actors:** admin/parent/public
+- **inputs_outputs:** Poll/Campaign
+- **state_transitions:** open/close
+- **validation:** anti-abuse lib
+- **invariants:** Classify keep/defer
+- **exceptions_edge_cases:** Uncategorized vs S-03
+- **evidence:** `src/models/CommunityPoll.ts;src/models/FundraisingCampaign.ts;src/lib/community/antiAbuse.ts`
+- **test_evidence:** docs/community-hub-spec.md
+- **v1_feature_ids:** V1-F-1602;V1-F-1603
+- **v2_requirement_ids:** classify
+- **v2_disposition:** defer
+- **localization_implications:** Payments GHS
+- **migration_implications:** Owner disposition
+- **confidence:** medium
+- **outstanding_decisions:** ED2-00-M
+- **behaviour_class:** verified-source
+
+### BR-LEO-0001
+- **domain:** LEO
+- **description:** Leo AI assistive only; must not autonomously alter grades/fees/permissions/payouts
+- **business_purpose:** Safe AI boundaries
+- **trigger:** Leo tool invocation
+- **preconditions:** policy gates
+- **authorized_actors:** authorized roles
+- **inputs_outputs:** drafts/suggestions
+- **state_transitions:** n/a
+- **validation:** human review for consequential
+- **invariants:** Provider abstraction V2
+- **exceptions_edge_cases:** Cost/usage metering
+- **evidence:** `src/lib/leo;docs/LEO_COPILOT_DEVELOPMENT_SPEC.md`
+- **test_evidence:** tests/leo/**
+- **v1_feature_ids:** V1-F-1201
+- **v2_requirement_ids:** S-12;ENG-03
+- **v2_disposition:** improve
+- **localization_implications:** Minimize PII
+- **migration_implications:** n/a
+- **confidence:** medium
+- **outstanding_decisions:** Provider choice
+- **behaviour_class:** intended-spec
+
+### BR-LEO-0002
+- **domain:** LEO
+- **description:** Leo conversations/messages/action runs persisted with caches and usage events
+- **business_purpose:** Auditable AI assists
+- **trigger:** Leo chat/action
+- **preconditions:** authorized context
+- **authorized_actors:** multi
+- **inputs_outputs:** LeoConversation
+- **state_transitions:** n/a
+- **validation:** policy-gated retrieval intended
+- **invariants:** Prompt-injection defense V2
+- **exceptions_edge_cases:** Cost limits
+- **evidence:** `src/models/LeoConversation.ts;src/models/LeoActionRun.ts;src/models/AIFeatureUsageEvent.ts`
+- **test_evidence:** tests/leo/**
+- **v1_feature_ids:** V1-F-1201
+- **v2_requirement_ids:** S-12;ENG-03
+- **v2_disposition:** improve
+- **localization_implications:** Minimize PII to providers
+- **migration_implications:** n/a
+- **confidence:** medium
+- **outstanding_decisions:** Eval harness
+- **behaviour_class:** verified-source
+
+### BR-LIB-0001
+- **domain:** LIB
+- **description:** Library loans/reservations/fines with import jobs
+- **business_purpose:** Library operations
+- **trigger:** Loan/reserve
+- **preconditions:** catalog
+- **authorized_actors:** librarian/admin
+- **inputs_outputs:** LibraryLoan
+- **state_transitions:** loan lifecycle
+- **validation:** capabilities checks
+- **invariants:** Fines may tie GHS fees
+- **exceptions_edge_cases:** P2 module
+- **evidence:** `src/lib/library`
+- **test_evidence:** tests/library.services.integration.test.ts
+- **v1_feature_ids:** V1-F-0901
+- **v2_requirement_ids:** S-09
+- **v2_disposition:** defer
+- **localization_implications:** Currency
+- **migration_implications:** Preserve catalog
+- **confidence:** medium
+- **outstanding_decisions:** none
+- **behaviour_class:** verified-source
+
+### BR-LIB-0002
+- **domain:** LIB
+- **description:** Library overdue cron and reservation expiry backfill scripts
+- **business_purpose:** Operational library maintenance
+- **trigger:** Cron/scripts
+- **preconditions:** loans overdue
+- **authorized_actors:** system
+- **inputs_outputs:** notices/fines
+- **state_transitions:** n/a
+- **validation:** school scoped
+- **invariants:** May create fee hooks GHS
+- **exceptions_edge_cases:** P2
+- **evidence:** `package.json scripts library:*;src/app/api/cron/library-*`
+- **test_evidence:** tests/background-engine/library-import.test.ts
+- **v1_feature_ids:** V1-F-0901
+- **v2_requirement_ids:** S-09;TASK-01
+- **v2_disposition:** defer
+- **localization_implications:** Currency
+- **migration_implications:** Preserve
+- **confidence:** low
+- **outstanding_decisions:** none
+- **behaviour_class:** verified-source
+
+### BR-MTG-0001
+- **domain:** MTG
+- **description:** Meetings provisioned via LiveKit
+- **business_purpose:** Video meetings
+- **trigger:** Create/join meeting
+- **preconditions:** feature meetings.video
+- **authorized_actors:** authorized roles
+- **inputs_outputs:** Meeting + LiveKit room
+- **state_transitions:** scheduled→live
+- **validation:** feature entitlement
+- **invariants:** Optional not P0
+- **exceptions_edge_cases:** Provider dependency
+- **evidence:** `src/lib/meetings/livekit.ts;FEATURE_KEYS.MEETINGS_VIDEO`
+- **test_evidence:** docs/IN_APP_VIDEO_MEETINGS_SPEC.md
+- **v1_feature_ids:** V1-F-1601
+- **v2_requirement_ids:** classify
+- **v2_disposition:** defer
+- **localization_implications:** n/a
+- **migration_implications:** Owner disposition
+- **confidence:** medium
+- **outstanding_decisions:** Keep/defer
+- **behaviour_class:** verified-source
+
+### BR-RPT-0001
+- **domain:** RPT
+- **description:** Finance/academic/library reports and Konect report catalog
+- **business_purpose:** Reporting access
+- **trigger:** Report generate/export
+- **preconditions:** entitlements
+- **authorized_actors:** admin/teacher/parent
+- **inputs_outputs:** files/jobs
+- **state_transitions:** async report jobs
+- **validation:** permission-checked downloads
+- **invariants:** Expire downloads V2
+- **exceptions_edge_cases:** Background REPORT_GENERATION kind
+- **evidence:** `src/lib/background/job-kinds.ts:13;src/app/api/konect/v1/admin/reports`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-0603;V1-F-1401
+- **v2_requirement_ids:** TASK-01;ENG-02
+- **v2_disposition:** keep
+- **localization_implications:** Locale formats
+- **migration_implications:** Preserve exports
+- **confidence:** medium
+- **outstanding_decisions:** none
+- **behaviour_class:** verified-source
+
+### BR-STORE-0001
+- **domain:** STORE
+- **description:** School store orders and supply programs parent-facing
+- **business_purpose:** Commerce
+- **trigger:** Place order
+- **preconditions:** products
+- **authorized_actors:** parent/admin
+- **inputs_outputs:** StoreOrder
+- **state_transitions:** order statuses
+- **validation:** payment hooks
+- **invariants:** Thin tests
+- **exceptions_edge_cases:** P2
+- **evidence:** `src/models/StoreOrder.ts;src/app/api/parent/store`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-1001;V1-F-1002
+- **v2_requirement_ids:** S-10
+- **v2_disposition:** defer
+- **localization_implications:** GHS defaults
+- **migration_implications:** Preserve orders
+- **confidence:** low
+- **outstanding_decisions:** Product definition
+- **behaviour_class:** partial
+
+### BR-STORE-0002
+- **domain:** STORE
+- **description:** Supply programs assign lines and parent priorities
+- **business_purpose:** School supplies commerce
+- **trigger:** Program manage
+- **preconditions:** school
+- **authorized_actors:** admin/parent/teacher
+- **inputs_outputs:** SupplyProgram
+- **state_transitions:** n/a
+- **validation:** school scoped
+- **invariants:** Thin lib
+- **exceptions_edge_cases:** P2
+- **evidence:** `src/models/SupplyProgram.ts;src/lib/supply-programs`
+- **test_evidence:** unknown
+- **v1_feature_ids:** V1-F-1002
+- **v2_requirement_ids:** S-10
+- **v2_disposition:** defer
+- **localization_implications:** n/a
+- **migration_implications:** Preserve
+- **confidence:** low
+- **outstanding_decisions:** none
+- **behaviour_class:** partial
+
+### BR-WRK-0001
+- **domain:** WRK
+- **description:** School and platform delegations with expiry cron
+- **business_purpose:** Temporary authority
+- **trigger:** Create delegation
+- **preconditions:** expiry
+- **authorized_actors:** admin/platform
+- **inputs_outputs:** Delegation
+- **state_transitions:** active→expired
+- **validation:** permissions
+- **invariants:** Subroles ≠ auth
+- **exceptions_edge_cases:** P2 workforce
+- **evidence:** `src/models/Delegation.ts;src/app/api/cron/delegations-expiry`
+- **test_evidence:** docs/DELEGATIONS_FEATURE_SPEC.md
+- **v1_feature_ids:** V1-F-0801
+- **v2_requirement_ids:** S-08;IAM-04
+- **v2_disposition:** defer
+- **localization_implications:** n/a
+- **migration_implications:** Preserve
+- **confidence:** medium
+- **outstanding_decisions:** none
+- **behaviour_class:** verified-source
+
+### BR-WRK-0002
+- **domain:** WRK
+- **description:** Roles-duties context and teacher duty assignments
+- **business_purpose:** Operational duty roster
+- **trigger:** Assign duty
+- **preconditions:** staff
+- **authorized_actors:** school_admin
+- **inputs_outputs:** TeacherDutyAssignment
+- **state_transitions:** n/a
+- **validation:** school scoped
+- **invariants:** Not full HRIS/payroll
+- **exceptions_edge_cases:** P2
+- **evidence:** `src/lib/rolesDuties/buildRolesDutiesContext.ts;src/models/TeacherDutyAssignment.ts`
+- **test_evidence:** docs/DELEGATIONS_FEATURE_SPEC.md
+- **v1_feature_ids:** V1-F-0801
+- **v2_requirement_ids:** S-08
+- **v2_disposition:** defer
+- **localization_implications:** n/a
+- **migration_implications:** Preserve
+- **confidence:** medium
+- **outstanding_decisions:** Payroll out of scope
+- **behaviour_class:** verified-source
