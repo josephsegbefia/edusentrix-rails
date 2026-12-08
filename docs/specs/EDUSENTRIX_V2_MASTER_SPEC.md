@@ -1,8 +1,8 @@
 # EduSentrix V2 — Product & Engineering Master Specification
 
-**Version:** 0.1.0 · **Date:** 2026-12-08 · **Status:** Discovery baseline / approved product direction; detailed engineering decisions pending  
+**Version:** 0.1.2 · **Date:** 2026-12-08 · **Status:** Feature-driven implementation in progress; discovery CLOSED; ED2-01A CLOSED  
 **Owner:** Appsentrix · **Target:** Africa-first · **Implementation:** Separate Ruby on Rails application  
-**Current checkpoint:** ED2-00C COMPLETE — awaiting **ED2-00-M** discovery acceptance; ED2-00A/B CLOSED; do not start ED2-01
+**Current checkpoint:** **ED2-WEB-01-H1** marketing creative refinement **COMPLETE — awaiting owner acceptance**. Light-mode-only public surfaces (dark deferred). Illustrated editorial direction. **ED2-01A CLOSED**. **ED2-01B** still open (M1 selection defects). Feature-driven development continues.
 
 ## 0. Authority, decision status and change control
 
@@ -226,7 +226,8 @@ Maintain V1 separately, critical fixes only as appropriate. Map MongoDB IDs and 
 |---|---|---|
 | ED2-00A | Legacy inventory | Reproducible snapshot and read-only evidence inventory, initial feature traceability and gaps |
 | ED2-00B | Business-rule extraction | Finance, academic, timetable, communication, subscription, IAM and other domain invariants with evidence and regression cases |
-| ED2-00C | Product/architecture decisions | **COMPLETE (docs)** — see `docs/reports/ED2-00C_COMPLETION_REPORT.md`; owner acceptance = ED2-00-M |
+| ED2-00C | Product/architecture decisions | **CLOSED** — accepted via ED2-00-M |
+| ED2-00-M | Discovery acceptance | **CLOSED** 2026-12-08 — Groups A–H approved; see `docs/reports/ED2-00-M_ARCHITECTURE_ACCEPTANCE_REPORT.md` |
 | ED2-00-M | Discovery acceptance | Owner reviews reconciled master spec, traceability, gaps, proposed decisions and approved initial scope; no silent feature loss |
 | ED2-01A–L | Design Studio | Brand, tokens, foundations, advanced controls, shells, wizards, loading/motion, toasts, tasks, persona layouts, mobile alignment, acceptance |
 | ED2-02 | Rails foundation | Repository, DB/tenancy, audit, storage, event/outbox/real-time, queue/tasks, notification, API skeleton, observability, test harness, **Hetzner/Coolify staging topology (no unapproved prod)** |
@@ -272,3 +273,5 @@ Representative release scenarios: SMS invite existing/new identity, wrong-phone 
 
 - 0.1.0 (2026-12-08): initial master baseline from approved planning conversation and targeted legacy archive inspection; ED2-00A kickoff prepared. No application code implemented; detailed discovery and manual approval outstanding.
 - 0.1.1 (2026-12-08): checkpoint status only — ED2-00A closed under conditional owner acceptance; ED2-00B business-rule catalogues delivered for review. No change to D-001–D-010 or solution priorities.
+- 0.1.2 (2026-12-08): owner authorized **feature-driven development** (P-DEV-001). ED2-01A remains CLOSED. ED2-01B remains awaiting acceptance with open M1 selection defects. **ED2-WEB-01** marketing website authorized/implemented. Design Studio retained as living catalogue; isolated Studio acceptance cycles no longer block application features.
+- 0.1.3 (2026-12-08): **ED2-WEB-01-H1** — illustrated editorial marketing direction; public light-mode-only (dark deferred via P-MKT-001); homepage consolidated to seven sections; enquiry confirmation integrity strengthened.

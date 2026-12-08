@@ -1,1 +1,17 @@
+
 @import "tailwindcss";
+@import "../stylesheets/edusentrix.css";
+@import "../stylesheets/edusentrix-advanced.css";
+@import "../stylesheets/edusentrix-marketing.css";
+
+@theme {
+  --font-sans: var(--es-fontfamily-sans);
+  --font-brand: var(--es-fontfamily-brand);
+  --color-es-brand: var(--es-color-bg-brand);
+  --color-es-fg: var(--es-color-fg-default);
+  --color-es-muted: var(--es-color-fg-muted);
+  --color-es-canvas: var(--es-color-bg-canvas);
+  --color-es-surface: var(--es-color-bg-surface);
+  --color-es-border: var(--es-color-border-default);
+  --radius-es: var(--es-comp-button-radius);
+}

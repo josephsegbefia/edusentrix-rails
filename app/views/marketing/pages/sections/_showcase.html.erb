@@ -1,0 +1,144 @@
+<section class="es-mkt-section es-mkt-showcase" id="showcase" aria-labelledby="showcase-heading" data-marketing-reveal-target="item">
+  <div class="es-mkt-shell">
+    <div class="es-mkt-section__head es-mkt-section__head--split">
+      <div>
+        <p class="es-mkt-eyebrow">Illustrative product preview</p>
+        <h2 id="showcase-heading" class="es-mkt-h2 es-mkt-h2--wide">Different people. One connected school.</h2>
+      </div>
+      <p class="es-mkt-lead es-mkt-lead--narrow">Explore how EduSentrix could feel for each role. These screens use fictional demonstration data — not live school records.</p>
+    </div>
+
+    <div class="es-mkt-persona" data-controller="marketing-persona" data-marketing-persona-active-value="owner">
+      <div class="es-mkt-persona__tabs" role="tablist" aria-label="School roles" data-action="keydown->marketing-persona#keydown">
+        <% marketing_personas.each do |persona| %>
+          <button
+            type="button"
+            class="es-mkt-persona__tab<%= " is-active" if persona[:id] == "owner" %>"
+            role="tab"
+            id="tab-<%= persona[:id] %>"
+            aria-controls="panel-<%= persona[:id] %>"
+            aria-selected="<%= persona[:id] == "owner" %>"
+            tabindex="<%= persona[:id] == "owner" ? 0 : -1 %>"
+            data-marketing-persona-target="tab"
+            data-persona-id="<%= persona[:id] %>"
+            data-action="marketing-persona#select"
+          >
+            <span class="es-mkt-persona__tab-icon" aria-hidden="true">
+              <%= render Ui::IconComponent.new(name: persona[:icon], size: :sm) %>
+            </span>
+            <%= persona[:label] %>
+          </button>
+        <% end %>
+      </div>
+
+      <% marketing_personas.each do |persona| %>
+        <div
+          class="es-mkt-persona__panel<%= " is-active" if persona[:id] == "owner" %>"
+          role="tabpanel"
+          id="panel-<%= persona[:id] %>"
+          aria-labelledby="tab-<%= persona[:id] %>"
+          data-marketing-persona-target="panel"
+          data-persona-id="<%= persona[:id] %>"
+          <%= "hidden" unless persona[:id] == "owner" %>
+        >
+          <div class="es-mkt-dash">
+            <div class="es-mkt-dash__chrome">
+              <span></span><span></span><span></span>
+              <p>EduSentrix · <%= persona[:label] %> preview</p>
+              <em>Illustrative</em>
+            </div>
+
+            <div class="es-mkt-dash__frame">
+              <aside class="es-mkt-dash__rail" aria-hidden="true">
+                <div class="es-mkt-dash__brand">
+                  <span class="es-mkt-brand__mark">E</span>
+                  <strong>Workspace</strong>
+                </div>
+                <ul class="es-mkt-dash__nav">
+                  <li class="is-active">
+                    <%= render Ui::IconComponent.new(name: persona[:icon], size: :sm) %>
+                    Overview
+                  </li>
+                  <li>
+                    <%= render Ui::IconComponent.new(name: "users", size: :sm) %>
+                    People
+                  </li>
+                  <li>
+                    <%= render Ui::IconComponent.new(name: "calendar", size: :sm) %>
+                    Schedule
+                  </li>
+                  <li>
+                    <%= render Ui::IconComponent.new(name: "wallet", size: :sm) %>
+                    Finance
+                  </li>
+                  <li>
+                    <%= render Ui::IconComponent.new(name: "sparkles", size: :sm) %>
+                    Insights
+                  </li>
+                </ul>
+                <div class="es-mkt-dash__rail-photo">
+                  <%= marketing_illustration(
+                        persona[:id].in?(%w[owner admin bursar]) ? "leadership" : "hero-community",
+                        alt: "",
+                        width: 640,
+                        height: 480,
+                        class: "es-mkt-illust"
+                      ) %>
+                </div>
+              </aside>
+
+              <div class="es-mkt-dash__main">
+                <header class="es-mkt-dash__header">
+                  <div>
+                    <p class="es-mkt-dash__kicker"><%= persona[:label] %></p>
+                    <h3><%= persona[:title] %></h3>
+                    <p><%= persona[:subtitle] %></p>
+                  </div>
+                  <span class="es-mkt-dash__badge">Demo data</span>
+                </header>
+
+                <div class="es-mkt-dash__metrics" aria-hidden="true">
+                  <% persona[:metrics].each do |metric| %>
+                    <article class="es-mkt-dash__metric">
+                      <p><%= metric[:label] %></p>
+                      <strong><%= metric[:value] %></strong>
+                      <span><%= metric[:hint] %></span>
+                    </article>
+                  <% end %>
+                </div>
+
+                <div class="es-mkt-dash__split">
+                  <div>
+                    <h4>What matters here</h4>
+                    <ul class="es-mkt-dash__points">
+                      <% persona[:points].each do |point| %>
+                        <li>
+                          <span class="es-mkt-dash__point-icon" aria-hidden="true">
+                            <%= render Ui::IconComponent.new(name: point[:icon], size: :sm) %>
+                          </span>
+                          <span><%= point[:text] %></span>
+                        </li>
+                      <% end %>
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h4>Recent activity</h4>
+                    <ul class="es-mkt-dash__activity">
+                      <% persona[:activity].each do |item| %>
+                        <li>
+                          <strong><%= item[:title] %></strong>
+                          <span><%= item[:meta] %></span>
+                        </li>
+                      <% end %>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>

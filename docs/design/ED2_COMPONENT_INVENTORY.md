@@ -1,26 +1,34 @@
-# ED2 — Component inventory (for Design Studio + Rails ViewComponent)
+# ED2 — Component inventory
 
-**Status:** Proposed inventory · Implementation in ED2-01/02
+**Baseline:** ED2-01A **CLOSED** (2026-12-08, M8). **ED2-01B** advanced controls implemented — **awaiting owner acceptance** (M1 selection defects open; M1-H1 corrective work delivered). **ED2-WEB-01** marketing site uses Button/layout tokens; marketing-specific Stimulus (`marketing-nav`, `marketing-persona`, `marketing-reveal`) — not Design Studio shells.  
+**Legend:** `done` = shipped in repo · `later` = future slice · `n/a`
 
-## Foundations
-Button, IconButton, Link, Badge, Avatar, Chip, Divider, Spinner, Skeleton, ProgressBar, ProgressSteps.
+| Component | Status | Notes |
+|---|---|---|
+| Button / IconButton / Loading button | done | `Ui::ButtonComponent`, loading via Stimulus |
+| Link | done | |
+| Text/Number/Textarea/Search inputs | done | number via type |
+| Label / hint / error | done | |
+| Checkbox / Radio / Switch | done | |
+| Card / Divider | done | |
+| Avatar / Avatar group | done | |
+| Badge / Tag | done | |
+| Statistic card | done | |
+| Alert / Banner | done | banner variant flag |
+| Progress / Spinner / Skeleton | done | |
+| Empty state | done | |
+| Tabs / Breadcrumbs | done | |
+| Page / Section headers / Container | done | |
+| Icon | done | Lucide-compatible subset |
+| Select / Combobox / Multi-select | done | **ED2-01B** — `Ui::SelectComponent` family + `ActionMenuComponent` |
+| Date / Date-range / Month / Year / Time / Date-time | done | **ED2-01B** — custom pickers; civil vs zoned contract |
+| Dialog / Confirm / Drawer / Sheet / Popover / Tooltip | done | **ED2-01B** — `OverlayManager` stack |
+| Data table | done | **ED2-01B** — page selection scope; Turbo frame demo |
+| Phone / Currency / OTP inputs | done | **ED2-01B** — assistive E.164 + decimal money |
+| File uploader | done | **ED2-01B** — simulated upload progress |
+| Toast / Notification / Task Centre UI | later | ED2-01D |
+| Wizard shell | later | ED2-01C |
+| Command palette | later | ED2-01C |
+| Persona application shells | later | ED2-01E |
 
-## Forms
-TextField, TextArea, Checkbox, Radio, Switch, CustomSelect, SearchableSelect, MultiSelect, DatePicker, DateRangePicker, TimePicker, PhoneInput, OtpInput, CurrencyInput, FileUploader, FormField, InlineError, WizardShell.
-
-## Overlays
-Dialog, Drawer, Popover, Tooltip, ActionMenu, CommandPalette.
-
-## Data
-Table, DataToolbar, EmptyState, ErrorState, Pagination, FiltersBar.
-
-## Feedback
-ToastViewport, NotificationBell, NotificationItem, TaskCentrePanel, TaskRow, Banner.
-
-## Navigation
-AppShell, SideNav, TopBar, PersonaSwitcher, SchoolSwitcher, SolutionsCentreCard, Breadcrumbs.
-
-## Domain-flavored (shared)
-InvoiceStatusPill, AttendanceMarkControl, TimetableGrid, ConversationThread, ReportCardPreview.
-
-Each component: variants, sizes, disabled/loading/error, light/dark, keyboard, a11y name/role.
+Contracts: `ED2_ADVANCED_COMPONENT_CONTRACTS.md`

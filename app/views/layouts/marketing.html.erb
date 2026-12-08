@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for?(:title) ? yield(:title) : "EduSentrix — Better schools. Brighter futures." %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="<%= content_for?(:meta_description) ? yield(:meta_description) : "EduSentrix helps African schools spend less time managing operations and more time shaping the future — start with the solution you need today." %>">
+    <meta name="robots" content="<%= Rails.env.production? ? "index,follow" : "noindex,nofollow" %>">
+    <link rel="canonical" href="<%= content_for?(:canonical) ? yield(:canonical) : marketing_canonical_url %>">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="EduSentrix">
+    <meta property="og:title" content="<%= content_for?(:og_title) ? yield(:og_title) : (content_for?(:title) ? yield(:title) : "EduSentrix — Better schools. Brighter futures.") %>">
+    <meta property="og:description" content="<%= content_for?(:meta_description) ? yield(:meta_description) : "Spend less time managing your school and more time shaping the future." %>">
+    <meta property="og:url" content="<%= content_for?(:canonical) ? yield(:canonical) : marketing_canonical_url %>">
+    <meta property="og:image" content="<%= content_for?(:og_image) ? yield(:og_image) : "#{request.base_url}#{asset_path("marketing/illustrations/hero-community.webp")}" %>">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="application-name" content="EduSentrix">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <script>
+      // Public marketing site is light-first brand presentation.
+      document.documentElement.classList.remove("dark");
+      document.documentElement.dataset.theme = "light";
+      document.documentElement.style.colorScheme = "light";
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="es-mkt">
+    <a class="es-mkt-skip" href="#main">Skip to content</a>
+    <%= render "marketing/shared/header" %>
+    <main id="main">
+      <%= yield %>
+    </main>
+    <%= render "marketing/shared/footer" %>
+  </body>
+</html>

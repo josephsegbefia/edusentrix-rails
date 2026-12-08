@@ -1,0 +1,42 @@
+<header class="es-mkt-header" data-controller="marketing-nav" data-action="keydown@window->marketing-nav#keydown">
+  <div class="es-mkt-shell es-mkt-header__inner">
+    <%= link_to root_path, class: "es-mkt-brand", "aria-label": "EduSentrix home" do %>
+      <span class="es-mkt-brand__mark" aria-hidden="true">E</span>
+      <span class="es-mkt-brand__text">EduSentrix</span>
+    <% end %>
+
+    <nav class="es-mkt-nav" aria-label="Primary">
+      <a href="<%= root_path %>#solutions">Solutions</a>
+      <a href="<%= root_path %>#for-schools">For schools</a>
+      <a href="<%= root_path %>#products">Products</a>
+      <a href="<%= request_demo_path %>">Request a demo</a>
+    </nav>
+
+    <div class="es-mkt-header__actions">
+      <%= render Ui::ButtonComponent.new(label: "Get early access", variant: :primary, size: :sm, href: get_started_path, class: "es-mkt-cta") %>
+      <button
+        type="button"
+        class="es-mkt-nav-toggle"
+        data-marketing-nav-target="button"
+        data-action="marketing-nav#toggle"
+        aria-expanded="false"
+        aria-controls="es-mkt-mobile-nav"
+      >
+        <span class="es-mkt-nav-toggle__bars" aria-hidden="true"></span>
+        <span class="sr-only">Menu</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="es-mkt-nav-backdrop" data-marketing-nav-target="backdrop" data-action="click->marketing-nav#close" hidden></div>
+  <div id="es-mkt-mobile-nav" class="es-mkt-mobile-nav" data-marketing-nav-target="panel" hidden>
+    <nav aria-label="Mobile">
+      <a href="<%= root_path %>#solutions" data-action="marketing-nav#close">Solutions</a>
+      <a href="<%= root_path %>#for-schools" data-action="marketing-nav#close">For schools</a>
+      <a href="<%= root_path %>#products" data-action="marketing-nav#close">Products</a>
+      <a href="<%= root_path %>#faq" data-action="marketing-nav#close">FAQ</a>
+      <%= link_to "Request a demo", request_demo_path, data: { action: "marketing-nav#close" } %>
+      <%= render Ui::ButtonComponent.new(label: "Get early access", variant: :primary, href: get_started_path, full_width: true) %>
+    </nav>
+  </div>
+</header>

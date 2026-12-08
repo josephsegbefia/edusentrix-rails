@@ -1,0 +1,22 @@
+<% content_for :title, "Request a demo — EduSentrix" %>
+<% content_for :meta_description, "Request an EduSentrix demonstration for your school and tell us which solution matters most." %>
+<% content_for :canonical, marketing_canonical_url("/request-demo") %>
+
+<section class="es-mkt-page">
+  <div class="es-mkt-shell es-mkt-page__split">
+    <div>
+      <p class="es-mkt-eyebrow">Demonstration</p>
+      <h1 class="es-mkt-h1">Request a demo</h1>
+      <p class="es-mkt-lead">
+        Tell us about your school and the solution you care about most. We will record your enquiry and follow up.
+      </p>
+      <%= marketing_illustration "leadership", alt: "", width: 640, height: 480, class: "es-mkt-illust es-mkt-illust--form" %>
+    </div>
+    <div>
+      <% if flash[:alert] %>
+        <p class="es-mkt-form__flash" role="alert"><%= flash[:alert] %></p>
+      <% end %>
+      <%= render "marketing/shared/enquiry_form", enquiry: @enquiry, submit_label: "Request a demo" %>
+    </div>
+  </div>
+</section>

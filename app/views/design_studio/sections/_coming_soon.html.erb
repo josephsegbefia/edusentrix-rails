@@ -1,0 +1,21 @@
+<%= render Ui::PageHeaderComponent.new(
+      title: "Later Design Studio slices",
+      description: "ED2-01B (selection, date/time, overlays, tables, specialized inputs, uploaders, compositions) is implemented in this Studio."
+    ) %>
+
+<%= render Ui::AlertComponent.new(title: "ED2-01B shipped", tone: :success) do %>
+  Browse Selection, Date &amp; time, Overlays, Data tables, Specialized, Uploaders, and Compositions in the sidebar. All data remains simulated.
+<% end %>
+
+<% [
+  ["ED2-01C", "Wizards & motion", "Stepped wizards with draft/resume, expanded motion system, command palette foundations."],
+  ["ED2-01D", "Feedback centres", "Toast system, Notification Centre, Task Centre interfaces."],
+  ["ED2-01E", "Persona shells", "Owner, admin, bursar, teacher, parent application shells and dashboards."],
+  ["ED2-01F+", "Mobile alignment & acceptance", "Token parity checks with Konect/Learn after repository inspection."]
+].each do |code, title, blurb| %>
+  <div class="es-placeholder" style="margin-bottom:1rem;">
+    <%= render Ui::BadgeComponent.new(text: code, tone: :neutral) %>
+    <h3 style="margin:0.5rem 0 0.25rem;font-family:var(--es-font-family-brand);"><%= title %></h3>
+    <p style="margin:0;"><%= blurb %></p>
+  </div>
+<% end %>

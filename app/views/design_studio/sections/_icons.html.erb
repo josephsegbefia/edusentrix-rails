@@ -1,0 +1,21 @@
+<%= render Ui::PageHeaderComponent.new(
+      title: "Iconography",
+      description: "Lucide-compatible inline SVG paths via Ui::IconComponent. No emoji icons in production UI."
+    ) %>
+
+<div class="es-demo-row">
+  <% Ui::IconComponent::PATHS.keys.each do |name| %>
+    <div style="width:4.5rem;text-align:center;">
+      <%= render Ui::IconComponent.new(name: name, size: :lg) %>
+      <div style="font-size:0.65rem;color:var(--es-color-fg-muted);margin-top:0.35rem;"><%= name %></div>
+    </div>
+  <% end %>
+</div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Icon buttons") %>
+<div class="es-demo-row">
+  <%= render Ui::IconButtonComponent.new(icon: "sun", label: "Light feel") %>
+  <%= render Ui::IconButtonComponent.new(icon: "moon", label: "Dark feel") %>
+  <%= render Ui::IconButtonComponent.new(icon: "search", label: "Search", variant: :soft) %>
+  <%= render Ui::IconButtonComponent.new(icon: "settings", label: "Settings", variant: :secondary) %>
+</div>

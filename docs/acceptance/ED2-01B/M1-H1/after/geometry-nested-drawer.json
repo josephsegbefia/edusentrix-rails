@@ -1,0 +1,25 @@
+{
+  "chevronInside": true,
+  "clearInside": true,
+  "gap": 5.8125,
+  "leadingDelta": 0,
+  "outsideClearCount": 0,
+  "panel": {
+    "className": "es-select__panel",
+    "h": 90,
+    "maxH": "288px",
+    "w": 310,
+    "x": 1109,
+    "y": 182
+  },
+  "searchInsidePanel": true,
+  "trigger": {
+    "h": 41.1875,
+    "w": 310,
+    "x": 1109,
+    "y": 135
+  },
+  "viewportOverflowLeft": false,
+  "viewportOverflowRight": false,
+  "widthDelta": 0
+}

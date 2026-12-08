@@ -1,0 +1,87 @@
+<%= render Ui::PageHeaderComponent.new(
+      title: "Date & time",
+      description: "Pickers for admissions, reporting, and scheduling. Values are fixtures — not tied to a live academic calendar."
+    ) %>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;">
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SectionHeaderComponent.new(title: "Date") %>
+    <%= render Ui::DatePickerComponent.new(
+          name: "demo_admission_date",
+          label: "Admission date",
+          value: "2025-09-08",
+          hint: "ISO value submitted with forms."
+        ) %>
+  <% end %>
+
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SectionHeaderComponent.new(title: "Date range", description: "Term reporting window.") %>
+    <%= render Ui::DateRangePickerComponent.new(
+          name: "demo_term_report",
+          label: "Report period",
+          value_start: "2025-01-06",
+          value_end: "2025-03-28",
+          hint: "Apply mode available for filter bars."
+        ) %>
+  <% end %>
+
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SectionHeaderComponent.new(title: "Month & year") %>
+    <%= render Ui::MonthPickerComponent.new(name: "demo_fee_month", label: "Billing month", value: "2025-09") %>
+    <div style="height:0.75rem;"></div>
+    <%= render Ui::YearPickerComponent.new(name: "demo_grad_year", label: "Graduation year", value: "2026", min: 2020, max: 2030) %>
+  <% end %>
+</div>
+
+<div style="height:1rem;"></div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;">
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SectionHeaderComponent.new(title: "Time (24h)") %>
+    <%= render Ui::TimePickerComponent.new(
+          name: "demo_assembly_24",
+          label: "Assembly start",
+          value: "07:45",
+          step: 15
+        ) %>
+  <% end %>
+
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SectionHeaderComponent.new(title: "Time (12h)") %>
+    <%= render Ui::TimePickerComponent.new(
+          name: "demo_pickup_12",
+          label: "Pickup window",
+          value: "15:30",
+          hour12: true
+        ) %>
+  <% end %>
+
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SectionHeaderComponent.new(
+          title: "Date & time",
+          description: "time_zone is a demo fixture only (Africa/Accra)."
+        ) %>
+    <%= render Ui::DateTimePickerComponent.new(
+          name: "demo_event_at",
+          label: "PTA meeting",
+          value_date: "2025-11-14",
+          value_time: "18:30",
+          time_zone: "Africa/Accra",
+          hint: "Submits a single ISO field when a time zone is set."
+        ) %>
+  <% end %>
+</div>
+
+<div style="height:1rem;"></div>
+
+<%= render Ui::CardComponent.new do %>
+  <%= render Ui::SectionHeaderComponent.new(title: "Constraints", description: "Min, max, and disabled dates on a single picker.") %>
+  <%= render Ui::DatePickerComponent.new(
+        name: "demo_constrained_date",
+        label: "Excursion day",
+        min: "2025-12-01",
+        max: "2025-12-31",
+        disabled_dates: %w[2025-12-25 2025-12-26],
+        hint: "Christmas week dates are disabled in this demo."
+      ) %>
+<% end %>

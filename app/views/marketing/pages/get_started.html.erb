@@ -1,0 +1,23 @@
+<% content_for :title, "Get early access — EduSentrix" %>
+<% content_for :meta_description, "Register your interest in EduSentrix early access. Tell us about your school and the solution you need most." %>
+<% content_for :canonical, marketing_canonical_url("/get-started") %>
+
+<section class="es-mkt-page">
+  <div class="es-mkt-shell es-mkt-page__split">
+    <div>
+      <p class="es-mkt-eyebrow">Early access</p>
+      <h1 class="es-mkt-h1">Get early access</h1>
+      <p class="es-mkt-lead">
+        Share a few details about your school. We will record your interest and follow up —
+        no school account is created from this form.
+      </p>
+      <%= marketing_illustration "getting-started", alt: "", width: 640, height: 480, class: "es-mkt-illust es-mkt-illust--form" %>
+    </div>
+    <div>
+      <% if flash[:alert] %>
+        <p class="es-mkt-form__flash" role="alert"><%= flash[:alert] %></p>
+      <% end %>
+      <%= render "marketing/shared/enquiry_form", enquiry: @enquiry, submit_label: "Submit early-access interest" %>
+    </div>
+  </div>
+</section>

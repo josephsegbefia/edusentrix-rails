@@ -1,0 +1,18 @@
+<section class="es-mkt-section es-mkt-faq" id="faq" aria-labelledby="faq-heading" data-marketing-reveal-target="item">
+  <div class="es-mkt-shell es-mkt-faq__grid">
+    <div>
+      <p class="es-mkt-eyebrow">Questions</p>
+      <h2 id="faq-heading" class="es-mkt-h2">Frequently asked questions</h2>
+      <p class="es-mkt-lead">Clear answers for school leaders exploring EduSentrix.</p>
+    </div>
+
+    <div class="es-mkt-faq__list">
+      <% marketing_faqs.each_with_index do |item, index| %>
+        <details class="es-mkt-faq__item" <%= "open" if index.zero? %>>
+          <summary><%= item[:q] %></summary>
+          <p><%= item[:a] %></p>
+        </details>
+      <% end %>
+    </div>
+  </div>
+</section>

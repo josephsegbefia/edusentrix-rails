@@ -1,0 +1,32 @@
+<section class="es-mkt-hero" aria-labelledby="hero-heading">
+  <div class="es-mkt-shell es-mkt-hero__grid">
+    <div class="es-mkt-hero__copy" data-marketing-reveal-target="item">
+      <p class="es-mkt-eyebrow">Early access for schools</p>
+      <h1 id="hero-heading" class="es-mkt-hero__title">
+        Running your school.<br>
+        <span class="es-mkt-hero__accent">Made beautifully simple.</span>
+      </h1>
+      <p class="es-mkt-lead">
+        From school fees and timetables to student progress and parent communication.
+        Discover a smarter way to bring your school together.
+      </p>
+      <div class="es-mkt-hero__ctas">
+        <%= render Ui::ButtonComponent.new(label: "Get early access", variant: :primary, size: :lg, href: get_started_path) %>
+        <%= render Ui::ButtonComponent.new(label: "Request a demo", variant: :secondary, size: :lg, href: request_demo_path) %>
+      </div>
+      <p class="es-mkt-hero__note">Start with one solution. Grow when your school is ready.</p>
+    </div>
+
+    <div class="es-mkt-hero__visual" data-marketing-reveal-target="item">
+      <figure class="es-mkt-hero__art">
+        <%= marketing_illustration "hero-community",
+              alt: "Illustrated African school community of students, teachers and leaders",
+              width: 960,
+              height: 540,
+              fetchpriority: "high",
+              loading: "eager",
+              class: "es-mkt-illust es-mkt-illust--hero" %>
+      </figure>
+    </div>
+  </div>
+</section>

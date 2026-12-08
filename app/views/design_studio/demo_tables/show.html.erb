@@ -1,0 +1,30 @@
+<% content_for :title, "Demo table · Design Studio · EduSentrix" %>
+
+<%= turbo_frame_tag "studio_demo_table" do %>
+  <% unless turbo_frame_request? %>
+    <%= render Ui::PageHeaderComponent.new(
+          title: "Data table demo",
+          description: "Fictional students roster with search, sort, pagination, and page-scoped row selection."
+        ) %>
+  <% end %>
+
+  <%= render Ui::DataTableComponent.new(
+        columns: @columns,
+        rows: @rows,
+        row_id_key: :id,
+        selectable: true,
+        selection_scope: :page,
+        sort_key: @sort_key,
+        sort_dir: @sort_dir,
+        search_query: @search_query,
+        filters: @filters,
+        pagination: @pagination,
+        bulk_actions: [
+          { key: "export", label: "Export selected" },
+          { key: "message", label: "Send message" }
+        ],
+        empty_title: "No students match your filters",
+        url: @url,
+        id: "studio-demo-students"
+      ) %>
+<% end %>

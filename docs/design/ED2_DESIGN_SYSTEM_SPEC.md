@@ -1,7 +1,9 @@
 # ED2 — Design system specification (Modern Violet)
 
-**Status:** Proposed acceptance baseline for ED2-01 · D-007/D-008 · Primary `#6D28D9` approved
-**Supporting tokens/fonts/logo:** OPEN O-09 — do not treat as approved
+**Status:** **Accepted baseline (ED2-01A CLOSED 2026-12-08 via M8)** · D-007/D-008 · Primary `#6D28D9` approved  
+**Supporting tokens/fonts/logo:** OPEN O-09 — provisional “E” mark only; do not treat as final logo  
+**Canonical source:** `design_tokens/tokens.json` (+ generated CSS/TS)  
+**Evidence:** `docs/reports/ED2-01A-M8_FINAL_ACCEPTANCE_REPORT.md`
 
 ## Brand feel
 
@@ -14,6 +16,10 @@ Color (brand/accent/neutral/success/warning/danger/info) · light/dark surfaces 
 ## Modes
 
 Light and dark required; contrast WCAG AA minimum for text/UI. Reduced-motion: replace non-essential animation.
+
+**Accepted themes (do not regress without owner authorization):**
+- **Light** — porcelain canvas / Modern Violet actions (`#6D28D9`)
+- **Dark (Violet Midnight)** — canvas `#100E18`, sidebar `#15111F`, elevated `#251E33`, dark action `#7C3AED` (M3-H1)
 
 ## Interaction standards
 
@@ -29,4 +35,5 @@ Prefer progressive disclosure, compressed assets, skeleton-first, offline-tolera
 
 ## Design Studio
 
-Authoritative interactive reference — requirements in `ED2_DESIGN_STUDIO_ACCEPTANCE_PLAN.md`. **Not implemented in ED2-00C.**
+Authoritative interactive reference — requirements in `ED2_DESIGN_STUDIO_ACCEPTANCE_PLAN.md`.  
+**ED2-01A foundation implemented and accepted** at `/design-studio` (disabled in production by default). Advanced controls/wizards/shells remain ED2-01B+.

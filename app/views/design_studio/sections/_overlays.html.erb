@@ -1,0 +1,162 @@
+<%= render Ui::PageHeaderComponent.new(
+      title: "Overlays",
+      description: "Dialogs, drawers, sheets, popovers, tooltips, and menus. Overlays start closed; use the paired triggers (Turbo-safe)."
+    ) %>
+
+<%= render Ui::AlertComponent.new(title: "Overlay lifecycle", tone: :info) do %>
+  Pair each overlay with a trigger inside the same controller root (<code>data-action="click-&gt;dialog#open"</code>). The overlay stack clears on Turbo navigation.
+<% end %>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Dialog") %>
+<%= render Ui::CardComponent.new do %>
+  <%= render Ui::DialogComponent.new(
+        title: "Assign guardian",
+        description: "Simulated relationship form — no records are written.",
+        id: "studio-guardian-dialog",
+        open: false,
+        size: :md
+      ) do |dialog| %>
+    <% dialog.with_trigger do %>
+      <%= render Ui::ButtonComponent.new(label: "Open guardian dialog", variant: :primary, data: { action: "click->dialog#open" }) %>
+    <% end %>
+    <%= render Ui::TextFieldComponent.new(name: "guardian_name", label: "Full name", placeholder: "e.g. Ama Mensah") %>
+    <%= render Ui::PhoneInputComponent.new(name: "guardian_phone", label: "Mobile", country: "GH") %>
+    <% dialog.with_footer do %>
+      <%= render Ui::ButtonComponent.new(label: "Cancel", variant: :secondary, data: { action: "click->dialog#close" }) %>
+      <%= render Ui::ButtonComponent.new(label: "Save (simulated)", variant: :primary, data: { action: "click->dialog#close" }) %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<div style="height:1rem;"></div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Destructive confirm", description: "Focus lands on Cancel when destructive.") %>
+<%= render Ui::ConfirmDialogComponent.new(
+      id: "studio-delete-confirm",
+      title: "Delete fee structure?",
+      message: "This removes the fictional structure from the demo only. It cannot be undone in production without audit trails.",
+      destructive: true,
+      confirm_label: "Delete",
+      open: false
+    ) do |dialog| %>
+  <% dialog.with_trigger do %>
+    <%= render Ui::ButtonComponent.new(label: "Open destructive confirm", variant: :danger, data: { action: "click->dialog#open" }) %>
+  <% end %>
+<% end %>
+
+<div style="height:1rem;"></div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Drawer", description: "Form body with a nested date picker.") %>
+<%= render Ui::DrawerComponent.new(
+      title: "Edit class schedule",
+      description: "Drawer slides over the page with focus trap.",
+      id: "studio-schedule-drawer",
+      open: false,
+      side: :right
+    ) do |drawer| %>
+  <% drawer.with_trigger do %>
+    <%= render Ui::ButtonComponent.new(label: "Open schedule drawer", variant: :secondary, data: { action: "click->drawer#open" }) %>
+  <% end %>
+  <%= render Ui::SelectComponent.new(
+        name: "demo_drawer_class",
+        label: "Class",
+        options: [
+          { value: "jhs2a", label: "JHS 2A" },
+          { value: "jhs2b", label: "JHS 2B" }
+        ],
+        value: "jhs2a"
+      ) %>
+  <div style="height:0.75rem;"></div>
+  <%= render Ui::DatePickerComponent.new(name: "demo_drawer_start", label: "Starts on", value: "2025-09-01") %>
+  <% drawer.with_footer do %>
+    <%= render Ui::ButtonComponent.new(label: "Discard", variant: :ghost, data: { action: "click->drawer#close" }) %>
+    <%= render Ui::ButtonComponent.new(label: "Save draft", variant: :primary, data: { action: "click->drawer#close" }) %>
+  <% end %>
+<% end %>
+
+<div style="height:1rem;"></div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;">
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SectionHeaderComponent.new(title: "Sheet", description: "Bottom sheet on narrow viewports.") %>
+    <%= render Ui::SheetComponent.new(
+          title: "Quick filters",
+          description: "Responsive sheet demo.",
+          id: "studio-filter-sheet",
+          open: false
+        ) do |sheet| %>
+      <% sheet.with_trigger do %>
+        <%= render Ui::ButtonComponent.new(label: "Open filter sheet", variant: :soft, data: { action: "click->sheet#open" }) %>
+      <% end %>
+      <%= render Ui::SwitchComponent.new(name: "demo_sheet_active", label: "Active students only", checked: true) %>
+    <% end %>
+  <% end %>
+
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SectionHeaderComponent.new(title: "Popover") %>
+    <%= render Ui::PopoverComponent.new(placement: "bottom", id: "studio-grade-popover") do |popover| %>
+      <% popover.with_trigger do %>
+        <%= render Ui::ButtonComponent.new(label: "Grade legend", variant: :soft) %>
+      <% end %>
+      <p style="margin:0;font-size:var(--es-font-size-sm);">Simulated grading scale — not linked to Academics.</p>
+    <% end %>
+  <% end %>
+
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SectionHeaderComponent.new(title: "Tooltip", description: "Supplementary hints only.") %>
+    <%= render Ui::TooltipComponent.new(text: "Shown on hover or focus", id: "studio-info-tip") do %>
+      <%= render Ui::IconButtonComponent.new(icon: "info", label: "Field help") %>
+    <% end %>
+  <% end %>
+</div>
+
+<div style="height:1rem;"></div>
+
+<%= render Ui::CardComponent.new do %>
+  <%= render Ui::SectionHeaderComponent.new(title: "Action menu → confirm", description: "Menu fires a fictional delete path; confirm dialog shown open alongside.") %>
+  <div class="es-demo-row">
+    <%= render Ui::ActionMenuComponent.new(
+          id: "demo-record-menu",
+          trigger_label: "Record actions",
+          items: [
+            { label: "Edit", icon: "type" },
+            { label: "Duplicate", icon: "box" },
+            { separator: true },
+            { label: "Delete (opens confirm)", icon: "x" }
+          ]
+        ) %>
+  </div>
+  <div style="height:1rem;"></div>
+  <%= render Ui::ConfirmDialogComponent.new(
+        id: "studio-menu-delete-confirm",
+        title: "Delete student record?",
+        message: "Pair the destructive menu item with this confirm dialog in production.",
+        destructive: true,
+        open: false
+      ) %>
+<% end %>
+
+<div style="height:1rem;"></div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Nested select in dialog") %>
+<%= render Ui::DialogComponent.new(
+      title: "Transfer student",
+      description: "Select inside modal content stacks non-modal select panels correctly.",
+      id: "studio-nested-select-dialog",
+      open: false,
+      size: :lg
+    ) do %>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;">
+    <%= render Ui::SelectComponent.new(
+          name: "demo_transfer_from",
+          label: "From class",
+          options: [{ value: "5a", label: "Primary 5A" }, { value: "5b", label: "Primary 5B" }]
+        ) %>
+    <%= render Ui::SelectComponent.new(
+          name: "demo_transfer_to",
+          label: "To class",
+          searchable: true,
+          options: [{ value: "6a", label: "Primary 6A" }, { value: "6b", label: "Primary 6B" }]
+        ) %>
+  </div>
+<% end %>

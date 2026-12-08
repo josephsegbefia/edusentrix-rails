@@ -1,0 +1,13 @@
+{
+  "outsideClear": 18,
+  "panelClass": "es-select__panel es-overlay-root",
+  "ph": 256,
+  "pw": 1448,
+  "px": -8,
+  "py": 192,
+  "th": 40,
+  "triggerHTML": "<button type=\"button\" id=\"demo_grade-trigger\" class=\"es-select__trigger\" role=\"button\" aria-haspopup=\"listbox\" aria-expanded=\"true\" aria-controls=\"demo_grade-panel\" data-select-target=\"trigger\" data-action=\"click-&gt;select#toggle keydown-&gt;select#onTriggerKeydown\" aria-activedescendant=\"demo_grad",
+  "tw": 323.328125,
+  "tx": 309,
+  "ty": 408
+}

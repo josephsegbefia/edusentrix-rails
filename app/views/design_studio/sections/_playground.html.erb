@@ -1,0 +1,55 @@
+<%= render Ui::PageHeaderComponent.new(
+      title: "Interactive playground",
+      description: "Working deterministic demos. Explicitly simulated — no providers, schools, or payments."
+    ) %>
+
+<%= render Ui::AlertComponent.new(title: "ED2-01B slices", tone: :info) do %>
+  Explore dedicated sections:
+  <%= render Ui::LinkComponent.new(href: design_studio_section_path("selection"), label: "Selection") %>,
+  <%= render Ui::LinkComponent.new(href: design_studio_section_path("datetime"), label: "Date & time") %>,
+  <%= render Ui::LinkComponent.new(href: design_studio_section_path("overlays"), label: "Overlays") %>,
+  <%= render Ui::LinkComponent.new(href: design_studio_section_path("tables"), label: "Data tables") %>,
+  <%= render Ui::LinkComponent.new(href: design_studio_section_path("specialized"), label: "Specialized") %>,
+  <%= render Ui::LinkComponent.new(href: design_studio_section_path("uploaders"), label: "Uploaders") %>,
+  and
+  <%= render Ui::LinkComponent.new(href: design_studio_section_path("compositions"), label: "Compositions") %>.
+<% end %>
+
+<%= render Ui::CardComponent.new do %>
+  <%= render Ui::SectionHeaderComponent.new(title: "Form validation demo") %>
+  <form data-turbo="false" onsubmit="event.preventDefault(); const el=document.getElementById('playground-result'); el.hidden=false;">
+    <%= render Ui::TextFieldComponent.new(name: "guardian_phone", id: "guardian_phone", label: "Guardian phone", placeholder: "+233…", hint: "E.164 format will be enforced in ED2-03", required: true) %>
+    <%= render Ui::TextFieldComponent.new(name: "display_name", id: "display_name", label: "Display name", required: true) %>
+    <div class="es-demo-row">
+      <%= render Ui::CheckboxComponent.new(name: "consent", label: "Simulated consent acknowledged", checked: false) %>
+    </div>
+    <%= render Ui::ButtonComponent.new(label: "Validate locally", variant: :primary, type: :submit) %>
+  </form>
+  <div id="playground-result" class="es-alert es-alert--success" role="status" hidden style="margin-top:1rem;">
+    <div class="es-alert__body"><div class="es-alert__text">Simulated submit accepted (no server write).</div></div>
+  </div>
+<% end %>
+
+<div style="height:1rem;"></div>
+
+<%= render Ui::CardComponent.new do %>
+  <%= render Ui::SectionHeaderComponent.new(title: "Loading button") %>
+  <%= render Ui::ButtonComponent.new(
+        label: "Run simulated task",
+        variant: :soft,
+        data: { controller: "loading-button", action: "loading-button#toggle", loading_button_duration_value: 1500 }
+      ) %>
+<% end %>
+
+<div style="height:1rem;"></div>
+
+<%= render Ui::CardComponent.new do %>
+  <%= render Ui::SectionHeaderComponent.new(title: "Switch & tabs") %>
+  <%= render Ui::SwitchComponent.new(name: "demo_switch", label: "Show advanced options (UI only)", checked: false) %>
+  <div style="margin-top:1rem;">
+    <%= render Ui::TabsComponent.new(selected: "a", tabs: [
+      { id: "a", label: "Attendance", content: "Simulated attendance summary." },
+      { id: "b", label: "Fees", content: "Simulated fee snapshot." }
+    ]) %>
+  </div>
+<% end %>

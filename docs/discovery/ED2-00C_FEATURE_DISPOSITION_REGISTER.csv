@@ -1,24 +1,24 @@
 feature_id,v2_home,proposed_disposition,rationale,target_phase,prior_00a_disposition,approval_status,notes
-V1-F-0002,S-00 Core,keep,Academic periods are Core shared reference; map to BR later via periods service,ED2-04,keep,pending_owner,Previously 00B-unmapped-rule; now classified
-V1-F-0003,S-00 Core,keep,Class/grade structure Core; internationalize naming packs,ED2-04,improve,pending_owner,Previously 00B-unmapped-rule; now classified
-V1-F-0004,S-00 Core,keep,Students business records Core People,ED2-04,keep,pending_owner,Previously 00B-unmapped-rule; now classified
-V1-F-0005,S-00 Core,keep,Teachers/staff business records Core; Workforce expands later,ED2-04,keep,pending_owner,Previously 00B-unmapped-rule; now classified
-V1-F-0007,S-00 Core,keep,Subjects/offerings Core reference for Timetable/Academics,ED2-04,improve,pending_owner,Previously 00B-unmapped-rule; now classified
-V1-F-0016,S-02 Finance,improve,Thin bursar entry → full Finance persona workspace,ED2-08,improve,pending_owner,Previously 00B-unmapped-rule; now classified
-V1-F-0102,S-01 Timetable,keep,Teacher consumption of published timetable,ED2-07,keep,pending_owner,Previously 00B-unmapped-rule; now classified
-V1-F-0201,S-02 Finance,keep,Fee structures foundational to Finance,ED2-08,keep,pending_owner,Previously 00B-unmapped-rule; now classified
-V1-F-0212,S-02 Finance,consolidate,Fees+Finance nav → single Finance workspace,ED2-08,consolidate,pending_owner,Previously 00B-unmapped-rule; now classified
-V1-F-0305,S-03 Connect,consolidate,Parent messaging/notices under Connect unified model,ED2-05,consolidate,pending_owner,Previously 00B-unmapped-rule; now classified
-V1-F-0306,S-03 Connect,keep,Teacher scoped communications,ED2-05,keep,pending_owner,Previously 00B-unmapped-rule; now classified
-V1-F-0403,S-04 Attendance,keep,Parent ward attendance read,ED2-09,keep,pending_owner,Previously 00B-unmapped-rule; now classified
-V1-F-0503,S-05 Admissions,defer,Teacher admissions assist secondary; not launch blocker,ED2-09/12,defer,pending_owner,Previously 00B-unmapped-rule; now classified
-V1-F-0704,S-07 Teaching / S-11,consolidate,Clarify studio vs Learn vs Academics boundaries in ED2-00-M,ED2-12,consolidate,pending_owner,Previously 00B-unmapped-rule; now classified
-V1-F-0902,S-09 Library,defer,Parent library browse with Library module,ED2-12,defer,pending_owner,Previously 00B-unmapped-rule; now classified
-V1-F-1104,S-11 Learn,keep,Teacher Learn visibility,ED2-11,keep,pending_owner,Previously 00B-unmapped-rule; now classified
-V1-F-1506,Cross-cutting UX,improve,Skeleton/loading system in Design Studio,ED2-01G,improve,pending_owner,Previously 00B-unmapped-rule; now classified
-V1-F-1606,S-00 Core,consolidate,Academic calendar events as Core reference consumed by Timetable,ED2-04,consolidate,pending_owner,Previously 00B-unmapped-rule; now classified
-V1-F-1601,Optional add-on / defer,defer,Meetings/LiveKit classify as non-P0,ED2-00-M,defer,pending_owner,Uncategorized meetings
-V1-F-1602,Connect expansion or defer,defer,Polls/fundraising not P0,ED2-00-M,defer,pending_owner,
-V1-F-1603,Connect expansion or defer,defer,Polls/fundraising not P0,ED2-00-M,defer,pending_owner,
-V1-F-1607,n/a,remove-candidate,Superseded by Invitation multi-channel,ED2-00-M,consolidate,requires_owner_approval_before_removal,Do not remove without explicit approval
-V1-F-1608,n/a,remove-candidate,Unused outside model; not phone OTP; do not confuse with V2 IAM-03,ED2-00-M,remove-candidate,requires_owner_approval_before_removal,Do not remove without explicit approval
+V1-F-0002,S-00 Core,keep,Academic periods are Core shared reference; map to BR later via periods service,ED2-04,keep,accepted_00M,Previously 00B-unmapped-rule; now classified
+V1-F-0003,S-00 Core,keep,Class/grade structure Core; internationalize naming packs,ED2-04,improve,accepted_00M,Previously 00B-unmapped-rule; now classified
+V1-F-0004,S-00 Core,keep,Students business records Core People,ED2-04,keep,accepted_00M,Previously 00B-unmapped-rule; now classified
+V1-F-0005,S-00 Core,keep,Teachers/staff business records Core; Workforce expands later,ED2-04,keep,accepted_00M,Previously 00B-unmapped-rule; now classified
+V1-F-0007,S-00 Core,keep,Subjects/offerings Core reference for Timetable/Academics,ED2-04,improve,accepted_00M,Previously 00B-unmapped-rule; now classified
+V1-F-0016,S-02 Finance,improve,Thin bursar entry → full Finance persona workspace,ED2-08,improve,accepted_00M,Previously 00B-unmapped-rule; now classified
+V1-F-0102,S-01 Timetable,keep,Teacher consumption of published timetable,ED2-07,keep,accepted_00M,Previously 00B-unmapped-rule; now classified
+V1-F-0201,S-02 Finance,keep,Fee structures foundational to Finance,ED2-08,keep,accepted_00M,Previously 00B-unmapped-rule; now classified
+V1-F-0212,S-02 Finance,consolidate,Fees+Finance nav → single Finance workspace,ED2-08,consolidate,accepted_00M,Previously 00B-unmapped-rule; now classified
+V1-F-0305,S-03 Connect,consolidate,Parent messaging/notices under Connect unified model,ED2-05,consolidate,accepted_00M,Previously 00B-unmapped-rule; now classified
+V1-F-0306,S-03 Connect,keep,Teacher scoped communications,ED2-05,keep,accepted_00M,Previously 00B-unmapped-rule; now classified
+V1-F-0403,S-04 Attendance,keep,Parent ward attendance read,ED2-09,keep,accepted_00M,Previously 00B-unmapped-rule; now classified
+V1-F-0503,S-05 Admissions,defer,Teacher admissions assist secondary; not launch blocker,ED2-09/12,defer,accepted_00M,Previously 00B-unmapped-rule; now classified
+V1-F-0704,S-07 Teaching / S-11,consolidate,Clarify studio vs Learn vs Academics boundaries in ED2-00-M,ED2-12,consolidate,accepted_00M,Previously 00B-unmapped-rule; now classified
+V1-F-0902,S-09 Library,defer,Parent library browse with Library module,ED2-12,defer,accepted_00M,Previously 00B-unmapped-rule; now classified
+V1-F-1104,S-11 Learn,keep,Teacher Learn visibility,ED2-11,keep,accepted_00M,Previously 00B-unmapped-rule; now classified
+V1-F-1506,Cross-cutting UX,improve,Skeleton/loading system in Design Studio,ED2-01G,improve,accepted_00M,Previously 00B-unmapped-rule; now classified
+V1-F-1606,S-00 Core,consolidate,Academic calendar events as Core reference consumed by Timetable,ED2-04,consolidate,accepted_00M,Previously 00B-unmapped-rule; now classified
+V1-F-1601,Optional add-on / defer,defer,Meetings/LiveKit classify as non-P0,ED2-00-M,defer,accepted_defer_P003,Uncategorized meetings
+V1-F-1602,Connect expansion or defer,defer,Polls/fundraising not P0,ED2-00-M,defer,accepted_defer_P003,
+V1-F-1603,Connect expansion or defer,defer,Polls/fundraising not P0,ED2-00-M,defer,accepted_defer_P003,
+V1-F-1607,n/a,remove-candidate,Superseded by Invitation multi-channel,ED2-00-M,consolidate,accepted_replace_P002_subject_to_dependency_verification,Do not remove without explicit approval; Owner approved replacement path 2026-12-08; do not migrate as V2 auth; verify deps before drop
+V1-F-1608,n/a,remove-candidate,Unused outside model; not phone OTP; do not confuse with V2 IAM-03,ED2-00-M,remove-candidate,accepted_replace_P002_subject_to_dependency_verification,Do not remove without explicit approval; Owner approved replacement path 2026-12-08; do not migrate as V2 auth; verify deps before drop

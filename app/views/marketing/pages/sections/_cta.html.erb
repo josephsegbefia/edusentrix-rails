@@ -1,0 +1,19 @@
+<section class="es-mkt-cta-band" aria-labelledby="final-cta-heading" data-marketing-reveal-target="item">
+  <div class="es-mkt-shell es-mkt-cta-band__grid">
+    <div class="es-mkt-cta-band__copy">
+      <h2 id="final-cta-heading" class="es-mkt-h2 es-mkt-h2--on-dark">Great schools deserve great tools.</h2>
+      <p class="es-mkt-lead es-mkt-lead--on-dark">Join early access and help shape a simpler, more connected way to run your school.</p>
+      <div class="es-mkt-hero__ctas">
+        <%= render Ui::ButtonComponent.new(label: "Get early access", variant: :secondary, size: :lg, href: get_started_path, class: "es-mkt-btn-on-brand") %>
+        <%= render Ui::ButtonComponent.new(label: "Request a demo", variant: :ghost, size: :lg, href: request_demo_path, class: "es-mkt-btn-ghost-on-brand") %>
+      </div>
+    </div>
+    <figure class="es-mkt-cta-band__art">
+      <%= marketing_illustration "cta-community",
+            alt: "Illustrated school community celebrating together",
+            width: 960,
+            height: 540,
+            class: "es-mkt-illust es-mkt-illust--cta" %>
+    </figure>
+  </div>
+</section>

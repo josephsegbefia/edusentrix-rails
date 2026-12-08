@@ -1,0 +1,63 @@
+<%= render Ui::PageHeaderComponent.new(
+      title: "Foundations",
+      description: "Primitive and semantic color, spacing, radius, elevation, and motion tokens from design_tokens/tokens.json."
+    ) %>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Brand & supporting palette") %>
+<div class="es-grid-swatches">
+  <% [
+    ["EduSentrix Violet", "#6D28D9"],
+    ["Bright Violet", "#8B5CF6"],
+    ["Deep Violet", "#4C1D95"],
+    ["Soft Lavender", "#EDE9FE"],
+    ["Ocean Cyan", "#0E7490"],
+    ["Warm Gold", "#F5B942"],
+    ["Deep Ink", "#19152A"],
+    ["Porcelain", "#F8F7FC"],
+    ["Success", "#15803D"],
+    ["Warning", "#B45309"],
+    ["Danger", "#B91C1C"],
+    ["Information", "#1D4ED8"]
+  ].each do |name, hex| %>
+    <div class="es-swatch">
+      <div class="es-swatch__chip" style="background:<%= hex %>;"></div>
+      <div class="es-swatch__meta">
+        <strong><%= name %></strong><br>
+        <span class="es-tabular"><%= hex %></span>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Semantic surfaces", description: "Resolved for the active theme.") %>
+<div class="es-demo-row">
+  <% %w[canvas surface subtle muted brand-soft].each do |surface| %>
+    <div class="es-card es-card--pad" style="background:var(--es-color-bg-<%= surface.tr('-', '-') %>);min-width:8rem;">
+      <code style="font-size:0.75rem;">bg-<%= surface %></code>
+    </div>
+  <% end %>
+</div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Spacing scale") %>
+<div class="es-demo-row" style="align-items:end;">
+  <% [1,2,3,4,5,6,8,10,12].each do |n| %>
+    <div style="text-align:center;">
+      <div style="width:var(--es-space-<%= n %>);height:var(--es-space-<%= n %>);background:var(--es-color-bg-brand);border-radius:4px;"></div>
+      <div style="font-size:0.7rem;color:var(--es-color-fg-muted);margin-top:0.25rem;"><%= n %></div>
+    </div>
+  <% end %>
+</div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Radius & elevation") %>
+<div class="es-demo-row">
+  <% %w[sm md lg xl 2xl].each do |r| %>
+    <div style="width:4rem;height:4rem;background:var(--es-color-bg-brand-soft);border-radius:var(--es-radius-<%= r %>);display:grid;place-items:center;font-size:0.75rem;"><%= r %></div>
+  <% end %>
+</div>
+<div class="es-demo-row">
+  <div class="es-card es-card--pad" style="box-shadow:var(--es-shadow-elevation-1);">Elevation 1</div>
+  <div class="es-card es-card--pad" style="box-shadow:var(--es-shadow-elevation-2);">Elevation 2</div>
+</div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Motion tokens") %>
+<p style="color:var(--es-color-fg-muted);font-size:var(--es-font-size-sm);">Durations: fast 120ms · normal 200ms · slow 320ms. Reduced-motion collapses durations to 0.</p>

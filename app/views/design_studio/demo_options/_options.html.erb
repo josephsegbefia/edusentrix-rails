@@ -1,0 +1,5 @@
+<ul class="es-menu__list">
+  <% options.each do |option| %>
+    <li class="es-menu__item" role="option" data-value="<%= option[:value] %>"><%= option[:label] %></li>
+  <% end %>
+</ul>

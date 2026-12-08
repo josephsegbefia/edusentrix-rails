@@ -1,0 +1,42 @@
+<%= render Ui::PageHeaderComponent.new(
+      title: "Data tables",
+      description: "Turbo-driven demo table plus a static inline grid. Row selection scopes are documented below."
+    ) %>
+
+<%= render Ui::AlertComponent.new(title: "Selection scope", tone: :info) do %>
+  <strong>Page</strong> selection applies bulk actions to visible rows only (current demo). An <strong>all</strong> scope would track IDs across the full filtered dataset with explicit opt-in — not enabled in this fixture.
+<% end %>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Turbo frame demo", description: "Search, sort, pagination, and bulk bar against fictional students.") %>
+<%= render Ui::CardComponent.new do %>
+  <div class="es-demo-row" style="margin-bottom:1rem;">
+    <%= render Ui::LinkComponent.new(
+          href: design_studio_demo_table_path,
+          label: "Open full-page demo table"
+        ) %>
+  </div>
+  <%= turbo_frame_tag "studio_demo_table", src: design_studio_demo_table_path, loading: :lazy do %>
+    <%= render Ui::SpinnerComponent.new(label: "Loading demo table") %>
+  <% end %>
+<% end %>
+
+<div style="height:1.25rem;"></div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Inline table", description: "Static rows without server round-trips.") %>
+<%= render Ui::DataTableComponent.new(
+      id: "studio-inline-table",
+      columns: [
+        { key: :name, label: "Staff", sortable: false },
+        { key: :role, label: "Role" },
+        { key: :hours, label: "Hours / week", align: :end, numeric: true }
+      ],
+      rows: [
+        { id: "t-1", name: "Adjoa Mensah", role: "Mathematics", hours: 18 },
+        { id: "t-2", name: "Kojo Boateng", role: "Science", hours: 20 },
+        { id: "t-3", name: "Efua Owusu", role: "English", hours: 16 }
+      ],
+      selectable: true,
+      selection_scope: :page,
+      bulk_actions: [{ key: "assign", label: "Assign cover" }],
+      empty_title: "No staff match"
+    ) %>

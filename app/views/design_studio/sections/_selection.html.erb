@@ -1,0 +1,177 @@
+<%= render Ui::PageHeaderComponent.new(
+      title: "Selection controls",
+      description: "Select, combobox, multi-select, menus, and async loading. All options are fictional — no school records."
+    ) %>
+
+<%= render Ui::AlertComponent.new(title: "Overlay stack", tone: :info) do %>
+  Selection panels participate in the same overlay manager as date pickers and menus. Try keyboard navigation and Escape to dismiss.
+<% end %>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem;margin-top:1.25rem;">
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SectionHeaderComponent.new(title: "Basic select", description: "Clearable single choice.") %>
+    <%= render Ui::SelectComponent.new(
+          name: "demo_grade",
+          label: "Grade level",
+          placeholder: "Choose grade…",
+          options: [
+            { value: "p5", label: "Primary 5" },
+            { value: "jhs2", label: "JHS 2" },
+            { value: "shs1", label: "SHS 1" }
+          ],
+          value: "jhs2"
+        ) %>
+  <% end %>
+
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SectionHeaderComponent.new(title: "Searchable combobox", description: "Filterable listbox.") %>
+    <%= render Ui::ComboboxComponent.new(
+          name: "demo_guardian_country",
+          label: "Guardian country",
+          placeholder: "Type to filter…",
+          options: [
+            { value: "gh", label: "Ghana" },
+            { value: "ng", label: "Nigeria" },
+            { value: "ci", label: "Côte d’Ivoire" },
+            { value: "ke", label: "Kenya" }
+          ]
+        ) %>
+  <% end %>
+
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SectionHeaderComponent.new(title: "Multi-select with tags", description: "Removable tags for cohorts.") %>
+    <%= render Ui::MultiSelectComponent.new(
+          name: "demo_tags",
+          label: "Programme tags",
+          placeholder: "Add tags…",
+          options: [
+            { value: "stem", label: "STEM" },
+            { value: "arts", label: "Arts" },
+            { value: "boarding", label: "Boarding" },
+            { value: "fees", label: "Fee assistance" }
+          ],
+          value: %w[stem boarding]
+        ) %>
+  <% end %>
+</div>
+
+<div style="height:1rem;"></div>
+
+<%= render Ui::CardComponent.new do %>
+  <%= render Ui::SectionHeaderComponent.new(title: "Grouped options", description: "Regions group campuses in the listbox.") %>
+  <%= render Ui::SelectComponent.new(
+        name: "demo_campus",
+        label: "Campus",
+        searchable: true,
+        options: [
+          { value: "acc-main", label: "Ring Road", group: "Greater Accra" },
+          { value: "acc-east", label: "East Legon", group: "Greater Accra" },
+          { value: "kumasi", label: "Kumasi Central", group: "Ashanti" },
+          { value: "tamale", label: "Tamale North", group: "Northern" }
+        ]
+      ) %>
+<% end %>
+
+<div style="height:1rem;"></div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem;">
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SectionHeaderComponent.new(title: "Async select", description: "Loads grades from demo JSON endpoint.") %>
+    <%= render Ui::ComboboxComponent.new(
+          name: "demo_async_grade",
+          label: "Grade (async)",
+          placeholder: "Search grades…",
+          options: [],
+          async_url: design_studio_demo_options_path
+        ) %>
+  <% end %>
+
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SectionHeaderComponent.new(title: "Academic year → term", description: "dependent_of clears incompatible picks; term list is scoped in production.") %>
+    <%= render Ui::SelectComponent.new(
+          name: "demo_academic_year",
+          id: "demo_academic_year",
+          label: "Academic year",
+          options: [
+            { value: "2024-25", label: "2024/25" },
+            { value: "2025-26", label: "2025/26" }
+          ],
+          value: "2025-26"
+        ) %>
+    <div style="height:0.75rem;"></div>
+    <%= render Ui::SelectComponent.new(
+          name: "demo_term",
+          id: "demo_term",
+          label: "Term",
+          dependent_of: "#demo_academic_year-native",
+          placeholder: "Select term…",
+          options: [
+            { value: "2025-26-t1", label: "Term 1" },
+            { value: "2025-26-t2", label: "Term 2" },
+            { value: "2025-26-t3", label: "Term 3" }
+          ],
+          hint: "Changing the academic year revalidates this field."
+        ) %>
+  <% end %>
+</div>
+
+<div style="height:1rem;"></div>
+
+<%= render Ui::CardComponent.new do %>
+  <%= render Ui::SectionHeaderComponent.new(title: "Action menu", description: "Row actions for a fictional student record.") %>
+  <div class="es-demo-row">
+    <%= render Ui::ActionMenuComponent.new(
+          id: "demo-student-menu",
+          trigger_label: "Student actions",
+          trigger_icon: "menu",
+          items: [
+            { label: "View profile", icon: "user" },
+            { label: "Send SMS", icon: "info" },
+            { separator: true },
+            { label: "Archive record", icon: "x", disabled: true }
+          ]
+        ) %>
+  </div>
+<% end %>
+
+<div style="height:1rem;"></div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "States", description: "Validation, disabled, readonly, and empty async lists.") %>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;">
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SelectComponent.new(
+          name: "demo_select_error",
+          label: "Homeroom",
+          error: "Choose a homeroom before saving.",
+          options: [{ value: "5a", label: "5A" }, { value: "5b", label: "5B" }]
+        ) %>
+  <% end %>
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SelectComponent.new(
+          name: "demo_select_disabled",
+          label: "Locked field",
+          disabled: true,
+          value: "shs1",
+          options: [{ value: "shs1", label: "SHS 1" }]
+        ) %>
+  <% end %>
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SelectComponent.new(
+          name: "demo_select_readonly",
+          label: "Read-only placement",
+          readonly: true,
+          value: "jhs2",
+          options: [{ value: "jhs2", label: "JHS 2" }]
+        ) %>
+  <% end %>
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::ComboboxComponent.new(
+          name: "demo_select_loading",
+          label: "Async empty start",
+          placeholder: "Open to load…",
+          options: [],
+          async_url: design_studio_demo_options_path,
+          hint: "Opens with an empty list until the demo endpoint responds."
+        ) %>
+  <% end %>
+</div>

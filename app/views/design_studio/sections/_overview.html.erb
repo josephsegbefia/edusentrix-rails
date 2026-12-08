@@ -1,0 +1,29 @@
+<%= render Ui::PageHeaderComponent.new(
+      title: "Modern Violet foundation",
+      description: "Canonical tokens, theme engine, and reusable foundational components for EduSentrix Web. Advanced controls, wizards, and persona shells arrive in later ED2-01 slices."
+    ) do %>
+  <%= render Ui::BadgeComponent.new(text: "ED2-01A", tone: :brand) %>
+<% end %>
+
+<%= render Ui::AlertComponent.new(title: "Acceptance surface", tone: :info) do %>
+  This Studio consumes the same ViewComponents intended for production UI. Placeholder sections for ED2-01B–F are labeled — they are not implemented here.
+<% end %>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;margin-top:1.5rem;">
+  <%= render Ui::StatCardComponent.new(label: "Primary brand", value: "#6D28D9", hint: "EduSentrix Violet") %>
+  <%= render Ui::StatCardComponent.new(label: "Themes", value: "Light / Dark", hint: "System preference + persistent choice") %>
+  <%= render Ui::StatCardComponent.new(label: "Components", value: "30+", hint: "Foundational set for 01A") %>
+  <%= render Ui::StatCardComponent.new(label: "Motion", value: "Reduced-aware", hint: "Fast / normal / slow tokens") %>
+</div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Quick actions", description: "Deterministic demos — simulated only.") %>
+<div class="es-demo-row">
+  <%= render Ui::ButtonComponent.new(label: "Primary action", variant: :primary) %>
+  <%= render Ui::ButtonComponent.new(label: "Secondary", variant: :secondary) %>
+  <%= render Ui::ButtonComponent.new(label: "Soft", variant: :soft) %>
+  <%= render Ui::ButtonComponent.new(
+        label: "Simulate load",
+        variant: :primary,
+        data: { controller: "loading-button", action: "loading-button#toggle" }
+      ) %>
+</div>

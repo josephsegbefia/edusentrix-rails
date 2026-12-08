@@ -1,0 +1,43 @@
+<% content_for :title, "Design Studio · #{@section.titleize} · EduSentrix" %>
+
+<div class="es-studio-shell">
+  <aside class="es-studio-sidebar" aria-label="Design Studio navigation">
+    <%= link_to design_studio_path, class: "es-studio-brand" do %>
+      <span class="es-studio-brand__mark" aria-hidden="true">E</span>
+      <span>
+        <span class="es-studio-brand__name">EduSentrix</span>
+        <span class="es-studio-brand__sub">Design Studio · ED2-01A</span>
+      </span>
+    <% end %>
+
+    <div class="es-demo-row" style="margin-bottom: 1rem;">
+      <label class="es-label" for="theme-select">Theme</label>
+      <select id="theme-select" class="es-input" style="min-height:2rem;width:auto;" data-theme-target="select" data-action="theme#change" aria-label="Color theme">
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </div>
+
+    <p class="es-studio-nav__section">Browse</p>
+    <nav class="es-studio-nav">
+      <% @nav.each do |item| %>
+        <%= link_to design_studio_section_path(item[:id]),
+              class: class_names("is-active" => @section == item[:id]),
+              "aria-current": (@section == item[:id] ? "page" : nil) do %>
+          <%= render Ui::IconComponent.new(name: item[:icon], size: :sm) %>
+          <%= item[:label] %>
+        <% end %>
+      <% end %>
+    </nav>
+
+    <p class="es-studio-nav__section">Note</p>
+    <p style="font-size:var(--es-font-size-xs);color:var(--es-color-fg-muted);margin:0;">
+      Local reference only. Simulated interactions. No live school data or providers.
+    </p>
+  </aside>
+
+  <main class="es-studio-main" id="main">
+    <%= render "design_studio/sections/#{@section.tr('-', '_')}" %>
+  </main>
+</div>

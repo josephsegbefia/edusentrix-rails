@@ -1,0 +1,67 @@
+<%= render Ui::PageHeaderComponent.new(
+      title: "Specialized inputs",
+      description: "Phone, currency, and OTP fields tuned for Ghana-first schools with multi-currency fixtures."
+    ) %>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;">
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SectionHeaderComponent.new(title: "Phone") %>
+    <%= render Ui::PhoneInputComponent.new(
+          name: "demo_guardian_phone",
+          label: "Guardian mobile",
+          country: "GH",
+          national: "24 123 4567",
+          hint: "Default country GH; E.164 composed on submit."
+        ) %>
+  <% end %>
+
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SectionHeaderComponent.new(title: "Currency", description: "GHS, JPY, KWD fraction rules.") %>
+    <%= render Ui::CurrencyInputComponent.new(name: "demo_fee_ghs", label: "Tuition (GHS)", currency: "GHS", value: "1250.00") %>
+    <div style="height:0.75rem;"></div>
+    <%= render Ui::CurrencyInputComponent.new(name: "demo_fee_jpy", label: "Grant (JPY)", currency: "JPY", value: "50000") %>
+    <div style="height:0.75rem;"></div>
+    <%= render Ui::CurrencyInputComponent.new(name: "demo_fee_kwd", label: "Sibling levy (KWD)", currency: "KWD", value: "12.500") %>
+  <% end %>
+
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SectionHeaderComponent.new(title: "OTP") %>
+    <%= render Ui::OtpInputComponent.new(
+          name: "demo_otp",
+          label: "Verification code",
+          length: 6,
+          hint: "Paste-friendly six-digit entry."
+        ) %>
+  <% end %>
+</div>
+
+<div style="height:1rem;"></div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Validation states") %>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem;">
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::PhoneInputComponent.new(
+          name: "demo_phone_error",
+          label: "Phone",
+          error: "Enter a valid mobile number.",
+          country: "GH"
+        ) %>
+  <% end %>
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::CurrencyInputComponent.new(
+          name: "demo_currency_error",
+          label: "Amount",
+          currency: "GHS",
+          value: "-10",
+          error: "Amount must be positive."
+        ) %>
+  <% end %>
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::OtpInputComponent.new(
+          name: "demo_otp_error",
+          label: "OTP",
+          error: "Code expired — request a new one.",
+          disabled: true
+        ) %>
+  <% end %>
+</div>

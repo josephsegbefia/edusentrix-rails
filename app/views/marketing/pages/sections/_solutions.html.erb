@@ -1,0 +1,77 @@
+<section
+  class="es-mkt-section es-mkt-solutions"
+  id="solutions"
+  aria-labelledby="solutions-heading"
+  data-marketing-reveal-target="item"
+  data-controller="marketing-solutions"
+  data-marketing-solutions-active-value="finance"
+>
+  <div class="es-mkt-shell">
+    <div class="es-mkt-section__head es-mkt-section__head--split">
+      <div>
+        <p class="es-mkt-eyebrow">Solutions</p>
+        <h2 id="solutions-heading" class="es-mkt-h2 es-mkt-h2--wide">You don’t need everything. Just what works for your school.</h2>
+      </div>
+      <p class="es-mkt-lead es-mkt-lead--narrow">
+        Choose the solution that solves today’s challenge. Add more whenever you are ready.
+      </p>
+    </div>
+
+    <div class="es-mkt-solutions__layout">
+      <ul class="es-mkt-solution-grid" role="list">
+        <% marketing_solutions.each do |solution| %>
+          <li>
+            <button
+              type="button"
+              class="es-mkt-solution-card<%= " is-active" if solution[:key] == "finance" %>"
+              data-marketing-solutions-target="card"
+              data-solution-key="<%= solution[:key] %>"
+              data-solution-name="<%= solution[:name] %>"
+              data-solution-preview="<%= solution[:preview] %>"
+              data-solution-blurb="<%= solution[:blurb] %>"
+              data-solution-image="<%= asset_path("marketing/illustrations/#{solution[:illustration]}.webp") %>"
+              data-solution-image-alt="Illustration for <%= solution[:name] %>"
+              data-action="mouseenter->marketing-solutions#select focus->marketing-solutions#select click->marketing-solutions#select"
+            >
+              <span class="es-mkt-solution__icon" aria-hidden="true">
+                <%= render Ui::IconComponent.new(name: solution[:icon], size: :md) %>
+              </span>
+              <div class="es-mkt-solution-card__body">
+                <h3><%= solution[:name] %></h3>
+                <p><%= solution[:blurb] %></p>
+              </div>
+            </button>
+          </li>
+        <% end %>
+      </ul>
+
+      <aside class="es-mkt-solution-preview" aria-live="polite">
+        <div class="es-mkt-solution-preview__card">
+          <div class="es-mkt-solution-preview__icon" data-marketing-solutions-target="previewIcon">
+            <%= render Ui::IconComponent.new(name: "wallet", size: :lg) %>
+          </div>
+          <p class="es-mkt-ui-card__eyebrow">Selected solution</p>
+          <h3 data-marketing-solutions-target="previewTitle">Finance</h3>
+          <p data-marketing-solutions-target="previewBody">Clear collections progress and outstanding balances for bursars and owners.</p>
+          <figure class="es-mkt-solution-preview__art">
+            <%= image_tag "marketing/illustrations/finance.webp",
+                  alt: "Illustration for Finance",
+                  width: 640,
+                  height: 480,
+                  loading: "lazy",
+                  decoding: "async",
+                  class: "es-mkt-illust",
+                  data: { marketing_solutions_target: "previewImage" } %>
+            <figcaption data-marketing-solutions-target="previewCaption">See fees collected, balances outstanding and where school money is going.</figcaption>
+          </figure>
+          <div class="es-mkt-solution-preview__actions">
+            <%= link_to "Get early access for this solution", get_started_path(solution: "Finance"), class: "es-mkt-text-link", data: { marketing_solutions_target: "earlyAccessLink" } %>
+            <%= link_to "Request a demo", request_demo_path(solution: "Finance"), class: "es-mkt-text-link", data: { marketing_solutions_target: "demoLink" } %>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <p class="es-mkt-footnote">EduSentrix is opening through early access. Solution availability expands as schools join.</p>
+  </div>
+</section>

@@ -1,0 +1,27 @@
+<section class="es-mkt-section es-mkt-benefits" id="for-schools" aria-labelledby="benefits-heading" data-marketing-reveal-target="item">
+  <div class="es-mkt-shell">
+    <div class="es-mkt-section__head es-mkt-section__head--center">
+      <p class="es-mkt-eyebrow">For schools</p>
+      <h2 id="benefits-heading" class="es-mkt-h2 es-mkt-h2--center">Less administration. More education.</h2>
+    </div>
+
+    <div class="es-mkt-benefit-grid">
+      <% marketing_benefits.each do |benefit| %>
+        <article class="es-mkt-benefit">
+          <div class="es-mkt-benefit__art">
+            <%= marketing_illustration benefit[:illustration],
+                  alt: "",
+                  width: 640,
+                  height: 480,
+                  class: "es-mkt-illust es-mkt-illust--benefit" %>
+          </div>
+          <span class="es-mkt-benefit__icon" aria-hidden="true">
+            <%= render Ui::IconComponent.new(name: benefit[:icon], size: :md) %>
+          </span>
+          <h3><%= benefit[:title] %></h3>
+          <p><%= benefit[:body] %></p>
+        </article>
+      <% end %>
+    </div>
+  </div>
+</section>

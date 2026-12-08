@@ -1,0 +1,36 @@
+<%= render Ui::PageHeaderComponent.new(
+      title: "Uploaders",
+      description: "Client-side validation and simulated progress. Files never leave the browser in Design Studio."
+    ) %>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem;">
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SectionHeaderComponent.new(title: "Single file", description: "Accept images with size messaging.") %>
+    <%= render Ui::FileUploaderComponent.new(
+          name: "demo_avatar",
+          label: "Student photo",
+          multiple: false,
+          accept: "image/png,image/jpeg,image/webp",
+          max_size_mb: 2,
+          max_files: 1,
+          hint: "PNG or JPEG, up to 2 MB. Progress is simulated after selection."
+        ) %>
+  <% end %>
+
+  <%= render Ui::CardComponent.new do %>
+    <%= render Ui::SectionHeaderComponent.new(title: "Multiple files", description: "Drag-and-drop with caps.") %>
+    <%= render Ui::FileUploaderComponent.new(
+          name: "demo_documents",
+          label: "Admission documents",
+          multiple: true,
+          accept: "application/pdf,image/*",
+          max_size_mb: 5,
+          max_files: 3,
+          hint: "Up to three files, 5 MB each. Remove items before uploading again."
+        ) %>
+  <% end %>
+</div>
+
+<%= render Ui::AlertComponent.new(title: "Simulated progress", tone: :neutral) do %>
+  The uploader stimulus controller animates progress locally — there is no Active Storage or virus scanning in this slice.
+<% end %>

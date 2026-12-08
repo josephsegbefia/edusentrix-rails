@@ -1,0 +1,9 @@
+{
+  "source": "design_tokens/tokens.json",
+  "generated_at": "2026-12-08T13:42:55Z",
+  "digest": "d71acdfa7ed9e875478e8dd1ee6a73d367928fcab1b59d4964936b90376ed396",
+  "outputs": [
+    "app/assets/stylesheets/design_tokens.generated.css",
+    "app/javascript/design_tokens.generated.ts"
+  ]
+}

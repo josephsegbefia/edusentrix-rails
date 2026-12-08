@@ -1,0 +1,35 @@
+<% content_for :title, @confirmed ? "Thank you — EduSentrix" : "Enquiry — EduSentrix" %>
+<% content_for :meta_description, "EduSentrix enquiry status." %>
+<% content_for :canonical, marketing_canonical_url("/thank-you") %>
+<% content_for :head do %>
+  <meta name="robots" content="noindex,nofollow">
+<% end %>
+
+<section class="es-mkt-page">
+  <div class="es-mkt-shell es-mkt-page__narrow es-mkt-thanks">
+    <% if @confirmed %>
+      <p class="es-mkt-eyebrow">Enquiry received</p>
+      <h1 class="es-mkt-h1">Thank you</h1>
+      <p class="es-mkt-lead">
+        <% if @kind == "demo" %>
+          Your demonstration request has been received. Our team will follow up using the contact details you shared.
+        <% else %>
+          Your early-access interest has been received. Our team will follow up using the contact details you shared.
+        <% end %>
+      </p>
+      <p class="es-mkt-footnote">No school account was created from this form.</p>
+    <% else %>
+      <p class="es-mkt-eyebrow">No submission found</p>
+      <h1 class="es-mkt-h1">Let’s get you to the right place</h1>
+      <p class="es-mkt-lead">
+        <%= flash[:alert].presence || "We could not confirm an enquiry from this browser session." %>
+        Please submit the early-access or demo form to share your interest.
+      </p>
+    <% end %>
+
+    <div class="es-mkt-hero__ctas">
+      <%= render Ui::ButtonComponent.new(label: "Back to homepage", variant: :primary, href: root_path) %>
+      <%= render Ui::ButtonComponent.new(label: "Get early access", variant: :secondary, href: get_started_path) %>
+    </div>
+  </div>
+</section>

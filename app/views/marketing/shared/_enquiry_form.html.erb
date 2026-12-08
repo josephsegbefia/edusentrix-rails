@@ -1,0 +1,53 @@
+<%# locals: (enquiry:, submit_label:) %>
+<%= form_with model: enquiry, url: marketing_enquiries_path, class: "es-mkt-form", data: { turbo: false } do |f| %>
+  <%= f.hidden_field :kind %>
+
+  <% if enquiry.errors.any? %>
+    <div class="es-mkt-form__errors" role="alert">
+      <p>Please fix the following:</p>
+      <ul>
+        <% enquiry.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="es-mkt-form__grid">
+    <div class="es-mkt-field">
+      <%= f.label :full_name, "Full name" %>
+      <%= f.text_field :full_name, required: true, autocomplete: "name" %>
+    </div>
+    <div class="es-mkt-field">
+      <%= f.label :organisation_name, "School or organisation" %>
+      <%= f.text_field :organisation_name, required: true, autocomplete: "organization" %>
+    </div>
+    <div class="es-mkt-field">
+      <%= f.label :country, "Country" %>
+      <%= f.text_field :country, required: true, autocomplete: "country-name" %>
+    </div>
+    <div class="es-mkt-field">
+      <%= f.label :contact, "Email or phone" %>
+      <%= f.text_field :contact, required: true, autocomplete: "email" %>
+    </div>
+    <div class="es-mkt-field es-mkt-field--full">
+      <%= f.label :solution_interest, "Primary solution of interest" %>
+      <%= f.select :solution_interest, MarketingEnquiry::SOLUTIONS, { include_blank: "Select a solution (optional)" } %>
+    </div>
+  </div>
+
+  <%# Honeypot — leave blank %>
+  <div class="es-mkt-hp" aria-hidden="true">
+    <label for="marketing_enquiry_website">Website</label>
+    <input type="text" name="marketing_enquiry[website]" id="marketing_enquiry_website" tabindex="-1" autocomplete="off">
+  </div>
+
+  <p class="es-mkt-form__privacy">
+    We use these details only to respond to your enquiry. No school account is created from this form.
+    A full privacy notice will be published before public launch.
+  </p>
+
+  <div class="es-mkt-form__actions">
+    <%= render Ui::ButtonComponent.new(label: submit_label, variant: :primary, type: :submit, size: :lg) %>
+  </div>
+<% end %>

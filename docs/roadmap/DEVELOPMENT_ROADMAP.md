@@ -1,8 +1,21 @@
 # EduSentrix V2 — Development roadmap
 
 **Authority:** `docs/specs/EDUSENTRIX_V2_MASTER_SPEC.md` §14
-**Updated:** 2026-12-08 (ED2-00C + hosting direction)
+**Updated:** 2026-12-08 (Feature-driven strategy authorized; ED2-WEB-01-H1 creative refinement awaiting acceptance)
 **Rule:** Do not mark later phases complete without evidence. Discovery ≠ implementation.
+
+## Development strategy (owner-authorized 2026-12-08)
+
+From ED2-WEB-01 onward EduSentrix V2 proceeds as **feature-driven application development**:
+
+- Build real product surfaces and public pages first.
+- Improve reusable `Ui::*` components when defects appear in real workflows.
+- Add components when required by application needs.
+- Keep Design Studio as a living catalogue (not a gate that blocks features).
+- Preserve architecture, security, accessibility and regression standards.
+- Avoid unnecessary isolated component acceptance cycles.
+
+**ED2-01A** remains CLOSED. **ED2-01B** remains implemented but not fully accepted — selection positioning/trigger defects (M1 / M1-H1) stay open until owner retest; fix at the reusable layer when those controls are needed. Do not silently close 01B.
 
 ## Stage status
 
@@ -10,9 +23,12 @@
 |---|---|---|---|
 | **ED2-00A** | Legacy inventory | **CLOSED** (2026-12-08) | Reproducible snapshot, read-only inventory, initial feature traceability, gaps; owner conditional acceptance including R-26–R-30 enrichment |
 | **ED2-00B** | Business-rule extraction | **CLOSED** (2026-12-08) | 120 rules across IAM/FIN/ACA/TIM/COM/COMCL/PLAT/mobile/remaining; catalogues delivered |
-| **ED2-00C** | Product/architecture decisions | **COMPLETE — awaiting ED2-00-M** | Solution dependency graph, persona matrix, localization, mobile contracts, migration/testing strategies, decision pack |
-| **ED2-00-M** | Discovery acceptance | **Next** | Owner reviews reconciled master, traceability, gaps, approves initial scope & decision pack groups |
-| ED2-01A–L | Design Studio | Not started | Brand → interactive studio acceptance |
+| **ED2-00C** | Product/architecture decisions | **CLOSED** (2026-12-08) | Accepted via ED2-00-M |
+| **ED2-00-M** | Discovery acceptance | **CLOSED** (2026-12-08) | Groups A–H approved; see acceptance report |
+| **ED2-01A** | Design System Foundation | **CLOSED** (2026-12-08) | Owner 74/74 (M1–M7 + M3-H1); M8 technical closure; accepted light + Violet Midnight dark baseline |
+| **ED2-01B** | Advanced Design Studio controls | **COMPLETE — awaiting acceptance** | Select/date/overlays/tables/specialized/uploaders; M1 ON HOLD / M1-H1 corrective work delivered — owner retest pending; see `ED2-01B_COMPLETION_REPORT.md` + `ED2-01B-M1-H1_COMPLETION_REPORT.md` |
+| **ED2-WEB-01** | Public marketing website | **COMPLETE — H1 refinement awaiting acceptance** | Illustrated light-mode homepage (7 sections), lead capture integrity fixes; see `ED2-WEB-01-H1_COMPLETION_REPORT.md` |
+| **ED2-01C**–L | Design Studio continued | **Deferred / as-needed** | No longer a hard blocker for feature work; Studio remains catalogue |
 | ED2-02 | Rails foundation | Not started | Keep scaffold; tenancy, audit, S3 storage, outbox/realtime, queue/tasks, notifications, API skeleton, observability, tests; **Hetzner self-host + Coolify/Docker staging PoC (P-HOST-*); backups/PITR runbooks** |
 | ED2-03 | Identity/permissions | Not started | OTP + SMS invitation PoC, memberships, owner, step-up/recovery, isolation tests |
 | ED2-04 | Core school workspace | Not started | People, structure, imports, onboarding, country packs |
@@ -43,11 +59,13 @@
 - [x] Hosting architecture (Hetzner self-host, Coolify/Docker evaluation) — docs only, not provisioned
 - [ ] Owner review / acceptance (manual gate — **ED2-00-M**)
 
-**ED2-00C documentation complete.** Do **not** begin ED2-01 until ED2-00-M acceptance.
+**Discovery CLOSED.** **ED2-01A CLOSED** (M8). **ED2-01B COMPLETE — awaiting owner acceptance** (M1 defects remain open). **Feature-driven development authorized** — **ED2-WEB-01** marketing site implemented (awaiting acceptance). ED2-02+ and authenticated school onboarding remain not started.
+
+Accepted UI baseline for all subsequent EduSentrix web work: Modern Violet `#6D28D9`, accepted light theme, refined Violet Midnight dark theme, canonical tokens, `Ui::*` ViewComponents, Design Studio reference at `/design-studio` (non-production by default). See `docs/reports/ED2-01A-M8_FINAL_ACCEPTANCE_REPORT.md`.
 
 ## Design Studio reminder (ED2-01)
 
-Sub-slices A–L per master: brand, tokens, foundations, advanced controls, shells, wizards, loading/motion, toasts/notifications, task centre, persona dashboards, mobile alignment, interactive acceptance. Prototypes do not prove production durability or real-time behaviour.
+Sub-slices A–L per master: brand, tokens, foundations (**01A done**), advanced controls (**01B implemented — acceptance pending**), shells, wizards (**01C**), loading/motion, toasts/notifications (**01D**), task centre, persona dashboards, mobile alignment, interactive acceptance. Prototypes do not prove production durability or real-time behaviour.
 
 ## Prior checkpoints
 

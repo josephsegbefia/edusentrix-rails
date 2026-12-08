@@ -28,15 +28,15 @@
 | ID | Decision pending | Gate | ED2-00A discovery note |
 |---|---|---|---|
 | O-01 | V2 repository location/name; Rails/Ruby/PostgreSQL version pins | ED2-00-M/02 | Path `edusentrix-rails` confirmed. Scaffold observed Ruby **4.0.10** / Rails **8.1.4.1** / PostgreSQL via `pg` — **official pin approval still OPEN** |
-| O-02 | OTP/SMS providers, passkeys/step-up, recovery, child learner identity | ED2-03 | Arkesel + Clerk phone_code observed; not approved V2 stack |
-| O-03 | Organisation/campus semantics; full role/permission matrix | ED2-00-M | Proposed in personas/permissions spec; owner approval still required |
+| O-02 | OTP/SMS providers, passkeys/step-up, recovery, child learner identity | ED2-03 | **Direction approved 2026-12-08:** first-party phone OTP adapters + step-up; exact provider/recovery/child identity gated by ED2-03 PoC |
+| O-03 | Organisation/campus semantics; full role/permission matrix | ED2-03/04 | **Approved 2026-12-08** hierarchy + permission architecture direction; record-level auth required |
 | O-04 | First launch countries/languages/curriculum packs; regulatory review | ED2-00C / market | Candidates in master; Ghana pack evidence dense |
 | O-05 | Email provider, alias/domain pattern, inbound security, DNS ownership | ED2-05 | Brevo/Resend/Spaceship/IMAP in V1 |
 | O-06 | Payment providers, finance invariants, legacy fee policy, accounting scope | ED2-08 | Paystack + GHS assumptions; fee policy extraction required |
-| O-07 | Pricing, module limits, trials, grace/read-only, subscription lifecycle | ED2-06 | V1 subscription system exists; prices OPEN |
-| O-08 | Konect/Learn repo evidence; mobile reuse; independent Learn consumer offering | ED2-00C / mobile | **Blocker for UI reuse decision:** repos not in workspace |
+| O-07 | Pricing, module limits, trials, grace/read-only, subscription lifecycle | ED2-06 | **Lifecycle direction approved 2026-12-08**; prices/trials/grace still OPEN |
+| O-08 | Konect/Learn repo evidence; mobile reuse; independent Learn consumer offering | Mobile gate | Repos still missing; **independent learner architecture approved (Group G)** — not consumer launch |
 | O-09 | Exact supporting tokens/fonts/logo; mobile branding; a11y/perf budgets | ED2-01 | Primary violet approved; supporting tokens proposed |
-| O-10 | Infrastructure, queue/cable sizing, backup/recovery, telemetry; **Hetzner self-host confirmed as direction**; Coolify vs Kamal, regions, capacity OPEN | ED2-02 / 00-M | See `ED2_HOSTING_AND_DEPLOYMENT_ARCHITECTURE.md`; P-HOST-001–005 |
+| O-10 | Remaining infra sizing/telemetry after Group F hosting approvals | ED2-02 | P-HOST-001–005 approved with PoC/validation conditions; no provisioning yet |
 | O-11 | Scheduling solver; advanced scheduling/exam scope | ED2-07/10 | Timetable conflict checks exist; advanced exams likely P2 |
 | O-12 | Migration ownership, pilot/cutover, financial reconciliation, rollback | ED2-00-M/14 | Strategy doc proposed; no dual-write approval; dirty SMS baseline noted |
 
@@ -46,16 +46,28 @@
 
 | Prop ID | Proposal | Raised | Rationale | Approval |
 |---|---|---|---|---|
-| P-001 | Treat V1 `billing_owner` as migration source toward V2 School Owner **plus** separate billing roles — do not silently rename only | ED2-00A | D-003 gap | **Pending owner** |
-| P-002 | Mark V1 `OTPChallenge` and legacy `Invite` model as remove-candidates after dependency confirmation | ED2-00A | Unused/deprecated paths | **Pending owner** |
-| P-003 | Classify meetings, polls, fundraising as P2 defer unless owner prioritizes | ED2-00A | Master §2 “classify in ED2-00” | **Pending owner** |
+| P-001 | Treat V1 `billing_owner` as migration source toward V2 School Owner **plus** separate billing roles — do not silently rename only | ED2-00A | D-003 gap | **Approved 2026-12-08** (SoD preserved) |
+| P-002 | Mark V1 `OTPChallenge` and legacy `Invite` model as remove-candidates after dependency confirmation | ED2-00A | Unused/deprecated paths | **Approved 2026-12-08** — replace subject to dep verification; do not migrate as V2 auth |
+| P-003 | Classify meetings, polls, fundraising as P2 defer unless owner prioritizes | ED2-00A | Master §2 “classify in ED2-00” | **Approved 2026-12-08** — deferred from P0/P1 |
 | P-004 | Rebuild mobile API contracts from live `/api/parent`, `/api/konect`, `/api/learn/mobile` code; retire stale checklist as evidence | ED2-00A | Doc drift | **Pending owner** |
 | P-005 | Use git SHA `f87810e8` + note dirty SMS branch as discovery baseline; freeze a clean tag before ED2-00B rule extraction if possible | ED2-00A | Reproducibility | **Pending owner** |
-| P-ACA-001 | Canonical academics = assessment-engine; legacy gradebook migration/read only | ED2-00B | Dual-path evidence BR-ACA-0004 | **Pending owner** |
-| P-COMCL-001 | Add Timetable/Attendance/Library/Commerce feature keys; production enforcement fail-closed | ED2-00B | BR-COMCL-0002/0003 | **Pending owner** |
-| P-RT-001 | Replace SSE/polling with outbox + Action Cable / mobile invalidation | ED2-00B | BR-PLAT-0004; D-010 | **Pending owner** |
-| P-IAM-001 | International E.164 phone-first identity replacing Ghana-only normalization | ED2-00B | BR-IAM-0008; D-002/D-004 | **Pending owner** |
-| P-SCAFFOLD-001 | Keep existing Rails 8.1.4.1 scaffold; do not regenerate; close ED2-02 gaps incrementally | ED2-00C | Scaffold assessment | **Pending owner** (recommended) |
+| P-ACA-001 | Canonical academics = assessment-engine; legacy gradebook migration/read only | ED2-00B | Dual-path evidence BR-ACA-0004 | **Approved 2026-12-08** — golden tests & history gates |
+| P-COMCL-001 | Add Timetable/Attendance/Library/Commerce feature keys; production enforcement fail-closed | ED2-00B | BR-COMCL-0002/0003 | **Approved 2026-12-08** |
+| P-RT-001 | Replace SSE/polling with outbox + Action Cable / mobile invalidation | ED2-00B | BR-PLAT-0004; D-010 | **Approved 2026-12-08** |
+| P-IAM-001 | International E.164 phone-first identity replacing Ghana-only normalization | ED2-00B | BR-IAM-0008; D-002/D-004 | **Approved 2026-12-08** |
+| P-SCAFFOLD-001 | Keep existing Rails 8.1.4.1 scaffold; do not regenerate; close ED2-02 gaps incrementally | ED2-00C | Scaffold assessment | **Approved 2026-12-08** (implicit via 00-M / ED2-01 start) |
+| P-HOST-001 | Prefer Coolify+Docker on Hetzner as primary deploy path; evaluate vs scaffold Kamal; pick one production path | ED2-00C | Owner Hetzner direction | **Approved 2026-12-08** — staging PoC required; Kamal alternate until validated |
+| P-HOST-002 | Select Hetzner region(s) for pilot vs production (capacity/location OPEN) | ED2-00C | Hosting architecture | **Approved 2026-12-08** — single-region pilot subject to latency/country/data assessment |
+| P-HOST-003 | Dedicated PostgreSQL with PITR + encrypted off-server WAL vs Coolify-embedded DB for production | ED2-00C | ENG-01 backups | **Approved 2026-12-08** |
+| P-HOST-004 | S3-compatible object storage product for Active Storage | ED2-00C | Scaffold local disk gap | **Approved 2026-12-08** — Hetzner-native preferred if suitable |
+| P-HOST-005 | Adopt proposed pilot/commercial/large-scale RPO/RTO classes as working targets | ED2-00C | Hosting §8 | **Approved 2026-12-08** as measurable targets; validate before customer SLAs |
+| P-LEARN-001 | Architectural support for independent learners without mandatory school membership | ED2-00-M | Group G | **Approved 2026-12-08** — architecture only; not consumer launch |
+| P-DEV-001 | Shift from isolated Design Studio gating to feature-driven application development; Studio remains living catalogue; fix reusable defects in real workflows | ED2-WEB-01 | Owner authorization | **Approved 2026-12-08** — ED2-01A stays CLOSED; ED2-01B acceptance remains OPEN |
+
+---
+## Approved architecture directions (ED2-00-M)
+
+Rename note: rows above marked **Approved** retain original proposal wording; implementation gates remain as recorded in `ED2-00-M_ARCHITECTURE_ACCEPTANCE_REPORT.md`.
 
 ---
 
@@ -66,6 +78,11 @@
 | 2026-12-08 | Seeded D-001–D-010 and O-01–O-12 from master; added P-001–P-005 from ED2-00A inventory. No architecture decision closed beyond documenting evidence. |
 | 2026-12-08 | ED2-00C product/architecture pack delivered; owner decision pack grouped; no OPEN item silently closed; scaffold versions recorded under O-01 as observed-not-approved. |
 | 2026-12-08 | Hetzner self-host + Coolify/Docker evaluation direction added; P-HOST-001–005 recorded; no servers provisioned. |
+| 2026-12-08 | ED2-00-M owner approved Groups A–H with conditions; discovery CLOSED; ED2-01A authorized. |
+| 2026-12-08 | ED2-01A owner accepted M1–M7 + M3-H1 (74/74); M8 technical closure executed; ED2-01A CLOSED; ED2-01B READY FOR AUTHORIZATION. Accepted UI baseline recorded (Modern Violet `#6D28D9`, light theme, Violet Midnight dark). O-09 final logo remains open. |
+| 2026-12-08 | ED2-01B authorized and implemented (advanced interactive components). Status: COMPLETE — awaiting owner manual acceptance. ED2-01C not started. See `docs/reports/ED2-01B_COMPLETION_REPORT.md`. |
+| 2026-12-08 | **P-DEV-001** Owner authorized shift from isolated Design Studio gating to **feature-driven application development**. Design Studio remains a living catalogue. ED2-01A stays CLOSED. ED2-01B acceptance (incl. M1 selection defects / M1-H1 correction) remains OPEN — do not silently close. **ED2-WEB-01** marketing website authorized and implemented. |
+| 2026-12-08 | **P-MKT-001** Marketing creative direction: colored editorial line-art illustrations; light-mode-only for public/customer-facing surfaces (dark tokens/engine preserved, deferred). ED2-WEB-01-H1 refinement authorized. |
 
 ---
 
@@ -75,6 +92,12 @@
 |---|---|---|---|
 | 2026-12-08 | ED2-00A | **CLOSED** | Conditional owner acceptance including late domain enrichment (R-26–R-30). Mandatory closure checks passed: deliverables present, 92 unique feature IDs, evidence paths verified, D-001–D-010 preserved, V1 porcelain unchanged vs inventory baseline. V2 workspace contains a Rails scaffold created outside ED2-00A discovery (observed 2026-12-08 ~11:55); not attributed to 00A agent work. ED2-00B authorized. |
 | 2026-12-08 | ED2-00B | **CLOSED** | Conditional owner acceptance; mandatory closure checks passed (120 unique rules, domain docs, 92 features, 18 unmapped tracked, V1 unchanged, no failed-agent evidence). |
-| 2026-12-08 | ED2-00C | **COMPLETE — awaiting ED2-00-M** | Architecture/specs delivered; proposals not auto-approved; Design Studio not started. |
+| 2026-12-08 | ED2-00C | **CLOSED** (accepted via 00-M) | Architecture/specs delivered. |
+| 2026-12-08 | ED2-00-M | **CLOSED** | Owner approved Groups A–H; discovery phase closed; ED2-01A authorized. See `ED2-00-M_ARCHITECTURE_ACCEPTANCE_REPORT.md`. |
+| 2026-12-08 | ED2-01A | **CLOSED** | Owner 74/74 manual checks (M1–M7 + M3-H1). M3 held for dark visual quality; M3-H1 refined Violet Midnight dark then PASS. M8 technical closure: tokens/drift OK, 20 tests/51 assertions green, favicon provisional E-mark, Studio prod-gated, final screenshots under `docs/acceptance/ED2-01A/final/`. See `ED2-01A-M8_FINAL_ACCEPTANCE_REPORT.md`. ED2-02+ not started. |
+| 2026-12-08 | ED2-01B | **COMPLETE — awaiting acceptance** | Advanced interactive components (`es/` overlay stack, selects, date/time, overlays, data table, phone/currency/OTP, uploader). Studio sections + fixtures. 50 tests / 147 assertions. Browser artifacts under `docs/acceptance/ED2-01B/`. Console severe=0 after overlay lifecycle fix. **M1 ON HOLD**; M1-H1 corrective report delivered. See `ED2-01B_COMPLETION_REPORT.md`. |
+| 2026-12-08 | Strategy | **P-DEV-001 approved (owner)** | Feature-driven development; Studio as catalogue; fix reusable defects in context of real features. |
+| 2026-12-08 | ED2-WEB-01 | **COMPLETE — awaiting acceptance** | Premium public marketing website + lead capture. See `ED2-WEB-01_COMPLETION_REPORT.md`. |
+| 2026-12-08 | ED2-WEB-01-H1 | **COMPLETE — awaiting acceptance** | Illustrated editorial creative refinement; light-mode-only public surfaces (P-MKT-001); seven-section homepage; enquiry confirmation integrity. See `ED2-WEB-01-H1_COMPLETION_REPORT.md`. |
 | 2026-12-08 | ED2-00B business-rule extraction complete (120 rules); proposals P-ACA-001, P-COMCL-001, P-RT-001, P-IAM-001 recorded. |
 | 2026-12-08 | ED2-00B CLOSED under conditional acceptance; ED2-00C started. |

@@ -64,6 +64,10 @@
 | R-39 | Infra | WebSocket/Cable behind reverse proxy on self-hosted edge | S1 | Action Cable + Solid Cable; hosting §2/§5 | Staging soak tests before pilot |
 | R-40 | Compliance | Country data-residency vs single Hetzner region assumption | S1 | Localization + hosting §12; O-04 | Region/cell design per market evidence — no unverified readiness claim |
 | R-41 | Continuity | Backups without tested restore = false confidence | S1 | Hosting §8; ENG-01 | Mandatory restore drills before commercial launch |
+| R-42 | Process | ED2-00-M approved; implementation gates must not be treated as done | S2 | ED2-00-M report | Track PoC gates in ED2-02/03/05/06/08 |
+| R-43 | Marketing | Risk of fabricating social proof / availability on public site | S1 | ED2-WEB-01 spec | Truthful copy; Planned-for-V2 labels; no fake testimonials |
+| R-44 | Design | ED2-01B M1 selection positioning defects remain open | S2 | M1-H1 report | Fix reusable select when needed; owner retest |
+| R-45 | Marketing | Limited photography set (2 AI assets); school-leader is small (379×152) | S3 | `app/assets/images/marketing/` | Do not stretch; request additional assets later |
 
 ## ED2-00C updates
 

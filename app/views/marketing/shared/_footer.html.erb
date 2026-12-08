@@ -1,0 +1,43 @@
+<footer class="es-mkt-footer">
+  <div class="es-mkt-shell es-mkt-footer__grid">
+    <div class="es-mkt-footer__brand">
+      <div class="es-mkt-brand es-mkt-brand--footer">
+        <span class="es-mkt-brand__mark" aria-hidden="true">E</span>
+        <span class="es-mkt-brand__text">EduSentrix</span>
+      </div>
+      <p>Running your school. Made beautifully simple.</p>
+    </div>
+
+    <div>
+      <h2 class="es-mkt-footer__heading">Explore</h2>
+      <ul class="es-mkt-footer__list">
+        <li><a href="<%= root_path %>#solutions">Solutions</a></li>
+        <li><a href="<%= root_path %>#for-schools">For schools</a></li>
+        <li><a href="<%= root_path %>#products">Products</a></li>
+        <li><a href="<%= root_path %>#faq">FAQ</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="es-mkt-footer__heading">Products</h2>
+      <ul class="es-mkt-footer__list">
+        <li><a href="<%= root_path %>#products">EduSentrix</a></li>
+        <li><a href="<%= root_path %>#products">Konect</a></li>
+        <li><a href="<%= root_path %>#products">EduSentrix Learn</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="es-mkt-footer__heading">Next steps</h2>
+      <ul class="es-mkt-footer__list">
+        <li><%= link_to "Get early access", get_started_path %></li>
+        <li><%= link_to "Request a demo", request_demo_path %></li>
+      </ul>
+      <p class="es-mkt-footer__note">We use enquiry details only to respond. Privacy policy will be published before public launch.</p>
+    </div>
+  </div>
+
+  <div class="es-mkt-shell es-mkt-footer__bottom">
+    <p>© <%= Time.current.year %> EduSentrix · An Appsentrix product</p>
+  </div>
+</footer>

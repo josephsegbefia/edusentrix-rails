@@ -1,0 +1,138 @@
+<%= render Ui::PageHeaderComponent.new(
+      title: "Compositions",
+      description: "Fictional flows combining ED2-01B controls. No persistence — layout and wiring references only."
+    ) %>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Student admission") %>
+<%= render Ui::CardComponent.new do %>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;">
+    <%= render Ui::TextFieldComponent.new(name: "comp_student_name", label: "Learner name", placeholder: "Ama Mensah") %>
+    <%= render Ui::SelectComponent.new(
+          name: "comp_entry_grade",
+          label: "Entry grade",
+          options: [
+            { value: "p1", label: "Primary 1" },
+            { value: "jhs1", label: "JHS 1" }
+          ]
+        ) %>
+    <%= render Ui::PhoneInputComponent.new(name: "comp_guardian_phone", label: "Guardian phone", country: "GH") %>
+    <%= render Ui::DatePickerComponent.new(name: "comp_dob", label: "Date of birth", value: "2014-05-02") %>
+  </div>
+  <div style="height:1rem;"></div>
+  <%= render Ui::OtpInputComponent.new(
+        name: "comp_guardian_otp",
+        label: "Guardian verification (placeholder)",
+        length: 6,
+        hint: "OTP would be sent after phone validation in production."
+      ) %>
+  <div class="es-demo-row" style="margin-top:1rem;">
+    <%= render Ui::ButtonComponent.new(label: "Submit application (simulated)", variant: :primary) %>
+  </div>
+<% end %>
+
+<div style="height:1rem;"></div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Staff assignment") %>
+<%= render Ui::CardComponent.new do %>
+  <%= render Ui::ComboboxComponent.new(
+        name: "comp_staff_member",
+        label: "Teacher",
+        searchable: true,
+        options: [
+          { value: "t-adjoa", label: "Adjoa Mensah" },
+          { value: "t-kojo", label: "Kojo Boateng" }
+        ]
+      ) %>
+  <div style="height:0.75rem;"></div>
+  <%= render Ui::MultiSelectComponent.new(
+        name: "comp_staff_classes",
+        label: "Classes",
+        options: [
+          { value: "jhs2a", label: "JHS 2A" },
+          { value: "jhs2b", label: "JHS 2B" },
+          { value: "jhs3a", label: "JHS 3A" }
+        ],
+        value: ["jhs2a"]
+      ) %>
+<% end %>
+
+<div style="height:1rem;"></div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Report period filter") %>
+<%= render Ui::CardComponent.new do %>
+  <%= render Ui::DateRangePickerComponent.new(
+        name: "comp_report_period",
+        label: "Reporting window",
+        value_start: "2025-09-01",
+        value_end: "2025-12-15",
+        apply_mode: true,
+        hint: "Used on bursar and admin dashboards in later persona shells."
+      ) %>
+<% end %>
+
+<div style="height:1rem;"></div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Timetable editing") %>
+<%= render Ui::CardComponent.new do %>
+  <p style="margin:0 0 1rem;font-size:var(--es-font-size-sm);color:var(--es-color-fg-muted);">
+    Opens the drawer pattern from the Overlays slice (shown here in its expanded state).
+  </p>
+  <%= render Ui::ButtonComponent.new(
+        label: "Edit timetable period",
+        variant: :soft,
+        href: design_studio_section_path("overlays")
+      ) %>
+  <div style="height:1rem;"></div>
+  <%= render Ui::DrawerComponent.new(
+        title: "Period 3 — Mathematics",
+        id: "comp-timetable-drawer",
+        open: false,
+        side: :right
+      ) do %>
+    <%= render Ui::TimePickerComponent.new(name: "comp_period_start", label: "Starts", value: "10:30", hour12: true) %>
+    <%= render Ui::TimePickerComponent.new(name: "comp_period_end", label: "Ends", value: "11:15", hour12: true) %>
+  <% end %>
+<% end %>
+
+<div style="height:1rem;"></div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Student records snippet") %>
+<%= render Ui::DataTableComponent.new(
+      id: "comp-students-snippet",
+      columns: [
+        { key: :name, label: "Student" },
+        { key: :grade, label: "Grade" },
+        { key: :status, label: "Status" }
+      ],
+      rows: [
+        { id: "c-1", name: "Ama Mensah", grade: "JHS 2", status: "Active" },
+        { id: "c-2", name: "Kwame Boateng", grade: "SHS 1", status: "Active" }
+      ],
+      selectable: false
+    ) %>
+
+<div style="height:1rem;"></div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Document upload dialog") %>
+<%= render Ui::DialogComponent.new(
+      title: "Upload leaving certificate",
+      description: "Composition of dialog + uploader.",
+      id: "comp-upload-dialog",
+      open: false,
+      size: :md
+    ) do |dialog| %>
+  <% dialog.with_trigger do %>
+    <%= render Ui::ButtonComponent.new(label: "Open upload dialog", variant: :primary, data: { action: "click->dialog#open" }) %>
+  <% end %>
+  <%= render Ui::FileUploaderComponent.new(
+        name: "comp_leaving_cert",
+        multiple: false,
+        accept: "application/pdf",
+        max_size_mb: 5,
+        max_files: 1
+      ) %>
+  <% dialog.with_footer do %>
+    <%= render Ui::ButtonComponent.new(label: "Cancel", variant: :secondary, data: { action: "click->dialog#close" }) %>
+    <%= render Ui::ButtonComponent.new(label: "Attach (simulated)", variant: :primary, data: { action: "click->dialog#close" }) %>
+  <% end %>
+<% end %>
