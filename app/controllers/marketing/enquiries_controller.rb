@@ -57,7 +57,8 @@ module Marketing
 
     def enquiry_params
       params.require(:marketing_enquiry).permit(
-        :kind, :full_name, :organisation_name, :country, :contact, :solution_interest
+        :kind, :full_name, :organisation_name, :country, :contact,
+        :solution_interest, :product_interest
       )
     end
 

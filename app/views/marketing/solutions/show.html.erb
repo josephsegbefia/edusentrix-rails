@@ -1,0 +1,19 @@
+<% content_for :title, @solution.seo_title %>
+<% content_for :meta_description, @solution.seo_description %>
+<% content_for :canonical, marketing_canonical_url("/solutions/#{@solution.slug}") %>
+<% content_for :og_image, "#{request.base_url}#{asset_path("marketing/illustrations/#{@solution.og_image}.webp")}" %>
+
+<div
+  class="es-mkt-solution-page"
+  data-controller="marketing-reveal"
+  style="--solution-accent: <%= @solution.accent %>; --solution-accent-soft: <%= @solution.accent_soft %>;"
+>
+  <%= render "marketing/solutions/sections/hero", solution: @solution %>
+  <%= render "marketing/solutions/sections/challenges", solution: @solution %>
+  <%= render "marketing/solutions/sections/capabilities", solution: @solution %>
+  <%= render "marketing/solutions/sections/preview", solution: @solution %>
+  <%= render "marketing/solutions/sections/workflow", solution: @solution %>
+  <%= render "marketing/solutions/sections/standalone", solution: @solution %>
+  <%= render "marketing/solutions/sections/faq", solution: @solution %>
+  <%= render "marketing/solutions/sections/cta", solution: @solution %>
+</div>

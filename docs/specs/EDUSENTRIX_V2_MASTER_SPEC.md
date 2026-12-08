@@ -2,7 +2,7 @@
 
 **Version:** 0.1.2 · **Date:** 2026-12-08 · **Status:** Feature-driven implementation in progress; discovery CLOSED; ED2-01A CLOSED  
 **Owner:** Appsentrix · **Target:** Africa-first · **Implementation:** Separate Ruby on Rails application  
-**Current checkpoint:** **ED2-WEB-01-H1** marketing creative refinement **COMPLETE — awaiting owner acceptance**. Light-mode-only public surfaces (dark deferred). Illustrated editorial direction. **ED2-01A CLOSED**. **ED2-01B** still open (M1 selection defects). Feature-driven development continues.
+**Current checkpoint:** **ED2-WEB-03** product/institutional/brand marketing pages **COMPLETE — awaiting owner acceptance**. **ED2-WEB-01 CLOSED**. **ED2-WEB-02 CLOSED**. Light-mode-only public surfaces (dark deferred). **ED2-01A CLOSED**. **ED2-01B** still open (M1 selection defects). Feature-driven development continues. Do not begin ED2-02 until WEB-03 is accepted.
 
 ## 0. Authority, decision status and change control
 
@@ -275,3 +275,8 @@ Representative release scenarios: SMS invite existing/new identity, wrong-phone 
 - 0.1.1 (2026-12-08): checkpoint status only — ED2-00A closed under conditional owner acceptance; ED2-00B business-rule catalogues delivered for review. No change to D-001–D-010 or solution priorities.
 - 0.1.2 (2026-12-08): owner authorized **feature-driven development** (P-DEV-001). ED2-01A remains CLOSED. ED2-01B remains awaiting acceptance with open M1 selection defects. **ED2-WEB-01** marketing website authorized/implemented. Design Studio retained as living catalogue; isolated Studio acceptance cycles no longer block application features.
 - 0.1.3 (2026-12-08): **ED2-WEB-01-H1** — illustrated editorial marketing direction; public light-mode-only (dark deferred via P-MKT-001); homepage consolidated to seven sections; enquiry confirmation integrity strengthened.
+- 0.1.4 (2026-12-08): **ED2-WEB-01-H2** — illustrated FAQ redesign and section visual polish; owner mandate to preserve all existing illustrations.
+- 0.1.5 (2026-12-08): **ED2-WEB-01 CLOSED** (owner acceptance). **ED2-WEB-02** authorized — dedicated solution marketing pages.
+- 0.1.6 (2026-12-08): **ED2-WEB-02** implemented — `/solutions` index + six dedicated solution landings with interactive previews; awaiting owner acceptance.
+- 0.1.7 (2026-12-08): **ED2-WEB-02 CLOSED** (owner acceptance). **ED2-WEB-03** authorized — product, institutional and brand marketing pages.
+- 0.1.8 (2026-12-08): **ED2-WEB-03** implemented — products index/detail, Konect/Learn pages, for-schools, about, product enquiry taxonomy; awaiting acceptance.

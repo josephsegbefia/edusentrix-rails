@@ -1,0 +1,16 @@
+<section class="es-mkt-section es-mkt-sol-challenges" aria-labelledby="solution-challenges-heading" data-marketing-reveal-target="item">
+  <div class="es-mkt-shell">
+    <div class="es-mkt-section__head">
+      <p class="es-mkt-eyebrow">Everyday challenges</p>
+      <h2 id="solution-challenges-heading" class="es-mkt-h2 es-mkt-h2--wide">Why schools look for <%= solution.name %>.</h2>
+    </div>
+    <div class="es-mkt-sol-challenge-grid">
+      <% solution.challenges.each do |item| %>
+        <article class="es-mkt-sol-challenge">
+          <h3><%= item[:title] %></h3>
+          <p><%= item[:body] %></p>
+        </article>
+      <% end %>
+    </div>
+  </div>
+</section>

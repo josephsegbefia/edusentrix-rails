@@ -1,0 +1,13 @@
+<section class="es-mkt-section es-mkt-sol-preview" aria-labelledby="solution-preview-heading" data-marketing-reveal-target="item">
+  <div class="es-mkt-shell">
+    <div class="es-mkt-section__head es-mkt-section__head--split">
+      <div>
+        <p class="es-mkt-eyebrow">Product preview</p>
+        <h2 id="solution-preview-heading" class="es-mkt-h2 es-mkt-h2--wide">A glimpse of the intended experience.</h2>
+      </div>
+      <p class="es-mkt-lead es-mkt-lead--narrow">Fictional demonstration data only — not live school records, and not a production workspace.</p>
+    </div>
+
+    <%= render "marketing/solutions/previews/#{solution.preview_kind}", solution: solution %>
+  </div>
+</section>

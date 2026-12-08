@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
-# Local marketing lead capture for ED2-WEB-01.
+# Local marketing lead capture.
 # Does not create school accounts, memberships, or send email/SMS.
+# Does not collect children's personal information — adult/institutional contacts only.
 class MarketingEnquiry < ApplicationRecord
   KINDS = %w[early_access demo].freeze
   SOLUTIONS = [
@@ -13,6 +14,12 @@ class MarketingEnquiry < ApplicationRecord
     "Attendance",
     "Not sure yet"
   ].freeze
+  PRODUCTS = [
+    "EduSentrix",
+    "Konect",
+    "EduSentrix Learn",
+    "General school enquiry"
+  ].freeze
 
   validates :kind, inclusion: { in: KINDS }
   validates :full_name, :organisation_name, :country, :contact, presence: true
@@ -21,6 +28,7 @@ class MarketingEnquiry < ApplicationRecord
   validates :country, length: { maximum: 80 }
   validates :contact, length: { maximum: 160 }
   validates :solution_interest, inclusion: { in: SOLUTIONS }, allow_blank: true
+  validates :product_interest, inclusion: { in: PRODUCTS }, allow_blank: true
   validate :contact_looks_reachable
 
   before_validation :normalize_fields
@@ -33,6 +41,7 @@ class MarketingEnquiry < ApplicationRecord
     self.country = country.to_s.strip
     self.contact = contact.to_s.strip
     self.solution_interest = solution_interest.to_s.strip.presence
+    self.product_interest = product_interest.to_s.strip.presence
     self.kind = kind.to_s.strip.presence || "early_access"
   end
 

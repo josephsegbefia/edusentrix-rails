@@ -1,7 +1,7 @@
 # EduSentrix V2 — Development roadmap
 
 **Authority:** `docs/specs/EDUSENTRIX_V2_MASTER_SPEC.md` §14
-**Updated:** 2026-12-08 (Feature-driven strategy authorized; ED2-WEB-01-H1 creative refinement awaiting acceptance)
+**Updated:** 2026-12-08 (ED2-WEB-01/02 CLOSED; ED2-WEB-03 product & brand pages authorized)
 **Rule:** Do not mark later phases complete without evidence. Discovery ≠ implementation.
 
 ## Development strategy (owner-authorized 2026-12-08)
@@ -27,7 +27,9 @@ From ED2-WEB-01 onward EduSentrix V2 proceeds as **feature-driven application de
 | **ED2-00-M** | Discovery acceptance | **CLOSED** (2026-12-08) | Groups A–H approved; see acceptance report |
 | **ED2-01A** | Design System Foundation | **CLOSED** (2026-12-08) | Owner 74/74 (M1–M7 + M3-H1); M8 technical closure; accepted light + Violet Midnight dark baseline |
 | **ED2-01B** | Advanced Design Studio controls | **COMPLETE — awaiting acceptance** | Select/date/overlays/tables/specialized/uploaders; M1 ON HOLD / M1-H1 corrective work delivered — owner retest pending; see `ED2-01B_COMPLETION_REPORT.md` + `ED2-01B-M1-H1_COMPLETION_REPORT.md` |
-| **ED2-WEB-01** | Public marketing website | **COMPLETE — H1 refinement awaiting acceptance** | Illustrated light-mode homepage (7 sections), lead capture integrity fixes; see `ED2-WEB-01-H1_COMPLETION_REPORT.md` |
+| **ED2-WEB-01** | Public marketing website | **CLOSED** (2026-12-08) | Owner accepted H2; final report `ED2-WEB-01_FINAL_ACCEPTANCE_REPORT.md` |
+| **ED2-WEB-02** | Dedicated solution marketing pages | **CLOSED** (2026-12-08) | Owner accepted 10/10; see `ED2-WEB-02_FINAL_ACCEPTANCE_REPORT.md` |
+| **ED2-WEB-03** | Product, institutional & brand pages | **COMPLETE — awaiting acceptance** | `/products`, Konect, Learn, `/for-schools`, `/about`; see `ED2-WEB-03_COMPLETION_REPORT.md` |
 | **ED2-01C**–L | Design Studio continued | **Deferred / as-needed** | No longer a hard blocker for feature work; Studio remains catalogue |
 | ED2-02 | Rails foundation | Not started | Keep scaffold; tenancy, audit, S3 storage, outbox/realtime, queue/tasks, notifications, API skeleton, observability, tests; **Hetzner self-host + Coolify/Docker staging PoC (P-HOST-*); backups/PITR runbooks** |
 | ED2-03 | Identity/permissions | Not started | OTP + SMS invitation PoC, memberships, owner, step-up/recovery, isolation tests |

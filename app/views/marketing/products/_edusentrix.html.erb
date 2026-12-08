@@ -1,0 +1,90 @@
+<section class="es-mkt-section" data-marketing-reveal-target="item">
+  <div class="es-mkt-shell">
+    <div class="es-mkt-section__head">
+      <p class="es-mkt-eyebrow">Connected workspace</p>
+      <h2 class="es-mkt-h2 es-mkt-h2--wide">Benefits of a school workspace that stays organized.</h2>
+    </div>
+    <div class="es-mkt-sol-cap-grid">
+      <% @product.benefits.each do |benefit| %>
+        <article class="es-mkt-sol-cap">
+          <h3><%= benefit[:title] %></h3>
+          <p><%= benefit[:body] %></p>
+        </article>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<section class="es-mkt-section" data-marketing-reveal-target="item">
+  <div class="es-mkt-shell">
+    <div class="es-mkt-section__head es-mkt-section__head--split">
+      <div>
+        <p class="es-mkt-eyebrow">Solutions</p>
+        <h2 class="es-mkt-h2 es-mkt-h2--wide">Start with one. Grow with confidence.</h2>
+      </div>
+      <p class="es-mkt-lead es-mkt-lead--narrow">Each solution has a dedicated marketing page with its own interactive preview.</p>
+    </div>
+    <div class="es-mkt-sol-index-grid">
+      <% marketing_solutions.each do |solution| %>
+        <%= link_to solution_path(solution[:key]), class: "es-mkt-sol-index-card", style: "--solution-accent: #{solution[:accent]};" do %>
+          <div class="es-mkt-sol-index-card__art">
+            <%= marketing_illustration solution[:illustration], alt: "", width: 640, height: 480, class: "es-mkt-illust" %>
+          </div>
+          <h3 style="margin:0;font-family:var(--es-fontfamily-brand);"><%= solution[:name] %></h3>
+          <p><%= solution[:blurb] %></p>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<section class="es-mkt-section" data-marketing-reveal-target="item">
+  <div class="es-mkt-shell">
+    <div class="es-mkt-section__head es-mkt-section__head--split">
+      <div>
+        <p class="es-mkt-eyebrow">Product preview</p>
+        <h2 class="es-mkt-h2 es-mkt-h2--wide">A workspace concept for school teams.</h2>
+      </div>
+      <p class="es-mkt-lead es-mkt-lead--narrow">Fictional demonstration data — not live school records.</p>
+    </div>
+    <div class="es-mkt-demo" data-controller="marketing-demo-workspace" aria-label="EduSentrix workspace preview">
+      <div class="es-mkt-demo__chrome"><p>EduSentrix · Workspace preview</p><em>Demo data</em></div>
+      <div class="es-mkt-demo__toolbar">
+        <div class="es-mkt-demo__tabs" role="tablist" aria-label="School roles">
+          <button type="button" class="is-active" data-marketing-demo-workspace-target="tab" data-role="owner" data-action="marketing-demo-workspace#select">School Owner</button>
+          <button type="button" data-marketing-demo-workspace-target="tab" data-role="admin" data-action="marketing-demo-workspace#select">Administrator</button>
+          <button type="button" data-marketing-demo-workspace-target="tab" data-role="bursar" data-action="marketing-demo-workspace#select">Bursar</button>
+          <button type="button" data-marketing-demo-workspace-target="tab" data-role="teacher" data-action="marketing-demo-workspace#select">Teacher</button>
+        </div>
+      </div>
+      <div class="es-mkt-demo__metrics" data-marketing-demo-workspace-target="metrics"></div>
+      <div class="es-mkt-demo__split">
+        <div>
+          <h3>Focus</h3>
+          <ul class="es-mkt-demo__list" data-marketing-demo-workspace-target="focus"></ul>
+        </div>
+        <div>
+          <h3>Activity</h3>
+          <ul class="es-mkt-demo__list" data-marketing-demo-workspace-target="activity"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="es-mkt-section" data-marketing-reveal-target="item">
+  <div class="es-mkt-shell es-mkt-sol-standalone__card">
+    <div>
+      <p class="es-mkt-eyebrow">Ecosystem</p>
+      <h2 class="es-mkt-h2" style="max-width:16ch;">Connected to Konect and Learn.</h2>
+    </div>
+    <div>
+      <p class="es-mkt-lead" style="margin:0 0 1rem;">EduSentrix manages school operations. Konect brings communities closer. Learn supports curiosity beyond administration.</p>
+      <p>
+        <%= link_to "Explore Konect", product_path("konect"), class: "es-mkt-text-link" %>
+        ·
+        <%= link_to "Explore Learn", product_path("learn"), class: "es-mkt-text-link" %>
+      </p>
+    </div>
+  </div>
+</section>

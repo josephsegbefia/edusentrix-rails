@@ -1,0 +1,63 @@
+<section class="es-mkt-section" data-marketing-reveal-target="item">
+  <div class="es-mkt-shell">
+    <div class="es-mkt-section__head">
+      <p class="es-mkt-eyebrow">Everyday challenges</p>
+      <h2 class="es-mkt-h2 es-mkt-h2--wide">School communication should not feel scattered.</h2>
+    </div>
+    <div class="es-mkt-sol-challenge-grid">
+      <article class="es-mkt-sol-challenge"><h3>Messages everywhere</h3><p>WhatsApp groups, emails and hallway notes compete for attention.</p></article>
+      <article class="es-mkt-sol-challenge"><h3>Unclear ownership</h3><p>Families do not always know who will reply.</p></article>
+      <article class="es-mkt-sol-challenge"><h3>Lost context</h3><p>Important conversations disappear into personal phones.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="es-mkt-section" data-marketing-reveal-target="item">
+  <div class="es-mkt-shell">
+    <div class="es-mkt-section__head es-mkt-section__head--center">
+      <p class="es-mkt-eyebrow">A connected community</p>
+      <h2 class="es-mkt-h2 es-mkt-h2--center">Closer to the people who make school life work.</h2>
+    </div>
+    <div class="es-mkt-sol-cap-grid">
+      <% @product.benefits.each do |benefit| %>
+        <article class="es-mkt-sol-cap"><h3><%= benefit[:title] %></h3><p><%= benefit[:body] %></p></article>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<section class="es-mkt-section" data-marketing-reveal-target="item">
+  <div class="es-mkt-shell">
+    <div class="es-mkt-section__head es-mkt-section__head--split">
+      <div>
+        <p class="es-mkt-eyebrow">Mobile showcase</p>
+        <h2 class="es-mkt-h2 es-mkt-h2--wide">An HTML preview of community moments.</h2>
+      </div>
+      <p class="es-mkt-lead es-mkt-lead--narrow">Marketing concept only — not verified screenshots from the separate Konect application, and not connected to production APIs.</p>
+    </div>
+    <div class="es-mkt-konect-demo" data-controller="marketing-demo-konect">
+      <div class="es-mkt-demo__toolbar">
+        <div class="es-mkt-demo__tabs" role="tablist" aria-label="Konect roles">
+          <button type="button" class="is-active" data-marketing-demo-konect-target="tab" data-role="parent" data-action="marketing-demo-konect#select">Parent</button>
+          <button type="button" data-marketing-demo-konect-target="tab" data-role="teacher" data-action="marketing-demo-konect#select">Teacher</button>
+          <button type="button" data-marketing-demo-konect-target="tab" data-role="admin" data-action="marketing-demo-konect#select">Administrator</button>
+        </div>
+      </div>
+      <div class="es-mkt-phone" aria-label="Konect mobile preview">
+        <div class="es-mkt-phone__notch" aria-hidden="true"></div>
+        <div class="es-mkt-phone__screen" data-marketing-demo-konect-target="screen"></div>
+      </div>
+      <p class="es-mkt-demo__hint">No notifications are sent. Demonstration records are fictional.</p>
+    </div>
+  </div>
+</section>
+
+<section class="es-mkt-section" data-marketing-reveal-target="item">
+  <div class="es-mkt-shell es-mkt-sol-standalone__card">
+    <div>
+      <p class="es-mkt-eyebrow">With EduSentrix</p>
+      <h2 class="es-mkt-h2" style="max-width:16ch;">A mobile companion to school operations.</h2>
+    </div>
+    <p class="es-mkt-lead" style="margin:0;">Konect is designed to deepen family and staff connection alongside the EduSentrix workspace — without forcing every module at once. <%= link_to "Explore EduSentrix", product_path("edusentrix"), class: "es-mkt-text-link" %></p>
+  </div>
+</section>

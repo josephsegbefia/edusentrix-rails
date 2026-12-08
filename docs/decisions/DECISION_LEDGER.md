@@ -35,7 +35,7 @@
 | O-06 | Payment providers, finance invariants, legacy fee policy, accounting scope | ED2-08 | Paystack + GHS assumptions; fee policy extraction required |
 | O-07 | Pricing, module limits, trials, grace/read-only, subscription lifecycle | ED2-06 | **Lifecycle direction approved 2026-12-08**; prices/trials/grace still OPEN |
 | O-08 | Konect/Learn repo evidence; mobile reuse; independent Learn consumer offering | Mobile gate | Repos still missing; **independent learner architecture approved (Group G)** — not consumer launch |
-| O-09 | Exact supporting tokens/fonts/logo; mobile branding; a11y/perf budgets | ED2-01 | Primary violet approved; supporting tokens proposed |
+| O-09 | Exact supporting tokens/fonts/logo; mobile branding; a11y/perf budgets | ED2-01 | Primary violet approved; owner logo adopted (illustrated mark + favicon); remaining supporting tokens/mobile branding/budgets still open |
 | O-10 | Remaining infra sizing/telemetry after Group F hosting approvals | ED2-02 | P-HOST-001–005 approved with PoC/validation conditions; no provisioning yet |
 | O-11 | Scheduling solver; advanced scheduling/exam scope | ED2-07/10 | Timetable conflict checks exist; advanced exams likely P2 |
 | O-12 | Migration ownership, pilot/cutover, financial reconciliation, rollback | ED2-00-M/14 | Strategy doc proposed; no dual-write approval; dirty SMS baseline noted |
@@ -99,5 +99,10 @@ Rename note: rows above marked **Approved** retain original proposal wording; im
 | 2026-12-08 | Strategy | **P-DEV-001 approved (owner)** | Feature-driven development; Studio as catalogue; fix reusable defects in context of real features. |
 | 2026-12-08 | ED2-WEB-01 | **COMPLETE — awaiting acceptance** | Premium public marketing website + lead capture. See `ED2-WEB-01_COMPLETION_REPORT.md`. |
 | 2026-12-08 | ED2-WEB-01-H1 | **COMPLETE — awaiting acceptance** | Illustrated editorial creative refinement; light-mode-only public surfaces (P-MKT-001); seven-section homepage; enquiry confirmation integrity. See `ED2-WEB-01-H1_COMPLETION_REPORT.md`. |
+| 2026-12-08 | ED2-WEB-01-H2 | **Accepted** | Visual polish + illustrated FAQ; owner mandate to preserve all illustrations. See `ED2-WEB-01-H2_COMPLETION_REPORT.md`. |
+| 2026-12-08 | ED2-WEB-01 | **CLOSED** | Owner accepted H2 (8/8 homepage checks). Baseline locked. See `ED2-WEB-01_FINAL_ACCEPTANCE_REPORT.md`. |
+| 2026-12-08 | ED2-WEB-02 | **CLOSED** | Owner accepted 10/10. See `ED2-WEB-02_FINAL_ACCEPTANCE_REPORT.md`. |
+| 2026-12-08 | ED2-WEB-03 | **COMPLETE — awaiting acceptance** | Product, institutional and brand marketing pages. See `ED2-WEB-03_COMPLETION_REPORT.md`. |
+| 2026-12-08 | O-09 logo | **Owner mark adopted (partial O-09)** | Owner-provided e + mortarboard logo restyled to illustration language; wired into marketing/Design Studio brand marks and `public/favicon.ico` / `icon.png` / `icon.svg`. Remaining O-09 supporting tokens/mobile branding/a11y-perf budgets still open. |
 | 2026-12-08 | ED2-00B business-rule extraction complete (120 rules); proposals P-ACA-001, P-COMCL-001, P-RT-001, P-IAM-001 recorded. |
 | 2026-12-08 | ED2-00B CLOSED under conditional acceptance; ED2-00C started. |

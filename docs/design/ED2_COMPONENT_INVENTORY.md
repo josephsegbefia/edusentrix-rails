@@ -1,6 +1,6 @@
 # ED2 — Component inventory
 
-**Baseline:** ED2-01A **CLOSED** (2026-12-08, M8). **ED2-01B** advanced controls implemented — **awaiting owner acceptance** (M1 selection defects open; M1-H1 corrective work delivered). **ED2-WEB-01** marketing site uses Button/layout tokens; marketing-specific Stimulus (`marketing-nav`, `marketing-persona`, `marketing-reveal`) — not Design Studio shells.  
+**Baseline:** ED2-01A **CLOSED** (2026-12-08, M8). **ED2-01B** advanced controls implemented — **awaiting owner acceptance** (M1 selection defects open; M1-H1 corrective work delivered). **ED2-WEB-01 CLOSED**. **ED2-WEB-02** solution pages use Button/layout tokens; marketing Stimulus (`marketing-nav`, `marketing-persona`, `marketing-reveal`, `marketing-solutions`, `marketing-demo-*`); native FAQ `<details>`; Solutions mega-menu is marketing-specific (not the ED2-01B select).  
 **Legend:** `done` = shipped in repo · `later` = future slice · `n/a`
 
 | Component | Status | Notes |

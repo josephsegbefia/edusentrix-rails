@@ -1,0 +1,32 @@
+<div class="es-mkt-demo" data-controller="marketing-demo-finance" aria-label="Finance product preview">
+  <div class="es-mkt-demo__chrome">
+    <p>EduSentrix Finance · Product preview</p>
+    <em>Demo data</em>
+  </div>
+  <div class="es-mkt-demo__toolbar">
+    <label>
+      Period
+      <select data-marketing-demo-finance-target="period" data-action="change->marketing-demo-finance#changePeriod">
+        <option value="week" selected>This week</option>
+        <option value="month">This month</option>
+        <option value="term">This term</option>
+      </select>
+    </label>
+    <p class="es-mkt-demo__hint">Totals update from the demonstration payments below.</p>
+  </div>
+  <div class="es-mkt-demo__metrics">
+    <article><p>Collected</p><strong data-marketing-demo-finance-target="collected">GHS 84,200</strong></article>
+    <article><p>Outstanding</p><strong data-marketing-demo-finance-target="outstanding">GHS 12,450</strong></article>
+    <article><p>Reconciled</p><strong data-marketing-demo-finance-target="reconciled">97%</strong></article>
+  </div>
+  <div class="es-mkt-demo__split">
+    <div>
+      <h3>Collection trend</h3>
+      <div class="es-mkt-dash__chart" data-marketing-demo-finance-target="chart" aria-hidden="true"></div>
+    </div>
+    <div>
+      <h3>Recent payments</h3>
+      <ul class="es-mkt-demo__list" data-marketing-demo-finance-target="payments"></ul>
+    </div>
+  </div>
+</div>

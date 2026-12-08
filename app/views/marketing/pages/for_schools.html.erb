@@ -1,0 +1,82 @@
+<% content_for :title, "For Schools — EduSentrix" %>
+<% content_for :meta_description, "EduSentrix is being designed for schools of different sizes and structures — start with the solution that fits your institution." %>
+<% content_for :canonical, marketing_canonical_url("/for-schools") %>
+<% content_for :og_image, "#{request.base_url}#{asset_path("marketing/illustrations/leadership.webp")}" %>
+
+<section class="es-mkt-page" data-controller="marketing-reveal">
+  <div class="es-mkt-shell">
+    <div class="es-mkt-section__head es-mkt-section__head--split" data-marketing-reveal-target="item">
+      <div>
+        <p class="es-mkt-eyebrow">For schools</p>
+        <h1 class="es-mkt-h1" style="max-width:14ch;">Every school is different. That’s a good thing.</h1>
+      </div>
+      <p class="es-mkt-lead">Your school has its own people, priorities and ambitions. EduSentrix is being designed to adapt to the way your institution works.</p>
+    </div>
+
+    <div class="es-mkt-sol-hero__grid" data-marketing-reveal-target="item" style="margin:2rem 0;">
+      <div class="es-mkt-sol-cap-grid" style="grid-template-columns:1fr 1fr;">
+        <% [
+          ["Small & growing schools", "Start with one solution and expand without forcing a full platform overnight."],
+          ["Early childhood", "Keep administration calm while caring for younger learners and families."],
+          ["Primary schools", "Organize people, attendance, fees and progress with clearer everyday tools."],
+          ["Secondary schools", "Coordinate denser schedules, assessments and community communication."],
+          ["Individual institutions", "Adopt what fits your school’s stage and structure."],
+          ["Multi-school groups", "Build toward calmer oversight across campuses as the product matures."]
+        ].each do |title, body| %>
+          <article class="es-mkt-sol-cap"><h3><%= title %></h3><p><%= body %></p></article>
+        <% end %>
+      </div>
+      <figure class="es-mkt-sol-hero__art">
+        <%= marketing_illustration "leadership", alt: "Illustration of a confident school leader", width: 640, height: 480, class: "es-mkt-illust es-mkt-illust--sol-hero" %>
+      </figure>
+    </div>
+
+    <div class="es-mkt-section__head" data-marketing-reveal-target="item">
+      <p class="es-mkt-eyebrow">Designed around real school needs</p>
+      <h2 class="es-mkt-h2 es-mkt-h2--wide">Independent adoption. Flexible structures. Africa-first care.</h2>
+      <ul class="es-mkt-sol-outcomes" style="margin-top:1rem;max-width:40rem;">
+        <li>Independent solution adoption</li>
+        <li>Flexible school structures</li>
+        <li>Role-specific experiences</li>
+        <li>Progressive adoption over time</li>
+        <li>Africa-first product direction</li>
+      </ul>
+      <p class="es-mkt-footnote">We do not claim every educational level, country or curriculum is already supported.</p>
+    </div>
+
+    <section class="es-mkt-demo" data-controller="marketing-demo-schools" data-marketing-reveal-target="item" aria-label="Solution discovery demonstration" style="margin-top:2rem;">
+      <div class="es-mkt-demo__chrome"><p>Solution discovery · Marketing recommendation</p><em>Demo</em></div>
+      <div class="es-mkt-demo__toolbar">
+        <label>Institution type
+          <select data-marketing-demo-schools-target="type" data-action="change->marketing-demo-schools#update">
+            <option value="primary">Primary school</option>
+            <option value="secondary">Secondary school</option>
+            <option value="early">Early childhood</option>
+            <option value="group">Multi-school group</option>
+          </select>
+        </label>
+        <label>Current priority
+          <select data-marketing-demo-schools-target="priority" data-action="change->marketing-demo-schools#update">
+            <option value="fees">School fees clarity</option>
+            <option value="schedule">Timetable organization</option>
+            <option value="families">Family communication</option>
+            <option value="learning">Student progress</option>
+            <option value="intake">Admissions journey</option>
+            <option value="presence">Daily attendance</option>
+          </select>
+        </label>
+      </div>
+      <div class="es-mkt-schools-result" data-marketing-demo-schools-target="result"></div>
+      <p class="es-mkt-demo__hint">This is a marketing recommendation demonstration, not an actual school configuration engine. Useful content is visible without completing a questionnaire.</p>
+    </section>
+
+    <div class="es-mkt-sol-index-cta" data-marketing-reveal-target="item">
+      <h2 class="es-mkt-h2" style="max-width:16ch;">Talk about your school.</h2>
+      <p class="es-mkt-lead">Request a demo or join early access — tell us what your institution needs most.</p>
+      <div class="es-mkt-hero__ctas">
+        <%= render Ui::ButtonComponent.new(label: "Request a demo", variant: :primary, size: :lg, href: request_demo_path(product: "General school enquiry")) %>
+        <%= render Ui::ButtonComponent.new(label: "Get early access", variant: :secondary, size: :lg, href: get_started_path(product: "General school enquiry")) %>
+      </div>
+    </div>
+  </div>
+</section>

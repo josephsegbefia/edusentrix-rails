@@ -299,9 +299,10 @@ html[dir="rtl"] .es-switch:checked::after { transform: translateX(-1.2rem); }
 }
 .es-studio-brand__mark {
   width: 2.25rem; height: 2.25rem; border-radius: 0.7rem;
-  background: linear-gradient(145deg, var(--es-color-violet-500), var(--es-color-violet-600));
-  color: white; display: grid; place-items: center; font-family: var(--es-font-family-brand); font-weight: 700;
+  background: #f3e8ff; color: white; display: grid; place-items: center;
+  overflow: hidden; padding: 0.15rem; box-sizing: border-box;
 }
+.es-studio-brand__logo { display: block; width: 100%; height: 100%; object-fit: contain; }
 .es-studio-brand__name { font-family: var(--es-font-family-brand); font-weight: 700; }
 .es-studio-brand__sub { display: block; font-size: var(--es-font-size-xs); color: var(--es-color-fg-muted); font-weight: 500; }
 .es-studio-nav { display: grid; gap: var(--es-space-1); }

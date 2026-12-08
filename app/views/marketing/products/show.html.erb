@@ -1,0 +1,15 @@
+<% content_for :title, @product.seo_title %>
+<% content_for :meta_description, @product.seo_description %>
+<% content_for :canonical, marketing_canonical_url("/products/#{@product.slug}") %>
+<% content_for :og_image, "#{request.base_url}#{asset_path("marketing/illustrations/#{@product.illustration}.webp")}" %>
+
+<div
+  class="es-mkt-product-page es-mkt-product-page--<%= @product.slug %>"
+  data-controller="marketing-reveal"
+  style="--product-accent: <%= @product.accent %>; --product-accent-soft: <%= @product.accent_soft %>;"
+>
+  <%= render "marketing/products/sections/hero", product: @product %>
+  <%= render "marketing/products/#{@product.slug}" %>
+  <%= render "marketing/products/sections/faq", product: @product %>
+  <%= render "marketing/products/sections/cta", product: @product %>
+</div>

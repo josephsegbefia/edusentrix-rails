@@ -1,0 +1,37 @@
+<% content_for :title, "Education Products — EduSentrix, Konect & Learn" %>
+<% content_for :meta_description, "Discover EduSentrix, Konect and EduSentrix Learn — a family of experiences for school operations, community connection and curious learning." %>
+<% content_for :canonical, marketing_canonical_url("/products") %>
+<% content_for :og_image, "#{request.base_url}#{asset_path("marketing/illustrations/hero-community.webp")}" %>
+
+<section class="es-mkt-page es-mkt-products-index" data-controller="marketing-reveal">
+  <div class="es-mkt-shell">
+    <div class="es-mkt-section__head es-mkt-section__head--center" data-marketing-reveal-target="item">
+      <p class="es-mkt-eyebrow">Products</p>
+      <h1 class="es-mkt-h1" style="max-width:14ch;margin-inline:auto;text-align:center;">Education, beautifully connected.</h1>
+      <p class="es-mkt-lead es-mkt-lead--center">Discover a family of experiences designed to help schools operate better, bring communities closer and make learning more exciting.</p>
+    </div>
+
+    <p class="es-mkt-products-index__relation" data-marketing-reveal-target="item">
+      EduSentrix is the school-management platform. Konect is the mobile community experience. EduSentrix Learn is a distinct learning product. Together they form one education ecosystem — modular, human and Africa-first.
+    </p>
+
+    <div class="es-mkt-eco-grid" data-marketing-reveal-target="item">
+      <% @products.each do |product| %>
+        <%= link_to product_path(product.slug), class: "es-mkt-eco es-mkt-eco--#{product.slug == 'edusentrix' ? 'workspace' : product.slug}", style: "text-decoration:none;color:inherit;--eco-accent:#{product.accent};" do %>
+          <div class="es-mkt-eco__art">
+            <%= marketing_illustration product.illustration,
+                  alt: "Illustration for #{product.name}",
+                  width: 640,
+                  height: 480,
+                  class: "es-mkt-illust es-mkt-illust--eco" %>
+          </div>
+          <p class="es-mkt-eco__kicker"><%= product.eyebrow %></p>
+          <h2 style="margin:0;font-family:var(--es-fontfamily-brand);font-size:1.35rem;"><%= product.name %></h2>
+          <p class="es-mkt-eco__tagline"><%= product.tagline %></p>
+          <p><%= product.support.truncate(120) %></p>
+          <span class="es-mkt-text-link">Explore <%= product.name %></span>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</section>

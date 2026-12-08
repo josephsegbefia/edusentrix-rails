@@ -1,0 +1,26 @@
+<section class="es-mkt-sol-hero" aria-labelledby="product-hero-heading">
+  <div class="es-mkt-shell es-mkt-sol-hero__grid">
+    <div data-marketing-reveal-target="item">
+      <p class="es-mkt-eyebrow"><%= product.eyebrow %></p>
+      <h1 id="product-hero-heading" class="es-mkt-hero__title es-mkt-sol-hero__title"><%= product.headline %></h1>
+      <p class="es-mkt-lead"><%= product.support %></p>
+      <p class="es-mkt-product-positioning"><%= product.positioning %></p>
+      <div class="es-mkt-hero__ctas">
+        <%= render Ui::ButtonComponent.new(label: "Get early access", variant: :primary, size: :lg, href: get_started_path(product: product.enquiry_name)) %>
+        <%= render Ui::ButtonComponent.new(label: "Request a demo", variant: :secondary, size: :lg, href: request_demo_path(product: product.enquiry_name)) %>
+      </div>
+      <p class="es-mkt-hero__note">Early access preview — intended product vision, not a released production experience.</p>
+    </div>
+    <div data-marketing-reveal-target="item">
+      <figure class="es-mkt-sol-hero__art">
+        <%= marketing_illustration product.illustration,
+              alt: "Illustration for #{product.name}",
+              width: 640,
+              height: 480,
+              fetchpriority: "high",
+              loading: "eager",
+              class: "es-mkt-illust es-mkt-illust--sol-hero" %>
+      </figure>
+    </div>
+  </div>
+</section>

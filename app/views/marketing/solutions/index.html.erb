@@ -1,0 +1,43 @@
+<% content_for :title, "School Management Solutions — EduSentrix" %>
+<% content_for :meta_description, "Explore EduSentrix Finance, Timetable, Academics, Connect, Admissions and Attendance — modular tools for African schools." %>
+<% content_for :canonical, marketing_canonical_url("/solutions") %>
+<% content_for :og_image, "#{request.base_url}#{asset_path("marketing/illustrations/hero-community.webp")}" %>
+
+<section class="es-mkt-page es-mkt-solutions-index" data-controller="marketing-reveal">
+  <div class="es-mkt-shell">
+    <div class="es-mkt-section__head es-mkt-section__head--center" data-marketing-reveal-target="item">
+      <p class="es-mkt-eyebrow">Solutions</p>
+      <h1 class="es-mkt-h1 es-mkt-h2--center" style="max-width:16ch;margin-inline:auto;">The right tools for your school’s next chapter.</h1>
+      <p class="es-mkt-lead es-mkt-lead--center">Start with one solution. Grow when your school is ready. Every page below is a marketing preview of intended EduSentrix capabilities.</p>
+    </div>
+
+    <div class="es-mkt-sol-index-grid" data-marketing-reveal-target="item">
+      <% @solutions.each do |solution| %>
+        <%= link_to solution_path(solution.slug), class: "es-mkt-sol-index-card", style: "--solution-accent: #{solution.accent};" do %>
+          <div class="es-mkt-sol-index-card__art">
+            <%= marketing_illustration solution.illustration,
+                  alt: "Illustration for EduSentrix #{solution.name}",
+                  width: 640,
+                  height: 480,
+                  class: "es-mkt-illust" %>
+          </div>
+          <span class="es-mkt-sol-index-card__icon" aria-hidden="true">
+            <%= render Ui::IconComponent.new(name: solution.icon, size: :md) %>
+          </span>
+          <h2><%= solution.name %></h2>
+          <p><%= short_solution_blurb(solution) %></p>
+          <span class="es-mkt-text-link">Explore <%= solution.name %></span>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="es-mkt-sol-index-cta" data-marketing-reveal-target="item">
+      <h2 class="es-mkt-h2" style="max-width:18ch;">Not sure where to begin?</h2>
+      <p class="es-mkt-lead">Tell us about your school and we will help you choose the right starting point.</p>
+      <div class="es-mkt-hero__ctas">
+        <%= render Ui::ButtonComponent.new(label: "Get early access", variant: :primary, size: :lg, href: get_started_path(solution: "Not sure yet")) %>
+        <%= render Ui::ButtonComponent.new(label: "Request a demo", variant: :secondary, size: :lg, href: request_demo_path) %>
+      </div>
+    </div>
+  </div>
+</section>

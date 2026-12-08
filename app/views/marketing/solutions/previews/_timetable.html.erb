@@ -1,0 +1,21 @@
+<div class="es-mkt-demo" data-controller="marketing-demo-timetable" aria-label="Timetable product preview">
+  <div class="es-mkt-demo__chrome">
+    <p>EduSentrix Timetable · Product preview</p>
+    <em>Demo data</em>
+  </div>
+  <div class="es-mkt-demo__toolbar">
+    <label>
+      Class
+      <select data-marketing-demo-timetable-target="klass" data-action="change->marketing-demo-timetable#changeClass">
+        <option value="jhs2a" selected>JHS 2A</option>
+        <option value="jhs2b">JHS 2B</option>
+      </select>
+    </label>
+    <label class="es-mkt-demo__check">
+      <input type="checkbox" data-marketing-demo-timetable-target="conflict" data-action="change->marketing-demo-timetable#toggleConflict">
+      Show illustrative conflict
+    </label>
+  </div>
+  <div class="es-mkt-tt" data-marketing-demo-timetable-target="grid"></div>
+  <p class="es-mkt-demo__hint" data-marketing-demo-timetable-target="note">Schedules are fictional and internally consistent for demonstration only.</p>
+</div>

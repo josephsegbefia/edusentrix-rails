@@ -30,8 +30,12 @@
       <%= f.label :contact, "Email or phone" %>
       <%= f.text_field :contact, required: true, autocomplete: "email" %>
     </div>
-    <div class="es-mkt-field es-mkt-field--full">
-      <%= f.label :solution_interest, "Primary solution of interest" %>
+    <div class="es-mkt-field">
+      <%= f.label :product_interest, "Product interest" %>
+      <%= f.select :product_interest, MarketingEnquiry::PRODUCTS, { include_blank: "Select a product (optional)" } %>
+    </div>
+    <div class="es-mkt-field">
+      <%= f.label :solution_interest, "Solution interest" %>
       <%= f.select :solution_interest, MarketingEnquiry::SOLUTIONS, { include_blank: "Select a solution (optional)" } %>
     </div>
   </div>
@@ -44,6 +48,7 @@
 
   <p class="es-mkt-form__privacy">
     We use these details only to respond to your enquiry. No school account is created from this form.
+    For EduSentrix Learn interest, please use an adult parent, guardian or institutional contact.
     A full privacy notice will be published before public launch.
   </p>
 

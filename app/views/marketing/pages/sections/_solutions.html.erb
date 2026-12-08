@@ -10,10 +10,13 @@
     <div class="es-mkt-section__head es-mkt-section__head--split">
       <div>
         <p class="es-mkt-eyebrow">Solutions</p>
-        <h2 id="solutions-heading" class="es-mkt-h2 es-mkt-h2--wide">You don’t need everything. Just what works for your school.</h2>
+        <h2 id="solutions-heading" class="es-mkt-h2 es-mkt-h2--wide">
+          Start small.<br>
+          Grow confidently.
+        </h2>
       </div>
       <p class="es-mkt-lead es-mkt-lead--narrow">
-        Choose the solution that solves today’s challenge. Add more whenever you are ready.
+        Choose the solution that solves today’s challenge. Add more whenever your school is ready.
       </p>
     </div>
 
@@ -27,11 +30,15 @@
               data-marketing-solutions-target="card"
               data-solution-key="<%= solution[:key] %>"
               data-solution-name="<%= solution[:name] %>"
+              data-solution-headline="<%= solution[:headline] %>"
               data-solution-preview="<%= solution[:preview] %>"
               data-solution-blurb="<%= solution[:blurb] %>"
+              data-solution-highlights="<%= solution[:highlights].to_json %>"
+              data-solution-accent="<%= solution[:accent] %>"
               data-solution-image="<%= asset_path("marketing/illustrations/#{solution[:illustration]}.webp") %>"
               data-solution-image-alt="Illustration for <%= solution[:name] %>"
-              data-action="mouseenter->marketing-solutions#select focus->marketing-solutions#select click->marketing-solutions#select"
+              data-action="click->marketing-solutions#select keydown->marketing-solutions#keydown"
+              style="--solution-accent: <%= solution[:accent] %>;"
             >
               <span class="es-mkt-solution__icon" aria-hidden="true">
                 <%= render Ui::IconComponent.new(name: solution[:icon], size: :md) %>
@@ -45,14 +52,26 @@
         <% end %>
       </ul>
 
-      <aside class="es-mkt-solution-preview" aria-live="polite">
+      <aside class="es-mkt-solution-preview" aria-live="polite" data-marketing-solutions-target="preview" style="--solution-accent: #6d28d9;">
         <div class="es-mkt-solution-preview__card">
-          <div class="es-mkt-solution-preview__icon" data-marketing-solutions-target="previewIcon">
-            <%= render Ui::IconComponent.new(name: "wallet", size: :lg) %>
+          <div class="es-mkt-solution-preview__top">
+            <div class="es-mkt-solution-preview__icon" data-marketing-solutions-target="previewIcon">
+              <%= render Ui::IconComponent.new(name: "wallet", size: :lg) %>
+            </div>
+            <div>
+              <p class="es-mkt-ui-card__eyebrow">Selected solution</p>
+              <h3 data-marketing-solutions-target="previewTitle">Finance</h3>
+            </div>
           </div>
-          <p class="es-mkt-ui-card__eyebrow">Selected solution</p>
-          <h3 data-marketing-solutions-target="previewTitle">Finance</h3>
+          <p class="es-mkt-solution-preview__headline" data-marketing-solutions-target="previewHeadline">
+            See money clearly, act earlier
+          </p>
           <p data-marketing-solutions-target="previewBody">Clear collections progress and outstanding balances for bursars and owners.</p>
+          <ul class="es-mkt-solution-preview__highlights" data-marketing-solutions-target="previewHighlights">
+            <li>Collections progress</li>
+            <li>Outstanding balances</li>
+            <li>Leadership summaries</li>
+          </ul>
           <figure class="es-mkt-solution-preview__art">
             <%= image_tag "marketing/illustrations/finance.webp",
                   alt: "Illustration for Finance",
@@ -62,9 +81,9 @@
                   decoding: "async",
                   class: "es-mkt-illust",
                   data: { marketing_solutions_target: "previewImage" } %>
-            <figcaption data-marketing-solutions-target="previewCaption">See fees collected, balances outstanding and where school money is going.</figcaption>
           </figure>
           <div class="es-mkt-solution-preview__actions">
+            <%= link_to "Explore Finance", solution_path("finance"), class: "es-mkt-text-link", data: { marketing_solutions_target: "exploreLink" } %>
             <%= link_to "Get early access for this solution", get_started_path(solution: "Finance"), class: "es-mkt-text-link", data: { marketing_solutions_target: "earlyAccessLink" } %>
             <%= link_to "Request a demo", request_demo_path(solution: "Finance"), class: "es-mkt-text-link", data: { marketing_solutions_target: "demoLink" } %>
           </div>

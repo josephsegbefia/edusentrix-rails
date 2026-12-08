@@ -67,5 +67,26 @@ module Marketing
       assert_response :success
       assert_select "option[value=Finance][selected]"
     end
+
+    test "creates enquiry with product interest while preserving solution interest" do
+      assert_difference -> { MarketingEnquiry.count }, 1 do
+        post marketing_enquiries_path, params: {
+          marketing_enquiry: {
+            kind: "demo",
+            full_name: "Kojo Asante",
+            organisation_name: "Harbour Primary",
+            country: "Ghana",
+            contact: "kojo@example.com",
+            product_interest: "EduSentrix Learn",
+            solution_interest: "Academics"
+          }
+        }
+      end
+      enquiry = MarketingEnquiry.order(:id).last
+      assert_equal "EduSentrix Learn", enquiry.product_interest
+      assert_equal "Academics", enquiry.solution_interest
+      assert_redirected_to thank_you_path(kind: "demo")
+    end
   end
 end
+

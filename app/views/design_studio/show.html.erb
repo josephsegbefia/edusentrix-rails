@@ -3,7 +3,9 @@
 <div class="es-studio-shell">
   <aside class="es-studio-sidebar" aria-label="Design Studio navigation">
     <%= link_to design_studio_path, class: "es-studio-brand" do %>
-      <span class="es-studio-brand__mark" aria-hidden="true">E</span>
+      <span class="es-studio-brand__mark" aria-hidden="true">
+        <%= image_tag "branding/edusentrix-mark.svg", alt: "", width: 28, height: 28, decoding: "async", class: "es-studio-brand__logo" %>
+      </span>
       <span>
         <span class="es-studio-brand__name">EduSentrix</span>
         <span class="es-studio-brand__sub">Design Studio · ED2-01A</span>

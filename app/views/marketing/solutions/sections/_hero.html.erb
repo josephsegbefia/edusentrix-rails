@@ -1,0 +1,30 @@
+<section class="es-mkt-sol-hero" aria-labelledby="solution-hero-heading">
+  <div class="es-mkt-shell es-mkt-sol-hero__grid">
+    <div class="es-mkt-sol-hero__copy" data-marketing-reveal-target="item">
+      <p class="es-mkt-eyebrow"><%= solution.eyebrow %></p>
+      <h1 id="solution-hero-heading" class="es-mkt-hero__title es-mkt-sol-hero__title"><%= solution.headline %></h1>
+      <p class="es-mkt-lead"><%= solution.support %></p>
+      <ul class="es-mkt-sol-audience" aria-label="Primary audience">
+        <% solution.audience.each do |role| %>
+          <li><%= role %></li>
+        <% end %>
+      </ul>
+      <div class="es-mkt-hero__ctas">
+        <%= render Ui::ButtonComponent.new(label: "Get early access", variant: :primary, size: :lg, href: get_started_path(solution: solution.name)) %>
+        <%= render Ui::ButtonComponent.new(label: "Request a demo", variant: :secondary, size: :lg, href: request_demo_path(solution: solution.name)) %>
+      </div>
+      <p class="es-mkt-hero__note">Early access preview — intended capabilities, not a released school workspace.</p>
+    </div>
+    <div class="es-mkt-sol-hero__visual" data-marketing-reveal-target="item">
+      <figure class="es-mkt-sol-hero__art">
+        <%= marketing_illustration solution.illustration,
+              alt: "Illustration for EduSentrix #{solution.name}",
+              width: 640,
+              height: 480,
+              fetchpriority: "high",
+              loading: "eager",
+              class: "es-mkt-illust es-mkt-illust--sol-hero" %>
+      </figure>
+    </div>
+  </div>
+</section>

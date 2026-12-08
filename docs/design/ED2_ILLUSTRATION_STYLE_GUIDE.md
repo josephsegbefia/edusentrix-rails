@@ -23,6 +23,10 @@ Lavender, warm cream, soft peach, muted teal, warm yellow, pale blue, deep ink o
 
 These do **not** replace application brand tokens. Primary brand remains Modern Violet `#6D28D9`.
 
+## Brand mark
+
+The EduSentrix logo follows the same editorial line-art language: organic dark ink outlines, soft lavender/violet ribbon fills, muted teal accents, warm peach/yellow tassel detail, and cream/light presentation. Preserve the owner mark’s core elements — stylized **e**, upward **arrow**, and **graduation cap** with tassel. Source assets live under `app/assets/images/branding/`.
+
 ## Avoid
 
 - Photorealism

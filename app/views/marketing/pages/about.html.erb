@@ -1,0 +1,77 @@
+<% content_for :title, "About EduSentrix — Better tools. Brighter futures." %>
+<% content_for :meta_description, "EduSentrix believes every school deserves beautiful, accessible and thoughtful technology — an Appsentrix product designed Africa-first." %>
+<% content_for :canonical, marketing_canonical_url("/about") %>
+<% content_for :og_image, "#{request.base_url}#{asset_path("marketing/illustrations/cta-community.webp")}" %>
+
+<section class="es-mkt-page" data-controller="marketing-reveal">
+  <div class="es-mkt-shell">
+    <div class="es-mkt-sol-hero__grid" data-marketing-reveal-target="item">
+      <div>
+        <p class="es-mkt-eyebrow">About EduSentrix</p>
+        <h1 class="es-mkt-h1" style="max-width:12ch;">Better tools. Brighter futures.</h1>
+        <p class="es-mkt-lead">We believe every school deserves beautiful, accessible and thoughtful technology — regardless of its size, location or resources.</p>
+      </div>
+      <figure class="es-mkt-sol-hero__art">
+        <%= marketing_illustration "cta-community",
+              alt: "Illustrated school community celebrating together",
+              width: 960,
+              height: 540,
+              class: "es-mkt-illust es-mkt-illust--sol-hero",
+              fetchpriority: "high",
+              loading: "eager" %>
+      </figure>
+    </div>
+
+    <div class="es-mkt-about-grid" data-marketing-reveal-target="item">
+      <article>
+        <h2 class="es-mkt-h2" style="max-width:12ch;">Why we exist</h2>
+        <p class="es-mkt-lead">Schools carry extraordinary responsibility with limited time and fragmented tools. EduSentrix exists to help educators, leaders and families work with more clarity and less friction.</p>
+      </article>
+      <article>
+        <h2 class="es-mkt-h2" style="max-width:14ch;">People first</h2>
+        <p class="es-mkt-lead">Behind every timetable, fee invoice and announcement are people who care deeply about learners. Our product philosophy starts with those people — not with feature lists for their own sake.</p>
+      </article>
+    </div>
+
+    <div class="es-mkt-sol-hero__grid" data-marketing-reveal-target="item" style="margin-top:2.5rem;">
+      <figure class="es-mkt-sol-hero__art">
+        <%= marketing_illustration "leadership", alt: "Illustration of a school leader", width: 640, height: 480, class: "es-mkt-illust es-mkt-illust--sol-hero" %>
+      </figure>
+      <div>
+        <p class="es-mkt-eyebrow">Africa-first</p>
+        <h2 class="es-mkt-h2" style="max-width:14ch;">Designed with African schools in mind.</h2>
+        <p class="es-mkt-lead">Connectivity realities, multi-campus groups, fee collection practices and community communication patterns inform our direction. We design carefully and expand honestly.</p>
+      </div>
+    </div>
+
+    <div class="es-mkt-section" data-marketing-reveal-target="item">
+      <p class="es-mkt-eyebrow">Modular philosophy</p>
+      <h2 class="es-mkt-h2 es-mkt-h2--wide">Start with what works. Grow when ready.</h2>
+      <p class="es-mkt-lead">EduSentrix solutions can be adopted independently. Konect and EduSentrix Learn extend the ecosystem for community and learning — without forcing a single rigid path.</p>
+      <p style="margin-top:1rem;">
+        <%= link_to "Products", products_path, class: "es-mkt-text-link" %>
+        ·
+        <%= link_to "Solutions", solutions_path, class: "es-mkt-text-link" %>
+        ·
+        <%= link_to "For schools", for_schools_path, class: "es-mkt-text-link" %>
+      </p>
+    </div>
+
+    <div class="es-mkt-sol-standalone__card" data-marketing-reveal-target="item">
+      <div>
+        <p class="es-mkt-eyebrow">Appsentrix</p>
+        <h2 class="es-mkt-h2" style="max-width:16ch;">An Appsentrix product.</h2>
+      </div>
+      <p class="es-mkt-lead" style="margin:0;">EduSentrix is developed by Appsentrix. We share verified brand attribution here and do not invent founder biographies, office addresses, partnerships, awards or customer counts.</p>
+    </div>
+
+    <div class="es-mkt-sol-index-cta" data-marketing-reveal-target="item">
+      <h2 class="es-mkt-h2" style="max-width:14ch;">Join the early journey.</h2>
+      <p class="es-mkt-lead">Request a demo or register your interest. Illustrations on this page are creative marketing artwork — not portraits of employees or customers.</p>
+      <div class="es-mkt-hero__ctas">
+        <%= render Ui::ButtonComponent.new(label: "Get early access", variant: :primary, size: :lg, href: get_started_path(product: "General school enquiry")) %>
+        <%= render Ui::ButtonComponent.new(label: "Request a demo", variant: :secondary, size: :lg, href: request_demo_path(product: "General school enquiry")) %>
+      </div>
+    </div>
+  </div>
+</section>

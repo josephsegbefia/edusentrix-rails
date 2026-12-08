@@ -1,16 +1,39 @@
 <section class="es-mkt-section es-mkt-faq" id="faq" aria-labelledby="faq-heading" data-marketing-reveal-target="item">
   <div class="es-mkt-shell es-mkt-faq__grid">
-    <div>
-      <p class="es-mkt-eyebrow">Questions</p>
-      <h2 id="faq-heading" class="es-mkt-h2">Frequently asked questions</h2>
-      <p class="es-mkt-lead">Clear answers for school leaders exploring EduSentrix.</p>
+    <div class="es-mkt-faq__intro">
+      <p class="es-mkt-eyebrow">We’re here to help</p>
+      <h2 id="faq-heading" class="es-mkt-h2 es-mkt-faq__title">
+        Questions?<br>
+        <span class="es-mkt-faq__accent">We’ve got you.</span>
+      </h2>
+      <p class="es-mkt-lead es-mkt-faq__lead">
+        Choosing the right tools for your school is an important decision. Let’s answer a few of your questions.
+      </p>
+
+      <figure class="es-mkt-faq__art">
+        <%= marketing_illustration "faq-conversation",
+              alt: "Illustrated conversation between education professionals answering questions",
+              width: 1152,
+              height: 864,
+              class: "es-mkt-illust es-mkt-illust--faq" %>
+      </figure>
+
+      <div class="es-mkt-faq__contact">
+        <h3>Still have questions?</h3>
+        <p>We’re happy to talk about your school’s needs.</p>
+        <%= link_to "Talk to us", request_demo_path, class: "es-mkt-text-link" %>
+      </div>
     </div>
 
-    <div class="es-mkt-faq__list">
+    <div class="es-mkt-faq__list" role="list">
       <% marketing_faqs.each_with_index do |item, index| %>
         <details class="es-mkt-faq__item" <%= "open" if index.zero? %>>
-          <summary><%= item[:q] %></summary>
-          <p><%= item[:a] %></p>
+          <summary>
+            <span><%= item[:q] %></span>
+          </summary>
+          <div class="es-mkt-faq__answer">
+            <p><%= item[:a] %></p>
+          </div>
         </details>
       <% end %>
     </div>

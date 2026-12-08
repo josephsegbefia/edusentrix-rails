@@ -1,0 +1,17 @@
+<div class="es-mkt-demo" data-controller="marketing-demo-connect" aria-label="Connect product preview">
+  <div class="es-mkt-demo__chrome">
+    <p>EduSentrix Connect · Product preview</p>
+    <em>Demo data</em>
+  </div>
+  <div class="es-mkt-demo__toolbar">
+    <div class="es-mkt-demo__tabs" role="tablist" aria-label="Communication categories">
+      <button type="button" class="is-active" data-marketing-demo-connect-target="tab" data-category="announcements" data-action="marketing-demo-connect#select">Announcements</button>
+      <button type="button" data-marketing-demo-connect-target="tab" data-category="conversations" data-action="marketing-demo-connect#select">Conversations</button>
+    </div>
+  </div>
+  <div class="es-mkt-demo__split es-mkt-demo__split--connect">
+    <ul class="es-mkt-demo__list" data-marketing-demo-connect-target="list"></ul>
+    <article class="es-mkt-demo__message" data-marketing-demo-connect-target="detail"></article>
+  </div>
+  <p class="es-mkt-demo__hint">No messages are sent. This preview is not connected to real families.</p>
+</div>

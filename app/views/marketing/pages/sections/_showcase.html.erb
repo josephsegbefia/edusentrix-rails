@@ -51,7 +51,7 @@
             <div class="es-mkt-dash__frame">
               <aside class="es-mkt-dash__rail" aria-hidden="true">
                 <div class="es-mkt-dash__brand">
-                  <span class="es-mkt-brand__mark">E</span>
+                  <%= render "marketing/shared/brand_mark", size: :sm %>
                   <strong>Workspace</strong>
                 </div>
                 <ul class="es-mkt-dash__nav">
@@ -76,14 +76,18 @@
                     Insights
                   </li>
                 </ul>
-                <div class="es-mkt-dash__rail-photo">
-                  <%= marketing_illustration(
-                        persona[:id].in?(%w[owner admin bursar]) ? "leadership" : "hero-community",
-                        alt: "",
-                        width: 640,
-                        height: 480,
-                        class: "es-mkt-illust"
-                      ) %>
+                <div class="es-mkt-dash__assist">
+                  <p class="es-mkt-dash__assist-label">Need a hand?</p>
+                  <figure class="es-mkt-dash__rail-photo">
+                    <%= marketing_illustration(
+                          persona[:illustration],
+                          alt: "",
+                          width: 640,
+                          height: 480,
+                          class: "es-mkt-illust es-mkt-illust--rail"
+                        ) %>
+                  </figure>
+                  <p class="es-mkt-dash__assist-copy"><%= persona[:assist] %></p>
                 </div>
               </aside>
 
@@ -107,23 +111,48 @@
                   <% end %>
                 </div>
 
-                <div class="es-mkt-dash__split">
-                  <div>
-                    <h4>What matters here</h4>
-                    <ul class="es-mkt-dash__points">
-                      <% persona[:points].each do |point| %>
-                        <li>
-                          <span class="es-mkt-dash__point-icon" aria-hidden="true">
-                            <%= render Ui::IconComponent.new(name: point[:icon], size: :sm) %>
-                          </span>
-                          <span><%= point[:text] %></span>
-                        </li>
-                      <% end %>
-                    </ul>
+                <div class="es-mkt-dash__workspace">
+                  <div class="es-mkt-dash__panel">
+                    <h4><%= persona[:panel_title] %></h4>
+                    <% if persona[:chart].present? %>
+                      <div class="es-mkt-dash__chart" aria-hidden="true">
+                        <% persona[:chart].each do |bar| %>
+                          <div class="es-mkt-dash__bar">
+                            <span style="--bar: <%= bar[:value] %>%"></span>
+                            <em><%= bar[:label] %></em>
+                          </div>
+                        <% end %>
+                      </div>
+                    <% end %>
+                    <% if persona[:schedule].present? %>
+                      <ul class="es-mkt-dash__schedule">
+                        <% persona[:schedule].each do |row| %>
+                          <li>
+                            <time><%= row[:time] %></time>
+                            <div>
+                              <strong><%= row[:title] %></strong>
+                              <span><%= row[:meta] %></span>
+                            </div>
+                          </li>
+                        <% end %>
+                      </ul>
+                    <% end %>
+                    <% if persona[:points].present? && persona[:chart].blank? && persona[:schedule].blank? %>
+                      <ul class="es-mkt-dash__points">
+                        <% persona[:points].each do |point| %>
+                          <li>
+                            <span class="es-mkt-dash__point-icon" aria-hidden="true">
+                              <%= render Ui::IconComponent.new(name: point[:icon], size: :sm) %>
+                            </span>
+                            <span><%= point[:text] %></span>
+                          </li>
+                        <% end %>
+                      </ul>
+                    <% end %>
                   </div>
 
-                  <div>
-                    <h4>Recent activity</h4>
+                  <div class="es-mkt-dash__panel">
+                    <h4><%= persona[:activity_title] %></h4>
                     <ul class="es-mkt-dash__activity">
                       <% persona[:activity].each do |item| %>
                         <li>

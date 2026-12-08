@@ -1,0 +1,25 @@
+http://127.0.0.1:3000/assets/marketing/illustrations/connect-d7d9d341.webp
+http://127.0.0.1:3000/assets/marketing/illustrations/cta-community-ee3a71af.webp
+http://127.0.0.1:3000/assets/marketing/illustrations/faq-conversation-e2bfd7b7.webp
+http://127.0.0.1:3000/assets/marketing/illustrations/finance-658e1662.webp
+http://127.0.0.1:3000/assets/marketing/illustrations/getting-started-30a2c92c.webp
+http://127.0.0.1:3000/assets/marketing/illustrations/hero-community-777ed1a7.webp
+http://127.0.0.1:3000/assets/marketing/illustrations/konect-caffd811.webp
+http://127.0.0.1:3000/assets/marketing/illustrations/leadership-06d02e37.webp
+http://127.0.0.1:3000/assets/marketing/illustrations/learn-c4e9d792.webp
+http://127.0.0.1:3000/assets/marketing/illustrations/timetable-b4e35747.webp
+
+# All illustration paths present in homepage HTML (incl. data attrs):
+illustrations/academics-5b463ed5.webp
+illustrations/admissions-c7de8306.webp
+illustrations/attendance-23fa237b.webp
+illustrations/connect-d7d9d341.webp
+illustrations/cta-community-ee3a71af.webp
+illustrations/faq-conversation-e2bfd7b7.webp
+illustrations/finance-658e1662.webp
+illustrations/getting-started-30a2c92c.webp
+illustrations/hero-community-777ed1a7.webp
+illustrations/konect-caffd811.webp
+illustrations/leadership-06d02e37.webp
+illustrations/learn-c4e9d792.webp
+illustrations/timetable-b4e35747.webp

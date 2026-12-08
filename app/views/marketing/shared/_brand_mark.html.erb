@@ -1,0 +1,18 @@
+<%#
+  EduSentrix brand mark (owner logo, illustration-styled).
+  locals:
+    size: :sm | :md | :lg (default :md)
+    decorative: bool — empty alt when true (default true beside wordmark)
+%>
+<% size = local_assigns.fetch(:size, :md) %>
+<% decorative = local_assigns.fetch(:decorative, true) %>
+<% dims = { sm: 28, md: 36, lg: 48 } %>
+<% px = dims.fetch(size, 36) %>
+<span class="es-mkt-brand__mark es-mkt-brand__mark--<%= size %>">
+  <%= image_tag "branding/edusentrix-logo.webp",
+        alt: decorative ? "" : "EduSentrix",
+        width: px,
+        height: px,
+        decoding: "async",
+        class: "es-mkt-brand__logo" %>
+</span>

@@ -2,7 +2,7 @@
   <div class="es-mkt-shell es-mkt-footer__grid">
     <div class="es-mkt-footer__brand">
       <div class="es-mkt-brand es-mkt-brand--footer">
-        <span class="es-mkt-brand__mark" aria-hidden="true">E</span>
+        <%= render "marketing/shared/brand_mark", size: :md %>
         <span class="es-mkt-brand__text">EduSentrix</span>
       </div>
       <p>Running your school. Made beautifully simple.</p>
@@ -11,19 +11,19 @@
     <div>
       <h2 class="es-mkt-footer__heading">Explore</h2>
       <ul class="es-mkt-footer__list">
-        <li><a href="<%= root_path %>#solutions">Solutions</a></li>
-        <li><a href="<%= root_path %>#for-schools">For schools</a></li>
-        <li><a href="<%= root_path %>#products">Products</a></li>
-        <li><a href="<%= root_path %>#faq">FAQ</a></li>
+        <li><%= link_to "Solutions", solutions_path %></li>
+        <li><%= link_to "Products", products_path %></li>
+        <li><%= link_to "For schools", for_schools_path %></li>
+        <li><%= link_to "About", about_path %></li>
       </ul>
     </div>
 
     <div>
       <h2 class="es-mkt-footer__heading">Products</h2>
       <ul class="es-mkt-footer__list">
-        <li><a href="<%= root_path %>#products">EduSentrix</a></li>
-        <li><a href="<%= root_path %>#products">Konect</a></li>
-        <li><a href="<%= root_path %>#products">EduSentrix Learn</a></li>
+        <% Marketing::ProductCatalogue.all.each do |product| %>
+          <li><%= link_to product.name, product_path(product.slug) %></li>
+        <% end %>
       </ul>
     </div>
 

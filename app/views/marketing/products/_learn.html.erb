@@ -1,0 +1,52 @@
+<section class="es-mkt-section es-mkt-learn-benefits" data-marketing-reveal-target="item">
+  <div class="es-mkt-shell">
+    <div class="es-mkt-section__head es-mkt-section__head--center">
+      <p class="es-mkt-eyebrow">Learning through curiosity</p>
+      <h2 class="es-mkt-h2 es-mkt-h2--center">Explore. Challenge yourself. Grow confidently.</h2>
+    </div>
+    <div class="es-mkt-sol-cap-grid">
+      <% @product.benefits.each do |benefit| %>
+        <article class="es-mkt-sol-cap"><h3><%= benefit[:title] %></h3><p><%= benefit[:body] %></p></article>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<section class="es-mkt-section" data-marketing-reveal-target="item">
+  <div class="es-mkt-shell">
+    <div class="es-mkt-section__head es-mkt-section__head--split">
+      <div>
+        <p class="es-mkt-eyebrow">Interactive concept</p>
+        <h2 class="es-mkt-h2 es-mkt-h2--wide">Daily Quest, progress and Leo Tutor.</h2>
+      </div>
+      <p class="es-mkt-lead es-mkt-lead--narrow">Prerecorded fictional educational content only. This site does not call an AI API, collect children’s information, or register students.</p>
+    </div>
+    <div class="es-mkt-demo es-mkt-learn-demo" data-controller="marketing-demo-learn" aria-label="EduSentrix Learn preview">
+      <div class="es-mkt-demo__chrome"><p>EduSentrix Learn · Product preview</p><em>Demo data</em></div>
+      <div class="es-mkt-demo__toolbar">
+        <div class="es-mkt-demo__tabs" role="tablist" aria-label="Learn preview panels">
+          <button type="button" class="is-active" data-marketing-demo-learn-target="tab" data-panel="quest" data-action="marketing-demo-learn#select">Daily Quest</button>
+          <button type="button" data-marketing-demo-learn-target="tab" data-panel="subjects" data-action="marketing-demo-learn#select">Subjects</button>
+          <button type="button" data-marketing-demo-learn-target="tab" data-panel="progress" data-action="marketing-demo-learn#select">Progress</button>
+          <button type="button" data-marketing-demo-learn-target="tab" data-panel="leo" data-action="marketing-demo-learn#select">Leo Tutor</button>
+        </div>
+      </div>
+      <div class="es-mkt-learn-panel" data-marketing-demo-learn-target="panel"></div>
+    </div>
+  </div>
+</section>
+
+<section class="es-mkt-section" data-marketing-reveal-target="item">
+  <div class="es-mkt-shell">
+    <div class="es-mkt-section__head">
+      <p class="es-mkt-eyebrow">Audiences</p>
+      <h2 class="es-mkt-h2 es-mkt-h2--wide">Made for learners, families and schools.</h2>
+    </div>
+    <div class="es-mkt-sol-challenge-grid">
+      <article class="es-mkt-sol-challenge"><h3>Learners</h3><p>Discover ideas at your own pace with encouraging quests and progress cues.</p></article>
+      <article class="es-mkt-sol-challenge"><h3>Parents & guardians</h3><p>Stay informed about learning moments without unsupported outcome guarantees.</p></article>
+      <article class="es-mkt-sol-challenge"><h3>Teachers & schools</h3><p>Support curiosity alongside classroom goals as availability expands.</p></article>
+    </div>
+    <p class="es-mkt-footnote">Independent learning opportunities are part of the approved architectural direction. Exact availability will be clarified during early access.</p>
+  </div>
+</section>

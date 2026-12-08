@@ -1,0 +1,28 @@
+<div class="es-mkt-demo" data-controller="marketing-demo-academics" aria-label="Academics product preview">
+  <div class="es-mkt-demo__chrome">
+    <p>EduSentrix Academics · Product preview</p>
+    <em>Demo data</em>
+  </div>
+  <div class="es-mkt-demo__toolbar">
+    <label>
+      Subject
+      <select data-marketing-demo-academics-target="subject" data-action="change->marketing-demo-academics#changeSubject">
+        <option value="math" selected>Mathematics</option>
+        <option value="science">Science</option>
+        <option value="english">English</option>
+      </select>
+    </label>
+    <span class="es-mkt-demo__badge" data-marketing-demo-academics-target="status">Ready for review</span>
+  </div>
+  <div class="es-mkt-demo__split">
+    <div>
+      <h3>Class performance</h3>
+      <div class="es-mkt-dash__chart" data-marketing-demo-academics-target="chart" aria-hidden="true"></div>
+      <ul class="es-mkt-demo__list" data-marketing-demo-academics-target="assessments"></ul>
+    </div>
+    <div class="es-mkt-demo__report" data-marketing-demo-academics-target="report">
+      <h3>Sample report card</h3>
+      <p class="es-mkt-demo__hint">Fictional learner · JHS 2A</p>
+    </div>
+  </div>
+</div>

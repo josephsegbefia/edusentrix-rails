@@ -1,0 +1,21 @@
+<div class="es-mkt-demo" data-controller="marketing-demo-admissions" aria-label="Admissions product preview">
+  <div class="es-mkt-demo__chrome">
+    <p>EduSentrix Admissions · Product preview</p>
+    <em>Demo data</em>
+  </div>
+  <div class="es-mkt-demo__toolbar">
+    <label>
+      Status
+      <select data-marketing-demo-admissions-target="status" data-action="change->marketing-demo-admissions#filter">
+        <option value="all" selected>All stages</option>
+        <option value="applied">Applied</option>
+        <option value="review">In review</option>
+        <option value="offered">Offered</option>
+        <option value="enrolled">Enrolled</option>
+      </select>
+    </label>
+  </div>
+  <div class="es-mkt-demo__pipeline" data-marketing-demo-admissions-target="pipeline" aria-hidden="true"></div>
+  <ul class="es-mkt-demo__list" data-marketing-demo-admissions-target="list"></ul>
+  <p class="es-mkt-demo__hint">Applicant names and stages are fictional demonstration records.</p>
+</div>

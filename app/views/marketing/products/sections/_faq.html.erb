@@ -1,0 +1,24 @@
+<section class="es-mkt-section es-mkt-sol-faq" aria-labelledby="product-faq-heading" data-marketing-reveal-target="item">
+  <div class="es-mkt-shell es-mkt-faq__grid">
+    <div class="es-mkt-faq__intro">
+      <p class="es-mkt-eyebrow">Questions</p>
+      <h2 id="product-faq-heading" class="es-mkt-h2 es-mkt-faq__title"><%= product.name %> FAQ</h2>
+      <p class="es-mkt-lead es-mkt-faq__lead">Clear answers about product positioning and early-access readiness.</p>
+      <figure class="es-mkt-faq__art">
+        <%= marketing_illustration "faq-conversation",
+              alt: "Illustrated conversation about EduSentrix products",
+              width: 1152,
+              height: 864,
+              class: "es-mkt-illust es-mkt-illust--faq" %>
+      </figure>
+    </div>
+    <div class="es-mkt-faq__list">
+      <% product.faqs.each_with_index do |item, index| %>
+        <details class="es-mkt-faq__item" <%= "open" if index.zero? %>>
+          <summary><span><%= item[:q] %></span></summary>
+          <div class="es-mkt-faq__answer"><p><%= item[:a] %></p></div>
+        </details>
+      <% end %>
+    </div>
+  </div>
+</section>
