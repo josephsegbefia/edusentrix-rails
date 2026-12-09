@@ -1,0 +1,21 @@
+<% badge = case item.key
+           when "notifications" then @unread_notifications_count.to_i
+           when "tasks" then @open_tasks_count.to_i
+           else 0
+           end %>
+<% navigation_link = capture do %>
+  <%= link_to item.path, class: "es-app-nav__link", aria: { label: item.label, current: (workspace_nav_current?(item) ? "page" : nil) }, data: { action: ("workspace-shell#closeMobile" if surface == "mobile") } do %>
+    <span class="es-app-nav__icon"><%= render Ui::IconComponent.new(name: item.icon, size: :md) %></span>
+    <span class="es-app-nav__label"><%= item.label %></span>
+    <% if badge.positive? %>
+      <span class="es-app-nav__badge" aria-label="<%= badge %> <%= item.key == 'tasks' ? 'active tasks' : 'unread notifications' %>"><%= badge > 99 ? "99+" : badge %></span>
+    <% end %>
+  <% end %>
+<% end %>
+<% if surface == "desktop" %>
+  <%= render Ui::TooltipComponent.new(text: item.label, placement: "right", id: "sidebar-tooltip-#{item.key}", class: "es-app-nav__tooltip") do %>
+    <%= navigation_link %>
+  <% end %>
+<% else %>
+  <%= navigation_link %>
+<% end %>

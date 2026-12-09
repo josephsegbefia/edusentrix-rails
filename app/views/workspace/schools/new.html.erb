@@ -1,0 +1,14 @@
+<% content_for :hide_page_header, "1" %>
+<section class="es-schools-page">
+  <header class="es-students-hero">
+    <div class="es-students-hero__copy">
+      <p class="es-students-hero__eyebrow">Institutional structure</p>
+      <h1 class="es-students-hero__title">Add school</h1>
+      <p class="es-students-hero__lede">
+        Create a school under <%= current_organisation.display_name %>. Campuses and people records will hang off this school.
+      </p>
+    </div>
+  </header>
+
+  <%= render "form", school: @school, countries: @countries %>
+</section>

@@ -47,6 +47,36 @@ Paid iff Σ allocations ≥ Σ amounts (BR-FIN-0004).
 
 Bursar/accountant/cashier presets; owner approvals for sensitive ops; parents pay/view own wards only; entitlements fail-closed. Persona never bypasses tenant isolation.
 
-## 8. Out of initial Finance scope
+## 8. Institutional financial accounts (owner-approved · implement in ED2-08)
 
-Full double-entry accounting, payroll GL, multi-entity consolidation — advanced/future. School Finance focuses on fee collections integrity.
+Country-aware institutional financial accounts are a required Finance capability. Documented during ED2-04; **not implemented in ED2-04A–E**.
+
+ED2-08 must accommodate:
+
+| Capability | Requirement |
+|---|---|
+| Account types | Multiple bank accounts; mobile money wallets; cash and petty cash |
+| Purpose | Account purposes (fees, payroll, petty cash, etc.) |
+| Settlement | Primary and secondary settlement destinations |
+| Ownership | Account ownership and verification status |
+| Locale | Country and currency configuration via country packs |
+| Providers | Provider-independent payment and settlement interfaces |
+| Connections | Supported financial-data connections where available |
+| Balances | Recorded versus synchronized balances (never assume sync) |
+| Statements | Statement imports |
+| Reconciliation | Match provider/settlement activity to internal payments |
+| Routing | Category-based settlement routing where supported |
+| Audit | Audited financial account changes |
+
+**Hard rules**
+
+- Prefer direct settlement through appropriately licensed payment providers.
+- Do **not** collect banking passwords or mobile money PINs.
+- Do **not** assume every provider supports balance access, transaction synchronization, wallet settlement, or every country.
+- Unsupported countries retain manual-account and statement-import options.
+- Financial authority remains distinct from school ownership.
+- Sensitive account operations require approved step-up authentication (O-02) and separation of duties — fail-closed until those mechanisms are decided.
+
+## 9. Out of initial Finance scope
+
+Full double-entry accounting, payroll GL, multi-entity consolidation — advanced/future. School Finance focuses on fee collections integrity and institutional financial accounts ( §8 ).

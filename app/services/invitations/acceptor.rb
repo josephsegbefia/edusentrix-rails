@@ -139,6 +139,12 @@ module Invitations
           RoleAssignment.create!(membership: membership, role_key: invitation.role_key)
         end
 
+        staff_link_error = link_staff_member!(invitation, user)
+        if staff_link_error
+          error = staff_link_error
+          raise ActiveRecord::Rollback
+        end
+
         invitation.update!(
           status: "accepted",
           accepted_at: Time.current,
@@ -154,7 +160,8 @@ module Invitations
           campus: invitation.campus,
           metadata: {
             "membership_id" => membership.id,
-            "role_key" => invitation.role_key
+            "role_key" => invitation.role_key,
+            "target_staff_member_id" => invitation.target_staff_member_id
           }
         )
       end
@@ -163,6 +170,20 @@ module Invitations
 
       Result.new(ok: true, invitation: invitation.reload, user: user, membership: membership, session_issue: nil, challenge: nil, error: nil)
     end
+
+    # Returns an error symbol on failure, nil on success / no-op.
+    def link_staff_member!(invitation, user)
+      return if invitation.target_staff_member_id.blank?
+
+      staff = StaffMember.lock.find_by(id: invitation.target_staff_member_id)
+      return :staff_missing unless staff
+      return :staff_scope_mismatch if invitation.school_id.present? && staff.school_id != invitation.school_id
+      return :staff_already_linked if staff.user_id.present? && staff.user_id != user.id
+
+      staff.update!(user_id: user.id) if staff.user_id.blank?
+      nil
+    end
+
 
     def failure(error, invitation = nil)
       Result.new(ok: false, invitation: invitation, user: nil, membership: nil, session_issue: nil, challenge: nil, error: error)

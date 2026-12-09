@@ -1,0 +1,63 @@
+<div class="es-toolbar">
+  <div>
+    <p class="es-toolbar__copy">Define the school calendar your classes, enrolments and offerings will reference.</p>
+  </div>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+    <%= render Ui::DialogComponent.new(
+          title: "Create academic year",
+          description: "Preview suggested periods before anything is saved.",
+          id: "create-academic-year-dialog",
+          size: :xl,
+          open: false
+        ) do |dialog| %>
+      <% dialog.with_trigger do %>
+        <button type="button" class="es-btn es-btn--primary es-btn--sm" data-action="click->dialog#open">
+          Create academic year
+        </button>
+      <% end %>
+      <div class="es-modal-wizard">
+        <%= turbo_frame_tag "academic_year_wizard" do %>
+          <%= render "workspace/academic_years/wizard",
+                step: @step || "details",
+                draft: @draft || {},
+                previous_year: @previous_year,
+                suggested_kind: @suggested_kind,
+                suggested_count: @suggested_count,
+                modal: true %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<% if @years.any? %>
+  <% if @suggested_name.present? %>
+    <%= render "workspace/shared/suggestion",
+          body: "Next year label based on existing records: <strong>#{h @suggested_name}</strong>. Review and edit before creating — nothing is created automatically.".html_safe %>
+  <% end %>
+
+  <div class="es-panel">
+    <ul class="es-record-list">
+      <% @years.each do |year| %>
+        <li>
+          <%= link_to workspace_academic_year_path(year), class: "es-record-row" do %>
+            <span>
+              <span class="es-record-row__title"><%= year.name %></span>
+              <div class="es-record-row__meta">
+                <%= year.starts_on.strftime("%d %b %Y") %> – <%= year.ends_on.strftime("%d %b %Y") %>
+                · <%= pluralize(year.academic_periods.size, "period") %>
+                <% if year.academic_periods.none? %> · periods incomplete<% end %>
+              </div>
+            </span>
+            <span class="es-badge <%= year.status == "active" ? "" : "es-badge--muted" %>"><%= year.status == "active" ? "Current" : year.status.humanize %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% else %>
+  <%= render "workspace/shared/premium_empty",
+        title: "No academic years yet",
+        description: "Create your first academic year, preview suggested periods from your country configuration, and confirm before anything is saved.",
+        illustration_key: "empty-academic-years" %>
+<% end %>

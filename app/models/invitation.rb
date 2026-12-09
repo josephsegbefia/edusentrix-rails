@@ -9,6 +9,7 @@ class Invitation < ApplicationRecord
   belongs_to :campus, optional: true
   belongs_to :invited_by, class_name: "User"
   belongs_to :accepted_by, class_name: "User", optional: true
+  belongs_to :target_staff_member, class_name: "StaffMember", optional: true
 
   validates :destination_e164, presence: true, format: { with: /\A\+[1-9]\d{7,14}\z/ }
   validates :role_key, inclusion: { in: Authorization::RoleCatalogue.keys }
@@ -18,6 +19,7 @@ class Invitation < ApplicationRecord
   validates :expires_at, presence: true
   validate :scope_shape_consistency
   validate :ancestry_consistency
+  validate :target_staff_consistency
 
   scope :pending, -> { where(status: "pending") }
 
@@ -47,6 +49,17 @@ class Invitation < ApplicationRecord
     end
     if campus && (campus.school_id != school_id || campus.organisation_id != organisation_id)
       errors.add(:campus_id, "must belong to the invitation school and organisation")
+    end
+  end
+
+  def target_staff_consistency
+    return if target_staff_member.blank?
+
+    if school_id.present? && target_staff_member.school_id != school_id
+      errors.add(:target_staff_member_id, "must belong to the invitation school")
+    end
+    if organisation_id.present? && target_staff_member.organisation_id != organisation_id
+      errors.add(:target_staff_member_id, "must belong to the invitation organisation")
     end
   end
 end

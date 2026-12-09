@@ -1,0 +1,112 @@
+<%# locals: templates:, pack_label:, years:, levels:, active_year:, default_level_ids:, default_subject_names:, existing_subject_names: %>
+<%= form_with url: curriculum_create_workspace_subjects_path, method: :post, data: { turbo_frame: "_top" }, class: "es-offerings-setup" do %>
+  <div class="es-offerings-setup__intro">
+    <p class="es-offerings-setup__lede">
+      Generate curriculum-aware offerings, tie them to matching grades, and optionally assign them to class groups in those grades.
+    </p>
+  </div>
+
+  <div class="es-directory-filters__grid" style="margin-bottom:1rem;">
+    <%= render Ui::SelectComponent.new(
+          name: "academic_year_id",
+          label: "Academic year",
+          value: active_year&.id,
+          required: true,
+          clearable: false,
+          options: years.map { |year| { value: year.id, label: year.name } }
+        ) %>
+
+    <div class="es-field">
+      <%= render Ui::LabelComponent.new(text: "Curriculum source") %>
+      <div class="es-offerings-setup__source">
+        <%= render Ui::IconComponent.new(name: "book-open", size: :sm) %>
+        <div>
+          <strong><%= pack_label %></strong>
+          <p>Uses the country pack for <%= current_school.country_code %>. Templates never auto-create until you confirm.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <label class="es-offerings-setup__toggle">
+    <%= check_box_tag "assign_to_classes", "1", true %>
+    <span>
+      <strong>Assign to matching class groups</strong>
+      <small>For example, Mathematics offered to JHS grades will also link to every class inside those grades.</small>
+    </span>
+  </label>
+
+  <section class="es-offerings-setup__section">
+    <div class="es-level-band__header">
+      <h3 class="es-level-band__title">Grades covered</h3>
+      <span class="es-badge es-badge--muted" data-offerings-count="levels"><%= default_level_ids.size %> selected</span>
+    </div>
+    <%= render Ui::SelectionGroupComponent.new(
+          name: "education_level_ids",
+          mode: :multiple,
+          layout: :stacked,
+          columns: 3,
+          show_count: true,
+          legend: "Select grades",
+          values: default_level_ids,
+          options: levels.map { |level|
+            {
+              value: level.id,
+              title: level.name,
+              description: Localization::EducationPacks.band_label(level.band),
+              icon: "graduation-cap",
+              accent: :teal
+            }
+          }
+        ) %>
+  </section>
+
+  <% templates.group_by(&:category).each do |category, rows| %>
+    <section class="es-offerings-setup__section">
+      <div class="es-level-band__header">
+        <h3 class="es-level-band__title"><%= category.humanize %> subjects</h3>
+        <span class="es-badge es-badge--muted"><%= pluralize(rows.size, "offering") %></span>
+      </div>
+      <div class="es-offerings-setup__grid">
+        <% rows.each do |template| %>
+          <% already = existing_subject_names.include?(template.name.downcase) %>
+          <% checked = default_subject_names.include?(template.name) %>
+          <label class="es-offerings-setup__card <%= 'is-checked' if checked %>">
+            <%= check_box_tag "subject_names[]", template.name, checked, class: "es-offerings-setup__checkbox" %>
+            <span class="es-offerings-setup__card-body">
+              <span class="es-offerings-setup__card-title"><%= template.name %></span>
+              <span class="es-offerings-setup__card-tags">
+                <span class="es-badge es-badge--muted"><%= template.name.to_s.upcase.gsub(/[^A-Z0-9]+/, "").first(8) %></span>
+                <span class="es-badge es-badge--info"><%= template.category.upcase %></span>
+                <% if already %>
+                  <span class="es-badge es-badge--ok">In catalogue</span>
+                <% end %>
+              </span>
+            </span>
+          </label>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <section class="es-offerings-setup__section es-offerings-setup__custom">
+    <div class="es-level-band__header">
+      <h3 class="es-level-band__title">Add a curriculum subject</h3>
+    </div>
+    <p class="es-offerings-setup__hint">
+      Use this when a school teaches a subject that is not in the current pack. It will be offered to the grades selected above.
+    </p>
+    <div class="es-directory-filters__grid">
+      <%= render Ui::TextFieldComponent.new(name: "custom_subjects[][name]", label: "Display name", placeholder: "e.g. Robotics") %>
+      <%= render Ui::TextFieldComponent.new(name: "custom_subjects[][code]", label: "Code (optional)", placeholder: "e.g. ROBOTICS") %>
+    </div>
+  </section>
+
+  <div class="es-modal-wizard__actions">
+    <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
+    <%= button_tag type: "submit", class: "es-btn es-btn--primary" do %>
+      <%= render Ui::IconComponent.new(name: "check", size: :sm) %>
+      Create offerings
+    <% end %>
+  </div>
+<% end %>

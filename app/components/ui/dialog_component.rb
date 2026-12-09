@@ -2,7 +2,7 @@
 
 module Ui
   class DialogComponent < ApplicationComponent
-    SIZES = %i[sm md lg full].freeze
+    SIZES = %i[sm md lg xl full].freeze
 
     renders_one :footer
     renders_one :trigger
@@ -46,8 +46,7 @@ module Ui
         controller: "dialog",
         dialog_open_value: @open,
         dialog_dismissible_value: @dismissible,
-        dialog_overlay_id_value: @id,
-        action: "dialog:close@window->dialog#handleExternalClose"
+        dialog_overlay_id_value: @id
       }
     end
 
@@ -119,7 +118,7 @@ module Ui
           icon: "x",
           label: "Close dialog",
           size: :sm,
-          data: { action: "dialog#close" }
+          data: { action: "click->dialog#close" }
         )
       )
     end

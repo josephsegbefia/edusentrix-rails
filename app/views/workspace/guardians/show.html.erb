@@ -1,0 +1,27 @@
+<div class="es-toolbar">
+  <p class="es-toolbar__copy"><%= @guardian.contact_phone_e164.presence || "No phone" %></p>
+  <%= link_to "Edit", edit_workspace_guardian_path(@guardian), class: "es-btn es-btn--primary es-btn--sm" %>
+</div>
+<section class="es-panel" style="margin-bottom:1rem;">
+  <div class="es-detail-grid">
+    <div class="es-detail-item"><span class="es-detail-item__label">Name</span><div class="es-detail-item__value"><%= @guardian.display_name %></div></div>
+    <div class="es-detail-item"><span class="es-detail-item__label">Email</span><div class="es-detail-item__value"><%= @guardian.contact_email.presence || "—" %></div></div>
+  </div>
+</section>
+<section class="es-panel">
+  <h2>Linked students</h2>
+  <% if @relationships.any? %>
+    <ul class="es-record-list">
+      <% @relationships.each do |rel| %>
+        <li>
+          <%= link_to workspace_student_path(rel.student), class: "es-record-row" do %>
+            <span class="es-record-row__title"><%= rel.student.display_name %></span>
+            <span class="es-badge es-badge--muted"><%= rel.relationship_type.humanize %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="es-empty-inline">No linked students.</p>
+  <% end %>
+</section>

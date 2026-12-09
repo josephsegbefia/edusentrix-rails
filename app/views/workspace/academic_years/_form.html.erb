@@ -1,0 +1,23 @@
+<%= form_with model: @year, url: (@year.persisted? ? workspace_academic_year_path(@year) : workspace_academic_years_path), class: "es-panel", local: true, style: "max-width:36rem;" do |f| %>
+  <div style="display:grid;gap:0.85rem;">
+    <%= f.label :name, "Name" %>
+    <%= f.text_field :name, class: "es-input", required: true, placeholder: "2026/2027" %>
+    <%= f.label :starts_on, "Starts on" %>
+    <%= f.date_field :starts_on, class: "es-input", required: true %>
+    <%= f.label :ends_on, "Ends on" %>
+    <%= f.date_field :ends_on, class: "es-input", required: true %>
+    <% if @year.persisted? %>
+      <p class="es-empty-inline" style="margin:0;">Lifecycle: <%= @year.status.humanize %>. Use Activate to change status.</p>
+    <% end %>
+    <%= f.label :notes, "Notes" %>
+
+    <%= f.text_area :notes, class: "es-input", rows: 3 %>
+    <% unless @year.persisted? %>
+      <label style="display:flex;gap:0.5rem;align-items:center;">
+        <%= check_box_tag :seed_periods, "1", true %>
+        <span>Seed suggested <%= @suggested_kind %> periods from the country pack</span>
+      </label>
+    <% end %>
+    <%= f.submit (@year.persisted? ? "Save academic year" : "Create academic year"), class: "es-btn es-btn--primary" %>
+  </div>
+<% end %>

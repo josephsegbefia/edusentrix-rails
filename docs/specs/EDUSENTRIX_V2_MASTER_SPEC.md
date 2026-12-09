@@ -1,8 +1,8 @@
 # EduSentrix V2 — Product & Engineering Master Specification
 
-**Version:** 0.2.0 · **Date:** 2026-12-08 · **Status:** Feature-driven implementation in progress; discovery CLOSED; ED2-01A CLOSED; marketing phase CLOSED; ED2-02 technically complete (owner closure recommended); ED2-03 COMPLETE — awaiting acceptance  
+**Version:** 0.2.2 · **Date:** 2026-12-08 · **Status:** Feature-driven implementation in progress; discovery CLOSED; ED2-01A CLOSED; marketing CLOSED; ED2-02/03 functionally accepted locally; ED2-04A–E + H1 visually accepted; **ED2-04-H2 corrective academic/people UX implemented — owner review**  
 **Owner:** Appsentrix · **Target:** Africa-first · **Implementation:** Separate Ruby on Rails application  
-**Current checkpoint:** **ED2-03** authentication, school registration and onboarding (**COMPLETE — awaiting acceptance**). **ED2-02** locally verified — owner closure recommended; hosted verify = ED2-DEP-01C. **Do not begin ED2-DEP-01A/B/C or ED2-04 until ED2-03 is accepted.** Preserve accepted marketing website. Light-mode-only public surfaces (dark deferred). **ED2-01B** still open (M1 selection defects).
+**Current checkpoint:** **ED2-04-H2** V1-informed premium academic setup + people management (**stop for consolidated review**). Do not begin ED2-04H / ED2-05 / Timetable / Finance / commercial activation until accepted. Staging deploy still deferred. Preserve marketing. Light-mode-only public surfaces (dark deferred). **ED2-01B** still open (M1 selection defects).
 
 ## 0. Authority, decision status and change control
 
@@ -282,3 +282,4 @@ Representative release scenarios: SMS invite existing/new identity, wrong-phone 
 - 0.1.8 (2026-12-08): **ED2-WEB-03** implemented — products index/detail, Konect/Learn pages, for-schools, about, product enquiry taxonomy; awaiting acceptance.
 - 0.1.9 (2026-12-08): **ED2-WEB-03 CLOSED** (owner 10/10). Marketing phase CLOSED. **ED2-02 / ED2-02A–C AUTHORIZED**.
 - 0.1.10 (2026-12-08): **ED2-02A–C implemented** — platform/tenancy/identity-authorization foundation; awaiting acceptance before ED2-02D.
+- 0.2.2 (2026-12-08): **ED2-04-H2** V1-informed premium academic setup and people-management corrective after F–G visual rejection; H1 shell retained; no-fake-data policy enforced for owner-managed development DB; stop before ED2-04H. See `ED2-04-H2_COMPLETION_REPORT.md`.

@@ -1,0 +1,107 @@
+<%# locals: step:, draft:, years:, campuses:, levels:, proposals: nil, modal: true %>
+<% steps = %w[basics levels review] %>
+<% draft = local_assigns.fetch(:draft, {}) %>
+<% modal = local_assigns.fetch(:modal, true) %>
+<% frame_data = modal ? { turbo_frame: "bulk_class_wizard" } : {} %>
+
+<%= render "workspace/shared/wizard_steps", steps: steps, current: step %>
+
+<% case step.to_s %>
+<% when "basics" %>
+  <%= render "workspace/shared/suggestion",
+        body: "Letter streams (A, B, C…) are a common convention. You can switch to numbers or custom suffixes. Preview stays non-persistent until the final confirmation." %>
+  <%= form_with url: bulk_create_workspace_class_sections_path, method: :post, data: frame_data do %>
+    <%= hidden_field_tag :modal, "1" if modal %>
+    <%= hidden_field_tag :step, "basics" %>
+    <div class="es-form-grid">
+      <%= render Ui::SelectComponent.new(
+            name: "academic_year_id",
+            label: "Academic year",
+            value: draft["academic_year_id"] || years.find { |y| y.status == "active" }&.id || years.first&.id,
+            options: years.map { |y| { value: y.id, label: y.name } },
+            required: true
+          ) %>
+      <%= render Ui::SelectComponent.new(
+            name: "campus_id",
+            label: "Campus",
+            value: draft["campus_id"] || campuses.first&.id,
+            options: campuses.map { |c| { value: c.id, label: c.display_name } },
+            required: true
+          ) %>
+      <%= render Ui::SelectComponent.new(
+            name: "naming",
+            label: "Naming convention",
+            value: draft["naming"] || "letters",
+            options: [
+              { value: "letters", label: "Letters (A, B, C…)" },
+              { value: "numbers", label: "Numbers (1, 2, 3…)" },
+              { value: "custom", label: "Custom suffixes" }
+            ]
+          ) %>
+      <%= render Ui::TextFieldComponent.new(name: "capacity", label: "Default capacity (optional)", value: draft["capacity"], type: "number") %>
+    </div>
+    <div class="es-modal-wizard__actions">
+      <%= submit_tag "Continue", class: "es-btn es-btn--primary" %>
+      <% if modal %><button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button><% end %>
+    </div>
+  <% end %>
+
+<% when "levels" %>
+  <%= form_with url: bulk_create_workspace_class_sections_path, method: :post, data: frame_data do %>
+    <%= hidden_field_tag :modal, "1" if modal %>
+    <%= hidden_field_tag :step, "levels" %>
+    <% if levels.blank? %>
+      <p class="es-empty-inline">Configure education levels before bulk-creating classes.</p>
+      <%= link_to "Configure education levels", workspace_education_levels_path, class: "es-btn es-btn--primary", data: { turbo_frame: "_top" } %>
+    <% else %>
+      <%= render "workspace/shared/suggestion",
+            body: "Set stream count per level. A count of 2 with letter naming creates “Primary 4 A” and “Primary 4 B”." %>
+      <ul class="es-record-list">
+        <% levels.each do |level| %>
+          <li class="es-record-row" style="cursor:default;align-items:center;">
+            <label style="display:flex;gap:0.65rem;align-items:center;">
+              <%= check_box_tag "levels[][selected]", "1", true %>
+              <%= hidden_field_tag "levels[][education_level_id]", level.id %>
+              <span class="es-record-row__title"><%= level.name %></span>
+            </label>
+            <%= number_field_tag "levels[][stream_count]", 1, min: 1, max: 26, class: "es-input", style: "width:5rem;", "aria-label": "Streams for #{level.name}" %>
+          </li>
+        <% end %>
+      </ul>
+      <div class="es-modal-wizard__actions">
+        <%= link_to "Back", bulk_workspace_class_sections_path(step: "basics", modal: (modal ? 1 : nil)), class: "es-btn es-btn--ghost", data: (modal ? { turbo_frame: "bulk_class_wizard" } : {}) %>
+        <%= submit_tag "Review", class: "es-btn es-btn--primary" %>
+      </div>
+    <% end %>
+  <% end %>
+
+<% else %>
+  <h3 style="margin-top:0;">Review <%= pluralize(proposals&.size || 0, "proposed class") %></h3>
+  <% if proposals.blank? %>
+    <p class="es-empty-inline">Nothing to create. Go back and select levels.</p>
+  <% else %>
+    <ul class="es-record-list">
+      <% proposals.each do |proposal| %>
+        <li class="es-record-row" style="cursor:default;">
+          <span>
+            <span class="es-record-row__title"><%= proposal.name %></span>
+            <div class="es-record-row__meta"><%= proposal.education_level_name %><% if proposal.capacity %> · Cap <%= proposal.capacity %><% end %></div>
+          </span>
+          <% if proposal.duplicate %>
+            <span class="es-badge es-badge--muted">Duplicate — will skip</span>
+          <% else %>
+            <span class="es-badge">New</span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+    <%= form_with url: bulk_create_workspace_class_sections_path, method: :post, data: (modal ? { turbo_frame: "_top" } : {}) do %>
+      <%= hidden_field_tag :modal, "1" if modal %>
+      <%= hidden_field_tag :step, "review" %>
+      <div class="es-modal-wizard__actions">
+        <%= link_to "Back", bulk_workspace_class_sections_path(step: "levels", modal: (modal ? 1 : nil)), class: "es-btn es-btn--ghost", data: (modal ? { turbo_frame: "bulk_class_wizard" } : {}) %>
+        <%= submit_tag "Create #{proposals.reject(&:duplicate).size} class(es)", class: "es-btn es-btn--primary" %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,109 @@
+<div class="es-entity-hero">
+  <div>
+    <div class="es-entity-hero__meta">
+      <span class="es-badge es-badge--muted"><%= @section.status.humanize %></span>
+    </div>
+    <h1 class="es-entity-hero__title"><%= @section.name %></h1>
+    <div class="es-entity-hero__meta">
+      <span><%= @section.education_level&.name %></span>
+      <span><%= @section.campus&.display_name %></span>
+      <span><%= @section.academic_year&.name %></span>
+      <span><%= @enrolment_count %> enrolled<% if @section.capacity %> / <%= @section.capacity %><% end %></span>
+    </div>
+  </div>
+  <div class="es-entity-hero__actions">
+    <%= link_to "Edit", edit_workspace_class_section_path(@section), class: "es-btn es-btn--secondary es-btn--sm" %>
+    <%= render Ui::DialogComponent.new(
+          title: "Assign teachers",
+          description: "Choose subjects, assign eligible teachers, then confirm.",
+          id: "assign-teachers-dialog",
+          size: :xl,
+          open: false
+        ) do |dialog| %>
+      <% dialog.with_trigger do %>
+        <button type="button" class="es-btn es-btn--primary es-btn--sm" data-action="click->dialog#open">Assign teachers</button>
+      <% end %>
+      <div class="es-modal-wizard">
+        <%= turbo_frame_tag "assign_wizard" do %>
+          <%= render "workspace/class_sections/assign_wizard",
+                section: @section,
+                step: @assign_step || "subjects",
+                draft: @assign_draft || {},
+                subjects: @subjects,
+                teachers: @teachers,
+                modal: true %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<div class="es-dash-grid">
+  <section class="es-panel">
+    <h2 style="margin-top:0;">Class teacher</h2>
+    <% if @section.class_teacher %>
+      <p><%= link_to @section.class_teacher.display_name, workspace_staff_member_path(@section.class_teacher) %></p>
+    <% else %>
+      <p class="es-empty-inline">No class teacher assigned.</p>
+    <% end %>
+  </section>
+  <section class="es-panel">
+    <h2 style="margin-top:0;">Capacity</h2>
+    <p><%= @enrolment_count %> current<%= @section.capacity ? " of #{@section.capacity}" : " (no cap set)" %></p>
+  </section>
+</div>
+
+<section class="es-panel" style="margin-top:1rem;">
+  <h2 style="margin-top:0;">Student roster</h2>
+  <% if @placements.any? %>
+    <ul class="es-record-list">
+      <% @placements.each do |placement| %>
+        <% student = placement.enrolment.student %>
+        <li>
+          <%= link_to workspace_student_path(student), class: "es-record-row" do %>
+            <span>
+              <span class="es-record-row__title"><%= student.given_name %> <%= student.family_name %></span>
+              <div class="es-record-row__meta"><%= student.student_identifier.presence || "No student ID" %></div>
+            </span>
+            <span class="es-badge es-badge--muted"><%= placement.status %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="es-empty-inline">No current placements. Register or place students when ready.</p>
+  <% end %>
+</section>
+
+<section class="es-panel" style="margin-top:1rem;">
+  <h2 style="margin-top:0;">Subject offerings</h2>
+  <% if @offerings.any? %>
+    <ul class="es-record-list">
+      <% @offerings.each do |offering| %>
+        <li class="es-record-row" style="cursor:default;">
+          <span class="es-record-row__title"><%= offering.subject.name %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="es-empty-inline">No subject offerings linked to this class yet.</p>
+  <% end %>
+</section>
+
+<section class="es-panel" style="margin-top:1rem;">
+  <h2 style="margin-top:0;">Teacher assignments</h2>
+  <% if @assignments.any? %>
+    <ul class="es-record-list">
+      <% @assignments.each do |assignment| %>
+        <li class="es-record-row" style="cursor:default;">
+          <span>
+            <span class="es-record-row__title"><%= assignment.staff_member.display_name %></span>
+            <div class="es-record-row__meta"><%= assignment.assignment_role.humanize %><% if assignment.subject %> · <%= assignment.subject.name %><% end %></div>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="es-empty-inline">No teaching assignments for this class.</p>
+  <% end %>
+</section>

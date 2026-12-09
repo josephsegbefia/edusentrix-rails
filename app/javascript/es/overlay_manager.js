@@ -41,16 +41,23 @@ class OverlayManagerImpl {
     if (!entry?.id || !entry.el) {
       throw new Error("OverlayManager.push requires id and el")
     }
-    // Turbo reconnect / bfcache may re-present before disconnect pops; replace safely.
-    if (this.#stack.some((e) => e.id === entry.id)) {
-      this.pop(entry.id)
-    }
 
     const normalized = {
       dismissOnOutside: entry.kind === "nonmodal",
       onEscape: entry.onEscape ?? null,
       release: entry.release ?? null,
       ...entry,
+    }
+
+    // Same id being re-presented (Stimulus reconnect / open-after-orphan): replace in
+    // place. Do NOT release — release hides the dialog and desyncs scroll lock.
+    const existingIdx = this.#stack.findIndex((e) => e.id === entry.id)
+    if (existingIdx !== -1) {
+      this.#stack[existingIdx] = normalized
+      this.#applyScrollLock()
+      this.#bindGlobalHandlers()
+      this.#syncFocusTrap()
+      return
     }
 
     this.#stack.push(normalized)
@@ -159,6 +166,8 @@ class OverlayManagerImpl {
         if (!top || !top.dismissOnOutside) return
         if (!(ev.target instanceof Node)) return
         if (top.el.contains(ev.target)) return
+        // Date-picker backdrop is a sibling of the panel; treat it as inside the picker surface.
+        if (ev.target.closest?.("[data-custom-date-picker-popover]")) return
         this.pop(top.id)
       }
       document.addEventListener("mousedown", this.#pointerListener, true)

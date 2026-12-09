@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <title><%= content_for?(:title) ? yield(:title) : "Workspace · EduSentrix" %></title>
+    <title><%= content_for?(:title) ? yield(:title) : "#{@page_title.presence || "Workspace"} · EduSentrix" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
     <meta name="application-name" content="EduSentrix">
@@ -20,30 +20,93 @@
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
-  <body class="es-workspace">
+  <body class="es-app" data-controller="workspace-shell" data-workspace-shell-collapsed-class="is-collapsed" data-workspace-shell-open-class="is-open">
     <a class="es-mkt-skip" href="#main">Skip to content</a>
-    <header class="es-workspace-top">
-      <div class="es-workspace-top__inner">
-        <%= link_to workspace_path, class: "es-mkt-brand", "aria-label": "EduSentrix workspace" do %>
-          <%= render "marketing/shared/brand_mark", size: :sm %>
-          <span class="es-mkt-brand__text">EduSentrix</span>
-        <% end %>
-        <div class="es-workspace-top__actions">
-          <% if current_user %>
-            <span class="es-workspace-top__user"><%= current_user.display_name %></span>
-            <%= button_to "Sign out", sign_out_path, method: :delete, class: "es-btn es-btn--ghost es-btn--sm" %>
+
+    <div class="es-app-shell" data-workspace-shell-target="sidebar">
+      <aside class="es-app-sidebar" aria-label="Workspace">
+        <%= render "workspace/shared/sidebar", surface: "desktop" %>
+      </aside>
+
+      <div class="es-app-main">
+        <header class="es-app-topbar">
+          <div class="es-app-topbar__left">
+            <button type="button" class="es-app-menu-trigger" data-workspace-shell-target="mobileTrigger" data-action="workspace-shell#openMobile" aria-label="Open navigation menu" aria-controls="workspace-mobile-nav" aria-expanded="false">
+              <%= render Ui::IconComponent.new(name: "menu", size: :sm) %>
+            </button>
+            <div class="es-app-context">
+              <span class="es-app-context__value"><%= current_school&.display_name || current_organisation&.display_name %></span>
+              <% role_labels = current_membership&.role_assignments&.map { |ra| Authorization::RoleCatalogue.label_for(ra.role_key) }&.compact %>
+              <% if role_labels.present? %>
+                <span class="es-app-context__label"><%= role_labels.to_sentence %></span>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="es-app-topbar__right">
+            <%= link_to workspace_notifications_path, class: "es-app-icon-btn", "aria-label": "Notifications" do %>
+              <%= render Ui::IconComponent.new(name: "bell", size: :sm) %>
+              <% if @unread_notifications_count.to_i > 0 %>
+                <span class="es-icon-badge__count"><%= @unread_notifications_count %></span>
+              <% end %>
+            <% end %>
+
+            <%= link_to workspace_tasks_path, class: "es-app-icon-btn", "aria-label": "Task centre" do %>
+              <%= render Ui::IconComponent.new(name: "list-todo", size: :sm) %>
+              <% if @open_tasks_count.to_i > 0 %>
+                <span class="es-icon-badge__count"><%= @open_tasks_count %></span>
+              <% end %>
+            <% end %>
+
+            <details class="es-app-account">
+              <summary aria-label="Account menu">
+                <%= render Ui::AvatarComponent.new(name: current_user&.display_name.to_s, size: :sm) %>
+                <span class="es-app-account__name"><%= current_user&.display_name %></span>
+                <%= render Ui::IconComponent.new(name: "chevron-down", size: :sm) %>
+              </summary>
+              <div class="es-app-account__menu" role="menu">
+                <p class="es-app-context__label" style="margin:0 0 0.55rem;"><%= current_user&.primary_phone_e164 %></p>
+                <%= button_to "Sign out", sign_out_path, method: :delete, class: "es-btn es-btn--ghost es-btn--sm", style: "width:100%;justify-content:flex-start;" %>
+              </div>
+            </details>
+          </div>
+        </header>
+
+        <main id="main" class="es-app-content">
+          <% if @back_link.present? %>
+            <div class="es-app-back">
+              <%= render Ui::BackLinkComponent.new(href: @back_link[:href], label: @back_link[:label]) rescue nil %>
+            </div>
           <% end %>
-        </div>
+          <% if @page_title.present? && !content_for?(:hide_page_header) %>
+            <header class="es-app-page-header">
+              <h1><%= @page_title %></h1>
+              <% if content_for?(:page_description) %>
+                <p class="es-panel__hint" style="margin:0.35rem 0 0;"><%= yield :page_description %></p>
+              <% end %>
+            </header>
+          <% end %>
+
+          <% if flash[:notice].present? %>
+            <div class="es-auth-flash es-auth-flash--notice" role="status"><%= flash[:notice] %></div>
+          <% end %>
+          <% if flash[:alert].present? %>
+            <div class="es-auth-flash es-auth-flash--alert" role="alert"><%= flash[:alert] %></div>
+          <% end %>
+
+          <%= yield %>
+        </main>
       </div>
-    </header>
-    <main id="main" class="es-workspace-main">
-      <% if flash[:notice].present? %>
-        <div class="es-auth-flash es-auth-flash--notice" role="status"><%= flash[:notice] %></div>
-      <% end %>
-      <% if flash[:alert].present? %>
-        <div class="es-auth-flash es-auth-flash--alert" role="alert"><%= flash[:alert] %></div>
-      <% end %>
-      <%= yield %>
-    </main>
+    </div>
+
+    <div class="es-app-overlay" data-workspace-shell-target="overlay" data-action="click->workspace-shell#closeMobile" hidden></div>
+    <div id="workspace-mobile-nav" class="es-app-mobile-nav" data-workspace-shell-target="mobileNav" role="dialog" aria-modal="true" aria-label="Workspace navigation" hidden inert>
+      <%= render "workspace/shared/sidebar", surface: "mobile" %>
+    </div>
+
+    <%# Dialogs/drawers mount here — outside the shell stacking context. %>
+    <div id="es-modals" class="es-modals-root">
+      <%= yield :modals %>
+    </div>
   </body>
 </html>

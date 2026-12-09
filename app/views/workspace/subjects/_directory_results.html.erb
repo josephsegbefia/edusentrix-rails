@@ -1,0 +1,41 @@
+<%# locals: directory:, rows: %>
+<div class="es-panel es-directory-table-wrap">
+  <table class="es-directory-table">
+    <thead>
+      <tr>
+        <th>Subject</th>
+        <th>Code</th>
+        <th>Category</th>
+        <th>Levels</th>
+        <th>Classes</th>
+        <th>Teachers</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% rows.each do |row| %>
+        <% subject = row.subject %>
+        <tr>
+          <td>
+            <div class="es-directory-table__person">
+              <span class="es-subject-card__glyph es-subject-card__glyph--<%= row.accent %>" aria-hidden="true">
+                <%= render Ui::IconComponent.new(name: row.icon, size: :sm) %>
+              </span>
+              <div class="es-directory-table__name"><%= subject.name %></div>
+            </div>
+          </td>
+          <td><%= subject.code.presence || "—" %></td>
+          <td><%= row.category.humanize %></td>
+          <td><%= row.level_names.any? ? row.level_names.join(", ") : "—" %></td>
+          <td><%= row.class_count %></td>
+          <td><%= row.teacher_count %></td>
+          <td><span class="es-badge <%= subject.status == 'active' ? 'es-badge--ok' : 'es-badge--muted' %>"><%= subject.status.humanize %></span></td>
+          <td class="es-directory-table__actions">
+            <%= link_to "Open", workspace_subject_path(subject), class: "es-btn es-btn--ghost es-btn--sm" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

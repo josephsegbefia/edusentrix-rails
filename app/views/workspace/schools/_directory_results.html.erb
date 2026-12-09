@@ -1,0 +1,84 @@
+<%# locals: directory:, rows: %>
+<% if directory.view == "table" %>
+  <div class="es-panel es-directory-table-wrap">
+    <table class="es-directory-table">
+      <thead>
+        <tr>
+          <th>School</th>
+          <th>Classification</th>
+          <th>Campuses</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <% school = row.school %>
+          <tr>
+            <td>
+              <div class="es-directory-table__person">
+                <div class="es-org-avatar" aria-hidden="true">
+                  <%= render Ui::IconComponent.new(name: "building-2", size: :sm) %>
+                </div>
+                <div>
+                  <div class="es-directory-table__name"><%= school.display_name %></div>
+                  <div class="es-directory-table__meta"><%= school.country_code %> · <%= school.timezone %></div>
+                </div>
+              </div>
+            </td>
+            <td><%= school.school_classification.humanize %></td>
+            <td><%= pluralize(row.campus_count, "campus") %></td>
+            <td>
+              <span class="es-badge <%= school.active? ? 'es-badge--ok' : (school.suspended? ? 'es-badge--warning' : 'es-badge--muted') %>">
+                <%= school.status.humanize %>
+              </span>
+            </td>
+            <td class="es-directory-table__actions">
+              <%= link_to "Open", workspace_school_path(school), class: "es-btn es-btn--ghost es-btn--sm" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="es-staff-card-grid">
+    <% rows.each do |row| %>
+      <% school = row.school %>
+      <article class="es-staff-card">
+        <div class="es-staff-card__top">
+          <div class="es-staff-card__identity">
+            <div class="es-org-avatar es-org-avatar--lg" aria-hidden="true">
+              <%= render Ui::IconComponent.new(name: "building-2", size: :md) %>
+            </div>
+            <div>
+              <h3 class="es-staff-card__name">
+                <%= link_to school.display_name, workspace_school_path(school) %>
+              </h3>
+              <p class="es-staff-card__contact">
+                <%= school.contact_email.presence || school.contact_phone_e164.presence || "#{school.country_code} · #{school.timezone}" %>
+              </p>
+            </div>
+          </div>
+          <%= link_to workspace_school_path(school), class: "es-student-card__menu", aria: { label: "Open #{school.display_name}" } do %>
+            <%= render Ui::IconComponent.new(name: "more-horizontal", size: :sm) %>
+          <% end %>
+        </div>
+        <div class="es-student-card__badges">
+          <span class="es-badge <%= school.active? ? 'es-badge--ok' : (school.suspended? ? 'es-badge--warning' : 'es-badge--muted') %>">
+            <%= school.status.humanize %>
+          </span>
+          <span class="es-badge es-badge--muted"><%= school.school_classification.humanize %></span>
+        </div>
+        <div class="es-staff-card__subjects">
+          <span class="es-staff-card__subjects-label">Location</span>
+          <span class="es-staff-card__subjects-empty"><%= school.contact_address.presence || "#{school.country_code} · #{school.timezone}" %></span>
+        </div>
+        <div class="es-staff-card__footer">
+          <span><%= pluralize(row.campus_count, "campus") %></span>
+          <span><%= school.country_code %></span>
+        </div>
+      </article>
+    <% end %>
+  </div>
+<% end %>

@@ -39,6 +39,9 @@ class InstitutionalFilesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "authorized download with valid token succeeds" do
+    @file.reload
+    assert @file.document.attached?, "upload must attach before download"
+
     token = Storage::DownloadToken.issue(
       file: @file,
       user: @user,

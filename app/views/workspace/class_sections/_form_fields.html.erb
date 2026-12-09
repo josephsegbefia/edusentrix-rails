@@ -1,0 +1,43 @@
+<%# locals: section:, years:, campuses:, levels:, teachers:, modal: false %>
+<%= form_with model: section, url: workspace_class_sections_path, data: (local_assigns[:modal] ? { turbo_frame: "_top" } : {}) do |f| %>
+  <%= render "workspace/shared/suggestion",
+        body: "Defaults use the current academic year and campus where available. Class names can follow your level + stream pattern." %>
+  <div class="es-form-grid">
+    <%= render Ui::SelectComponent.new(
+          name: "class_section[academic_year_id]",
+          label: "Academic year",
+          value: section.academic_year_id,
+          options: years.map { |y| { value: y.id, label: y.name } },
+          required: true
+        ) %>
+    <%= render Ui::SelectComponent.new(
+          name: "class_section[campus_id]",
+          label: "Campus",
+          value: section.campus_id,
+          options: campuses.map { |c| { value: c.id, label: c.display_name } },
+          required: true
+        ) %>
+    <%= render Ui::SelectComponent.new(
+          name: "class_section[education_level_id]",
+          label: "Education level",
+          value: section.education_level_id,
+          options: levels.map { |l| { value: l.id, label: l.name } },
+          required: true
+        ) %>
+    <%= render Ui::TextFieldComponent.new(name: "class_section[name]", label: "Class / stream name", value: section.name, required: true) %>
+    <%= render Ui::TextFieldComponent.new(name: "class_section[capacity]", label: "Capacity (optional)", value: section.capacity, type: "number") %>
+    <%= render Ui::SelectComponent.new(
+          name: "class_section[class_teacher_staff_member_id]",
+          label: "Class teacher (optional)",
+          value: section.class_teacher_staff_member_id,
+          clearable: true,
+          options: teachers.map { |t| { value: t.id, label: t.display_name } }
+        ) %>
+  </div>
+  <div class="es-modal-wizard__actions">
+    <%= f.submit "Create class", class: "es-btn es-btn--primary" %>
+    <% if local_assigns[:modal] %>
+      <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
+    <% end %>
+  </div>
+<% end %>

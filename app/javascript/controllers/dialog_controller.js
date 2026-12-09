@@ -16,11 +16,35 @@ export default class extends Controller {
     if (!this.hasOverlayIdValue) this.overlayIdValue = uid("dialog")
     this.onStack = false
     this.releasedFromStack = false
-    if (this.openValue) this.present()
+    this._closing = false
+    this._presenting = false
+    this._onExternalOpen = (event) => this.handleExternalOpen(event)
+    this._onExternalClose = (event) => this.handleExternalClose(event)
+    window.addEventListener("dialog:open", this._onExternalOpen)
+    window.addEventListener("dialog:close", this._onExternalClose)
+
+    // Recover from earlier portal experiments that left overlays on <body>.
+    this.#scrubOrphanOverlays()
+
+    // Drop stale stack entries left after a prior hide/scroll-lock desync.
+    // Capture open intent first — release callbacks may flip openValue to false.
+    const shouldOpen = this.openValue
+    if (OverlayManager.has(this.overlayIdValue)) {
+      OverlayManager.pop(this.overlayIdValue)
+    }
+
+    if (shouldOpen) {
+      if (!this.openValue) this.openValue = true
+      else this.present()
+    } else {
+      this.hideDom()
+    }
   }
 
   disconnect() {
-    if (this.onStack) {
+    window.removeEventListener("dialog:open", this._onExternalOpen)
+    window.removeEventListener("dialog:close", this._onExternalClose)
+    if (this.onStack || OverlayManager.has(this.overlayIdValue)) {
       OverlayManager.pop(this.overlayIdValue)
     } else {
       this.hideDom()
@@ -29,31 +53,60 @@ export default class extends Controller {
 
   open(event) {
     event?.preventDefault()
+    if (this._closing) return
     this.openValue = true
   }
 
   close(event) {
     event?.preventDefault()
-    if (!this.openValue && !this.onStack) return
-    this.openValue = false
-    this.dismiss()
+    event?.stopPropagation?.()
+    if (this._closing) return
+    if (!this.openValue && !this.onStack && !OverlayManager.has(this.overlayIdValue)) {
+      this.hideDom()
+      return
+    }
+
+    this._closing = true
+    try {
+      this.openValue = false
+      if (this.onStack || OverlayManager.has(this.overlayIdValue)) {
+        OverlayManager.pop(this.overlayIdValue)
+      } else {
+        this.hideDom()
+      }
+    } finally {
+      this._closing = false
+    }
   }
 
   openValueChanged() {
+    if (this._closing || this._presenting) return
     if (this.openValue) {
       this.present()
-    } else if (this.onStack) {
-      this.dismiss()
+    } else if (this.onStack || OverlayManager.has(this.overlayIdValue)) {
+      OverlayManager.pop(this.overlayIdValue)
+    } else {
+      this.hideDom()
     }
   }
 
   backdropClick(event) {
     if (!this.dismissibleValue) return
-    if (event.target === this.backdropTarget) this.close()
+    if (!this.hasBackdropTarget) return
+    if (event.target === this.backdropTarget) this.close(event)
   }
 
-  handleExternalClose() {
-    this.close()
+  handleExternalClose(event) {
+    const id = event?.detail?.id
+    if (id && id !== this.overlayIdValue && id !== this.panelTarget?.id) return
+    this.close(event)
+  }
+
+  handleExternalOpen(event) {
+    const id = event?.detail?.id
+    if (!id) return
+    if (id !== this.overlayIdValue && id !== this.panelTarget?.id) return
+    this.open(event)
   }
 
   guardConfirm(event) {
@@ -72,51 +125,65 @@ export default class extends Controller {
   }
 
   present() {
-    if (this.onStack) return
+    if (this._presenting) return
+    if (!this.hasBackdropTarget || !this.hasPanelTarget) return
+    if (this.onStack && OverlayManager.has(this.overlayIdValue) && !this.panelTarget.hidden) return
 
-    this.backdropTarget.hidden = false
-    this.panelTarget.hidden = false
-    this.onStack = true
-    this.releasedFromStack = false
+    this._presenting = true
+    try {
+      this.releasedFromStack = false
+      this.backdropTarget.hidden = false
+      this.panelTarget.hidden = false
 
-    OverlayManager.push({
-      id: this.overlayIdValue,
-      kind: "modal",
-      el: this.panelTarget,
-      onEscape: this.dismissibleValue
-        ? (ev) => {
-            ev.preventDefault()
-            this.close()
-          }
-        : null,
-      release: () => this.onStackRelease(),
-    })
+      OverlayManager.push({
+        id: this.overlayIdValue,
+        kind: "modal",
+        el: this.panelTarget,
+        onEscape: this.dismissibleValue
+          ? (ev) => {
+              ev.preventDefault()
+              this.close(ev)
+            }
+          : null,
+        release: () => this.onStackRelease(),
+      })
 
-    const title = this.panelTarget.querySelector(
-      ".es-dialog__title, .es-drawer__title, .es-sheet__title"
-    )
-    const titleText = title?.textContent?.trim()
-    if (titleText) announce(`${titleText} dialog opened`)
-  }
+      // Re-assert after push — in-place replace must not leave us hidden.
+      this.backdropTarget.hidden = false
+      this.panelTarget.hidden = false
+      this.onStack = true
+      this.releasedFromStack = false
+      if (!this.openValue) this.openValue = true
 
-  dismiss() {
-    if (this.onStack) {
-      OverlayManager.pop(this.overlayIdValue)
-    } else {
-      this.hideDom()
+      const title = this.panelTarget.querySelector(
+        ".es-dialog__title, .es-drawer__title, .es-sheet__title"
+      )
+      const titleText = title?.textContent?.trim()
+      if (titleText) announce(`${titleText} dialog opened`)
+    } finally {
+      this._presenting = false
     }
   }
 
   onStackRelease() {
+    if (this._presenting) return
     if (this.releasedFromStack) return
     this.releasedFromStack = true
     this.hideDom()
-    this.openValue = false
+    if (this.openValue) this.openValue = false
   }
 
   hideDom() {
     if (this.hasBackdropTarget) this.backdropTarget.hidden = true
     if (this.hasPanelTarget) this.panelTarget.hidden = true
     this.onStack = false
+  }
+
+  #scrubOrphanOverlays() {
+    document.querySelectorAll("body > .es-backdrop, body > .es-dialog").forEach((node) => {
+      if (this.element.contains(node)) return
+      node.hidden = true
+      node.remove()
+    })
   }
 }

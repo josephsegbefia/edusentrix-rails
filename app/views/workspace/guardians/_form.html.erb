@@ -1,0 +1,35 @@
+<%# locals: guardian: optional via @guardian, modal: false %>
+<% modal = local_assigns.fetch(:modal, false)
+   guardian = local_assigns.fetch(:guardian, @guardian)
+   form_opts = {
+     model: guardian,
+     url: (guardian.persisted? ? workspace_guardian_path(guardian) : workspace_guardians_path),
+     data: (modal ? { turbo_frame: "_top" } : {})
+   }
+   form_opts[:class] = modal ? nil : "es-panel"
+   form_opts[:style] = modal ? nil : "max-width:36rem;" %>
+
+<%= form_with(**form_opts) do |f| %>
+  <div class="es-form-grid">
+    <%= render Ui::TextFieldComponent.new(name: "guardian[display_name]", label: "Display name", value: guardian.display_name, required: true) %>
+    <%= render Ui::TextFieldComponent.new(name: "guardian[given_name]", label: "Given name", value: guardian.given_name) %>
+    <%= render Ui::TextFieldComponent.new(name: "guardian[family_name]", label: "Family name", value: guardian.family_name) %>
+    <%= render Ui::TextFieldComponent.new(name: "guardian[contact_phone_e164]", label: "Phone", value: guardian.contact_phone_e164) %>
+    <%= render Ui::TextFieldComponent.new(name: "guardian[contact_email]", label: "Email", value: guardian.contact_email) %>
+    <%= render Ui::SelectComponent.new(
+          name: "guardian[status]",
+          label: "Status",
+          value: guardian.status || "active",
+          options: Guardian::STATUSES.map { |s| { value: s, label: s.humanize } }
+        ) %>
+    <div class="es-span-2">
+      <%= render Ui::TextareaComponent.new(name: "guardian[notes]", label: "Notes", value: guardian.notes) %>
+    </div>
+  </div>
+  <div class="<%= modal ? "es-modal-wizard__actions" : "" %>" style="<%= modal ? nil : "margin-top:1rem;" %>">
+    <%= f.submit "Save guardian", class: "es-btn es-btn--primary" %>
+    <% if modal %>
+      <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
+    <% end %>
+  </div>
+<% end %>

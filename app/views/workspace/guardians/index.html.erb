@@ -1,0 +1,58 @@
+<div class="es-toolbar">
+  <p class="es-toolbar__copy">Guardian directory. Contact matches never grant portal access automatically.</p>
+  <%= render Ui::DialogComponent.new(
+        title: "Add guardian",
+        description: "Contact details never grant portal access automatically.",
+        id: "add-guardian-dialog",
+        size: :md,
+        open: false
+      ) do |dialog| %>
+    <% dialog.with_trigger do %>
+      <button type="button" class="es-btn es-btn--primary es-btn--sm" data-action="click->dialog#open">Add guardian</button>
+    <% end %>
+    <%= render "workspace/guardians/form", guardian: @guardian, modal: true %>
+  <% end %>
+</div>
+<%= form_with url: workspace_guardians_path, method: :get, local: true, class: "es-panel", style: "margin-bottom:1rem;" do %>
+  <div class="es-form-grid" style="max-width:none;">
+    <div class="es-field">
+      <%= render Ui::LabelComponent.new(text: "Search") %>
+      <%= render Ui::SearchFieldComponent.new(name: "q", value: params[:q], placeholder: "Name, phone or email") %>
+    </div>
+  </div>
+  <div style="margin-top:0.85rem;">
+    <%= submit_tag "Search", class: "es-btn es-btn--secondary es-btn--sm" %>
+  </div>
+<% end %>
+<% if @guardians.any? %>
+  <div class="es-panel">
+    <ul class="es-record-list">
+      <% @guardians.each do |guardian| %>
+        <li>
+          <%= link_to workspace_guardian_path(guardian), class: "es-record-row" do %>
+            <span style="display:flex;gap:0.75rem;align-items:center;">
+              <%= render Ui::AvatarComponent.new(name: guardian.display_name, size: :sm) %>
+              <span>
+                <span class="es-record-row__title"><%= guardian.display_name %></span>
+                <div class="es-record-row__meta"><%= guardian.contact_phone_e164.presence || "No phone" %> · <%= guardian.contact_email.presence || "No email" %></div>
+              </span>
+            </span>
+            <span class="es-badge es-badge--muted"><%= guardian.status.humanize %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% elsif params[:q].present? %>
+  <%= render "workspace/shared/premium_empty",
+        title: "No guardians match this search",
+        description: "Try a different name or contact detail, or add a new guardian.",
+        illustration_key: "empty-search",
+        action_label: "Clear search",
+        action_path: workspace_guardians_path %>
+<% else %>
+  <%= render "workspace/shared/premium_empty",
+        title: "No guardians yet",
+        description: "Add guardians with the dialog above, or link them while registering students. Matching contacts never grant portal access automatically.",
+        illustration_key: "empty-guardians" %>
+<% end %>

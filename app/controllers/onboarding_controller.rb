@@ -9,11 +9,22 @@ class OnboardingController < ApplicationController
   def show
     @wizard = Onboarding::Wizard.new(user: current_user)
     @draft = @wizard.draft
-    @step = params[:step].presence_in(Onboarding::Wizard::STEPS) || @draft.current_step
-    if @draft.completed? && @step != "welcome"
-      redirect_to workspace_path and return
+
+    if @draft.completed?
+      @step = "welcome"
+      return
     end
-    @step = "welcome" if @draft.completed?
+
+    requested = params[:step].presence_in(Onboarding::Wizard::STEPS)
+    if requested.present?
+      unless @wizard.step_accessible?(requested)
+        redirect_to onboarding_path(step: @wizard.resume_step),
+                    alert: "Complete the earlier steps before continuing." and return
+      end
+      @step = requested
+    else
+      @step = @wizard.resume_step
+    end
   end
 
   def update
@@ -22,22 +33,36 @@ class OnboardingController < ApplicationController
     redirect_to workspace_path and return if @draft.completed?
 
     step = params.require(:step)
+    intent = params[:intent].to_s.presence || "continue"
+
     begin
-      @wizard.update_step!(step, step_params(step))
-      if step == "review" && ActiveModel::Type::Boolean.new.cast(params.dig(:onboarding, :confirmed))
-        membership = @wizard.complete!
-        issue = Auth::SessionManager.create_session!(
-          user: current_user,
-          membership: membership,
-          request: request,
-          rotate: true
-        )
-        issue_session_cookie!(issue)
-        redirect_to onboarding_path(step: "welcome"), notice: "Your school is ready."
+      case intent
+      when "save_exit"
+        @wizard.save_step!(step, step_params(step))
+        clear_session_cookie!
+        redirect_to sign_in_path, notice: "Progress saved. Sign in anytime to continue school setup." and return
+      when "back"
+        @wizard.save_step!(step, step_params(step))
+        previous = @wizard.previous_step(step)
+        redirect_to onboarding_path(step: previous || step) and return
       else
+        @wizard.continue_step!(step, step_params(step))
+
+        if step == "review" && ActiveModel::Type::Boolean.new.cast(params.dig(:onboarding, :confirmed))
+          membership = @wizard.complete!
+          issue = Auth::SessionManager.create_session!(
+            user: current_user,
+            membership: membership,
+            request: request,
+            rotate: true
+          )
+          issue_session_cookie!(issue)
+          redirect_to onboarding_path(step: "welcome"), notice: "Your school is ready." and return
+        end
+
         redirect_to onboarding_path(step: @wizard.draft.current_step)
       end
-    rescue ArgumentError, Onboarding::Provisioner::ProvisionError => e
+    rescue Onboarding::Wizard::StepError, ArgumentError, Onboarding::Provisioner::ProvisionError => e
       flash.now[:alert] = e.message
       @step = step
       render :show, status: :unprocessable_entity
@@ -48,9 +73,16 @@ class OnboardingController < ApplicationController
 
   def ensure_onboarding_allowed!
     return if action_name == "show" && params[:step].to_s == "welcome"
-    return unless current_user.memberships.active.exists? && current_user.onboarding_draft&.completed?
 
-    redirect_to workspace_path
+    # Invited members with active memberships are not school-owner onboarding candidates.
+    if current_user.memberships.active.exists?
+      draft = current_user.onboarding_draft
+      if draft&.completed? || draft.nil?
+        redirect_to workspace_path and return
+      end
+      # Owner who somehow has membership mid-draft: allow welcome only after completion.
+      redirect_to workspace_path if draft.completed?
+    end
   end
 
   def step_params(step)

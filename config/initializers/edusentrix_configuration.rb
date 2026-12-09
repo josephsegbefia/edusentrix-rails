@@ -6,6 +6,8 @@ module Edusentrix
 
     def validate_production!
       return unless Rails.env.production?
+      # Asset precompile / image build uses SECRET_KEY_BASE_DUMMY without a live DB.
+      return if ENV["SECRET_KEY_BASE_DUMMY"].present?
 
       missing = []
       missing << "SECRET_KEY_BASE" if Rails.application.secret_key_base.blank?

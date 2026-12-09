@@ -1,0 +1,39 @@
+<div class="es-toolbar">
+  <p class="es-toolbar__copy">Persistent notifications for your account. Temporary toasts appear separately after actions.</p>
+  <% if @notifications.any? { |n| !n.read? } %>
+    <%= button_to "Mark all read", mark_all_read_workspace_notifications_path, method: :post, class: "es-btn es-btn--ghost es-btn--sm" %>
+  <% end %>
+</div>
+
+<% if @notifications.any? %>
+  <div class="es-panel">
+    <ul class="es-record-list">
+      <% @notifications.each do |notification| %>
+        <li>
+          <div class="es-record-row">
+            <div>
+              <div class="es-record-row__title"><%= notification.title %></div>
+              <div class="es-record-row__meta"><%= notification.body %></div>
+              <div class="es-record-row__meta"><%= notification.created_at.strftime("%d %b %Y %H:%M") %> · <%= notification.category %></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0.35rem;align-items:flex-end;">
+              <% if notification.read? %>
+                <span class="es-badge es-badge--muted">Read</span>
+              <% else %>
+                <span class="es-badge">Unread</span>
+                <%= button_to "Mark read", mark_read_workspace_notification_path(notification), method: :post, class: "es-btn es-btn--ghost es-btn--sm" %>
+              <% end %>
+            </div>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% else %>
+  <div class="es-panel es-app-empty">
+    <% if ApplicationIllustrations.available?("empty-notifications") %>
+      <%= image_tag ApplicationIllustrations.path("empty-notifications"), class: "es-app-empty__art", alt: "" %>
+    <% end %>
+    <p class="es-empty-inline">No notifications yet.</p>
+  </div>
+<% end %>

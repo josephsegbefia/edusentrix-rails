@@ -1,0 +1,250 @@
+<% content_for :hide_page_header, "1" %>
+<% directory = @directory %>
+<section class="es-staff-page" data-controller="directory-chrome" data-directory-chrome-open-value="<%= directory.filters_open? %>">
+  <header class="es-students-hero">
+    <div class="es-students-hero__copy">
+      <p class="es-students-hero__eyebrow">Staff management &amp; directory</p>
+      <h1 class="es-students-hero__title">Teachers</h1>
+      <p class="es-students-hero__lede">
+        Manage staff profiles, subjects, and homeroom assignments for <%= current_school.display_name %>.
+        Staff records stay independent of login accounts.
+      </p>
+      <div class="es-students-hero__shortcuts">
+        <span class="es-kbd-hint"><kbd>/</kbd> Focus search</span>
+      </div>
+    </div>
+    <div class="es-students-hero__actions">
+      <%= render Ui::DialogComponent.new(
+            title: "Import staff CSV",
+            description: "Creates staff identity rows only. Invite login access separately from each profile.",
+            id: "import-staff-dialog",
+            size: :md,
+            open: false
+          ) do |dialog| %>
+        <% dialog.with_trigger do %>
+          <button type="button" class="es-btn es-btn--secondary es-btn--sm" data-action="click->dialog#open">
+            <%= render Ui::IconComponent.new(name: "upload", size: :sm) %>
+            Import CSV
+          </button>
+        <% end %>
+        <%= form_with url: import_workspace_staff_members_path, method: :post, multipart: true, local: true, class: "es-students-import" do %>
+          <div class="es-field">
+            <%= render Ui::LabelComponent.new(text: "CSV file") %>
+            <input type="file" name="csv_file" accept=".csv,text/csv" required class="es-input">
+            <p style="margin:0.4rem 0 0;font-size:0.8rem;color:var(--es-app-muted);">
+              Headers: display_name, given_name, family_name, employee_code, staff_category, employment_status, contact_email, contact_phone_e164, campus, notes.
+              Exported subjects/homerooms columns are ignored — teaching assignments stay on the staff profile.
+            </p>
+          </div>
+          <label class="es-field" style="display:flex;gap:0.5rem;align-items:center;">
+            <input type="checkbox" name="confirm" value="1">
+            <span>I reviewed this file and confirm import</span>
+          </label>
+          <div class="es-students-import__actions">
+            <%= submit_tag "Preview / Import", class: "es-btn es-btn--primary es-btn--sm" %>
+          </div>
+        <% end %>
+      <% end %>
+
+      <%= render Ui::DialogComponent.new(
+            title: "Add teacher",
+            description: "Create a staff record without granting login access.",
+            id: "add-staff-dialog",
+            size: :lg,
+            open: false
+          ) do |dialog| %>
+        <% dialog.with_trigger do %>
+          <button type="button" class="es-btn es-btn--primary es-btn--sm" data-action="click->dialog#open">
+            <%= render Ui::IconComponent.new(name: "user-plus", size: :sm) %>
+            Add Teacher
+          </button>
+        <% end %>
+        <%= render "workspace/staff_members/form", staff: @staff, campuses: @campuses, modal: true %>
+      <% end %>
+    </div>
+  </header>
+
+  <div class="es-stat-grid">
+    <% directory.stats.each do |stat| %>
+      <article class="es-stat-card">
+        <div class="es-stat-card__top">
+          <span class="es-stat-card__icon es-stat-card__icon--<%= stat.accent %>">
+            <%= render Ui::IconComponent.new(name: stat.icon, size: :sm) %>
+          </span>
+        </div>
+        <div class="es-stat-card__value"><%= stat.value %></div>
+        <div class="es-stat-card__label"><%= stat.label %></div>
+        <div class="es-stat-card__hint"><%= stat.hint %></div>
+      </article>
+    <% end %>
+  </div>
+
+  <section class="es-directory" aria-labelledby="staff-directory-heading">
+    <div class="es-directory__header">
+      <div class="es-directory__title-row">
+        <span class="es-directory__icon" aria-hidden="true">
+          <%= render Ui::IconComponent.new(name: "users", size: :sm) %>
+        </span>
+        <div>
+          <h2 id="staff-directory-heading" class="es-directory__title">Teacher Directory</h2>
+          <p class="es-directory__subtitle">Search, filter, and manage staff profiles</p>
+        </div>
+      </div>
+      <span class="es-directory__count"><%= directory.total_count %> total</span>
+    </div>
+
+    <nav class="es-directory-tabs" aria-label="Staff segments">
+      <% People::StaffDirectory::TABS.each do |tab| %>
+        <% active = directory.tab == tab[:key] %>
+        <%= link_to workspace_staff_members_path(directory.query_params(tab: tab[:key], page: 1)),
+              class: "es-directory-tab #{'is-active' if active}",
+              aria: { current: (active ? "page" : nil) } do %>
+          <span class="es-directory-tab__icon">
+            <%= render Ui::IconComponent.new(name: tab[:icon], size: :sm) %>
+          </span>
+          <span class="es-directory-tab__label"><%= tab[:label] %></span>
+        <% end %>
+      <% end %>
+    </nav>
+
+    <div class="es-directory-toolbar">
+      <%= form_with url: workspace_staff_members_path, method: :get, local: true, class: "es-directory-toolbar__search" do %>
+        <% directory.query_params(q: nil, page: 1).each do |key, value| %>
+          <%= hidden_field_tag key, value %>
+        <% end %>
+        <div class="es-directory-search-field">
+          <%= render Ui::IconComponent.new(name: "search", size: :sm) %>
+          <input
+            type="search"
+            name="q"
+            value="<%= directory.q %>"
+            placeholder="Search teachers by name, email, or ID..."
+            class="es-directory-search-field__input"
+            data-directory-chrome-target="search"
+            autocomplete="off">
+          <kbd class="es-directory-search-field__kbd">/</kbd>
+        </div>
+      <% end %>
+
+      <div class="es-directory-toolbar__actions">
+        <button
+          type="button"
+          class="es-btn es-btn--secondary es-btn--sm <%= 'is-active' if directory.filters_open? %>"
+          data-directory-chrome-target="filtersToggle"
+          data-action="directory-chrome#toggleFilters"
+          aria-expanded="<%= directory.filters_open? %>"
+          aria-controls="staff-advanced-filters">
+          <%= render Ui::IconComponent.new(name: "sliders-horizontal", size: :sm) %>
+          Filters
+        </button>
+
+        <div class="es-view-toggle" role="group" aria-label="Directory view">
+          <%= link_to workspace_staff_members_path(directory.query_params(view: "cards", page: 1)),
+                class: "es-view-toggle__btn #{'is-active' if directory.view == 'cards'}",
+                aria: { current: (directory.view == "cards" ? "true" : nil) } do %>
+            <%= render Ui::IconComponent.new(name: "layout-grid", size: :sm) %>
+            Cards
+          <% end %>
+          <%= link_to workspace_staff_members_path(directory.query_params(view: "table", page: 1)),
+                class: "es-view-toggle__btn #{'is-active' if directory.view == 'table'}",
+                aria: { current: (directory.view == "table" ? "true" : nil) } do %>
+            <%= render Ui::IconComponent.new(name: "table", size: :sm) %>
+            Table
+          <% end %>
+        </div>
+
+        <%= link_to export_workspace_staff_members_path(directory.query_params),
+              class: "es-btn es-btn--secondary es-btn--sm",
+              data: { turbo: false } do %>
+          <%= render Ui::IconComponent.new(name: "download", size: :sm) %>
+          Export
+        <% end %>
+      </div>
+    </div>
+
+    <div
+      id="staff-advanced-filters"
+      class="es-directory-filters <%= 'is-open' if directory.filters_open? %>"
+      data-directory-chrome-target="panel"
+      <%= "hidden" unless directory.filters_open? %>>
+      <%= form_with url: workspace_staff_members_path, method: :get, local: true, class: "es-directory-filters__form" do %>
+        <%= hidden_field_tag :tab, directory.tab %>
+        <%= hidden_field_tag :view, directory.view %>
+        <%= hidden_field_tag :q, directory.q %>
+        <%= hidden_field_tag :filters, "1" %>
+        <%= hidden_field_tag :page, 1 %>
+
+        <div class="es-directory-filters__grid">
+          <%= render Ui::SelectComponent.new(
+                name: "category",
+                label: "Category",
+                value: directory.category,
+                clearable: true,
+                options: StaffMember::CATEGORIES.map { |c| { value: c, label: c.humanize } }
+              ) %>
+          <%= render Ui::SelectComponent.new(
+                name: "campus_id",
+                label: "Campus",
+                value: directory.campus_id,
+                clearable: true,
+                options: @campuses.map { |campus| { value: campus.id, label: campus.display_name } }
+              ) %>
+        </div>
+
+        <div class="es-directory-filters__footer">
+          <%= link_to workspace_staff_members_path(tab: directory.tab, view: directory.view), class: "es-btn es-btn--ghost es-btn--sm" do %>
+            <%= render Ui::IconComponent.new(name: "refresh-cw", size: :sm) %>
+            Reset all
+          <% end %>
+          <div class="es-directory-filters__footer-actions">
+            <button type="button" class="es-btn es-btn--secondary es-btn--sm" data-action="directory-chrome#toggleFilters">Cancel</button>
+            <%= button_tag type: "submit", class: "es-btn es-btn--primary es-btn--sm" do %>
+              <%= render Ui::IconComponent.new(name: "check", size: :sm) %>
+              Apply Filters
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <% if directory.active_filter_chips.any? %>
+      <div class="es-directory-chips">
+        <% directory.active_filter_chips.each do |chip| %>
+          <%= link_to workspace_staff_members_path(directory.query_params(chip[:clear].merge(page: 1))), class: "es-directory-chip" do %>
+            <span><%= chip[:label] %></span>
+            <%= render Ui::IconComponent.new(name: "x", size: :sm) %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if directory.rows.any? %>
+      <p class="es-directory-note"><%= pluralize(directory.total_count, "staff member") %> found</p>
+      <%= render "workspace/staff_members/directory_results", directory: directory, rows: directory.rows %>
+
+      <% if directory.total_pages > 1 %>
+        <nav class="es-directory-pagination" aria-label="Directory pages">
+          <% if directory.page > 1 %>
+            <%= link_to "Previous", workspace_staff_members_path(directory.query_params(page: directory.page - 1)), class: "es-btn es-btn--secondary es-btn--sm" %>
+          <% end %>
+          <span class="es-directory-pagination__meta">Page <%= directory.page %> of <%= directory.total_pages %></span>
+          <% if directory.page < directory.total_pages %>
+            <%= link_to "Next", workspace_staff_members_path(directory.query_params(page: directory.page + 1)), class: "es-btn es-btn--secondary es-btn--sm" %>
+          <% end %>
+        </nav>
+      <% end %>
+    <% elsif directory.q.present? || directory.active_filter_chips.any? || directory.tab != "all" %>
+      <%= render "workspace/shared/premium_empty",
+            title: "No staff match these filters",
+            description: "Try clearing filters or add a new staff member.",
+            illustration_key: "empty-search",
+            action_label: "Clear filters",
+            action_path: workspace_staff_members_path(view: directory.view) %>
+    <% else %>
+      <%= render "workspace/shared/premium_empty",
+            title: "No teachers or staff yet",
+            description: "Create staff records with Add Teacher. Invite authenticated users separately when needed.",
+            illustration_key: "empty-staff" %>
+    <% end %>
+  </section>
+</section>

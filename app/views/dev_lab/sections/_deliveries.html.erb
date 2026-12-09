@@ -1,29 +1,109 @@
+<%
+  app_origin = request.base_url
+  challenges_by_id = @otp_challenges.index_by(&:id)
+%>
+
 <header class="es-page-header">
   <div>
-    <h1 class="es-page-header__title">OTP &amp; invitation deliveries</h1>
+    <h1 class="es-page-header__title">Local deliveries</h1>
     <p class="es-page-header__desc">
-      Local inspection only. OTP values are stored in an encrypted secure payload / test adapter memory —
-      never in general application logs. External SMS remains disabled.
+      Local inspection only. Simulated OTP codes and invitation links are available here for development testing.
+      External SMS remains disabled. This page is unavailable outside explicitly enabled local development.
     </p>
   </div>
 </header>
 
 <section class="es-devlab-card">
-  <h2 class="es-section-header__title">Recent communication deliveries</h2>
+  <h2 class="es-section-header__title">Recent deliveries</h2>
   <table class="es-devlab-table">
     <thead>
-      <tr><th>When</th><th>Template</th><th>Destination</th><th>Status</th><th>Inspection</th></tr>
+      <tr>
+        <th>When</th>
+        <th>Purpose</th>
+        <th>Destination</th>
+        <th>Challenge</th>
+        <th>Details</th>
+      </tr>
     </thead>
     <tbody>
       <% @communication_deliveries.each do |delivery| %>
-        <% inspected = Communications::SecurePayload.decrypt(delivery.secure_payload) %>
+        <% inspected = delivery.decrypt_secure_payload %>
+        <% invitation_like = delivery.template_key.to_s.start_with?("invitation") %>
+        <% otp_like = delivery.template_key.to_s.start_with?("otp") %>
+        <% invitation_url = (invitation_like && inspected.present?) ? "#{app_origin}/invitations/#{inspected}" : nil %>
+        <% challenge_id = delivery.metadata.is_a?(Hash) ? delivery.metadata["challenge_id"] : nil %>
+        <% challenge = challenge_id.present? ? (challenges_by_id[challenge_id] || OtpChallenge.find_by(id: challenge_id)) : nil %>
+        <% challenge_state =
+             if challenge.nil?
+               "—"
+             elsif challenge.consumed?
+               "Consumed"
+             elsif challenge.locked?
+               "Locked"
+             elsif challenge.expired?
+               "Expired"
+             elsif challenge.verifyable?
+               "Active"
+             else
+               challenge.status.to_s.humanize
+             end %>
         <tr>
-          <td><%= delivery.created_at %></td>
-          <td><code><%= delivery.template_key %></code></td>
+          <td><%= l(delivery.created_at, format: :short) rescue delivery.created_at %></td>
+          <td><%= delivery.template_key.to_s.tr(".", " ").humanize %></td>
           <td><code><%= delivery.destination %></code></td>
-          <td><%= delivery.status %></td>
           <td>
-            <% if inspected.present? %>
+            <% if challenge %>
+              <div class="es-devlab-challenge-meta">
+                <strong><%= challenge_state %></strong>
+                <span>Expires <%= l(challenge.expires_at, format: :short) rescue challenge.expires_at %></span>
+              </div>
+            <% else %>
+              —
+            <% end %>
+          </td>
+          <td>
+            <% if invitation_url.present? %>
+              <div class="es-devlab-invite" data-controller="clipboard">
+                <p class="es-devlab-invite__label">Invitation link</p>
+                <code class="es-devlab-invite__url" data-clipboard-target="source"><%= invitation_url %></code>
+                <button
+                  type="button"
+                  class="es-btn es-btn--secondary es-btn--sm"
+                  data-action="clipboard#copy"
+                  data-clipboard-text-param="<%= invitation_url %>">
+                  Copy invitation link
+                </button>
+              </div>
+            <% elsif otp_like && inspected.present? %>
+              <div
+                class="es-devlab-otp"
+                data-controller="secret-reveal clipboard">
+                <p class="es-devlab-invite__label">Simulated OTP</p>
+                <code
+                  class="es-devlab-otp__code"
+                  data-secret-reveal-target="secret"
+                  data-clipboard-target="source"
+                  hidden
+                  aria-hidden="true"><%= inspected %></code>
+                <div class="es-devlab-otp__actions">
+                  <button
+                    type="button"
+                    class="es-btn es-btn--secondary es-btn--sm"
+                    data-secret-reveal-target="revealButton"
+                    data-action="secret-reveal#toggle"
+                    aria-expanded="false">
+                    Reveal code
+                  </button>
+                  <button
+                    type="button"
+                    class="es-btn es-btn--ghost es-btn--sm"
+                    data-action="clipboard#copy"
+                    data-clipboard-text-param="<%= inspected %>">
+                    Copy code
+                  </button>
+                </div>
+              </div>
+            <% elsif inspected.present? %>
               <code><%= inspected %></code>
             <% else %>
               —
@@ -36,18 +116,33 @@
 </section>
 
 <section class="es-devlab-card">
-  <h2 class="es-section-header__title">OTP challenges (no codes)</h2>
+  <h2 class="es-section-header__title">OTP challenges</h2>
+  <p class="es-page-header__desc">
+    Challenge metadata only. Digests stay hashed. Reveal simulated codes from the deliveries table above when Dev Lab is enabled locally.
+  </p>
   <table class="es-devlab-table">
     <thead>
-      <tr><th>When</th><th>Purpose</th><th>Destination</th><th>Status</th><th>Attempts</th><th>Expires</th></tr>
+      <tr><th>When</th><th>Purpose</th><th>Destination</th><th>State</th><th>Attempts</th><th>Expires</th></tr>
     </thead>
     <tbody>
       <% @otp_challenges.each do |challenge| %>
+        <% state =
+             if challenge.consumed?
+               "Consumed"
+             elsif challenge.locked?
+               "Locked"
+             elsif challenge.expired?
+               "Expired"
+             elsif challenge.verifyable?
+               "Active"
+             else
+               challenge.status.to_s.humanize
+             end %>
         <tr>
           <td><%= challenge.created_at %></td>
           <td><%= challenge.purpose %></td>
           <td><code><%= challenge.destination_e164 %></code></td>
-          <td><%= challenge.status %></td>
+          <td><%= state %></td>
           <td><%= challenge.attempt_count %>/<%= challenge.max_attempts %></td>
           <td><%= challenge.expires_at %></td>
         </tr>

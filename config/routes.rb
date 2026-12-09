@@ -35,7 +35,99 @@ Rails.application.routes.draw do
   post "invitations/:token/start", to: "invitations#start", as: :start_invitation
 
   namespace :workspace do
-    resources :invitations, only: %i[new create]
+    resource :organisation, only: %i[show update]
+    resources :schools, only: %i[index show new create edit update] do
+      member do
+        post :logo
+      end
+    end
+    resources :campuses, only: %i[index show new create edit update]
+    resource :team, only: %i[show], controller: "team" do
+      get "members/:id", to: "team#member", as: :member
+    end
+    resources :memberships, only: [] do
+      member do
+        post :suspend
+        post :restore
+      end
+    end
+    resources :invitations, only: %i[index new create] do
+      member do
+        post :revoke
+        post :resend
+      end
+    end
+    resources :solutions, only: %i[index show] do
+      member do
+        post :toggle_interest
+      end
+    end
+    resources :notifications, only: %i[index] do
+      collection do
+        post :mark_all_read
+      end
+      member do
+        post :mark_read
+      end
+    end
+    resources :tasks, only: %i[index show]
+
+    # ED2-04F–G / H2 shared institutional records
+    resources :academic_years do
+      member { post :activate }
+      resources :academic_periods, only: %i[new create edit update], shallow: true do
+        member do
+          post :mark_current
+          post :complete
+          post :archive
+        end
+      end
+    end
+    resources :education_levels, only: %i[index] do
+      collection do
+        post :seed
+        post :configure
+        post :create_custom
+      end
+      member { post :archive }
+    end
+    resources :class_sections do
+      collection do
+        get :bulk
+        post :bulk_create
+        get :export
+      end
+      member do
+        match :assign_wizard, via: %i[get patch]
+        post :assign_wizard_confirm
+      end
+    end
+    resources :subjects do
+      collection do
+        get :curriculum
+        post :curriculum_create
+        get :export
+      end
+      member { post :offer }
+    end
+    resources :students do
+      collection do
+        match :register, via: %i[get patch]
+        post :register_complete
+        get :export
+        post :import
+        get :guardian_search
+      end
+    end
+    resources :guardians, only: %i[index show new create edit update]
+    resources :staff_members do
+      collection do
+        get :export
+        post :import
+      end
+      member { post :invite }
+      member { post :assign }
+    end
   end
 
   get "solutions", to: "marketing/solutions#index", as: :solutions

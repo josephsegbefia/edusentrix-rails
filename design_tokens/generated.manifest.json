@@ -1,7 +1,7 @@
 {
   "source": "design_tokens/tokens.json",
-  "generated_at": "2026-12-08T13:42:55Z",
-  "digest": "d71acdfa7ed9e875478e8dd1ee6a73d367928fcab1b59d4964936b90376ed396",
+  "generated_at": "2026-12-09T18:20:08Z",
+  "digest": "0eb54b0a6d4d7221eb961675df447886768dd00de39656eddf27d0d3f47768a5",
   "outputs": [
     "app/assets/stylesheets/design_tokens.generated.css",
     "app/javascript/design_tokens.generated.ts"

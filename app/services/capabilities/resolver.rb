@@ -1,0 +1,97 @@
+# frozen_string_literal: true
+
+module Capabilities
+  # Coherent capability resolution across implementation, entitlement,
+  # permission, institutional scope and setup readiness.
+  # Extends existing Gate / Entitlements / Solutions registries — not a second auth system.
+  class Resolver
+    Decision = Data.define(
+      :key, :allowed, :implemented, :entitled, :permitted, :ready,
+      :domain, :solution_key, :reason, :next_action
+    )
+
+    def initialize(gate:, organisation:, school: nil, helpers: nil)
+      @gate = gate
+      @organisation = organisation
+      @school = school
+      @helpers = helpers
+    end
+
+    def decide(capability_key)
+      entry = Matrix.fetch(capability_key)
+      implemented = entry.solution_key.blank? || Solutions::Catalogue.implemented?(entry.solution_key)
+      entitled =
+        if entry.solution_key.blank?
+          true
+        else
+          Entitlements::Gate.enabled?(entry.solution_key, organisation: @organisation, school: @school)
+        end
+      permitted = entry.permission.blank? || @gate.allow?(entry.permission)
+      ready = readiness_for(entry)
+
+      reasons = []
+      reasons << "not_implemented" unless implemented
+      reasons << "entitlement_missing" unless entitled
+      reasons << "permission_missing" unless permitted
+      reasons << "setup_incomplete" unless ready
+
+      Decision.new(
+        entry.key,
+        implemented && entitled && permitted && ready,
+        implemented,
+        entitled,
+        permitted,
+        ready,
+        entry.domain,
+        entry.solution_key,
+        reasons.first || "allowed",
+        next_action_for(entry, implemented, entitled, permitted, ready)
+      )
+    end
+
+    def allow?(capability_key)
+      decide(capability_key).allowed
+    end
+
+    private
+
+    def readiness_for(entry)
+      return true if entry.readiness_check.blank? || @school.blank?
+
+      case entry.readiness_check
+      when :active_academic_year
+        AcademicYear.where(school_id: @school.id, status: "active").exists?
+      when :current_year_classes
+        year = AcademicYear.where(school_id: @school.id, status: "active").order(starts_on: :desc).first
+        year.present? && ClassSection.where(school_id: @school.id, academic_year_id: year.id, status: "active").exists?
+      when :current_year_offerings
+        year = AcademicYear.where(school_id: @school.id, status: "active").order(starts_on: :desc).first
+        year.present? && SubjectOffering.where(school_id: @school.id, academic_year_id: year.id, status: "active").exists?
+      when :active_students
+        Student.where(school_id: @school.id, status: "active").exists?
+      when :active_staff
+        StaffMember.where(school_id: @school.id, employment_status: "active").exists?
+      else
+        true
+      end
+    end
+
+    def next_action_for(entry, implemented, entitled, permitted, ready)
+      return nil if implemented && entitled && permitted && ready
+      return "Solution is not available in this release yet." unless implemented
+      return "Browse Solutions to review commercial access." unless entitled
+      return "You do not have permission for this capability." unless permitted
+
+      case entry.readiness_check
+      when :active_academic_year, :current_year_classes, :current_year_offerings
+        "Complete academic setup for the current year."
+      when :active_students
+        "Register students before using this capability."
+      when :active_staff
+        "Add staff records before using this capability."
+      else
+        "Complete the required institutional setup."
+      end
+    end
+  end
+end

@@ -1,0 +1,8 @@
+<%# Prefer Workspace::ModalWizardComponent. This partial remains for simple suggestion+steps blocks inside turbo frames. %>
+<%# locals: steps: nil, current: nil %>
+<div class="es-modal-wizard">
+  <% if local_assigns[:steps].present? && local_assigns[:current].present? %>
+    <%= render "workspace/shared/wizard_steps", steps: steps, current: current %>
+  <% end %>
+  <%= yield if block_given? %>
+</div>

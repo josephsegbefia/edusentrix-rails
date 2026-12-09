@@ -106,6 +106,21 @@ export function formatMonthYear(year, month, locale = undefined) {
 }
 
 /**
+ * Friendly trigger label matching V1 CustomDatePicker (e.g. "Wed, Dec 9, 2026").
+ * @param {{ y: number, m: number, d: number }} civil
+ * @param {string} [locale]
+ */
+export function formatDisplayDate(civil, locale = undefined) {
+  const d = new Date(civil.y, civil.m - 1, civil.d)
+  return new Intl.DateTimeFormat(locale || "en-US", {
+    weekday: "short",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  }).format(d)
+}
+
+/**
  * @param {number} month 1-12
  * @param {string} [locale]
  */

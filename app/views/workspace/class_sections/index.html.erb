@@ -1,0 +1,279 @@
+<% content_for :hide_page_header, "1" %>
+<% directory = @directory %>
+<section class="es-classes-page" data-controller="directory-chrome" data-directory-chrome-open-value="<%= directory.filters_open? %>">
+  <header class="es-students-hero">
+    <div class="es-students-hero__copy">
+      <p class="es-students-hero__eyebrow">Academic structure</p>
+      <h1 class="es-students-hero__title">Classes</h1>
+      <p class="es-students-hero__lede">
+        Manage class groups for <%= current_school.display_name %>. Education levels define the stage; classes are the groups students join.
+      </p>
+      <div class="es-students-hero__shortcuts">
+        <span class="es-kbd-hint"><kbd>/</kbd> Focus search</span>
+      </div>
+    </div>
+    <div class="es-students-hero__actions">
+      <%= render Ui::DialogComponent.new(
+            title: "Bulk create classes",
+            description: "Preview proposed names before anything is saved.",
+            id: "bulk-classes-dialog",
+            size: :xl,
+            open: false
+          ) do |dialog| %>
+        <% dialog.with_trigger do %>
+          <button type="button" class="es-btn es-btn--secondary es-btn--sm" data-action="click->dialog#open">
+            <%= render Ui::IconComponent.new(name: "layers", size: :sm) %>
+            Bulk create
+          </button>
+        <% end %>
+        <div class="es-modal-wizard">
+          <%= turbo_frame_tag "bulk_class_wizard" do %>
+            <%= render "workspace/class_sections/bulk_wizard",
+                  step: @bulk_step || "basics",
+                  draft: @bulk_draft || {},
+                  years: @years,
+                  campuses: @campuses,
+                  levels: @levels,
+                  proposals: nil,
+                  modal: true %>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%= render Ui::DialogComponent.new(
+            title: "Add class",
+            description: "Create a single class with intelligent defaults.",
+            id: "add-class-dialog",
+            size: :lg,
+            open: false
+          ) do |dialog| %>
+        <% dialog.with_trigger do %>
+          <button type="button" class="es-btn es-btn--primary es-btn--sm" data-action="click->dialog#open">
+            <%= render Ui::IconComponent.new(name: "plus", size: :sm) %>
+            Add class
+          </button>
+        <% end %>
+        <%= render "workspace/class_sections/form_fields",
+              section: @section,
+              years: @years,
+              campuses: @campuses,
+              levels: @levels,
+              teachers: @teachers,
+              modal: true %>
+      <% end %>
+    </div>
+  </header>
+
+  <div class="es-stat-grid es-stat-grid--3">
+    <% directory.stats.each do |stat| %>
+      <article class="es-stat-card">
+        <div class="es-stat-card__top">
+          <span class="es-stat-card__icon es-stat-card__icon--<%= stat.accent %>">
+            <%= render Ui::IconComponent.new(name: stat.icon, size: :sm) %>
+          </span>
+        </div>
+        <div class="es-stat-card__value"><%= stat.value %></div>
+        <div class="es-stat-card__label"><%= stat.label %></div>
+        <div class="es-stat-card__hint"><%= stat.hint %></div>
+      </article>
+    <% end %>
+  </div>
+
+  <section class="es-directory" aria-labelledby="class-directory-heading">
+    <div class="es-directory__header">
+      <div class="es-directory__title-row">
+        <span class="es-directory__icon" aria-hidden="true">
+          <%= render Ui::IconComponent.new(name: "graduation-cap", size: :sm) %>
+        </span>
+        <div>
+          <h2 id="class-directory-heading" class="es-directory__title">Class Directory</h2>
+          <p class="es-directory__subtitle">Search, filter, and manage classes</p>
+        </div>
+      </div>
+      <span class="es-directory__count"><%= directory.total_count %> total</span>
+    </div>
+
+    <div class="es-directory-toolbar">
+      <%= form_with url: workspace_class_sections_path, method: :get, local: true, class: "es-directory-toolbar__search" do %>
+        <% directory.query_params(q: nil, page: 1).each do |key, value| %>
+          <%= hidden_field_tag key, value %>
+        <% end %>
+        <div class="es-directory-search-field">
+          <%= render Ui::IconComponent.new(name: "search", size: :sm) %>
+          <input
+            type="search"
+            name="q"
+            value="<%= directory.q %>"
+            placeholder="Search by name, level, or stage..."
+            class="es-directory-search-field__input"
+            data-directory-chrome-target="search"
+            autocomplete="off">
+          <kbd class="es-directory-search-field__kbd">/</kbd>
+        </div>
+      <% end %>
+
+      <div class="es-directory-toolbar__actions">
+        <button
+          type="button"
+          class="es-btn es-btn--secondary es-btn--sm <%= 'is-active' if directory.filters_open? %>"
+          data-directory-chrome-target="filtersToggle"
+          data-action="directory-chrome#toggleFilters"
+          aria-expanded="<%= directory.filters_open? %>"
+          aria-controls="class-advanced-filters">
+          <%= render Ui::IconComponent.new(name: "sliders-horizontal", size: :sm) %>
+          Filters
+        </button>
+
+        <%= form_with url: workspace_class_sections_path, method: :get, local: true, class: "es-directory-inline-filters" do %>
+          <% directory.query_params(band: nil, status: nil, page: 1).each do |key, value| %>
+            <%= hidden_field_tag key, value %>
+          <% end %>
+          <label class="es-directory-inline-filters__field">
+            <span class="sr-only">Stage</span>
+            <select name="band" class="es-input es-directory-inline-filters__select" onchange="this.form.requestSubmit()">
+              <option value="">All stages</option>
+              <% EducationLevel::BANDS.each do |band| %>
+                <option value="<%= band %>" <%= "selected" if directory.band == band %>><%= Localization::EducationPacks.band_label(band) %></option>
+              <% end %>
+            </select>
+          </label>
+          <label class="es-directory-inline-filters__field">
+            <span class="sr-only">Status</span>
+            <select name="status" class="es-input es-directory-inline-filters__select" onchange="this.form.requestSubmit()">
+              <option value="">All statuses</option>
+              <% ClassSection::STATUSES.each do |status| %>
+                <option value="<%= status %>" <%= "selected" if directory.status == status %>><%= status.humanize %></option>
+              <% end %>
+            </select>
+          </label>
+        <% end %>
+
+        <div class="es-view-toggle" role="group" aria-label="Directory view">
+          <%= link_to workspace_class_sections_path(directory.query_params(view: "cards", page: 1)),
+                class: "es-view-toggle__btn #{'is-active' if directory.view == 'cards'}",
+                aria: { current: (directory.view == "cards" ? "true" : nil) } do %>
+            <%= render Ui::IconComponent.new(name: "layout-grid", size: :sm) %>
+            Cards
+          <% end %>
+          <%= link_to workspace_class_sections_path(directory.query_params(view: "table", page: 1)),
+                class: "es-view-toggle__btn #{'is-active' if directory.view == 'table'}",
+                aria: { current: (directory.view == "table" ? "true" : nil) } do %>
+            <%= render Ui::IconComponent.new(name: "table", size: :sm) %>
+            Table
+          <% end %>
+        </div>
+
+        <%= link_to export_workspace_class_sections_path(directory.query_params),
+              class: "es-btn es-btn--secondary es-btn--sm",
+              data: { turbo: false } do %>
+          <%= render Ui::IconComponent.new(name: "download", size: :sm) %>
+          Export
+        <% end %>
+      </div>
+    </div>
+
+    <div
+      id="class-advanced-filters"
+      class="es-directory-filters <%= 'is-open' if directory.filters_open? %>"
+      data-directory-chrome-target="panel"
+      <%= "hidden" unless directory.filters_open? %>>
+      <%= form_with url: workspace_class_sections_path, method: :get, local: true, class: "es-directory-filters__form" do %>
+        <%= hidden_field_tag :view, directory.view %>
+        <%= hidden_field_tag :q, directory.q %>
+        <%= hidden_field_tag :filters, "1" %>
+        <%= hidden_field_tag :page, 1 %>
+
+        <div class="es-directory-filters__grid">
+          <%= render Ui::SelectComponent.new(
+                name: "band",
+                label: "Stage",
+                value: directory.band,
+                clearable: true,
+                options: EducationLevel::BANDS.map { |b| { value: b, label: Localization::EducationPacks.band_label(b) } }
+              ) %>
+          <%= render Ui::SelectComponent.new(
+                name: "status",
+                label: "Status",
+                value: directory.status,
+                clearable: true,
+                options: ClassSection::STATUSES.map { |s| { value: s, label: s.humanize } }
+              ) %>
+          <%= render Ui::SelectComponent.new(
+                name: "education_level_id",
+                label: "Education level",
+                value: directory.education_level_id,
+                clearable: true,
+                options: @levels.map { |level| { value: level.id, label: level.name } }
+              ) %>
+          <%= render Ui::SelectComponent.new(
+                name: "campus_id",
+                label: "Campus",
+                value: directory.campus_id,
+                clearable: true,
+                options: @campuses.map { |campus| { value: campus.id, label: campus.display_name } }
+              ) %>
+          <%= render Ui::SelectComponent.new(
+                name: "academic_year_id",
+                label: "Academic year",
+                value: directory.academic_year_id,
+                clearable: true,
+                options: @years.map { |year| { value: year.id, label: year.name } }
+              ) %>
+        </div>
+
+        <div class="es-directory-filters__footer">
+          <%= link_to workspace_class_sections_path(view: directory.view), class: "es-btn es-btn--ghost es-btn--sm" do %>
+            <%= render Ui::IconComponent.new(name: "refresh-cw", size: :sm) %>
+            Reset all
+          <% end %>
+          <div class="es-directory-filters__footer-actions">
+            <button type="button" class="es-btn es-btn--secondary es-btn--sm" data-action="directory-chrome#toggleFilters">Cancel</button>
+            <%= button_tag type: "submit", class: "es-btn es-btn--primary es-btn--sm" do %>
+              <%= render Ui::IconComponent.new(name: "check", size: :sm) %>
+              Apply Filters
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <% if directory.active_filter_chips.any? %>
+      <div class="es-directory-chips">
+        <% directory.active_filter_chips.each do |chip| %>
+          <%= link_to workspace_class_sections_path(directory.query_params(chip[:clear].merge(page: 1))), class: "es-directory-chip" do %>
+            <span><%= chip[:label] %></span>
+            <%= render Ui::IconComponent.new(name: "x", size: :sm) %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if directory.rows.any? %>
+      <%= render "workspace/class_sections/directory_results", directory: directory, rows: directory.rows %>
+
+      <% if directory.total_pages > 1 %>
+        <nav class="es-directory-pagination" aria-label="Directory pages">
+          <% if directory.page > 1 %>
+            <%= link_to "Previous", workspace_class_sections_path(directory.query_params(page: directory.page - 1)), class: "es-btn es-btn--secondary es-btn--sm" %>
+          <% end %>
+          <span class="es-directory-pagination__meta">Page <%= directory.page %> of <%= directory.total_pages %></span>
+          <% if directory.page < directory.total_pages %>
+            <%= link_to "Next", workspace_class_sections_path(directory.query_params(page: directory.page + 1)), class: "es-btn es-btn--secondary es-btn--sm" %>
+          <% end %>
+        </nav>
+      <% end %>
+    <% elsif directory.q.present? || directory.active_filter_chips.any? %>
+      <%= render "workspace/shared/premium_empty",
+            title: "No classes match these filters",
+            description: "Try clearing filters or create a new class.",
+            illustration_key: "empty-search",
+            action_label: "Clear filters",
+            action_path: workspace_class_sections_path(view: directory.view) %>
+    <% else %>
+      <%= render "workspace/shared/premium_empty",
+            title: "No classes yet",
+            description: "Create a single class with smart defaults, or bulk-create streams across education levels.",
+            illustration_key: "empty-classes" %>
+    <% end %>
+  </section>
+</section>

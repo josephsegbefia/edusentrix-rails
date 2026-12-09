@@ -4,7 +4,7 @@
     <title><%= content_for?(:title) ? yield(:title) : "EduSentrix — Better schools. Brighter futures." %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="<%= content_for?(:meta_description) ? yield(:meta_description) : "EduSentrix helps African schools spend less time managing operations and more time shaping the future — start with the solution you need today." %>">
-    <meta name="robots" content="<%= Rails.env.production? ? "index,follow" : "noindex,nofollow" %>">
+    <meta name="robots" content="<%= Edusentrix::Runtime.public_indexing? ? "index,follow" : "noindex,nofollow" %>">
     <link rel="canonical" href="<%= content_for?(:canonical) ? yield(:canonical) : marketing_canonical_url %>">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="EduSentrix">

@@ -1,0 +1,228 @@
+<%# locals: school:, campuses:, campus_count:, experience:, curriculum_note: %>
+<div class="es-tabs" data-controller="tabs">
+  <div class="es-tabs__list" role="tablist">
+    <% [
+      ["general", "General"],
+      ["contact", "Contact"],
+      ["location", "Address"],
+      ["branding", "Branding"],
+      ["locale", "Country & timezone"],
+      ["curriculum", "Curriculum"],
+      ["campuses", "Campuses"],
+      ["growth", "Growth"]
+    ].each_with_index do |(id, label), index| %>
+      <button type="button"
+              class="es-tabs__tab <%= "is-active" if index.zero? %>"
+              role="tab"
+              id="tab-<%= id %>"
+              aria-selected="<%= index.zero? %>"
+              aria-controls="panel-<%= id %>"
+              data-tabs-target="tab"
+              data-action="tabs#select"
+              data-tabs-id-param="<%= id %>">
+        <%= label %>
+      </button>
+    <% end %>
+  </div>
+
+  <div class="es-tabs__panels">
+    <div class="es-tabs__panel is-active" role="tabpanel" id="panel-general" aria-labelledby="tab-general" data-tabs-target="panel" data-tabs-id-param="general">
+      <div class="es-panel es-school-profile-card" style="margin-top:0;">
+        <div class="es-school-profile-card__header">
+          <div>
+            <h2 class="es-directory__title">General information</h2>
+            <p class="es-directory__subtitle">Identity and classification</p>
+          </div>
+          <button type="button" class="es-btn es-btn--secondary es-btn--sm" data-controller="dialog-open" data-dialog-open-id-value="edit-school-dialog" data-action="dialog-open#open">
+            <%= render Ui::IconComponent.new(name: "pencil", size: :sm) %> Edit
+          </button>
+        </div>
+        <dl class="es-school-profile-card__grid">
+          <div class="es-school-profile-card__item"><dt>School name</dt><dd><%= school.display_name %></dd></div>
+          <div class="es-school-profile-card__item"><dt>Classification</dt><dd><%= school.school_classification.humanize %></dd></div>
+          <div class="es-school-profile-card__item"><dt>Status</dt><dd><%= school.status.humanize %></dd></div>
+          <% if experience.educational_organisation? %>
+            <div class="es-school-profile-card__item"><dt>Organisation</dt><dd><%= school.organisation.display_name %></dd></div>
+          <% end %>
+        </dl>
+      </div>
+    </div>
+
+    <div class="es-tabs__panel" role="tabpanel" id="panel-contact" aria-labelledby="tab-contact" hidden data-tabs-target="panel" data-tabs-id-param="contact">
+      <div class="es-panel" style="margin-top:0;">
+        <h2 class="es-directory__title">Contact details</h2>
+        <dl class="es-school-profile-card__grid" style="margin-top:1rem;">
+          <div class="es-school-profile-card__item">
+            <dt>Email</dt>
+            <dd class="<%= 'is-empty' if school.contact_email.blank? %>"><%= school.contact_email.presence || "Not set" %></dd>
+          </div>
+          <div class="es-school-profile-card__item">
+            <dt>Phone</dt>
+            <dd class="<%= 'is-empty' if school.contact_phone_e164.blank? %>"><%= school.contact_phone_e164.presence || "Not set" %></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="es-tabs__panel" role="tabpanel" id="panel-location" aria-labelledby="tab-location" hidden data-tabs-target="panel" data-tabs-id-param="location">
+      <div class="es-panel" style="margin-top:0;">
+        <h2 class="es-directory__title">Address and location</h2>
+        <dl class="es-school-profile-card__grid" style="margin-top:1rem;">
+          <div class="es-school-profile-card__item es-school-profile-card__item--full">
+            <dt>School address</dt>
+            <dd class="<%= 'is-empty' if school.contact_address.blank? %>"><%= school.contact_address.presence || "No school address on file" %></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="es-tabs__panel" role="tabpanel" id="panel-branding" aria-labelledby="tab-branding" hidden data-tabs-target="panel" data-tabs-id-param="branding">
+      <div class="es-panel" style="margin-top:0;">
+        <h2 class="es-directory__title">School branding</h2>
+        <p class="es-directory__subtitle">Protected logo storage</p>
+        <% if school.logo_file.present? && school.logo_file.document.attached? %>
+          <% token = Storage::DownloadToken.issue(file: school.logo_file, user: current_user, membership: current_membership, organisation: current_organisation, school: school) %>
+          <%= image_tag institutional_file_path(school.logo_file, token: token),
+                alt: "#{school.display_name} logo",
+                style: "max-width:140px;max-height:140px;object-fit:contain;display:block;margin:1rem 0;border-radius:0.75rem;border:1px solid var(--es-app-border);background:white;padding:0.5rem;" %>
+          <p class="es-empty-inline"><%= school.logo_file.original_filename %></p>
+        <% else %>
+          <p class="es-empty-inline" style="margin-top:1rem;">No logo yet. Use Edit profile to upload branding.</p>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="es-tabs__panel" role="tabpanel" id="panel-locale" aria-labelledby="tab-locale" hidden data-tabs-target="panel" data-tabs-id-param="locale">
+      <div class="es-panel" style="margin-top:0;">
+        <h2 class="es-directory__title">Country and timezone</h2>
+        <p class="es-panel__hint" style="margin-top:0.35rem;">Country of operation is separate from curriculum. Localisation defaults do not force a national curriculum.</p>
+        <dl class="es-school-profile-card__grid" style="margin-top:1rem;">
+          <div class="es-school-profile-card__item">
+            <dt>Country</dt>
+            <dd>
+              <span class="es-school-profile-card__inline">
+                <%= school.country_configuration&.display_name || school.country_code %>
+                <span class="es-badge es-badge--muted"><%= school.country_code %></span>
+              </span>
+            </dd>
+          </div>
+          <div class="es-school-profile-card__item"><dt>Timezone</dt><dd><%= school.timezone %></dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="es-tabs__panel" role="tabpanel" id="panel-curriculum" aria-labelledby="tab-curriculum" hidden data-tabs-target="panel" data-tabs-id-param="curriculum">
+      <div class="es-panel" style="margin-top:0;">
+        <h2 class="es-directory__title">Curriculum configuration</h2>
+        <p class="es-panel__hint" style="margin-top:0.35rem;"><%= curriculum_note %></p>
+        <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.5rem;">
+          <% if workspace_gate.allow?("academics.structure.manage") %>
+            <%= link_to "Manage subjects", workspace_subjects_path, class: "es-btn es-btn--secondary es-btn--sm" %>
+            <%= link_to "Education levels", workspace_education_levels_path, class: "es-btn es-btn--ghost es-btn--sm" %>
+          <% else %>
+            <p class="es-empty-inline">You do not have permission to configure curriculum structure.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <div class="es-tabs__panel" role="tabpanel" id="panel-campuses" aria-labelledby="tab-campuses" hidden data-tabs-target="panel" data-tabs-id-param="campuses">
+      <div class="es-panel" style="margin-top:0;">
+        <div class="es-directory__title-row" style="margin-bottom:0.85rem;">
+          <div>
+            <h2 class="es-directory__title">Campus management</h2>
+            <p class="es-directory__subtitle">
+              <% if experience.consolidate_campus_into_profile? %>
+                Your school’s campus lives here. Add another campus when you need a second site.
+              <% else %>
+                Sites under this school
+              <% end %>
+            </p>
+          </div>
+          <% if workspace_gate.allow?("campuses.manage") %>
+            <%= link_to "Add campus", new_workspace_campus_path(school_id: school.id), class: "es-btn es-btn--secondary es-btn--sm" %>
+          <% end %>
+        </div>
+        <% if campuses.any? %>
+          <ul class="es-record-list">
+            <% campuses.each do |campus| %>
+              <li>
+                <%= link_to workspace_campus_path(campus), class: "es-record-row" do %>
+                  <span>
+                    <span class="es-record-row__title"><%= campus.display_name %></span>
+                    <div class="es-record-row__meta"><%= campus.location_label.presence || "No location label" %></div>
+                  </span>
+                  <span class="es-badge <%= campus.active? ? 'es-badge--ok' : 'es-badge--muted' %>"><%= campus.status.humanize %></span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+          <% unless experience.consolidate_campus_into_profile? %>
+            <div style="margin-top:0.85rem;">
+              <%= link_to "View all campuses", workspace_campuses_path(school_id: school.id), class: "es-btn es-btn--ghost es-btn--sm" %>
+            </div>
+          <% end %>
+        <% else %>
+          <%= render "workspace/shared/premium_empty",
+                title: "No campuses yet",
+                description: "Add a campus so classes and people can be scoped to a physical site.",
+                illustration_key: "institutional-management",
+                action_label: (workspace_gate.allow?("campuses.manage") ? "Add campus" : nil),
+                action_path: (workspace_gate.allow?("campuses.manage") ? new_workspace_campus_path(school_id: school.id) : nil) %>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="es-tabs__panel" role="tabpanel" id="panel-growth" aria-labelledby="tab-growth" hidden data-tabs-target="panel" data-tabs-id-param="growth">
+      <div class="es-panel" style="margin-top:0;">
+        <h2 class="es-directory__title">Institutional growth</h2>
+        <% if experience.show_expansion_panel? %>
+          <ul class="es-setup-list" style="margin-top:1rem;">
+            <li>
+              <div class="es-setup-item" style="cursor:default;">
+                <span class="es-setup-item__mark es-setup-item__mark--done" aria-hidden="true"><%= render Ui::IconComponent.new(name: "check", size: :sm) %></span>
+                <span>
+                  <span class="es-setup-item__title">Manage this school</span>
+                  <p class="es-setup-item__desc">Keep profile, branding, and campus details accurate from this page.</p>
+                </span>
+              </div>
+            </li>
+            <li>
+              <div class="es-setup-item" style="cursor:default;">
+                <span class="es-setup-item__mark es-setup-item__mark--todo" aria-hidden="true"><%= render Ui::IconComponent.new(name: "circle", size: :sm) %></span>
+                <span>
+                  <span class="es-setup-item__title">Add campuses</span>
+                  <p class="es-setup-item__desc">
+                    <% if experience.can_add_campus? %>
+                      Open a second site when your school expands. This does not change organisation governance.
+                      <%= link_to "Add campus", new_workspace_campus_path(school_id: school.id), class: "es-link" %>
+                    <% else %>
+                      Campus management requires permission from your school administrator.
+                    <% end %>
+                  </p>
+                </span>
+              </div>
+            </li>
+            <li>
+              <div class="es-setup-item" style="cursor:default;">
+                <span class="es-setup-item__mark es-setup-item__mark--todo" aria-hidden="true"><%= render Ui::IconComponent.new(name: "info", size: :sm) %></span>
+                <span>
+                  <span class="es-setup-item__title">Multi-school organisation management</span>
+                  <p class="es-setup-item__desc">
+                    Managing several schools under one organisation is a privileged restructuring path.
+                    It is not created automatically and does not escalate ownership from this screen.
+                    Contact Appsentrix support when your institution is ready for educational-organisation governance.
+                  </p>
+                </span>
+              </div>
+            </li>
+          </ul>
+        <% else %>
+          <p class="es-panel__hint" style="margin-top:0.75rem;">
+            This organisation already uses educational-organisation governance. Use Schools and Organisation navigation for multi-school management.
+          </p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

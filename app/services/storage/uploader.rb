@@ -17,6 +17,14 @@ module Storage
       raise ArgumentError, "file too large" if byte_size > InstitutionalFile::MAX_BYTES
       raise ArgumentError, "content type not allowed" unless InstitutionalFile::ALLOWED_CONTENT_TYPES.include?(content_type)
 
+      # Materialize bytes once so Active Storage attach cannot see a spent IO.
+      payload = if io.respond_to?(:read)
+        io.rewind if io.respond_to?(:rewind)
+        io.read
+      else
+        io.to_s
+      end
+
       record = nil
       ActiveRecord::Base.transaction do
         record = InstitutionalFile.create!(
@@ -30,11 +38,10 @@ module Storage
           status: "available"
         )
         record.document.attach(
-          io: io,
+          io: StringIO.new(payload),
           filename: filename,
           content_type: content_type
         )
-
 
         Events::OutboxPublisher.new.publish!(
           event_type: "platform.file.available",
@@ -60,6 +67,7 @@ module Storage
         )
       end
 
+      record.reload
       record
     end
   end

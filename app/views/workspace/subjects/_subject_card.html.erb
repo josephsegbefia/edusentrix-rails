@@ -1,0 +1,52 @@
+<%# locals: row: %>
+<% subject = row.subject %>
+<article class="es-subject-card es-subject-card--<%= row.accent %>">
+  <div class="es-subject-card__top">
+    <div class="es-subject-card__identity">
+      <span class="es-subject-card__glyph es-subject-card__glyph--<%= row.accent %>" aria-hidden="true">
+        <%= render Ui::IconComponent.new(name: row.icon, size: :sm) %>
+      </span>
+      <div>
+        <h3 class="es-subject-card__name">
+          <%= link_to subject.name, workspace_subject_path(subject) %>
+        </h3>
+        <div class="es-subject-card__codes">
+          <% if subject.code.present? %>
+            <span class="es-badge es-badge--muted"><%= subject.code %></span>
+          <% end %>
+          <span class="es-badge es-badge--muted"><%= row.category.humanize %></span>
+        </div>
+      </div>
+    </div>
+    <%= link_to workspace_subject_path(subject), class: "es-student-card__menu", aria: { label: "Open #{subject.name}" } do %>
+      <%= render Ui::IconComponent.new(name: "more-horizontal", size: :sm) %>
+    <% end %>
+  </div>
+
+  <% if row.level_names.any? %>
+    <div class="es-subject-card__levels">
+      <%= render Ui::IconComponent.new(name: "school", size: :sm) %>
+      <span><%= row.level_names.join(", ") %></span>
+    </div>
+  <% else %>
+    <div class="es-subject-card__levels es-subject-card__levels--empty">
+      <%= render Ui::IconComponent.new(name: "school", size: :sm) %>
+      <span>No level offerings yet</span>
+    </div>
+  <% end %>
+
+  <div class="es-student-card__badges">
+    <span class="es-badge <%= subject.status == 'active' ? 'es-badge--ok' : 'es-badge--muted' %>"><%= subject.status.humanize %></span>
+  </div>
+
+  <div class="es-subject-card__footer">
+    <span class="es-class-card__stat">
+      <%= render Ui::IconComponent.new(name: "layers", size: :sm) %>
+      <%= pluralize(row.class_count, "class") %>
+    </span>
+    <span class="es-class-card__stat">
+      <%= render Ui::IconComponent.new(name: "users", size: :sm) %>
+      <%= pluralize(row.teacher_count, "teacher") %>
+    </span>
+  </div>
+</article>

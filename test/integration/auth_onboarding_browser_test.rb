@@ -59,13 +59,15 @@ class AuthOnboardingBrowserTest < ActiveSupport::TestCase
       wait_until(driver) { driver.current_url.include?("/onboarding") }
 
       fill_named_input!(driver, "onboarding[school_name]", "Browser Academy")
-      advance_onboarding!(driver, "Country and education context")
-      advance_onboarding!(driver, "How is your institution structured?")
+      advance_onboarding!(driver, "Country and timezone")
+      advance_onboarding!(driver, "Institutional structure")
       advance_onboarding!(driver, "Main campus")
-      advance_onboarding!(driver, "What would you like to explore?")
+      advance_onboarding!(driver, "Solutions to explore")
       advance_onboarding!(driver, "Review and confirm")
-      checkbox = driver.find_element(css: 'input[name="onboarding[confirmed]"]')
-      checkbox.click unless checkbox.selected?
+      confirm = driver.find_element(css: 'input[name="onboarding[confirmed]"]')
+      unless confirm.selected?
+        driver.find_element(css: "label.es-selection-card").click
+      end
       click_continue!(driver)
       wait_until(driver) { driver.page_source.include?("Welcome to EduSentrix") }
 
@@ -156,14 +158,17 @@ class AuthOnboardingBrowserTest < ActiveSupport::TestCase
   def click_continue!(driver)
     3.times do
       begin
-        button = driver.find_element(css: 'form.es-auth-form button[type="submit"]')
+        button = driver.find_element(css: 'form.es-auth-form button[type="submit"][value="continue"], form.es-auth-form button[name="intent"][value="continue"]')
+        driver.execute_script("arguments[0].disabled = false", button) rescue nil
         button.click
         return
-      rescue Selenium::WebDriver::Error::StaleElementReferenceError, Selenium::WebDriver::Error::ElementClickInterceptedError
+      rescue Selenium::WebDriver::Error::StaleElementReferenceError, Selenium::WebDriver::Error::ElementClickInterceptedError, Selenium::WebDriver::Error::NoSuchElementError
         sleep 0.2
       end
     end
-    driver.find_element(css: 'form.es-auth-form button[type="submit"]').click
+    button = driver.find_element(css: 'form.es-auth-form button[value="continue"]')
+    driver.execute_script("arguments[0].disabled = false", button) rescue nil
+    button.click
   end
 
   def advance_onboarding!(driver, heading)

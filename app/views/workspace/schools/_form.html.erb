@@ -1,0 +1,67 @@
+<%# Used for create (new). Edit uses the stepped modal on the school profile. %>
+<% countries = local_assigns.fetch(:countries, CountryConfiguration.order(:display_name)) %>
+<%= form_with model: school,
+      url: (school.persisted? ? workspace_school_path(school) : workspace_schools_path),
+      method: (school.persisted? ? :patch : :post),
+      class: "es-panel",
+      local: true do |f| %>
+  <div class="es-form-grid">
+    <div class="es-span-2">
+      <%= render Ui::TextFieldComponent.new(
+            name: "school[display_name]",
+            label: "School name",
+            value: school.display_name,
+            required: true
+          ) %>
+    </div>
+    <%= render Ui::SelectComponent.new(
+          name: "school[school_classification]",
+          label: "Classification",
+          value: school.school_classification.presence || "mixed",
+          clearable: false,
+          required: true,
+          options: School::CLASSIFICATIONS.map { |c| { value: c, label: c.humanize } }
+        ) %>
+    <%= render Ui::SelectComponent.new(
+          name: "school[country_code]",
+          label: "Country",
+          value: school.country_code,
+          clearable: false,
+          required: true,
+          searchable: true,
+          options: countries.map { |c| { value: c.country_code, label: "#{c.display_name} (#{c.country_code})" } }
+        ) %>
+    <div class="es-span-2">
+      <%= render Ui::TextFieldComponent.new(
+            name: "school[timezone]",
+            label: "Timezone",
+            value: school.timezone,
+            required: true,
+            hint: "IANA timezone, e.g. Africa/Accra"
+          ) %>
+    </div>
+    <%= render Ui::TextFieldComponent.new(
+          name: "school[contact_email]",
+          label: "Contact email",
+          type: "email",
+          value: school.contact_email
+        ) %>
+    <%= render Ui::TextFieldComponent.new(
+          name: "school[contact_phone_e164]",
+          label: "Contact phone (E.164)",
+          type: "tel",
+          value: school.contact_phone_e164
+        ) %>
+    <div class="es-span-2">
+      <%= render Ui::TextareaComponent.new(
+            name: "school[contact_address]",
+            label: "Address",
+            value: school.contact_address,
+            rows: 3
+          ) %>
+    </div>
+  </div>
+  <div style="margin-top:1rem;">
+    <%= f.submit school.persisted? ? "Save school" : "Create school", class: "es-btn es-btn--primary" %>
+  </div>
+<% end %>

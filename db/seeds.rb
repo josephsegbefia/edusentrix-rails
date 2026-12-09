@@ -8,10 +8,17 @@ CountryConfiguration.find_or_create_by!(country_code: "GH") do |country|
   country.default_locale = "en-GH"
   country.default_timezone = "Africa/Accra"
   country.phone_country_code = "+233"
-  country.education_system_metadata = { notes: "Ghana country pack — configuration only, not a commercial claim" }
+  country.education_system_metadata = Localization::EducationPacks.metadata_for("GH").merge(
+    "notes" => "Ghana country pack — configuration only, not a commercial claim"
+  )
   country.commercially_supported = false
   country.status = "active"
 end
+CountryConfiguration.find_by(country_code: "GH")&.update!(
+  education_system_metadata: Localization::EducationPacks.metadata_for("GH").merge(
+    "notes" => "Ghana country pack — configuration only, not a commercial claim"
+  )
+)
 
 CountryConfiguration.find_or_create_by!(country_code: "NG") do |country|
   country.display_name = "Nigeria"
@@ -19,10 +26,13 @@ CountryConfiguration.find_or_create_by!(country_code: "NG") do |country|
   country.default_locale = "en-NG"
   country.default_timezone = "Africa/Lagos"
   country.phone_country_code = "+234"
-  country.education_system_metadata = {}
+  country.education_system_metadata = Localization::EducationPacks.metadata_for("NG")
   country.commercially_supported = false
   country.status = "active"
 end
+CountryConfiguration.find_by(country_code: "NG")&.update!(
+  education_system_metadata: Localization::EducationPacks.metadata_for("NG")
+)
 
 puts "Seeded country configurations: #{CountryConfiguration.order(:country_code).pluck(:country_code).join(', ')}"
 

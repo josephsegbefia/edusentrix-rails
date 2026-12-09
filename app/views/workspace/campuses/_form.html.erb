@@ -1,0 +1,29 @@
+<%= form_with model: campus, url: (campus.persisted? ? workspace_campus_path(campus) : workspace_campuses_path), method: (campus.persisted? ? :patch : :post), class: "es-panel", local: true do |f| %>
+  <div style="display:grid;gap:0.85rem;">
+    <% if campus.new_record? %>
+      <% if @schools.size > 1 %>
+        <%= f.label :school_id, "School" %>
+        <%= f.collection_select :school_id, @schools, :id, :display_name, { selected: campus.school_id || current_school&.id }, class: "es-input" %>
+      <% else %>
+        <%= f.hidden_field :school_id, value: (campus.school_id || current_school&.id || @schools.first&.id) %>
+      <% end %>
+    <% end %>
+
+    <%= f.label :display_name, "Campus name" %>
+    <%= f.text_field :display_name, class: "es-input", required: true %>
+
+    <%= f.label :location_label, "Location label" %>
+    <%= f.text_field :location_label, class: "es-input", placeholder: "e.g. Main site · Accra" %>
+
+    <%= f.label :address_line, "Address" %>
+    <%= f.text_field :address_line, class: "es-input" %>
+
+    <%= f.label :contact_email, "Contact email" %>
+    <%= f.email_field :contact_email, class: "es-input" %>
+
+    <%= f.label :contact_phone_e164, "Contact phone (E.164)" %>
+    <%= f.telephone_field :contact_phone_e164, class: "es-input" %>
+
+    <%= f.submit campus.persisted? ? "Save campus" : "Create campus", class: "es-btn es-btn--primary" %>
+  </div>
+<% end %>

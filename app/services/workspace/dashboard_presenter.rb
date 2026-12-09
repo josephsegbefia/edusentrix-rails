@@ -1,0 +1,443 @@
+# frozen_string_literal: true
+
+module Workspace
+  # Assembles School Owner overview data from real institutional records.
+  class DashboardPresenter
+    ChecklistItem = Data.define(:key, :label, :description, :complete, :path, :permission)
+    ActivityItem = Data.define(:title, :meta, :icon, :occurred_at)
+    StatItem = Data.define(:label, :value, :hint, :icon, :accent, :path)
+
+    ACTIVITY_LABELS = {
+      "onboarding.school_provisioned" => "School workspace created",
+      "schools.create" => "School created",
+      "schools.update" => "School profile updated",
+      "campuses.create" => "Campus added",
+      "campuses.update" => "Campus updated",
+      "invitation.issued" => "Invitation sent",
+      "invitation.resent" => "Invitation resent",
+      "invitation.accepted" => "Invitation accepted",
+      "invitation.revoked" => "Invitation revoked",
+      "organisations.update" => "Organisation details updated",
+      "auth.sign_in.completed" => "Signed in",
+      "auth.registration.completed" => "Account registered",
+      "membership.activated" => "Team member activated",
+      "membership.suspended" => "Team member suspended",
+      "files.upload" => "File uploaded",
+      "dev_lab.persona_session.created" => "Demo persona session started",
+      "students.register" => "Student registered",
+      "students.update" => "Student updated",
+      "guardians.create" => "Guardian created",
+      "guardians.update" => "Guardian updated",
+      "staff_members.create" => "Staff member created",
+      "staff_members.update" => "Staff member updated",
+      "staff_members.invite" => "Staff invitation prepared",
+      "academic_years.create" => "Academic year created",
+      "academic_years.update" => "Academic year updated",
+      "academic_periods.create" => "Academic period created",
+      "class_sections.create" => "Class created",
+      "subjects.create" => "Subject created",
+      "teaching_assignments.create" => "Teaching assignment saved"
+    }.freeze
+
+    ACTIVITY_ICONS = {
+      "onboarding.school_provisioned" => "school",
+      "schools.create" => "school",
+      "schools.update" => "pencil",
+      "campuses.create" => "map-pin",
+      "campuses.update" => "map-pin",
+      "invitation.issued" => "mail",
+      "invitation.resent" => "mail",
+      "invitation.accepted" => "user-check",
+      "invitation.revoked" => "ban",
+      "organisations.update" => "building-2",
+      "auth.sign_in.completed" => "log-in",
+      "auth.registration.completed" => "user-plus",
+      "membership.activated" => "users",
+      "membership.suspended" => "user-x",
+      "files.upload" => "upload",
+      "dev_lab.persona_session.created" => "user",
+      "students.register" => "graduation-cap",
+      "students.update" => "graduation-cap",
+      "guardians.create" => "heart",
+      "staff_members.create" => "users",
+      "academic_years.create" => "calendar",
+      "class_sections.create" => "library",
+      "subjects.create" => "book-open"
+    }.freeze
+
+    def initialize(user:, membership:, organisation:, school:, campus:, gate:, helpers:)
+      @user = user
+      @membership = membership
+      @organisation = organisation
+      @school = school
+      @campus = campus
+      @gate = gate
+      @helpers = helpers
+    end
+
+    def administrator_focus?
+      role_keys = @membership.role_assignments.map(&:role_key)
+      role_keys.include?("school_administrator") && role_keys.exclude?("school_owner") && role_keys.exclude?("organisation_owner")
+    end
+
+    def welcome_name
+      @user.display_name.to_s.split.first.presence || @user.display_name
+    end
+
+    def school_name
+      @school&.display_name || @organisation.display_name
+    end
+
+    def organisation_name
+      @organisation.display_name
+    end
+
+    def context_subtitle
+      if @school.present? && organisation_name.present? && organisation_name != school_name
+        "#{school_name} · #{organisation_name}"
+      else
+        school_name
+      end
+    end
+
+    def newly_registered?
+      @school.present? && @school.created_at > 14.days.ago && student_like_maturity_signals.zero?
+    end
+
+    def next_action
+      # Essential institutional setup comes first for Core-only / new schools.
+      essential = essential_checklist.find { |item| !item.complete }
+      return essential if essential
+
+      checklist.find { |item| !item.complete }
+    end
+
+    def welcome_copy
+      if newly_registered?
+        "Your school workspace is ready. Confirm your school profile, campus, and team — academic setup is available when you need it."
+      elsif next_action
+        "Continue with: #{next_action.label.downcase}."
+      else
+        "Here’s a clear view of what’s happening in your authorized school context."
+      end
+    end
+
+    def experience
+      @experience ||= Institutions::Experience.new(
+        organisation: @organisation,
+        membership: @membership,
+        school: @school,
+        gate: @gate
+      )
+    end
+
+    def core_only?
+      active_solution_count.zero?
+    end
+
+    def essential_checklist
+      checklist.select { |item| %w[school_profile campus invite_team schools].include?(item.key) }
+    end
+
+    def optional_interests_checklist
+      checklist.select { |item| item.key == "explore_solutions" }
+    end
+
+    def academic_optional?
+      true
+    end
+
+    def active_entitlements
+      scope = SolutionEntitlement.active.where(organisation_id: @organisation.id)
+      scope = scope.where(school_id: [ nil, @school.id ]) if @school
+      scope.where.not(solution_key: "commercial").order(:solution_key)
+    end
+
+    def school_count
+      visible_schools.count
+    end
+
+    def campus_count
+      return 0 if @school.blank?
+
+      @school.campuses.where(status: "active").count
+    end
+
+    def active_team_count
+      Membership.active.where(scope_filter).count
+    end
+
+    def pending_invitation_count
+      scope = Invitation.pending.where(organisation_id: @organisation.id).where("expires_at > ?", Time.current)
+      scope = scope.where(school_id: [ nil, @school.id ]) if @school
+      scope.count
+    end
+
+    def active_solution_count
+      scope = SolutionEntitlement.active.where(organisation_id: @organisation.id)
+      scope = scope.where(school_id: [ nil, @school.id ]) if @school
+      scope.where.not(solution_key: "commercial").distinct.count(:solution_key)
+    end
+
+    def solution_interests
+      Array(@school&.solution_interests).presence ||
+        Array(@user.onboarding_draft&.payload&.dig("provisioned", "interests")).presence ||
+        Array(@user.onboarding_draft&.payload&.dig("solution_interests", "interests")) ||
+        []
+    end
+
+    def recommended_solutions
+      solution_interests.filter_map do |key|
+        next unless Solutions::Catalogue.known?(key)
+
+        Solutions::Catalogue.fetch(key)
+      end
+    end
+
+    def stats
+      if @school.present?
+        [
+          StatItem.new(
+            "Students",
+            student_count,
+            student_count.positive? ? "Active directory records" : "Register your first student",
+            "graduation-cap",
+            "violet",
+            @gate.allow?("people.students.manage") ? @helpers.workspace_students_path : nil
+          ),
+          StatItem.new(
+            "Teachers & staff",
+            staff_count,
+            staff_count.positive? ? "Institutional staff records" : "Add teachers or staff",
+            "users",
+            "blue",
+            @gate.allow?("people.staff.manage") ? @helpers.workspace_staff_members_path : nil
+          ),
+          StatItem.new(
+            "Classes",
+            class_count,
+            current_academic_year ? "In #{current_academic_year.name}" : "Create an academic year first",
+            "library",
+            "teal",
+            @gate.allow?("academics.structure.manage") ? @helpers.workspace_class_sections_path : nil
+          ),
+          StatItem.new(
+            "Campuses",
+            campus_count,
+            campus_count.positive? ? "Active sites" : "Add your first campus",
+            "map-pin",
+            "amber",
+            @gate.allow?("campuses.manage") ? @helpers.workspace_campuses_path : nil
+          )
+        ]
+      else
+        [
+          StatItem.new("Schools", school_count, "Active in your organisation", "school", "violet",
+                       @gate.allow?("school.settings.manage") ? @helpers.workspace_schools_path : nil),
+          StatItem.new("Team members", active_team_count, "Active people", "users", "blue",
+                       @gate.allow?("people.memberships.read") ? @helpers.workspace_team_path : nil),
+          StatItem.new("Active solutions", active_solution_count, "Entitled modules", "layout-grid", "amber",
+                       @gate.allow?("billing.subscription.read") ? @helpers.workspace_solutions_path : nil),
+          StatItem.new("Pending invitations", pending_invitation_count, "Open invitations", "mail", "teal",
+                       @gate.allow?("invitations.sms.manage") ? @helpers.workspace_invitations_path : nil)
+        ]
+      end
+    end
+
+    def student_count
+      return 0 if @school.blank?
+
+      Student.active.where(school_id: @school.id).count
+    end
+
+    def staff_count
+      return 0 if @school.blank?
+
+      StaffMember.active.where(school_id: @school.id).count
+    end
+
+    def class_count
+      return 0 if @school.blank?
+
+      scope = ClassSection.active.where(school_id: @school.id)
+      scope = scope.where(academic_year_id: current_academic_year.id) if current_academic_year
+      scope.count
+    end
+
+    def current_academic_year
+      return @current_academic_year if defined?(@current_academic_year)
+      return @current_academic_year = nil if @school.blank?
+
+      @current_academic_year = AcademicYear.where(school_id: @school.id, status: "active").order(starts_on: :desc).first ||
+                               AcademicYear.where(school_id: @school.id).order(starts_on: :desc).first
+    end
+
+    def current_academic_period
+      return nil if current_academic_year.blank?
+
+      current_academic_year.academic_periods.current.order(:position).first ||
+        current_academic_year.academic_periods.upcoming.first
+    end
+
+    def checklist
+      items = []
+      if @school
+        items << ChecklistItem.new(
+          "school_profile",
+          "Confirm school profile",
+          "Add contact details and branding so your school looks complete.",
+          school_profile_complete?,
+          school_profile_complete? ? @helpers.workspace_school_path(@school) : @helpers.workspace_school_path(@school, edit: 1),
+          "school.settings.manage"
+        )
+        campus_path = if experience.consolidate_campus_into_profile?
+          @helpers.workspace_school_path(@school)
+        else
+          @helpers.workspace_campuses_path(school_id: @school.id)
+        end
+        items << ChecklistItem.new(
+          "campus",
+          "Confirm a campus",
+          "Every school needs at least one active campus site.",
+          campus_count.positive?,
+          campus_path,
+          "campuses.manage"
+        )
+      else
+        items << ChecklistItem.new(
+          "schools",
+          "Review your schools",
+          "Confirm the schools visible in this organisation.",
+          school_count.positive?,
+          @helpers.workspace_schools_path,
+          "school.settings.manage"
+        )
+      end
+      items << ChecklistItem.new(
+        "invite_team",
+        "Invite a teammate",
+        "Bring colleagues into the workspace with the right role.",
+        pending_invitation_count.positive? || active_team_count > 1,
+        @helpers.new_workspace_invitation_path,
+        "invitations.sms.manage"
+      )
+      # Interests are exploration preferences — never commercial activation.
+      items << ChecklistItem.new(
+        "explore_solutions",
+        "Save solution interests",
+        "Mark modules you want to explore. Saving an interest is not activation or a subscription.",
+        solution_interests.any?,
+        @helpers.workspace_solutions_path,
+        "billing.subscription.read"
+      )
+
+      items.select { |item| item.permission.blank? || @gate.allow?(item.permission) }
+    end
+
+    def academic_setup
+      return nil unless @school
+      return nil unless @gate.allow?("academics.structure.manage")
+
+      Academics::SetupProgress.new(school: @school, helpers: @helpers)
+    end
+
+    def checklist_complete_count
+      checklist.count(&:complete)
+    end
+
+    def checklist_progress_percent
+      return 100 if checklist.empty?
+
+      ((checklist_complete_count.to_f / checklist.size) * 100).round
+    end
+
+    def recent_activity
+      scope = AuditEvent.includes(:actor).where(organisation_id: @organisation.id)
+      scope = scope.where(school_id: [ nil, @school.id ]) if @school
+      scope.order(occurred_at: :desc).limit(8).map { |event| present_activity(event) }
+    end
+
+    def contributions
+      Dashboard::ContributionRegistry.for_context(
+        user: @user,
+        membership: @membership,
+        organisation: @organisation,
+        school: @school,
+        gate: @gate
+      )
+    end
+
+    def quick_actions
+      actions = []
+      if @school && @gate.allow?("school.settings.manage")
+        actions << { label: "Edit school profile", path: @helpers.workspace_school_path(@school, edit: 1), icon: "pencil" }
+      end
+      if @school && @gate.allow?("people.students.manage")
+        actions << { label: "Register student", path: @helpers.register_workspace_students_path, icon: "graduation-cap" }
+      end
+      if @school && @gate.allow?("people.staff.manage")
+        actions << { label: "Add staff member", path: @helpers.new_workspace_staff_member_path, icon: "user-plus" }
+      end
+      if @school && @gate.allow?("academics.structure.manage")
+        if current_academic_year
+          actions << { label: "Add class", path: @helpers.new_workspace_class_section_path, icon: "library" }
+        else
+          actions << { label: "Create academic year", path: @helpers.workspace_academic_years_path, icon: "calendar" }
+        end
+      end
+      if @gate.allow?("invitations.sms.manage")
+        actions << { label: "Invite teammate", path: @helpers.new_workspace_invitation_path, icon: "mail" }
+      end
+      if @gate.allow?("billing.subscription.read")
+        actions << { label: "Browse solutions", path: @helpers.workspace_solutions_path, icon: "layout-grid" }
+      end
+      actions.first(4)
+    end
+
+    private
+
+    def present_activity(event)
+      title = ACTIVITY_LABELS[event.action] || event.action.to_s.tr(".", " ").humanize
+      actor = event.actor&.display_name
+      resource_label = event.resource_type.present? ? event.resource_type.to_s.underscore.humanize : nil
+      meta_parts = []
+      meta_parts << actor if actor.present?
+      meta_parts << resource_label if resource_label.present?
+      meta_parts << event.occurred_at&.strftime("%d %b %Y · %H:%M")
+      ActivityItem.new(
+        title,
+        meta_parts.compact.join(" · "),
+        ACTIVITY_ICONS[event.action] || "activity",
+        event.occurred_at
+      )
+    end
+
+    def visible_schools
+      if @membership.scope_type == "organisation"
+        @organisation.schools.where(status: "active")
+      elsif @school
+        School.where(id: @school.id)
+      else
+        School.none
+      end
+    end
+
+    def scope_filter
+      if @membership.scope_type == "organisation"
+        { organisation_id: @organisation.id }
+      else
+        { organisation_id: @organisation.id, school_id: @school&.id }
+      end
+    end
+
+    def school_profile_complete?
+      return false if @school.blank?
+
+      @school.contact_email.present? || @school.contact_phone_e164.present? || @school.logo_institutional_file_id.present?
+    end
+
+    def student_like_maturity_signals
+      [ student_count, staff_count, class_count, active_team_count - 1, pending_invitation_count ].sum
+    end
+  end
+end

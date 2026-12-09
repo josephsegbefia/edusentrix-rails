@@ -1,0 +1,88 @@
+<%# locals: section:, step:, draft:, subjects:, teachers:, modal: true %>
+<% steps = %w[subjects teachers review] %>
+<% draft = local_assigns.fetch(:draft, {}) %>
+<% modal = local_assigns.fetch(:modal, true) %>
+<% frame_data = modal ? { turbo_frame: "assign_wizard" } : {} %>
+
+<%= render "workspace/shared/wizard_steps", steps: steps, current: step %>
+<%= render "workspace/shared/suggestion",
+      body: "Assignments are school-scoped. This wizard does not check timetable conflicts — the timetable engine is not available yet." %>
+
+<% case step.to_s %>
+<% when "subjects" %>
+  <%= form_with url: assign_wizard_workspace_class_section_path(section), method: :patch, data: frame_data do %>
+    <%= hidden_field_tag :modal, "1" if modal %>
+    <%= hidden_field_tag :step, "subjects" %>
+    <div class="es-level-grid">
+      <% subjects.each do |subject| %>
+        <label class="es-level-option">
+          <%= check_box_tag "subject_ids[]", subject.id, Array(draft["subject_ids"]).include?(subject.id) %>
+          <span>
+            <div class="es-level-option__name"><%= subject.name %></div>
+            <div class="es-level-option__hint"><%= subject.code.presence || "Subject" %></div>
+          </span>
+        </label>
+      <% end %>
+    </div>
+    <% if subjects.blank? %>
+      <p class="es-empty-inline">Add subjects to the catalogue before assigning teachers.</p>
+    <% end %>
+    <div class="es-modal-wizard__actions">
+      <%= submit_tag "Continue", class: "es-btn es-btn--primary", disabled: subjects.blank? %>
+      <% if modal %><button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button><% end %>
+    </div>
+  <% end %>
+
+<% when "teachers" %>
+  <%= form_with url: assign_wizard_workspace_class_section_path(section), method: :patch, data: frame_data do %>
+    <%= hidden_field_tag :modal, "1" if modal %>
+    <%= hidden_field_tag :step, "teachers" %>
+    <ul class="es-record-list">
+      <% Array(draft["subject_ids"]).each do |subject_id| %>
+        <% subject = subjects.find { |row| row.id == subject_id } %>
+        <% next unless subject %>
+        <li class="es-record-row" style="cursor:default;align-items:center;">
+          <span class="es-record-row__title"><%= subject.name %></span>
+          <%= render Ui::SelectComponent.new(
+                name: "teacher_for[#{subject.id}]",
+                label: "Teacher",
+                value: draft.dig("teacher_for", subject.id),
+                clearable: true,
+                searchable: true,
+                options: teachers.map { |t| { value: t.id, label: t.display_name } }
+              ) %>
+        </li>
+      <% end %>
+    </ul>
+    <% if teachers.blank? %>
+      <p class="es-empty-inline">No teachers on staff yet. Create a teacher record first.</p>
+    <% end %>
+    <div class="es-modal-wizard__actions">
+      <%= link_to "Back", assign_wizard_workspace_class_section_path(section, step: "subjects", modal: (modal ? 1 : nil)), class: "es-btn es-btn--ghost", data: (modal ? { turbo_frame: "assign_wizard" } : {}) %>
+      <%= submit_tag "Review", class: "es-btn es-btn--primary" %>
+    </div>
+  <% end %>
+
+<% else %>
+  <h3 style="margin-top:0;">Review assignments for <%= section.name %></h3>
+  <ul class="es-record-list">
+    <% Array(draft["teacher_for"]).each do |subject_id, staff_id| %>
+      <% subject = subjects.find { |row| row.id == subject_id } %>
+      <% teacher = teachers.find { |row| row.id == staff_id } %>
+      <% next unless subject && teacher %>
+      <li class="es-record-row" style="cursor:default;">
+        <span>
+          <span class="es-record-row__title"><%= subject.name %></span>
+          <div class="es-record-row__meta"><%= teacher.display_name %> · <%= section.academic_year&.name %></div>
+        </span>
+      </li>
+    <% end %>
+  </ul>
+  <%= form_with url: assign_wizard_confirm_workspace_class_section_path(section), method: :post, data: (modal ? { turbo_frame: "_top" } : {}) do %>
+    <%= hidden_field_tag :modal, "1" if modal %>
+    <div class="es-modal-wizard__actions">
+      <%= link_to "Back", assign_wizard_workspace_class_section_path(section, step: "teachers", modal: (modal ? 1 : nil)), class: "es-btn es-btn--ghost", data: (modal ? { turbo_frame: "assign_wizard" } : {}) %>
+      <%= submit_tag "Confirm assignments", class: "es-btn es-btn--primary" %>
+    </div>
+  <% end %>
+<% end %>

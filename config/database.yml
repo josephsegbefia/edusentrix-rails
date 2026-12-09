@@ -24,6 +24,12 @@ development:
 
 test:
   <<: *default
+  # When DATABASE_URL points at development (common local Docker default), remap to the test DB.
+  <% if ENV["TEST_DATABASE_URL"].present? %>
+  url: <%= ENV["TEST_DATABASE_URL"] %>
+  <% elsif ENV["DATABASE_URL"].to_s.include?("edusentrix_rails_development") %>
+  url: <%= ENV["DATABASE_URL"].sub("edusentrix_rails_development", "edusentrix_rails_test") %>
+  <% end %>
   database: edusentrix_rails_test
 
 # Production / Coolify staging (RAILS_ENV=production).

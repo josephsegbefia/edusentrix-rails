@@ -66,17 +66,19 @@ module Ui
     end
 
     def otp_cell(index, char)
+      # Allow full-code paste/autofill into a cell (maxlength: 1 truncates before JS runs).
+      # The Stimulus controller keeps each cell to one digit after distribute.
       tag.input(
         type: "text",
         inputmode: "numeric",
         pattern: "[0-9]*",
-        maxlength: 1,
+        maxlength: @length,
         autocomplete: (index.zero? ? "one-time-code" : "off"),
         id: "#{@id}-cell-#{index}",
         class: "es-input es-otp__cell",
         value: char,
         disabled: @disabled,
-        required: @required,
+        required: (@required && index.zero?),
         "aria-invalid": (@error.present? || nil),
         "aria-describedby": described_by,
         data: {

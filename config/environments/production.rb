@@ -84,6 +84,15 @@ Rails.application.configure do
     exclude: ->(request) { request.path.in?(%w[/up /ready]) }
   }
 
+  # Trust Cloudflare / Coolify proxies when explicitly configured.
+  trusted = Edusentrix::Runtime.trusted_proxies
+  if trusted.any?
+    require "ipaddr"
+    config.action_dispatch.trusted_proxies = (
+      ActionDispatch::RemoteIp::TRUSTED_PROXIES + trusted.map { |value| IPAddr.new(value) }
+    )
+  end
+
   # Action Cable behind reverse proxy (Coolify / Cloudflare).
   config.action_cable.url = ENV["ACTION_CABLE_URL"] if ENV["ACTION_CABLE_URL"].present?
   config.action_cable.allowed_request_origins = Edusentrix::Runtime.cable_allowed_origins

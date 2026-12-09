@@ -20,8 +20,10 @@
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
-  <% auth_entry = content_for?(:auth_layout) && yield(:auth_layout).to_s == "entry" %>
-  <body class="es-auth<%= " es-auth--entry" if auth_entry %>">
+  <% auth_mode = content_for?(:auth_layout) ? yield(:auth_layout).to_s : nil %>
+  <% auth_entry = auth_mode == "entry" %>
+  <% auth_onboarding = auth_mode == "onboarding" %>
+  <body class="es-auth<%= " es-auth--entry" if auth_entry %><%= " es-auth--onboarding" if auth_onboarding %>">
     <a class="es-mkt-skip" href="#main">Skip to content</a>
     <header class="es-auth-top">
       <div class="es-auth-top__inner">
@@ -30,19 +32,28 @@
           <span class="es-mkt-brand__text">EduSentrix</span>
         <% end %>
         <nav class="es-auth-top__nav" aria-label="Account">
-          <%= link_to "Sign in", sign_in_path %>
-          <%= link_to "Register school", register_path, class: "es-auth-top__cta" %>
+          <% if signed_in? %>
+            <span class="es-auth-top__user"><%= current_user.display_name %></span>
+            <% if controller_name == "onboarding" && action_name == "show" && @step != "welcome" %>
+              <%= button_to "Sign out", sign_out_path, method: :delete, class: "es-auth-top__cta es-linkish" %>
+            <% else %>
+              <%= button_to "Sign out", sign_out_path, method: :delete, class: "es-linkish" %>
+            <% end %>
+          <% else %>
+            <%= link_to "Sign in", sign_in_path %>
+            <%= link_to "Register school", register_path, class: "es-auth-top__cta" %>
+          <% end %>
         </nav>
       </div>
     </header>
     <main id="main" class="es-auth-main">
-      <div class="es-auth-shell<%= " es-auth-shell--entry" if auth_entry %>">
+      <div class="es-auth-shell<%= " es-auth-shell--entry" if auth_entry %><%= " es-auth-shell--onboarding" if auth_onboarding %>">
         <aside class="es-auth-visual" aria-hidden="true">
           <%= image_tag "marketing/illustrations/#{content_for?(:auth_illustration) ? yield(:auth_illustration) : "getting-started"}.webp",
                 class: "es-auth-visual__image",
                 alt: "" %>
         </aside>
-        <section class="es-auth-panel<%= " es-auth-panel--entry" if auth_entry %>">
+        <section class="es-auth-panel<%= " es-auth-panel--entry" if auth_entry %><%= " es-auth-panel--onboarding" if auth_onboarding %>">
           <% if flash[:notice].present? %>
             <div class="es-auth-flash es-auth-flash--notice" role="status"><%= flash[:notice] %></div>
           <% end %>

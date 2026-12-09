@@ -1,26 +1,41 @@
 <% content_for :title, "Invitation unavailable · EduSentrix" %>
 <% content_for :auth_illustration, "faq-conversation" %>
+<% content_for :auth_layout, "entry" %>
 
 <% detail =
      if @error == :expired
-       "It has expired."
+       "This invitation has expired. Ask your school for a new invite."
      elsif @error == :revoked
-       "It was revoked by the school."
+       "This invitation was revoked by the school. Ask your administrator for a new invite if you still need access."
      elsif @error == :accepted
-       "It was already accepted."
+       "This invitation has already been used."
      else
-       "The link is invalid or incomplete."
+       "This invitation link is invalid or incomplete."
      end %>
+
+<div class="es-auth-brand-lockup">
+  <%= link_to root_path, class: "es-auth-brand", "aria-label": "EduSentrix home" do %>
+    <%= render "marketing/shared/brand_mark", size: :lg, decorative: false %>
+    <span class="es-auth-brand__text">
+      <strong>EduSentrix</strong>
+      <em>Better schools. Brighter futures.</em>
+    </span>
+  <% end %>
+</div>
 
 <div class="es-auth-copy">
   <p class="es-auth-eyebrow">Invitation</p>
-  <h1 class="es-auth-title">This invitation is no longer available</h1>
-  <p class="es-auth-lead">
-    <%= detail %>
-    Ask your school administrator for a new invitation if you still need access.
-  </p>
+  <h1 class="es-auth-title">This invitation isn’t available</h1>
+  <p class="es-auth-lead"><%= detail %></p>
 </div>
 
-<p class="es-auth-footer">
-  <%= link_to "Sign in", sign_in_path %> · <%= link_to "Home", root_path %>
-</p>
+<% if @error == :accepted %>
+  <p class="es-auth-footer">
+    Already joined?
+    <%= link_to "Sign in", sign_in_path %>
+  </p>
+<% else %>
+  <p class="es-auth-footer">
+    <%= link_to "Sign in", sign_in_path %> · <%= link_to "Home", root_path %>
+  </p>
+<% end %>

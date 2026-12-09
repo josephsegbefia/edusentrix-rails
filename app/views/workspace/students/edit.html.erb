@@ -1,0 +1,14 @@
+<%= form_with model: @student, url: workspace_student_path(@student), class: "es-panel", local: true, style: "max-width:36rem;" do |f| %>
+  <div style="display:grid;gap:0.85rem;">
+    <%= f.label :given_name, "Given name" %><%= f.text_field :given_name, class: "es-input", required: true %>
+    <%= f.label :family_name, "Family name" %><%= f.text_field :family_name, class: "es-input", required: true %>
+    <%= f.label :other_names, "Other names" %><%= f.text_field :other_names, class: "es-input" %>
+    <%= f.label :student_identifier, "Student ID" %><%= f.text_field :student_identifier, class: "es-input" %>
+    <%= f.label :date_of_birth, "Date of birth" %><%= f.date_field :date_of_birth, class: "es-input" %>
+    <%= f.label :gender, "Gender" %><%= f.text_field :gender, class: "es-input" %>
+    <%= f.label :primary_campus_id, "Campus" %><%= f.collection_select :primary_campus_id, @campuses, :id, :display_name, { include_blank: "—" }, class: "es-input" %>
+    <%= f.label :status, "Status" %><%= f.select :status, Student::STATUSES.map { |s| [s.humanize, s] }, {}, class: "es-input" %>
+    <%= f.label :notes, "Notes" %><%= f.text_area :notes, class: "es-input", rows: 3 %>
+    <%= f.submit "Save student", class: "es-btn es-btn--primary" %>
+  </div>
+<% end %>

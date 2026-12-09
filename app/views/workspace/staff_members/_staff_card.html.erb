@@ -1,0 +1,56 @@
+<%# locals: row: %>
+<% staff = row.staff %>
+<article class="es-staff-card">
+  <div class="es-staff-card__top">
+    <div class="es-staff-card__identity">
+      <%= render Ui::AvatarComponent.new(name: staff.display_name, size: :md) %>
+      <div>
+        <h3 class="es-staff-card__name">
+          <%= link_to staff.display_name, workspace_staff_member_path(staff) %>
+        </h3>
+        <p class="es-staff-card__contact">
+          <%= staff.contact_email.presence || staff.contact_phone_e164.presence || "No contact on file" %>
+        </p>
+      </div>
+    </div>
+    <%= link_to workspace_staff_member_path(staff), class: "es-student-card__menu", aria: { label: "Open #{staff.display_name}" } do %>
+      <%= render Ui::IconComponent.new(name: "more-horizontal", size: :sm) %>
+    <% end %>
+  </div>
+
+  <div class="es-student-card__badges">
+    <span class="es-badge <%= staff.employment_status == 'active' ? 'es-badge--ok' : (staff.employment_status == 'archived' ? 'es-badge--danger' : 'es-badge--muted') %>">
+      <%= staff.employment_status.humanize %>
+    </span>
+    <% case row.invite_state %>
+    <% when "invite_pending" %>
+      <span class="es-badge es-badge--warning">Invite pending</span>
+    <% when "linked" %>
+      <span class="es-badge es-badge--info">Linked account</span>
+    <% end %>
+    <% row.homeroom_names.first(2).each do |name| %>
+      <span class="es-badge es-badge--violet"><%= name %></span>
+    <% end %>
+  </div>
+
+  <div class="es-staff-card__subjects">
+    <span class="es-staff-card__subjects-label">Subjects</span>
+    <% if row.subject_names.any? %>
+      <div class="es-staff-card__subject-tags">
+        <% row.subject_names.first(4).each do |name| %>
+          <span class="es-badge es-badge--muted"><%= name %></span>
+        <% end %>
+        <% if row.subject_names.size > 4 %>
+          <span class="es-badge es-badge--muted">+<%= row.subject_names.size - 4 %></span>
+        <% end %>
+      </div>
+    <% else %>
+      <span class="es-staff-card__subjects-empty">No subjects assigned</span>
+    <% end %>
+  </div>
+
+  <div class="es-staff-card__footer">
+    <span><%= staff.staff_category.humanize %><% if staff.employee_code.present? %> · <%= staff.employee_code %><% end %></span>
+    <span><%= pluralize(row.subject_count, "subject") %></span>
+  </div>
+</article>

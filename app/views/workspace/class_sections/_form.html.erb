@@ -1,0 +1,43 @@
+<%= form_with model: @section, url: (@section.persisted? ? workspace_class_section_path(@section) : workspace_class_sections_path), local: true, class: "es-panel" do |f| %>
+  <div class="es-form-grid">
+    <%= render Ui::SelectComponent.new(
+          name: "class_section[academic_year_id]",
+          label: "Academic year",
+          value: @section.academic_year_id,
+          options: @years.map { |y| { value: y.id, label: y.name } },
+          required: true
+        ) %>
+    <%= render Ui::SelectComponent.new(
+          name: "class_section[campus_id]",
+          label: "Campus",
+          value: @section.campus_id,
+          options: @campuses.map { |c| { value: c.id, label: c.display_name } },
+          required: true
+        ) %>
+    <%= render Ui::SelectComponent.new(
+          name: "class_section[education_level_id]",
+          label: "Education level",
+          value: @section.education_level_id,
+          options: @levels.map { |l| { value: l.id, label: l.name } },
+          required: true
+        ) %>
+    <%= render Ui::TextFieldComponent.new(name: "class_section[name]", label: "Class / stream name", value: @section.name, required: true) %>
+    <%= render Ui::TextFieldComponent.new(name: "class_section[capacity]", label: "Capacity (optional)", value: @section.capacity, type: "number") %>
+    <%= render Ui::SelectComponent.new(
+          name: "class_section[class_teacher_staff_member_id]",
+          label: "Class teacher (optional)",
+          value: @section.class_teacher_staff_member_id,
+          clearable: true,
+          options: @teachers.map { |t| { value: t.id, label: t.display_name } }
+        ) %>
+    <%= render Ui::SelectComponent.new(
+          name: "class_section[status]",
+          label: "Status",
+          value: @section.status,
+          options: ClassSection::STATUSES.map { |s| { value: s, label: s.humanize } }
+        ) %>
+  </div>
+  <div style="margin-top:1rem;">
+    <%= f.submit(@section.persisted? ? "Save class" : "Create class", class: "es-btn es-btn--primary") %>
+  </div>
+<% end %>

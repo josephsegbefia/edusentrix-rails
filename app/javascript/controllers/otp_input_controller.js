@@ -10,11 +10,20 @@ export default class extends Controller {
 
   onInput(event) {
     const input = event.target
-    const digit = input.value.replace(/\D/g, "").slice(-1)
-    input.value = digit
+    const index = this.cellTargets.indexOf(input)
+    if (index < 0) return
 
-    if (digit) {
-      const index = this.cellTargets.indexOf(input)
+    const digits = input.value.replace(/\D/g, "")
+
+    // Autofill / paste-into-cell can land the whole code in one box.
+    if (digits.length > 1) {
+      this.#applyDigits(digits, index)
+      return
+    }
+
+    input.value = digits.slice(-1)
+
+    if (input.value) {
       const next = this.cellTargets[index + 1]
       if (next) next.focus()
     }
@@ -39,20 +48,30 @@ export default class extends Controller {
 
   onPaste(event) {
     event.preventDefault()
+    const targetCell = event.target?.closest?.("input.es-otp__cell") || event.target
+    const start = this.cellTargets.indexOf(targetCell)
     const text = event.clipboardData
       .getData("text")
       .replace(/\D/g, "")
       .slice(0, this.lengthValue)
 
-    this.cellTargets.forEach((cell, index) => {
-      cell.value = text[index] || ""
-    })
+    this.#applyDigits(text, start >= 0 ? start : 0)
+  }
+
+  #applyDigits(text, startIndex = 0) {
+    const digits = String(text).replace(/\D/g, "").slice(0, this.lengthValue - startIndex)
+    const end = Math.min(startIndex + digits.length, this.cellTargets.length)
+
+    for (let i = startIndex; i < this.cellTargets.length; i += 1) {
+      this.cellTargets[i].value = digits[i - startIndex] || ""
+    }
+
     this.#syncHidden()
 
-    const focusIndex = Math.min(text.length, this.cellTargets.length) - 1
-    if (focusIndex >= 0) this.cellTargets[focusIndex].focus()
+    const focusIndex = Math.min(Math.max(end - 1, startIndex), this.cellTargets.length - 1)
+    this.cellTargets[focusIndex]?.focus()
 
-    if (text.length === this.lengthValue) {
+    if (this.hiddenTarget.value.length === this.lengthValue) {
       announce("Code pasted")
     }
   }

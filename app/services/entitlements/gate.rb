@@ -11,6 +11,12 @@ module Entitlements
       "connect" => "connect",
       "attendance" => "attendance",
       "admissions" => "admissions",
+      "teaching" => "teaching",
+      "workforce" => "workforce",
+      "library" => "library",
+      "commerce" => "commerce",
+      "learn" => "learn",
+      "intelligence" => "intelligence",
       "commercial" => "commercial",
       "core" => nil,
       "platform" => nil

@@ -7,6 +7,7 @@ class EdusentrixRuntimeTest < ActionDispatch::IntegrationTest
     @previous = {
       "EDUSENTRIX_EXTERNAL_DISPATCH" => ENV["EDUSENTRIX_EXTERNAL_DISPATCH"],
       "EDUSENTRIX_SOLID_ON_PRIMARY" => ENV["EDUSENTRIX_SOLID_ON_PRIMARY"],
+      "EDUSENTRIX_DEPLOY_ENV" => ENV["EDUSENTRIX_DEPLOY_ENV"],
       "APP_HOST" => ENV["APP_HOST"],
       "DESIGN_STUDIO_ENABLED" => ENV["DESIGN_STUDIO_ENABLED"],
       "DEV_LAB_ENABLED" => ENV["DEV_LAB_ENABLED"]
@@ -51,6 +52,23 @@ class EdusentrixRuntimeTest < ActionDispatch::IntegrationTest
     assert_equal "ok", body.dig("checks", "primary")
     assert_nil body["password"]
     assert_nil body["database_url"]
+  end
+
+  test "staging deploy identity disables public indexing" do
+    ENV["EDUSENTRIX_DEPLOY_ENV"] = "staging"
+    assert Edusentrix::Runtime.staging?
+    assert_not Edusentrix::Runtime.public_indexing?
+
+    get "/"
+    assert_response :success
+    assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
+    assert_match(/noindex/, response.body)
+  end
+
+  test "production deploy identity allows public indexing flag" do
+    ENV["EDUSENTRIX_DEPLOY_ENV"] = "production"
+    assert Edusentrix::Runtime.production_deploy?
+    assert Edusentrix::Runtime.public_indexing?
   end
 end
 

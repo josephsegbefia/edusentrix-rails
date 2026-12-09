@@ -1,0 +1,8 @@
+<%# locals: body:, label: "Suggestion" %>
+<% label = local_assigns.fetch(:label, "Suggestion") %>
+<div class="es-suggest" role="note">
+  <div>
+    <div class="es-suggest__label"><%= label %></div>
+    <div class="es-suggest__body"><%= body %></div>
+  </div>
+</div>

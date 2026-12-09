@@ -1,0 +1,54 @@
+<%# locals: directory:, rows: %>
+<% if directory.view == "table" %>
+  <div class="es-panel es-directory-table-wrap">
+    <table class="es-directory-table">
+      <thead>
+        <tr>
+          <th>Class</th>
+          <th>Level</th>
+          <th>Stage</th>
+          <th>Campus</th>
+          <th>Year</th>
+          <th>Students</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <% section = row.section %>
+          <tr>
+            <td>
+              <div class="es-directory-table__person">
+                <span class="es-class-card__glyph" aria-hidden="true">
+                  <%= render Ui::IconComponent.new(name: "graduation-cap", size: :sm) %>
+                </span>
+                <div>
+                  <div class="es-directory-table__name"><%= section.name %></div>
+                  <% if row.teacher_name.present? %>
+                    <div class="es-directory-table__meta"><%= row.teacher_name %></div>
+                  <% end %>
+                </div>
+              </div>
+            </td>
+            <td><%= row.level_name.presence || "—" %></td>
+            <td><%= row.band_label %></td>
+            <td><%= row.campus_name.presence || "—" %></td>
+            <td><%= row.year_name.presence || "—" %></td>
+            <td><%= row.student_count %></td>
+            <td><span class="es-badge <%= section.status == 'active' ? 'es-badge--ok' : 'es-badge--muted' %>"><%= section.status.humanize %></span></td>
+            <td class="es-directory-table__actions">
+              <%= link_to "Open", workspace_class_section_path(section), class: "es-btn es-btn--ghost es-btn--sm" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="es-class-card-grid">
+    <% rows.each do |row| %>
+      <%= render "workspace/class_sections/class_card", row: row %>
+    <% end %>
+  </div>
+<% end %>

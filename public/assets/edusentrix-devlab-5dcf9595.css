@@ -1,0 +1,204 @@
+/* EduSentrix Dev Lab — light-mode development testing portal */
+
+.es-devlab {
+  margin: 0;
+  min-height: 100vh;
+  background: #f7f5fb;
+  color: var(--es-color-fg-default, #1f1833);
+  font-family: var(--es-font-family-body, Inter, system-ui, sans-serif);
+}
+
+.es-devlab-shell {
+  display: grid;
+  min-height: 100vh;
+}
+
+@media (min-width: 960px) {
+  .es-devlab-shell {
+    grid-template-columns: 16.5rem 1fr;
+  }
+}
+
+.es-devlab-sidebar {
+  background: #fff;
+  border-right: 1px solid var(--es-color-border-default, #e7e2f2);
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.es-devlab-brand {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.es-devlab-brand__logo {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.65rem;
+  object-fit: cover;
+  background: #f6f0e8;
+}
+
+.es-devlab-brand strong {
+  display: block;
+  font-family: var(--es-font-family-brand, "Plus Jakarta Sans", sans-serif);
+  font-size: 0.95rem;
+}
+
+.es-devlab-brand span,
+.es-devlab-note {
+  display: block;
+  color: var(--es-color-fg-muted, #6b6280);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.es-devlab-note {
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: #f3e8ff;
+  color: #4c1d95;
+}
+
+.es-devlab-nav {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.es-devlab-nav__link {
+  text-decoration: none;
+  color: var(--es-color-fg-muted, #6b6280);
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.6rem;
+  font-size: 0.92rem;
+  font-weight: 550;
+}
+
+.es-devlab-nav__link:hover,
+.es-devlab-nav__link.is-active {
+  background: var(--es-color-bg-brand-soft, #f3e8ff);
+  color: var(--es-color-fg-brand-strong, #5b21b6);
+}
+
+.es-devlab-sidebar__footer {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.es-devlab-main {
+  padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem;
+}
+
+.es-devlab-card {
+  background: #fff;
+  border: 1px solid var(--es-color-border-default, #e7e2f2);
+  border-radius: 1rem;
+  padding: 1.25rem 1.35rem;
+  margin-bottom: 1.25rem;
+}
+
+.es-devlab-stats {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+.es-devlab-stats li {
+  background: #f7f5fb;
+  border-radius: 0.85rem;
+  padding: 0.9rem 1rem;
+}
+
+.es-devlab-stats strong {
+  display: block;
+  font-size: 1.5rem;
+  font-family: var(--es-font-family-brand, "Plus Jakarta Sans", sans-serif);
+  color: var(--es-color-fg-brand-strong, #5b21b6);
+}
+
+.es-devlab-stats span {
+  color: var(--es-color-fg-muted, #6b6280);
+  font-size: 0.85rem;
+}
+
+.es-devlab-callout {
+  margin: 1rem 0 0;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.es-devlab-callout--ok {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.es-devlab-list {
+  margin: 0.75rem 0 0;
+  padding-left: 1.2rem;
+  color: var(--es-color-fg-muted, #6b6280);
+  line-height: 1.55;
+}
+
+.es-devlab-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.es-devlab-table th,
+.es-devlab-table td {
+  text-align: left;
+  padding: 0.55rem 0.4rem;
+  border-bottom: 1px solid var(--es-color-border-default, #e7e2f2);
+  vertical-align: top;
+}
+
+.es-devlab-table th {
+  color: var(--es-color-fg-muted, #6b6280);
+  font-weight: 600;
+}
+
+.es-devlab-table code {
+  font-size: 0.78rem;
+}
+
+.es-devlab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.es-devlab-table-wrap {
+  overflow-x: auto;
+}
+
+.es-devlab-flash {
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--es-color-border-default, #e7e2f2);
+  font-size: 0.9rem;
+}
+
+.es-devlab-flash--ok {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.es-devlab-flash--alert {
+  background: #fef2f2;
+  color: #991b1b;
+}
+

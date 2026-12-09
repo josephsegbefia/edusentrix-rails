@@ -30,6 +30,14 @@ class Ui::DialogComponentTest < ViewComponent::TestCase
     assert_selector ".es-backdrop:not([hidden])"
   end
 
+  test "supports xl size for setup wizards" do
+    render_inline(
+      Ui::DialogComponent.new(title: "Configure", size: :xl, id: "xl-dialog")
+    )
+
+    assert_selector "#xl-dialog.es-dialog--xl", visible: :all
+  end
+
   test "renders optional footer slot" do
     render_inline(Ui::DialogComponent.new(title: "Save", id: "save-dialog")) do |dialog|
       dialog.with_footer { "<button type='button'>Save</button>".html_safe }

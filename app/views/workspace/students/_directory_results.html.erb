@@ -1,0 +1,50 @@
+<%# locals: directory:, rows: %>
+<% if directory.view == "table" %>
+  <div class="es-panel es-directory-table-wrap">
+    <table class="es-directory-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>ID</th>
+          <th>Class</th>
+          <th>Campus</th>
+          <th>Status</th>
+          <th>Enrolled</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <% student = row.student %>
+          <tr>
+            <td>
+              <div class="es-directory-table__person">
+                <%= render Ui::AvatarComponent.new(name: student.display_name, size: :sm) %>
+                <div>
+                  <div class="es-directory-table__name"><%= student.display_name %></div>
+                  <% if row.level_name.present? %>
+                    <div class="es-directory-table__meta"><%= row.level_name %></div>
+                  <% end %>
+                </div>
+              </div>
+            </td>
+            <td><%= student.student_identifier.presence || "—" %></td>
+            <td><%= row.class_name.presence || "—" %></td>
+            <td><%= row.campus_name.presence || "—" %></td>
+            <td><span class="es-badge <%= student.status == 'active' ? 'es-badge--ok' : 'es-badge--muted' %>"><%= student.status.humanize %></span></td>
+            <td><%= row.enrolled_on&.strftime("%b %Y") || "—" %></td>
+            <td class="es-directory-table__actions">
+              <%= link_to "View", workspace_student_path(student), class: "es-btn es-btn--ghost es-btn--sm" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="es-student-card-grid">
+    <% rows.each do |row| %>
+      <%= render "workspace/students/student_card", row: row %>
+    <% end %>
+  </div>
+<% end %>

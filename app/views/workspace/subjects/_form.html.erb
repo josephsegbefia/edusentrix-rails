@@ -1,0 +1,21 @@
+<%# locals: subject: (@subject), modal: false %>
+<% subject = local_assigns[:subject] || @subject %>
+<% modal = local_assigns.fetch(:modal, false) %>
+<%= form_with model: subject, url: (subject.persisted? ? workspace_subject_path(subject) : workspace_subjects_path), data: (modal ? { turbo_frame: "_top" } : {}) do |f| %>
+  <div class="es-form-grid">
+    <%= render Ui::TextFieldComponent.new(name: "subject[name]", label: "Name", value: subject.name, required: true) %>
+    <%= render Ui::TextFieldComponent.new(name: "subject[code]", label: "Code (optional)", value: subject.code) %>
+    <%= render Ui::SelectComponent.new(
+          name: "subject[status]",
+          label: "Status",
+          value: subject.status,
+          options: Subject::STATUSES.map { |s| { value: s, label: s.humanize } }
+        ) %>
+  </div>
+  <div class="es-modal-wizard__actions">
+    <%= f.submit subject.persisted? ? "Save subject" : "Add subject", class: "es-btn es-btn--primary" %>
+    <% if modal %>
+      <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
+    <% end %>
+  </div>
+<% end %>

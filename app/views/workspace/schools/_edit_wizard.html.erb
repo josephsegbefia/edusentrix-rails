@@ -1,0 +1,181 @@
+<%# locals: school:, countries:, open: false, show_trigger: true %>
+<% countries = local_assigns.fetch(:countries, []) %>
+<% open = local_assigns.fetch(:open, false) %>
+<% show_trigger = local_assigns.fetch(:show_trigger, true) %>
+<% steps = %w[identity contact branding] %>
+<%
+  phone_default_country = school.country_code.presence || Auth::PhoneNormalizer.default_country_code
+  phone_normalized = Auth::PhoneNormalizer.normalize(
+    school.contact_phone_e164,
+    country_code: phone_default_country
+  )
+  phone_country = phone_normalized&.country_code || phone_default_country
+  phone_pack = Auth::PhoneNormalizer::PACKS.find { |pack| pack.iso2 == phone_country }
+  phone_national =
+    if phone_normalized && phone_pack
+      phone_normalized.e164.delete_prefix("+#{phone_pack.dial}")
+    end
+%>
+
+<%= render Ui::DialogComponent.new(
+      title: "Edit school",
+      description: "Update identity, contact details, and branding. Nothing changes until you save.",
+      id: "edit-school-dialog",
+      size: :lg,
+      open: open
+    ) do |dialog| %>
+  <% if show_trigger %>
+    <% dialog.with_trigger do %>
+      <button type="button" class="es-btn es-btn--primary es-btn--sm" data-action="click->dialog#open">
+        <%= render Ui::IconComponent.new(name: "pencil", size: :sm) %>
+        Edit profile
+      </button>
+    <% end %>
+  <% end %>
+
+  <div class="es-modal-wizard"
+       data-controller="wizard-steps"
+       data-wizard-steps-index-value="0">
+    <nav class="es-wizard-steps" aria-label="Edit school steps">
+      <% steps.each_with_index do |step, index| %>
+        <button type="button"
+                class="es-wizard-steps__item <%= "is-active" if index.zero? %>"
+                data-wizard-steps-target="indicator"
+                data-action="wizard-steps#goTo"
+                data-wizard-steps-index-param="<%= index %>">
+          <span><%= index + 1 %></span>
+          <span><%= step.humanize %></span>
+        </button>
+      <% end %>
+    </nav>
+
+    <%= form_with model: school,
+          url: workspace_school_path(school),
+          method: :patch,
+          local: true,
+          multipart: true,
+          html: { id: "edit-school-form" } do |f| %>
+
+      <div data-wizard-steps-target="panel">
+        <%= render "workspace/shared/suggestion",
+              body: "School identity sits under <strong>#{h school.organisation.display_name}</strong>. Country and timezone drive localisation defaults — they do not change organisation ownership.".html_safe %>
+        <div class="es-form-grid">
+          <div class="es-span-2">
+            <%= render Ui::TextFieldComponent.new(
+                  name: "school[display_name]",
+                  label: "School name",
+                  value: school.display_name,
+                  required: true
+                ) %>
+          </div>
+          <%= render Ui::SelectComponent.new(
+                name: "school[school_classification]",
+                label: "Classification",
+                value: school.school_classification.presence || "mixed",
+                clearable: false,
+                required: true,
+                options: School::CLASSIFICATIONS.map { |c| { value: c, label: c.humanize } }
+              ) %>
+          <%= render Ui::SelectComponent.new(
+                name: "school[country_code]",
+                label: "Country",
+                value: school.country_code,
+                clearable: false,
+                required: true,
+                searchable: true,
+                options: countries.map { |c| { value: c.country_code, label: "#{c.display_name} (#{c.country_code})" } }
+              ) %>
+          <div class="es-span-2">
+            <%= render Ui::TextFieldComponent.new(
+                  name: "school[timezone]",
+                  label: "Timezone",
+                  value: school.timezone,
+                  required: true,
+                  hint: "IANA timezone, e.g. Africa/Accra"
+                ) %>
+          </div>
+        </div>
+      </div>
+
+      <div data-wizard-steps-target="panel" hidden>
+        <%= render "workspace/shared/suggestion",
+              body: "Contact details appear on school profiles and shared institutional directories. Leave blank when a campus owns the public contact." %>
+        <div class="es-form-grid">
+          <%= render Ui::TextFieldComponent.new(
+                name: "school[contact_email]",
+                label: "Contact email",
+                type: "email",
+                value: school.contact_email
+              ) %>
+          <%= render Ui::PhoneInputComponent.new(
+                name: "school[contact_phone_e164]",
+                label: "Contact phone",
+                country: phone_country,
+                national: phone_national,
+                value: school.contact_phone_e164
+              ) %>
+          <div class="es-span-2">
+            <%= render Ui::TextareaComponent.new(
+                  name: "school[contact_address]",
+                  label: "Address",
+                  value: school.contact_address,
+                  rows: 3
+                ) %>
+          </div>
+        </div>
+      </div>
+
+      <div data-wizard-steps-target="panel" hidden>
+        <%= render "workspace/shared/suggestion",
+              body: "Confirm to save identity and contact changes from the previous steps. Logo upload is optional and uses protected institutional storage." %>
+
+        <div class="es-field">
+          <%= render Ui::LabelComponent.new(text: "School logo (optional)") %>
+          <% if school.logo_file.present? && school.logo_file.document.attached? %>
+            <% token = Storage::DownloadToken.issue(
+                 file: school.logo_file,
+                 user: current_user,
+                 membership: current_membership,
+                 organisation: current_organisation,
+                 school: school
+               ) %>
+            <%= image_tag institutional_file_path(school.logo_file, token: token),
+                  alt: "#{school.display_name} logo",
+                  style: "max-width:96px;max-height:96px;object-fit:contain;margin:0.5rem 0;display:block;border-radius:0.65rem;border:1px solid var(--es-app-border);background:white;padding:0.35rem;" %>
+            <p class="es-field-hint"><%= school.logo_file.original_filename %></p>
+          <% else %>
+            <p class="es-field-hint">No logo uploaded yet.</p>
+          <% end %>
+          <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" class="es-input" style="margin-top:0.5rem;">
+          <p class="es-field-hint">PNG, JPEG or WebP. Saved with the school profile when present.</p>
+        </div>
+      </div>
+
+      <div class="es-modal-wizard__actions">
+        <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">
+          Cancel
+        </button>
+        <span style="flex:1 1 auto;"></span>
+        <button type="button"
+                class="es-btn es-btn--secondary"
+                data-wizard-steps-target="back"
+                data-action="wizard-steps#back"
+                hidden>
+          Back
+        </button>
+        <button type="button"
+                class="es-btn es-btn--primary"
+                data-wizard-steps-target="next"
+                data-action="wizard-steps#next">
+          Continue
+        </button>
+        <button type="submit"
+                class="es-btn es-btn--primary"
+                data-wizard-steps-target="submit"
+                hidden>
+          Save school
+        </button>
+      </div>
+    <% end %>
+  </div>
+<% end %>

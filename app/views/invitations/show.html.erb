@@ -5,7 +5,7 @@
   <p class="es-auth-eyebrow">Invitation</p>
   <h1 class="es-auth-title">Join <%= @invitation.organisation.display_name %></h1>
   <p class="es-auth-lead">
-    You were invited as <strong><%= @invitation.role_key.humanize %></strong>
+    You were invited as <strong><%= Authorization::RoleCatalogue.label_for(@invitation.role_key) %></strong>
     <% if @invitation.school %> for <%= @invitation.school.display_name %><% end %>.
     Verify the invited phone number to continue.
   </p>

@@ -55,12 +55,17 @@ module Onboarding
       ensure_country!(country_code)
 
       org_name = school_details["organisation_name"].presence || school_details.fetch("school_name")
+      governance_mode = case structure["structure"].to_s
+      when "multi_school" then "educational_organisation"
+      else "independent_school"
+      end
       organisation = Organisation.create!(
         display_name: org_name,
         legal_name: school_details["legal_name"].presence,
         country_code: country_code,
         default_timezone: country["timezone"].presence || default_timezone_for(country_code),
-        status: "active"
+        status: "active",
+        governance_mode: governance_mode
       )
 
       school = School.create!(
@@ -69,7 +74,8 @@ module Onboarding
         school_classification: "mixed",
         country_code: country_code,
         timezone: country["timezone"].presence || organisation.default_timezone,
-        status: "active"
+        status: "active",
+        solution_interests: interests
       )
 
       campus = Campus.create!(

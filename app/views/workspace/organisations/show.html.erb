@@ -1,0 +1,176 @@
+<% content_for :hide_page_header, "1" %>
+<section class="es-org-page">
+  <header class="es-students-hero">
+    <div class="es-students-hero__copy">
+      <p class="es-students-hero__eyebrow">Institutional profile</p>
+      <h1 class="es-students-hero__title"><%= @organisation.display_name %></h1>
+      <p class="es-students-hero__lede">
+        Organisation-wide identity and contact defaults. School ownership stays distinct from organisation authority.
+      </p>
+      <div class="es-students-hero__shortcuts">
+        <span class="es-badge <%= @organisation.active? ? 'es-badge--ok' : 'es-badge--muted' %>"><%= @organisation.status.humanize %></span>
+        <span class="es-badge es-badge--muted"><%= @organisation.country_code %></span>
+        <span class="es-badge es-badge--muted"><%= @organisation.default_timezone %></span>
+      </div>
+    </div>
+    <div class="es-students-hero__actions">
+      <% if workspace_gate.allow?("school.settings.manage") %>
+        <%= link_to workspace_schools_path, class: "es-btn es-btn--secondary es-btn--sm" do %>
+          <%= render Ui::IconComponent.new(name: "building-2", size: :sm) %>
+          Schools
+        <% end %>
+        <%= link_to workspace_campuses_path, class: "es-btn es-btn--secondary es-btn--sm" do %>
+          <%= render Ui::IconComponent.new(name: "map-pin", size: :sm) %>
+          Campuses
+        <% end %>
+      <% end %>
+      <% if @can_edit %>
+        <a href="#organisation-edit" class="es-btn es-btn--primary es-btn--sm">
+          <%= render Ui::IconComponent.new(name: "pencil", size: :sm) %>
+          Edit profile
+        </a>
+      <% end %>
+    </div>
+  </header>
+
+  <div class="es-stat-grid">
+    <% @profile_stats.each do |stat| %>
+      <article class="es-stat-card">
+        <div class="es-stat-card__top">
+          <span class="es-stat-card__icon es-stat-card__icon--<%= stat[:accent] %>">
+            <%= render Ui::IconComponent.new(name: stat[:icon], size: :sm) %>
+          </span>
+        </div>
+        <div class="es-stat-card__value"><%= stat[:value] %></div>
+        <div class="es-stat-card__label"><%= stat[:label] %></div>
+        <div class="es-stat-card__hint"><%= stat[:hint] %></div>
+      </article>
+    <% end %>
+  </div>
+
+  <div class="es-org-layout">
+    <section class="es-panel es-org-profile" aria-labelledby="org-profile-heading">
+      <div class="es-directory__header" style="margin-bottom:1rem;">
+        <div class="es-directory__title-row">
+          <span class="es-directory__icon" aria-hidden="true">
+            <%= render Ui::IconComponent.new(name: "building-2", size: :sm) %>
+          </span>
+          <div>
+            <h2 id="org-profile-heading" class="es-directory__title">Organisation profile</h2>
+            <p class="es-directory__subtitle">Legal identity and primary contact details</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="es-detail-grid">
+        <div class="es-detail-item">
+          <span class="es-detail-item__label">Display name</span>
+          <div class="es-detail-item__value"><%= @organisation.display_name %></div>
+        </div>
+        <div class="es-detail-item">
+          <span class="es-detail-item__label">Legal name</span>
+          <div class="es-detail-item__value"><%= @organisation.legal_name.presence || "—" %></div>
+        </div>
+        <div class="es-detail-item">
+          <span class="es-detail-item__label">Country</span>
+          <div class="es-detail-item__value"><%= @organisation.country_code %></div>
+        </div>
+        <div class="es-detail-item">
+          <span class="es-detail-item__label">Default timezone</span>
+          <div class="es-detail-item__value"><%= @organisation.default_timezone %></div>
+        </div>
+        <div class="es-detail-item">
+          <span class="es-detail-item__label">Contact email</span>
+          <div class="es-detail-item__value"><%= @organisation.contact_email.presence || "—" %></div>
+        </div>
+        <div class="es-detail-item">
+          <span class="es-detail-item__label">Contact phone</span>
+          <div class="es-detail-item__value"><%= @organisation.contact_phone_e164.presence || "—" %></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="es-panel es-org-aside">
+      <div class="es-directory__title-row" style="margin-bottom:0.85rem;">
+        <span class="es-directory__icon" aria-hidden="true">
+          <%= render Ui::IconComponent.new(name: "building-2", size: :sm) %>
+        </span>
+        <div>
+          <h2 class="es-directory__title" style="font-size:1rem;">Recent schools</h2>
+          <p class="es-directory__subtitle">Updated in your visible context</p>
+        </div>
+      </div>
+
+      <% if @recent_schools.any? %>
+        <ul class="es-record-list">
+          <% @recent_schools.each do |school| %>
+            <li>
+              <%= link_to workspace_school_path(school), class: "es-record-row" do %>
+                <span>
+                  <span class="es-record-row__title"><%= school.display_name %></span>
+                  <div class="es-record-row__meta"><%= school.school_classification.humanize %> · <%= school.country_code %></div>
+                </span>
+                <span class="es-badge <%= school.active? ? 'es-badge--ok' : 'es-badge--muted' %>"><%= school.status.humanize %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+        <div style="margin-top:0.85rem;">
+          <%= link_to "View all schools", workspace_schools_path, class: "es-btn es-btn--ghost es-btn--sm" %>
+        </div>
+      <% else %>
+        <%= render "workspace/shared/premium_empty",
+              title: "No schools yet",
+              description: "Create a school to start campuses, classes, and people records.",
+              illustration_key: "institutional-management",
+              action_label: (workspace_gate.allow?("schools.create") ? "Add school" : nil),
+              action_path: (workspace_gate.allow?("schools.create") ? new_workspace_school_path : nil) %>
+      <% end %>
+    </aside>
+  </div>
+
+  <% if @can_edit %>
+    <%= form_with model: @organisation, url: workspace_organisation_path, method: :patch, local: true, html: { id: "organisation-edit", class: "es-panel" } do |f| %>
+      <div class="es-directory__header" style="margin-bottom:1rem;">
+        <div class="es-directory__title-row">
+          <span class="es-directory__icon" aria-hidden="true">
+            <%= render Ui::IconComponent.new(name: "pencil", size: :sm) %>
+          </span>
+          <div>
+            <h2 class="es-directory__title">Update organisation</h2>
+            <p class="es-directory__subtitle">Only organisation-scoped memberships can save these fields</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="es-org-edit-grid">
+        <div class="es-field">
+          <%= f.label :display_name, "Display name" %>
+          <%= f.text_field :display_name, class: "es-input", required: true %>
+        </div>
+        <div class="es-field">
+          <%= f.label :legal_name, "Legal name" %>
+          <%= f.text_field :legal_name, class: "es-input" %>
+        </div>
+        <div class="es-field">
+          <%= f.label :contact_email, "Contact email" %>
+          <%= f.email_field :contact_email, class: "es-input" %>
+        </div>
+        <div class="es-field">
+          <%= f.label :contact_phone_e164, "Contact phone (E.164)" %>
+          <%= f.telephone_field :contact_phone_e164, class: "es-input" %>
+        </div>
+        <div class="es-field">
+          <%= f.label :default_timezone, "Default timezone" %>
+          <%= f.text_field :default_timezone, class: "es-input" %>
+        </div>
+      </div>
+
+      <div style="margin-top:1rem;">
+        <%= f.submit "Save organisation", class: "es-btn es-btn--primary" %>
+      </div>
+    <% end %>
+  <% else %>
+    <p class="es-panel es-empty-inline">Organisation edits require organisation-scoped authority.</p>
+  <% end %>
+</section>

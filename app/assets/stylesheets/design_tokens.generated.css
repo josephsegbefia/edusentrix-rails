@@ -21,8 +21,8 @@
   --es-color-danger-100: #FEE2E2;
   --es-color-info-700: #1D4ED8;
   --es-color-info-100: #DBEAFE;
-  --es-font-family-brand: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
-  --es-font-family-sans: Inter, "Segoe UI", system-ui, sans-serif;
+  --es-font-family-brand: "Outfit", "Segoe UI", system-ui, sans-serif;
+  --es-font-family-sans: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
   --es-font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --es-font-family-fallback-multilingual: "Noto Sans", "Segoe UI", system-ui, sans-serif;
   --es-font-size-xs: 0.75rem;

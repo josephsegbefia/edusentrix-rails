@@ -1,0 +1,28 @@
+<%# locals: period:, year:, modal: false %>
+<% year = local_assigns[:year] || period.academic_year %>
+<%= form_with model: period,
+      url: (period.persisted? ? workspace_academic_period_path(period) : workspace_academic_year_academic_periods_path(year)),
+      data: (local_assigns[:modal] ? { turbo_frame: "_top" } : {}) do |f| %>
+  <div class="es-form-grid">
+    <div class="es-span-2">
+      <%= render Ui::TextFieldComponent.new(name: "academic_period[name]", label: "Name", value: period.name, required: true) %>
+    </div>
+    <%= render Ui::SelectComponent.new(
+          name: "academic_period[period_kind]",
+          label: "Type",
+          value: period.period_kind,
+          options: AcademicPeriod::KINDS.map { |k| { value: k, label: k.humanize } }
+        ) %>
+    <%= render Ui::TextFieldComponent.new(name: "academic_period[position]", label: "Position", value: period.position, type: "number") %>
+    <%= render Ui::DatePickerComponent.new(name: "academic_period[starts_on]", label: "Starts on", value: period.starts_on&.iso8601, required: true) %>
+    <%= render Ui::DatePickerComponent.new(name: "academic_period[ends_on]", label: "Ends on", value: period.ends_on&.iso8601, required: true) %>
+  </div>
+  <%= render "workspace/shared/suggestion",
+        body: "Lifecycle actions (current, complete, archive) are available on the year timeline. Dates alone do not auto-complete periods." %>
+  <div class="es-modal-wizard__actions">
+    <%= f.submit period.persisted? ? "Save period" : "Add period", class: "es-btn es-btn--primary" %>
+    <% if local_assigns[:modal] %>
+      <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
+    <% end %>
+  </div>
+<% end %>

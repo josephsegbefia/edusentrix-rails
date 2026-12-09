@@ -57,6 +57,6 @@ class InvitationAcceptanceTest < ActionDispatch::IntegrationTest
 
     get invitation_path(token: @issue.raw_token)
     assert_response :success
-    assert_match(/no longer available|already accepted/i, response.body)
+    assert_match(/isn.?t available|already been used|already accepted|no longer available/i, response.body)
   end
 end

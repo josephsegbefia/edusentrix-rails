@@ -1,5 +1,10 @@
 # frozen_string_literal: true
 
+# NOTE (ED2-04 modal redo): Do NOT auto-populate operational academic/people records.
+# Demo::SharedRecordsSeeder is disabled and raises if called.
+# Owner-managed development databases must not receive fabricated institutional data.
+# Use: CONFIRM=yes bin/rails demo:purge_operational to remove prior fabrications.
+
 module Demo
   class Seeder
     def self.seed!(verbose: true)
@@ -18,7 +23,7 @@ module Demo
       users = seed_users!
       seed_memberships!(users, organisations, schools, campuses)
       seed_entitlements!(organisations, schools)
-      log "Demo scenario seed complete."
+      log "Demo scenario seed complete (identity/institutions/entitlements only — no operational people/academic fabrications)."
       Validator.new.validate!
     end
 
@@ -146,7 +151,7 @@ module Demo
           organisation: organisations.fetch(spec[:organisation]),
           school: schools.fetch(spec[:school]),
           solution_key: spec[:solution_key],
-          status: "active"
+          status: spec.fetch(:status, "active")
         )
         record.save!
         log "entitlement #{spec[:demo_key]}"

@@ -1,12 +1,12 @@
 <%= render Ui::PageHeaderComponent.new(
       title: "Typography",
-      description: "Plus Jakarta Sans for brand/headings. Inter for application UI. Tabular numerals for finance."
+      description: "Outfit for brand/headings. Source Sans 3 for application UI. Tabular numerals for finance."
     ) %>
 
 <% [
   ["Brand display", "font-family:var(--es-font-family-brand);font-size:var(--es-font-size-4xl);font-weight:700;", "EduSentrix feels premium"],
   ["Heading", "font-family:var(--es-font-family-brand);font-size:var(--es-font-size-2xl);font-weight:700;", "School operations, clearly"],
-  ["Body", "font-family:var(--es-font-family-sans);font-size:var(--es-font-size-md);", "Inter keeps dense operational screens readable on inexpensive devices."],
+  ["Body", "font-family:var(--es-font-family-sans);font-size:var(--es-font-size-md);", "Source Sans 3 keeps dense operational screens readable on inexpensive devices."],
   ["Muted", "font-family:var(--es-font-family-sans);font-size:var(--es-font-size-sm);color:var(--es-color-fg-muted);", "Supporting copy and metadata stay secondary."],
   ["Tabular", "font-family:var(--es-font-family-sans);font-variant-numeric:tabular-nums;font-size:var(--es-font-size-lg);", "₵ 12,450.00  ·  98.5%  ·  00421"]
 ].each do |label, style, sample| %>
@@ -17,5 +17,5 @@
 <% end %>
 
 <%= render Ui::AlertComponent.new(tone: :neutral, title: "Licensing") do %>
-  Inter and Plus Jakarta Sans are SIL Open Font License. Served locally as woff2 (latin weights 400–700 Inter; 500–700 Plus Jakarta). Multilingual fallback stack includes Noto Sans / system UI.
+  Outfit and Source Sans 3 are SIL Open Font License. Served locally as woff2 (latin weights 400–700 Source Sans 3; 500–700 Outfit). Multilingual fallback stack includes Noto Sans / system UI.
 <% end %>

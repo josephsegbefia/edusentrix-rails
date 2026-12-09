@@ -4,7 +4,7 @@ class CommunicationDelivery < ApplicationRecord
   self.record_timestamps = false
 
   CHANNELS = %w[sms].freeze
-  STATUSES = %w[simulated suppressed].freeze
+  STATUSES = %w[simulated suppressed sandbox_accepted accepted failed].freeze
 
   validates :channel, inclusion: { in: CHANNELS }
   validates :status, inclusion: { in: STATUSES }

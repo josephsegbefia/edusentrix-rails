@@ -1,59 +1,118 @@
 # frozen_string_literal: true
 
 module Workspace
-  class InvitationsController < ApplicationController
+  class InvitationsController < BaseController
     include PhoneParams
 
-    layout "workspace"
+    def index
+      return unless authorize_workspace!("invitations.sms.manage")
 
-    before_action :require_authentication!
-    before_action :require_workspace_context!
+      set_page!(title: "Invitations", breadcrumbs: [
+        { label: "Home", path: workspace_path },
+        { label: "Invitations" }
+      ])
+      @invitations = Invitation.where(organisation_id: current_organisation.id)
+                               .where(school_id: [ nil, current_school&.id ])
+                               .order(created_at: :desc)
+                               .limit(100)
+    end
 
     def new
+      return unless authorize_workspace!("invitations.sms.manage")
+
+      set_page!(title: "Invite teammate", breadcrumbs: [
+        { label: "Home", path: workspace_path },
+        { label: "Invitations", path: workspace_invitations_path },
+        { label: "Invite" }
+      ])
       @roles = Invitations::Issuer::INVITABLE_ROLES
     end
 
     def create
-      begin
-        phone = resolved_phone_param
-        raise Auth::PhoneNormalizer::InvalidPhoneError, "blank" if phone.blank?
+      return unless authorize_workspace!("invitations.sms.manage")
 
-        issue = Invitations::Issuer.new(actor: current_user, membership: @membership).issue!(
-          destination: Auth::PhoneNormalizer.normalize!(phone, country_code: resolved_country_code_param).e164,
-          role_key: params.require(:role_key),
-          scope_type: @membership.scope_type,
-          organisation: @membership.organisation,
-          school: @membership.school,
-          campus: @membership.campus,
-          request: request
-        )
-        notice = "Invitation issued."
-        notice += " Dev Lab token available in deliveries." if DevLab.enabled?
-        redirect_to workspace_path, notice: notice
-      rescue Invitations::Issuer::IssueError, Authorization::Denied, Auth::PhoneNormalizer::InvalidPhoneError => e
-        flash.now[:alert] = e.message
-        @roles = Invitations::Issuer::INVITABLE_ROLES
-        render :new, status: :unprocessable_entity
+      phone = resolved_phone_param
+      raise Auth::PhoneNormalizer::InvalidPhoneError, "blank" if phone.blank?
+
+      issue = Invitations::Issuer.new(actor: current_user, membership: current_membership).issue!(
+        destination: Auth::PhoneNormalizer.normalize!(phone, country_code: resolved_country_code_param).e164,
+        role_key: params.require(:role_key),
+        scope_type: current_membership.scope_type,
+        organisation: current_organisation,
+        school: current_school,
+        campus: current_campus,
+        request: request
+      )
+      @invitation = issue.invitation
+      @masked_destination = mask_destination(@invitation.destination_e164)
+      @role_label = Authorization::RoleCatalogue.label_for(@invitation.role_key)
+      flash.now[:notice] = if DevLab.enabled?
+        "Invitation prepared. Copy the full link from Dev Lab deliveries."
+      else
+        "Invitation prepared for #{@masked_destination}."
       end
+      set_page!(title: "Invitation created", breadcrumbs: [
+        { label: "Home", path: workspace_path },
+        { label: "Invitations", path: workspace_invitations_path },
+        { label: "Created" }
+      ])
+      render :created
+    rescue Invitations::Issuer::IssueError, Authorization::Denied, Auth::PhoneNormalizer::InvalidPhoneError => e
+      flash.now[:alert] = e.message
+      @roles = Invitations::Issuer::INVITABLE_ROLES
+      render :new, status: :unprocessable_entity
+    end
+
+    def revoke
+      return unless authorize_workspace!("invitations.sms.manage")
+
+      invitation = scoped_invitations.find(params[:id])
+      Invitations::Acceptor.new.revoke!(invitation: invitation, actor: current_user)
+      redirect_to workspace_invitations_path, notice: "Invitation revoked."
+    rescue Authorization::Denied, ActiveRecord::RecordNotFound, StandardError => error
+      redirect_to workspace_invitations_path, alert: error.message
+    end
+
+    def resend
+      return unless authorize_workspace!("invitations.sms.manage")
+
+      invitation = scoped_invitations.find(params[:id])
+      raise Invitations::Issuer::IssueError, "only pending invitations can be resent" unless invitation.pending?
+
+      # Re-issue SMS delivery for the existing invitation without rotating token (fail-closed for privileged ops).
+      Communications::SmsGateway.deliver!(
+        destination: invitation.destination_e164,
+        template_key: "invitation.resent",
+        body: "Your EduSentrix invitation is still waiting. Open your invitation link to continue.",
+        metadata: {
+          "invitation_id" => invitation.id,
+          "masked_destination" => mask_destination(invitation.destination_e164)
+        }
+      )
+      Audit::Recorder.new.record!(
+        action: "invitation.resent",
+        resource: invitation,
+        actor: current_user,
+        organisation: invitation.organisation,
+        school: invitation.school,
+        campus: invitation.campus,
+        metadata: { "invitation_id" => invitation.id }
+      )
+      redirect_to workspace_invitations_path, notice: "Invitation reminder prepared."
+    rescue Invitations::Issuer::IssueError, Authorization::Denied, ActiveRecord::RecordNotFound => error
+      redirect_to workspace_invitations_path, alert: error.message
     end
 
     private
 
-    def require_workspace_context!
-      @membership = Auth::SessionManager.operable_membership(current_auth_session&.membership)
-      unless @membership
-        redirect_to institutional_context_path, alert: "Choose a school context first." and return
-      end
+    def scoped_invitations
+      Invitation.where(organisation_id: current_organisation.id, school_id: [ nil, current_school&.id ])
+    end
 
-      Authorization::Gate.new(
-        actor: current_user,
-        membership: @membership,
-        organisation: @membership.organisation,
-        school: @membership.school,
-        campus: @membership.campus
-      ).authorize!("invitations.sms.manage")
-    rescue Authorization::Denied
-      redirect_to workspace_path, alert: "You are not authorized to invite staff."
+    def mask_destination(e164)
+      return e164 if e164.to_s.length < 8
+
+      "#{e164[0, 4]}****#{e164[-3, 3]}"
     end
   end
 end

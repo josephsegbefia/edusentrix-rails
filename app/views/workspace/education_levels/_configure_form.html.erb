@@ -1,0 +1,57 @@
+<%
+  band_meta = {
+    "early_childhood" => { icon: "sparkles", accent: :amber },
+    "primary" => { icon: "book-open", accent: :teal },
+    "junior_secondary" => { icon: "graduation-cap", accent: :violet },
+    "senior_secondary" => { icon: "layers", accent: :indigo },
+    "other" => { icon: "list", accent: :sky }
+  }
+%>
+
+<%= form_with url: configure_workspace_education_levels_path, method: :post, data: { turbo_frame: "_top" } do %>
+  <div class="es-modal-wizard">
+    <%= render "workspace/shared/suggestion",
+          body: "Templates stay inactive until you confirm. Select individual levels or an entire stage — nothing activates automatically." %>
+
+    <% @templates_by_band.each do |band, levels| %>
+      <% meta = band_meta.fetch(band.to_s, band_meta["other"]) %>
+      <div class="es-level-band">
+        <div class="es-level-band__header">
+          <h3 class="es-level-band__title"><%= Localization::EducationPacks.band_label(band) %></h3>
+          <%= button_tag "Select entire stage",
+                name: "select_band",
+                value: "1",
+                formaction: configure_workspace_education_levels_path(band: band, select_band: "1"),
+                class: "es-btn es-btn--ghost es-btn--sm",
+                formmethod: :post %>
+        </div>
+        <%= render Ui::SelectionGroupComponent.new(
+              name: "level_keys",
+              mode: :multiple,
+              layout: :horizontal,
+              columns: 3,
+              values: levels.filter_map { |level|
+                existing = @configured.find { |row| row.key == level.key }
+                level.key if existing&.status == "active"
+              },
+              options: levels.map { |level|
+                existing = @configured.find { |row| row.key == level.key }
+                {
+                  value: level.key,
+                  title: level.name,
+                  description: existing&.status == "active" ? "Already configured" : "Country pack template",
+                  icon: meta[:icon],
+                  accent: meta[:accent],
+                  disabled: existing&.status == "active"
+                }
+              }
+            ) %>
+      </div>
+    <% end %>
+
+    <div class="es-modal-wizard__actions">
+      <%= submit_tag "Confirm selected levels", class: "es-btn es-btn--primary" %>
+      <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
+    </div>
+  </div>
+<% end %>

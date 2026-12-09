@@ -1,0 +1,197 @@
+<% content_for :hide_page_header, "1" %>
+<% directory = @directory %>
+<section class="es-solutions-page" data-controller="directory-chrome" data-directory-chrome-open-value="<%= directory.filters_open? %>">
+  <header class="es-students-hero">
+    <div class="es-students-hero__copy">
+      <p class="es-students-hero__eyebrow">Commercial catalogue</p>
+      <h1 class="es-students-hero__title">Solutions</h1>
+      <p class="es-students-hero__lede">
+        Explore EduSentrix solutions. Interests are preferences only — they are never subscriptions.
+        Purchase and commercial activation arrive in a later release.
+      </p>
+      <div class="es-students-hero__shortcuts">
+        <span class="es-kbd-hint"><kbd>/</kbd> Focus search</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="es-stat-grid">
+    <% directory.stats.each do |stat| %>
+      <article class="es-stat-card">
+        <div class="es-stat-card__top">
+          <span class="es-stat-card__icon es-stat-card__icon--<%= stat.accent %>">
+            <%= render Ui::IconComponent.new(name: stat.icon, size: :sm) %>
+          </span>
+        </div>
+        <div class="es-stat-card__value"><%= stat.value %></div>
+        <div class="es-stat-card__label"><%= stat.label %></div>
+        <div class="es-stat-card__hint"><%= stat.hint %></div>
+      </article>
+    <% end %>
+  </div>
+
+  <section class="es-directory" aria-labelledby="solutions-directory-heading">
+    <div class="es-directory__header">
+      <div class="es-directory__title-row">
+        <span class="es-directory__icon" aria-hidden="true">
+          <%= render Ui::IconComponent.new(name: "layers", size: :sm) %>
+        </span>
+        <div>
+          <h2 id="solutions-directory-heading" class="es-directory__title">Solutions Directory</h2>
+          <p class="es-directory__subtitle">Search and filter the commercial catalogue</p>
+        </div>
+      </div>
+      <span class="es-directory__count"><%= directory.total_count %> total</span>
+    </div>
+
+    <nav class="es-directory-tabs" aria-label="Solution segments">
+      <% Solutions::Directory::TABS.each do |tab| %>
+        <% active = directory.tab == tab[:key] %>
+        <%= link_to workspace_solutions_path(directory.query_params(tab: tab[:key])),
+              class: "es-directory-tab #{'is-active' if active}",
+              aria: { current: (active ? "page" : nil) } do %>
+          <span class="es-directory-tab__icon"><%= render Ui::IconComponent.new(name: tab[:icon], size: :sm) %></span>
+          <span class="es-directory-tab__label"><%= tab[:label] %></span>
+        <% end %>
+      <% end %>
+    </nav>
+
+    <div class="es-directory-toolbar">
+      <%= form_with url: workspace_solutions_path, method: :get, local: true, class: "es-directory-toolbar__search" do %>
+        <% directory.query_params(q: nil).each do |key, value| %>
+          <%= hidden_field_tag key, value %>
+        <% end %>
+        <div class="es-directory-search-field">
+          <%= render Ui::IconComponent.new(name: "search", size: :sm) %>
+          <input type="search" name="q" value="<%= directory.q %>" placeholder="Search solutions by name or description..."
+                 class="es-directory-search-field__input" data-directory-chrome-target="search" autocomplete="off">
+          <kbd class="es-directory-search-field__kbd">/</kbd>
+        </div>
+      <% end %>
+
+      <div class="es-directory-toolbar__actions">
+        <button type="button" class="es-btn es-btn--secondary es-btn--sm <%= 'is-active' if directory.filters_open? %>"
+                data-directory-chrome-target="filtersToggle" data-action="directory-chrome#toggleFilters"
+                aria-expanded="<%= directory.filters_open? %>" aria-controls="solutions-advanced-filters">
+          <%= render Ui::IconComponent.new(name: "sliders-horizontal", size: :sm) %>
+          Filters
+        </button>
+        <div class="es-view-toggle" role="group" aria-label="Directory view">
+          <%= link_to workspace_solutions_path(directory.query_params(view: "cards")),
+                class: "es-view-toggle__btn #{'is-active' if directory.view == 'cards'}" do %>
+            <%= render Ui::IconComponent.new(name: "layout-grid", size: :sm) %> Cards
+          <% end %>
+          <%= link_to workspace_solutions_path(directory.query_params(view: "table")),
+                class: "es-view-toggle__btn #{'is-active' if directory.view == 'table'}" do %>
+            <%= render Ui::IconComponent.new(name: "table", size: :sm) %> Table
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <div id="solutions-advanced-filters" class="es-directory-filters <%= 'is-open' if directory.filters_open? %>"
+         data-directory-chrome-target="panel" <%= "hidden" unless directory.filters_open? %>>
+      <%= form_with url: workspace_solutions_path, method: :get, local: true do %>
+        <%= hidden_field_tag :tab, directory.tab %>
+        <%= hidden_field_tag :view, directory.view %>
+        <%= hidden_field_tag :q, directory.q %>
+        <%= hidden_field_tag :filters, "1" %>
+        <div class="es-directory-filters__grid">
+          <%= render Ui::SelectComponent.new(
+                name: "priority",
+                label: "Release priority",
+                value: directory.priority,
+                clearable: true,
+                options: directory.priorities.map { |p| { value: p, label: p } }
+              ) %>
+        </div>
+        <div class="es-directory-filters__footer">
+          <%= link_to workspace_solutions_path(tab: directory.tab, view: directory.view), class: "es-btn es-btn--ghost es-btn--sm" do %>
+            <%= render Ui::IconComponent.new(name: "refresh-cw", size: :sm) %> Reset all
+          <% end %>
+          <div class="es-directory-filters__footer-actions">
+            <button type="button" class="es-btn es-btn--secondary es-btn--sm" data-action="directory-chrome#toggleFilters">Cancel</button>
+            <%= button_tag type: "submit", class: "es-btn es-btn--primary es-btn--sm" do %>
+              <%= render Ui::IconComponent.new(name: "check", size: :sm) %> Apply Filters
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <% if directory.active_filter_chips.any? %>
+      <div class="es-directory-chips">
+        <% directory.active_filter_chips.each do |chip| %>
+          <%= link_to workspace_solutions_path(directory.query_params(chip[:clear])), class: "es-directory-chip" do %>
+            <span><%= chip[:label] %></span>
+            <%= render Ui::IconComponent.new(name: "x", size: :sm) %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if directory.rows.any? %>
+      <% if directory.view == "table" %>
+        <div class="es-panel es-directory-table-wrap">
+          <table class="es-directory-table">
+            <thead>
+              <tr>
+                <th>Solution</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Interest</th>
+                <th>Entitlement</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% directory.rows.each do |row| %>
+                <tr>
+                  <td>
+                    <div class="es-directory-table__name"><%= row.entry.name %></div>
+                    <div class="es-directory-table__meta"><%= row.entry.tagline %></div>
+                  </td>
+                  <td><%= row.entry.release_priority %></td>
+                  <td><span class="es-badge es-badge--muted"><%= row.entry.implementation_status.humanize %></span></td>
+                  <td><%= row.interested ? "Saved" : "—" %></td>
+                  <td><%= row.entitled ? "Active" : "—" %></td>
+                  <td class="es-directory-table__actions">
+                    <%= link_to "Open", workspace_solution_path(row.entry.key), class: "es-btn es-btn--ghost es-btn--sm" %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="es-solutions-grid">
+          <% directory.rows.each do |row| %>
+            <%= link_to workspace_solution_path(row.entry.key), class: "es-solution-card" do %>
+              <span class="es-solution-card__icon" aria-hidden="true">
+                <%= render Ui::IconComponent.new(name: row.entry.icon, size: :sm) %>
+              </span>
+              <strong><%= row.entry.name %></strong>
+              <span class="es-solution-card__desc"><%= row.entry.description %></span>
+              <div class="es-solution-card__meta">
+                <span class="es-badge es-badge--muted"><%= row.entry.implementation_status.humanize %></span>
+                <span class="es-badge es-badge--muted"><%= row.entry.release_priority %></span>
+                <% if row.entitled %><span class="es-badge es-badge--ok">Entitled</span><% end %>
+                <% if row.interested %><span class="es-badge es-badge--violet">Interest saved</span><% end %>
+                <% unless Solutions::Catalogue.available_for_purchase?(row.entry.key) %>
+                  <span class="es-badge es-badge--muted">Not available to purchase yet</span>
+                <% end %>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    <% else %>
+      <%= render "workspace/shared/premium_empty",
+            title: "No solutions match these filters",
+            description: "Clear filters to browse the full catalogue.",
+            illustration_key: "empty-search",
+            action_label: "Clear filters",
+            action_path: workspace_solutions_path %>
+    <% end %>
+  </section>
+</section>

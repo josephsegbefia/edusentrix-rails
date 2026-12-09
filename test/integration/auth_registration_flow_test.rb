@@ -35,12 +35,12 @@ class AuthRegistrationFlowTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
 
-    patch onboarding_path, params: { step: "school_details", onboarding: { school_name: "Sunrise Test School" } }
-    patch onboarding_path, params: { step: "country_configuration", onboarding: { country_code: "GH", timezone: "Africa/Accra" } }
-    patch onboarding_path, params: { step: "institutional_structure", onboarding: { structure: "independent" } }
-    patch onboarding_path, params: { step: "main_campus", onboarding: { campus_name: "Main campus" } }
-    patch onboarding_path, params: { step: "solution_interests", onboarding: { interests: [ "finance" ] } }
-    patch onboarding_path, params: { step: "review", onboarding: { confirmed: "1" } }
+    patch onboarding_path, params: { step: "school_details", intent: "continue", onboarding: { school_name: "Sunrise Test School" } }
+    patch onboarding_path, params: { step: "country_configuration", intent: "continue", onboarding: { country_code: "GH", timezone: "Africa/Accra" } }
+    patch onboarding_path, params: { step: "institutional_structure", intent: "continue", onboarding: { structure: "independent" } }
+    patch onboarding_path, params: { step: "main_campus", intent: "continue", onboarding: { campus_name: "Main campus" } }
+    patch onboarding_path, params: { step: "solution_interests", intent: "continue", onboarding: { interests: [ "finance" ] } }
+    patch onboarding_path, params: { step: "review", intent: "continue", onboarding: { confirmed: "1" } }
 
     assert_redirected_to onboarding_path(step: "welcome")
     follow_redirect!

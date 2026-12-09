@@ -1,0 +1,18 @@
+<section class="es-panel">
+  <p><strong>Type:</strong> <%= @task.task_type %></p>
+  <p><strong>Status:</strong> <span class="es-badge es-badge--muted"><%= @task.status %></span></p>
+  <p><strong>Queue:</strong> <%= @task.queue_name %></p>
+  <p><strong>Queued:</strong> <%= @task.queued_at&.strftime("%d %b %Y %H:%M:%S") || "—" %></p>
+  <p><strong>Started:</strong> <%= @task.started_at&.strftime("%d %b %Y %H:%M:%S") || "—" %></p>
+  <p><strong>Completed:</strong> <%= @task.completed_at&.strftime("%d %b %Y %H:%M:%S") || "—" %></p>
+  <% if @task.progress_percent.present? %>
+    <p><strong>Progress:</strong> <%= @task.progress_percent %>% <%= @task.progress_stage.present? ? "(#{@task.progress_stage})" : "" %></p>
+  <% end %>
+  <% if @task.error_message.present? %>
+    <p><strong>Error:</strong> <%= @task.error_message %></p>
+  <% end %>
+  <% if @task.result_payload.present? %>
+    <p><strong>Result:</strong></p>
+    <pre style="white-space:pre-wrap;font-size:0.85rem;"><%= @task.result_payload.to_json %></pre>
+  <% end %>
+</section>

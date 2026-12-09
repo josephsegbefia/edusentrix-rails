@@ -1,0 +1,290 @@
+<% content_for :hide_page_header, "1" %>
+<% directory = @directory %>
+<section class="es-subjects-page" data-controller="directory-chrome" data-directory-chrome-open-value="<%= directory.filters_open? %>">
+  <header class="es-students-hero">
+    <div class="es-students-hero__copy">
+      <p class="es-students-hero__eyebrow">Curriculum-aware subject setup</p>
+      <h1 class="es-students-hero__title">Subjects</h1>
+      <p class="es-students-hero__lede">
+        Manage the subject catalogue for <%= current_school.display_name %>. Offer subjects to education levels and classes without inventing curriculum boards.
+      </p>
+      <div class="es-students-hero__shortcuts">
+        <span class="es-kbd-hint"><kbd>/</kbd> Focus search</span>
+      </div>
+    </div>
+    <div class="es-students-hero__actions">
+      <%= render Ui::DialogComponent.new(
+            title: "Add subject",
+            id: "add-subject-dialog",
+            size: :md,
+            open: false
+          ) do |dialog| %>
+        <% dialog.with_trigger do %>
+          <button type="button" class="es-btn es-btn--secondary es-btn--sm" data-action="click->dialog#open">
+            <%= render Ui::IconComponent.new(name: "plus", size: :sm) %>
+            Add subject
+          </button>
+        <% end %>
+        <%= render "workspace/subjects/form", subject: @subject, modal: true %>
+      <% end %>
+
+      <%= render Ui::DialogComponent.new(
+            title: "Set up subject offerings",
+            description: "Generate curriculum-aware offerings, tie them to matching grades, and optionally assign them to class groups.",
+            id: "curriculum-subjects-dialog",
+            size: :xl,
+            open: false
+          ) do |dialog| %>
+        <% dialog.with_trigger do %>
+          <button type="button" class="es-btn es-btn--primary es-btn--sm" data-action="click->dialog#open">
+            <%= render Ui::IconComponent.new(name: "sparkles", size: :sm) %>
+            Set up offerings
+          </button>
+        <% end %>
+        <div class="es-modal-wizard">
+          <%= render "workspace/subjects/offerings_setup_form",
+                templates: @templates,
+                pack_label: @pack_label,
+                years: @years,
+                levels: @levels,
+                active_year: @active_year,
+                default_level_ids: @default_level_ids,
+                default_subject_names: @default_subject_names,
+                existing_subject_names: @existing_subject_names %>
+        </div>
+      <% end %>
+    </div>
+  </header>
+
+  <div class="es-stat-grid">
+    <% directory.stats.each do |stat| %>
+      <article class="es-stat-card">
+        <div class="es-stat-card__top">
+          <span class="es-stat-card__icon es-stat-card__icon--<%= stat.accent %>">
+            <%= render Ui::IconComponent.new(name: stat.icon, size: :sm) %>
+          </span>
+        </div>
+        <div class="es-stat-card__value"><%= stat.value %></div>
+        <div class="es-stat-card__label"><%= stat.label %></div>
+        <div class="es-stat-card__hint"><%= stat.hint %></div>
+      </article>
+    <% end %>
+  </div>
+
+  <section class="es-directory" aria-labelledby="subject-directory-heading">
+    <div class="es-directory__header">
+      <div class="es-directory__title-row">
+        <span class="es-directory__icon" aria-hidden="true">
+          <%= render Ui::IconComponent.new(name: "book-open", size: :sm) %>
+        </span>
+        <div>
+          <h2 id="subject-directory-heading" class="es-directory__title">Subject Directory</h2>
+          <p class="es-directory__subtitle">Search, filter, and manage curriculum-aware subjects</p>
+        </div>
+      </div>
+      <span class="es-directory__count"><%= directory.total_count %> total</span>
+    </div>
+
+    <div class="es-directory-toolbar">
+      <%= form_with url: workspace_subjects_path, method: :get, local: true, class: "es-directory-toolbar__search" do %>
+        <% directory.query_params(q: nil, page: 1).each do |key, value| %>
+          <%= hidden_field_tag key, value %>
+        <% end %>
+        <div class="es-directory-search-field">
+          <%= render Ui::IconComponent.new(name: "search", size: :sm) %>
+          <input
+            type="search"
+            name="q"
+            value="<%= directory.q %>"
+            placeholder="Search subjects by name, code..."
+            class="es-directory-search-field__input"
+            data-directory-chrome-target="search"
+            autocomplete="off">
+          <kbd class="es-directory-search-field__kbd">/</kbd>
+        </div>
+      <% end %>
+
+      <div class="es-directory-toolbar__actions">
+        <button
+          type="button"
+          class="es-btn es-btn--secondary es-btn--sm <%= 'is-active' if directory.filters_open? %>"
+          data-directory-chrome-target="filtersToggle"
+          data-action="directory-chrome#toggleFilters"
+          aria-expanded="<%= directory.filters_open? %>"
+          aria-controls="subject-advanced-filters">
+          <%= render Ui::IconComponent.new(name: "sliders-horizontal", size: :sm) %>
+          Filters
+        </button>
+
+        <%= form_with url: workspace_subjects_path, method: :get, local: true, class: "es-directory-inline-filters" do %>
+          <% directory.query_params(band: nil, category: nil, status: nil, page: 1).each do |key, value| %>
+            <%= hidden_field_tag key, value %>
+          <% end %>
+          <label class="es-directory-inline-filters__field">
+            <span class="sr-only">Stage</span>
+            <select name="band" class="es-input es-directory-inline-filters__select" onchange="this.form.requestSubmit()">
+              <option value="">All grade bands</option>
+              <% EducationLevel::BANDS.each do |band| %>
+                <option value="<%= band %>" <%= "selected" if directory.band == band %>><%= Localization::EducationPacks.band_label(band) %></option>
+              <% end %>
+            </select>
+          </label>
+          <label class="es-directory-inline-filters__field">
+            <span class="sr-only">Category</span>
+            <select name="category" class="es-input es-directory-inline-filters__select" onchange="this.form.requestSubmit()">
+              <option value="">All categories</option>
+              <% Academics::SubjectDirectory::CATEGORIES.each do |category| %>
+                <option value="<%= category %>" <%= "selected" if directory.category == category %>><%= category.humanize %></option>
+              <% end %>
+            </select>
+          </label>
+          <label class="es-directory-inline-filters__field">
+            <span class="sr-only">Status</span>
+            <select name="status" class="es-input es-directory-inline-filters__select" onchange="this.form.requestSubmit()">
+              <option value="">All statuses</option>
+              <% Subject::STATUSES.each do |status| %>
+                <option value="<%= status %>" <%= "selected" if directory.status == status %>><%= status.humanize %></option>
+              <% end %>
+            </select>
+          </label>
+        <% end %>
+
+        <div class="es-view-toggle" role="group" aria-label="Directory view">
+          <%= link_to workspace_subjects_path(directory.query_params(view: "cards", page: 1)),
+                class: "es-view-toggle__btn #{'is-active' if directory.view == 'cards'}",
+                aria: { current: (directory.view == "cards" ? "true" : nil) } do %>
+            <%= render Ui::IconComponent.new(name: "layout-grid", size: :sm) %>
+            Cards
+          <% end %>
+          <%= link_to workspace_subjects_path(directory.query_params(view: "table", page: 1)),
+                class: "es-view-toggle__btn #{'is-active' if directory.view == 'table'}",
+                aria: { current: (directory.view == "table" ? "true" : nil) } do %>
+            <%= render Ui::IconComponent.new(name: "table", size: :sm) %>
+            Table
+          <% end %>
+        </div>
+
+        <%= link_to export_workspace_subjects_path(directory.query_params),
+              class: "es-btn es-btn--secondary es-btn--sm",
+              data: { turbo: false } do %>
+          <%= render Ui::IconComponent.new(name: "download", size: :sm) %>
+          Export
+        <% end %>
+      </div>
+    </div>
+
+    <div
+      id="subject-advanced-filters"
+      class="es-directory-filters <%= 'is-open' if directory.filters_open? %>"
+      data-directory-chrome-target="panel"
+      <%= "hidden" unless directory.filters_open? %>>
+      <%= form_with url: workspace_subjects_path, method: :get, local: true, class: "es-directory-filters__form" do %>
+        <%= hidden_field_tag :view, directory.view %>
+        <%= hidden_field_tag :q, directory.q %>
+        <%= hidden_field_tag :filters, "1" %>
+        <%= hidden_field_tag :page, 1 %>
+
+        <div class="es-directory-filters__grid">
+          <%= render Ui::SelectComponent.new(
+                name: "band",
+                label: "Grade band",
+                value: directory.band,
+                clearable: true,
+                options: EducationLevel::BANDS.map { |b| { value: b, label: Localization::EducationPacks.band_label(b) } }
+              ) %>
+          <%= render Ui::SelectComponent.new(
+                name: "category",
+                label: "Category",
+                value: directory.category,
+                clearable: true,
+                options: Academics::SubjectDirectory::CATEGORIES.map { |c| { value: c, label: c.humanize } }
+              ) %>
+          <%= render Ui::SelectComponent.new(
+                name: "status",
+                label: "Status",
+                value: directory.status,
+                clearable: true,
+                options: Subject::STATUSES.map { |s| { value: s, label: s.humanize } }
+              ) %>
+          <%= render Ui::SelectComponent.new(
+                name: "academic_year_id",
+                label: "Academic year",
+                value: directory.academic_year_id,
+                clearable: true,
+                options: @years.map { |year| { value: year.id, label: year.name } }
+              ) %>
+        </div>
+
+        <div class="es-directory-filters__footer">
+          <%= link_to workspace_subjects_path(view: directory.view), class: "es-btn es-btn--ghost es-btn--sm" do %>
+            <%= render Ui::IconComponent.new(name: "refresh-cw", size: :sm) %>
+            Reset all
+          <% end %>
+          <div class="es-directory-filters__footer-actions">
+            <button type="button" class="es-btn es-btn--secondary es-btn--sm" data-action="directory-chrome#toggleFilters">Cancel</button>
+            <%= button_tag type: "submit", class: "es-btn es-btn--primary es-btn--sm" do %>
+              <%= render Ui::IconComponent.new(name: "check", size: :sm) %>
+              Apply Filters
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <% if directory.active_filter_chips.any? %>
+      <div class="es-directory-chips">
+        <% directory.active_filter_chips.each do |chip| %>
+          <%= link_to workspace_subjects_path(directory.query_params(chip[:clear].merge(page: 1))), class: "es-directory-chip" do %>
+            <span><%= chip[:label] %></span>
+            <%= render Ui::IconComponent.new(name: "x", size: :sm) %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if directory.rows.any? %>
+      <% if directory.view == "cards" %>
+        <p class="es-directory-note"><%= pluralize(directory.total_count, "subject") %> found · Grouped by grade band for curriculum review</p>
+        <% directory.grouped_by_band.each do |group| %>
+          <div class="es-level-band">
+            <div class="es-level-band__header">
+              <h3 class="es-level-band__title"><%= group[:label] %></h3>
+              <span class="es-badge es-badge--muted"><%= pluralize(group[:rows].size, "offering") %></span>
+            </div>
+            <div class="es-subject-card-grid">
+              <% group[:rows].each do |row| %>
+                <%= render "workspace/subjects/subject_card", row: row %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <%= render "workspace/subjects/directory_results", directory: directory, rows: directory.rows %>
+      <% end %>
+
+      <% if directory.total_pages > 1 %>
+        <nav class="es-directory-pagination" aria-label="Directory pages">
+          <% if directory.page > 1 %>
+            <%= link_to "Previous", workspace_subjects_path(directory.query_params(page: directory.page - 1)), class: "es-btn es-btn--secondary es-btn--sm" %>
+          <% end %>
+          <span class="es-directory-pagination__meta">Page <%= directory.page %> of <%= directory.total_pages %></span>
+          <% if directory.page < directory.total_pages %>
+            <%= link_to "Next", workspace_subjects_path(directory.query_params(page: directory.page + 1)), class: "es-btn es-btn--secondary es-btn--sm" %>
+          <% end %>
+        </nav>
+      <% end %>
+    <% elsif directory.q.present? || directory.active_filter_chips.any? %>
+      <%= render "workspace/shared/premium_empty",
+            title: "No subjects match these filters",
+            description: "Try clearing filters or add a subject from the catalogue.",
+            illustration_key: "empty-search",
+            action_label: "Clear filters",
+            action_path: workspace_subjects_path(view: directory.view) %>
+    <% else %>
+      <%= render "workspace/shared/premium_empty",
+            title: "No subjects yet",
+            description: "Add individual subjects or review curriculum templates for your country pack. Templates are never created until you confirm.",
+            illustration_key: "empty-subjects" %>
+    <% end %>
+  </section>
+</section>

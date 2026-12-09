@@ -1,0 +1,11 @@
+<%# locals: steps, current %>
+<nav class="es-wizard-steps" aria-label="Wizard progress">
+  <% steps.each_with_index do |step, index| %>
+    <% active = step.to_s == current.to_s %>
+    <% done = steps.index(current.to_s).to_i > index %>
+    <span class="es-wizard-steps__item <%= "is-active" if active %> <%= "is-done" if done %>">
+      <span><%= index + 1 %></span>
+      <span><%= step.to_s.humanize %></span>
+    </span>
+  <% end %>
+</nav>

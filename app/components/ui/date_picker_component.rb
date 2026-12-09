@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 module Ui
+  # V2 date field — V1-inspired centered calendar modal (not native type=date).
+  # Form value is always ISO YYYY-MM-DD via a hidden input.
   class DatePickerComponent < ApplicationComponent
     include Ui::PickerFieldHelpers
 
@@ -12,14 +14,14 @@ module Ui
       min: nil,
       max: nil,
       disabled_dates: [],
-      week_starts_on: 1,
+      week_starts_on: 0,
       locale: nil,
       clearable: true,
       required: false,
       error: nil,
       hint: nil,
       disabled: false,
-      input_type: :text,
+      placeholder: "Select date",
       **html
     )
       @name = name
@@ -36,7 +38,7 @@ module Ui
       @error = error
       @hint = hint
       @disabled = disabled
-      @input_type = input_type.to_sym
+      @placeholder = placeholder
       @html = html
     end
 
@@ -55,17 +57,24 @@ module Ui
               date_picker_disabled_dates_value: @disabled_dates,
               date_picker_clearable_value: @clearable,
               date_picker_locale_value: @locale,
+              date_picker_placeholder_value: @placeholder,
               action: "keydown@window->date-picker#closeOnEscape"
             }
           ) do
             safe_join([
-              tag.div(class: "es-datepicker__input-row") do
-                safe_join([
-                  form_input,
-                  calendar_toggle_button,
-                  (@clearable ? clear_button : nil)
-                ].compact)
-              end,
+              tag.input(
+                type: :hidden,
+                name: @name,
+                id: @id,
+                value: @value,
+                disabled: @disabled,
+                required: @required,
+                data: { date_picker_target: "hidden" },
+                "aria-invalid": (@error.present? || nil),
+                "aria-describedby": picker_described_by(@id, @hint, @error)
+              ),
+              trigger_button,
+              backdrop,
               calendar_panel
             ])
           end
@@ -79,67 +88,85 @@ module Ui
       content_tag(:div, class: token_list("es-field", { "is-invalid" => error.present? }), &block)
     end
 
-    def form_input
-      common = {
-        id: @id,
-        disabled: @disabled,
-        required: @required,
-        autocomplete: "off",
-        placeholder: "YYYY-MM-DD",
-        inputmode: "numeric",
-        class: "es-input es-datepicker__input",
-        "aria-invalid": (@error.present? || nil),
-        "aria-describedby": picker_described_by(@id, @hint, @error),
-        "data-date-picker-target": "input",
-        "data-action": "input->date-picker#onInputChange blur->date-picker#onInputBlur"
-      }
-      if @input_type == :hidden
+    def trigger_button
+      tag.div(class: "es-datepicker__input-row") do
         safe_join([
-          tag.input(type: :hidden, name: @name, value: @value, data: { date_picker_target: "hidden" }),
-          tag.input(type: :text, value: @value, **common, name: nil)
+          content_tag(
+            :button,
+            type: :button,
+            class: token_list("es-datepicker__trigger", { "is-empty" => @value.blank?, "is-disabled" => @disabled }),
+            disabled: @disabled,
+            id: "#{@id}_trigger",
+            "aria-haspopup": "dialog",
+            "aria-expanded": "false",
+            "aria-label": @label.presence || @placeholder,
+            data: {
+              date_picker_target: "trigger",
+              action: "click->date-picker#toggle keydown->date-picker#onTriggerKeydown"
+            }
+          ) do
+            safe_join([
+              content_tag(:span, render(Ui::IconComponent.new(name: "calendar", size: :sm)), class: "es-datepicker__trigger-icon", "aria-hidden": true),
+              content_tag(:span, display_label, class: "es-datepicker__display", data: { date_picker_target: "display" })
+            ])
+          end,
+          clear_button(hidden: !(@clearable && @value.present? && !@disabled))
         ])
-      else
-        tag.input(type: :text, name: @name, value: @value, **common)
       end
     end
 
-    def calendar_toggle_button
-      render(
-        Ui::IconButtonComponent.new(
-          icon: "calendar",
-          label: "Open calendar",
-          type: :button,
-          disabled: @disabled,
-          class: "es-datepicker__toggle",
-          data: { date_picker_target: "trigger", action: "click->date-picker#toggle" }
-        )
-      )
+    def clear_button(hidden: false)
+      content_tag(
+        :button,
+        type: :button,
+        class: token_list("es-datepicker__clear", { "is-hidden" => hidden }),
+        "aria-label": "Clear date",
+        hidden: hidden,
+        disabled: @disabled,
+        data: {
+          date_picker_target: "clear",
+          action: "click->date-picker#clear"
+        }
+      ) do
+        render(Ui::IconComponent.new(name: "x", size: :sm))
+      end
     end
 
-    def clear_button
-      render(
-        Ui::IconButtonComponent.new(
-          icon: "x",
-          label: "Clear date",
-          type: :button,
-          disabled: @disabled,
-          class: "es-datepicker__clear",
-          data: { action: "click->date-picker#clear" }
-        )
+    def backdrop
+      tag.div(
+        class: "es-datepicker__backdrop",
+        hidden: true,
+        data: {
+          date_picker_target: "backdrop",
+          custom_date_picker_popover: true,
+          action: "click->date-picker#close"
+        }
       )
     end
 
     def calendar_panel
       tag.div(
-        class: "es-datepicker__calendar es-popover es-calendar",
+        class: "es-datepicker__calendar es-datepicker__calendar--modal es-calendar",
         hidden: true,
         role: "dialog",
-        "aria-modal": "false",
+        "aria-modal": "true",
         "aria-label": "Choose date",
-        data: { date_picker_target: "panel" }
+        data: {
+          date_picker_target: "panel",
+          custom_date_picker_popover: true
+        }
       ) do
         tag.div("", data: { date_picker_target: "calendar" })
       end
+    end
+
+    def display_label
+      return @placeholder if @value.blank?
+
+      date = Date.iso8601(@value.to_s)
+      date.strftime("%a, %b #{date.day}, %Y")
+    rescue ArgumentError, TypeError
+      @placeholder
     end
   end
 end

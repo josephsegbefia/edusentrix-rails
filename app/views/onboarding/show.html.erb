@@ -1,108 +1,225 @@
 <% content_for :title, "School setup · EduSentrix" %>
 <% content_for :auth_illustration, "hero-community" %>
+<% content_for :auth_layout, "onboarding" %>
 
-<% steps = Onboarding::Wizard::STEPS %>
+<% wizard = @wizard || Onboarding::Wizard.new(user: current_user) %>
+<% steps = Onboarding::Wizard::STEPS.reject { |s| s == "welcome" } %>
 <% current = @step %>
 <% payload = @draft.payload %>
-<% titles = {
-  "school_details" => "Tell us about your school",
-  "country_configuration" => "Country and education context",
-  "institutional_structure" => "How is your institution structured?",
-  "main_campus" => "Main campus",
-  "solution_interests" => "What would you like to explore?",
-  "review" => "Review and confirm",
-  "welcome" => "Welcome to EduSentrix"
-} %>
-
-<div class="es-auth-copy">
-  <p class="es-auth-eyebrow">Guided onboarding</p>
-  <h1 class="es-auth-title"><%= titles.fetch(current, "School setup") %></h1>
-  <p class="es-auth-lead">You can leave and resume anytime. Progress is saved securely to your account.</p>
-</div>
-
-<ol class="es-onboard-steps" aria-label="Onboarding progress">
-  <% steps.each_with_index do |step, index| %>
-    <li class="<%= 'is-current' if step == current %> <%= 'is-done' if steps.index(current).to_i > index %>">
-      <span><%= index + 1 %></span>
-      <%= step.tr("_", " ").capitalize %>
-    </li>
-  <% end %>
-</ol>
+<% completed = wizard.completed_steps %>
+<% step_index = steps.index(current).to_i %>
+<% total_steps = steps.length %>
+<% titles = Onboarding::Wizard::STEP_TITLES %>
+<% school_name = payload.dig("school_details", "school_name") %>
+<% owner_name = current_user.display_name.to_s.split(/\s+/).first.presence || current_user.display_name %>
 
 <% if current == "welcome" %>
-  <div class="es-auth-callout">
-    <p>Your school workspace is ready. Operational dashboards arrive in later releases — this home shows your real identity and institutional context.</p>
+  <div class="es-onboard-welcome">
+    <p class="es-auth-eyebrow">You’re in</p>
+    <h1 class="es-auth-title">Welcome to EduSentrix, <%= owner_name %>!</h1>
+    <p class="es-auth-lead">
+      <% if school_name.present? %>
+        <strong><%= school_name %></strong> is ready. Your journey towards a more connected, organised and efficient school starts here.
+      <% else %>
+        Your school workspace is ready. Your journey towards a more connected, organised and efficient school starts here.
+      <% end %>
+    </p>
+    <div class="es-onboard-welcome__actions">
+      <%= render Ui::ButtonComponent.new(label: "Open workspace", variant: :primary, href: workspace_path, full_width: true) %>
+    </div>
   </div>
-  <%= render Ui::ButtonComponent.new(label: "Open workspace", variant: :primary, href: workspace_path, full_width: true) %>
 <% else %>
-  <%= form_with url: onboarding_path, method: :patch, class: "es-auth-form", data: { turbo: false } do %>
+  <div class="es-onboard-progress" aria-label="Setup progress">
+    <div class="es-onboard-progress__meta">
+      <p class="es-onboard-progress__step">Step <%= step_index + 1 %> of <%= total_steps %></p>
+      <p class="es-onboard-progress__status">
+        <% if completed.any? %>
+          <%= completed.size %> of <%= total_steps %> saved
+        <% else %>
+          Progress is saved as you continue
+        <% end %>
+      </p>
+    </div>
+    <div class="es-onboard-progress__track" role="progressbar" aria-valuemin="0" aria-valuemax="<%= total_steps %>" aria-valuenow="<%= completed.size %>" aria-label="Completed steps">
+      <span class="es-onboard-progress__bar" style="width: <%= ((completed.size).to_f / total_steps * 100).round %>%"></span>
+    </div>
+    <p class="es-onboard-progress__title"><%= titles.fetch(current, "School setup") %></p>
+  </div>
+
+  <div class="es-auth-copy es-onboard-copy">
+    <h1 class="es-auth-title"><%= titles.fetch(current, "School setup") %></h1>
+    <p class="es-auth-lead">
+      <% case current %>
+      <% when "school_details" %>
+        Enter the school you want to set up first. You can refine organisation details later.
+      <% when "country_configuration" %>
+        Choose the country and timezone your school operates in.
+      <% when "institutional_structure" %>
+        Pick the structure that matches how you run your schools today.
+      <% when "main_campus" %>
+        Name the main campus for this school.
+      <% when "solution_interests" %>
+        Optional. Choose any to explore — no subscriptions, trials, or charges.
+      <% when "review" %>
+        Confirm everything looks right before we create your school workspace.
+      <% end %>
+    </p>
+  </div>
+
+  <%= form_with url: onboarding_path, method: :patch, class: "es-auth-form es-onboard-form", data: { turbo: false, controller: (current == "review" ? "onboarding-review" : nil) } do %>
     <input type="hidden" name="step" value="<%= current %>">
 
     <% if current == "school_details" %>
-      <%= render Ui::TextFieldComponent.new(name: "onboarding[school_name]", label: "School name", required: true, value: payload.dig("school_details", "school_name")) %>
+      <%= render Ui::TextFieldComponent.new(name: "onboarding[school_name]", label: "School name", required: true, value: payload.dig("school_details", "school_name"), autocomplete: "organization") %>
       <%= render Ui::TextFieldComponent.new(name: "onboarding[organisation_name]", label: "Organisation name (optional)", hint: "Defaults to the school name for independent schools.", value: payload.dig("school_details", "organisation_name")) %>
       <%= render Ui::TextFieldComponent.new(name: "onboarding[legal_name]", label: "Legal name (optional)", value: payload.dig("school_details", "legal_name")) %>
+
     <% elsif current == "country_configuration" %>
+      <% selected_country = payload.dig("country_configuration", "country_code") %>
+      <% selected_tz = payload.dig("country_configuration", "timezone") %>
+      <% tz_options = wizard.timezone_options_for(selected_country.presence || "GH") %>
       <%= render Ui::SelectComponent.new(
             name: "onboarding[country_code]",
             id: "country_code",
             label: "Country",
             required: true,
             clearable: false,
-            searchable: false,
-            value: payload.dig("country_configuration", "country_code") || "GH",
+            searchable: true,
+            placeholder: "Select country",
+            value: selected_country,
+            options: Onboarding::Wizard::COUNTRY_OPTIONS.map { |c| { value: c[:value], label: c[:label] } }
+          ) %>
+      <%= render Ui::SelectComponent.new(
+            name: "onboarding[timezone]",
+            id: "timezone",
+            label: "Timezone",
+            required: true,
+            clearable: false,
+            searchable: true,
+            placeholder: "Select timezone",
+            value: selected_tz.presence || tz_options.first&.dig(:value),
+            options: (tz_options.presence || Onboarding::Wizard::COUNTRY_OPTIONS.flat_map { |c| c[:timezones] }).map { |tz| { value: tz[:value], label: tz[:label] } },
+            hint: "Shown as a friendly label. We store the standard timezone identifier."
+          ) %>
+      <%= render Ui::TextareaComponent.new(name: "onboarding[education_note]", label: "Education notes (optional)", value: payload.dig("country_configuration", "education_note"), hint: "Curriculum, levels, or anything that helps us understand your school.") %>
+
+    <% elsif current == "institutional_structure" %>
+      <%= render Ui::SelectionGroupComponent.new(
+            name: "onboarding[structure]",
+            mode: :single,
+            layout: :horizontal,
+            legend: "Structure",
+            required: true,
+            value: payload.dig("institutional_structure", "structure") || "independent",
+            options: Onboarding::Wizard::STRUCTURE_OPTIONS
+          ) %>
+
+    <% elsif current == "main_campus" %>
+      <%= render Ui::TextFieldComponent.new(name: "onboarding[campus_name]", label: "Main campus name", required: true, value: payload.dig("main_campus", "campus_name") || "Main campus") %>
+      <%= render Ui::TextFieldComponent.new(name: "onboarding[location_label]", label: "Location (optional)", value: payload.dig("main_campus", "location_label"), hint: "City, area, or campus landmark.") %>
+
+    <% elsif current == "solution_interests" %>
+      <%= render Ui::SelectionGroupComponent.new(
+            name: "onboarding[interests]",
+            mode: :multiple,
+            layout: :stacked,
+            show_count: true,
+            columns: 2,
+            values: Array(payload.dig("solution_interests", "interests")),
+            options: Onboarding::Wizard::INTEREST_CATALOGUE.map { |item|
+              { value: item[:key], title: item[:title], description: item[:description], icon: item[:icon], accent: item[:accent] }
+            }
+          ) %>
+
+    <% elsif current == "review" %>
+      <dl class="es-auth-review es-onboard-review">
+        <div>
+          <dt>School</dt>
+          <dd>
+            <%= payload.dig("school_details", "school_name") || "—" %>
+            <%= link_to "Edit", onboarding_path(step: "school_details"), class: "es-onboard-review__edit" %>
+          </dd>
+        </div>
+        <div>
+          <dt>Organisation</dt>
+          <dd><%= payload.dig("school_details", "organisation_name").presence || payload.dig("school_details", "school_name") || "—" %></dd>
+        </div>
+        <div>
+          <dt>Country</dt>
+          <dd>
+            <%= wizard.country_label(payload.dig("country_configuration", "country_code")) %>
+            <%= link_to "Edit", onboarding_path(step: "country_configuration"), class: "es-onboard-review__edit" %>
+          </dd>
+        </div>
+        <div>
+          <dt>Timezone</dt>
+          <dd><%= wizard.timezone_label(payload.dig("country_configuration", "timezone")) %></dd>
+        </div>
+        <% if payload.dig("country_configuration", "education_note").present? %>
+          <div>
+            <dt>Education notes</dt>
+            <dd><%= payload.dig("country_configuration", "education_note") %></dd>
+          </div>
+        <% end %>
+        <div>
+          <dt>Structure</dt>
+          <dd>
+            <%= wizard.structure_label(payload.dig("institutional_structure", "structure")) %>
+            <%= link_to "Edit", onboarding_path(step: "institutional_structure"), class: "es-onboard-review__edit" %>
+          </dd>
+        </div>
+        <div>
+          <dt>Main campus</dt>
+          <dd>
+            <%= payload.dig("main_campus", "campus_name") || "—" %>
+            <% if payload.dig("main_campus", "location_label").present? %>
+              · <%= payload.dig("main_campus", "location_label") %>
+            <% end %>
+            <%= link_to "Edit", onboarding_path(step: "main_campus"), class: "es-onboard-review__edit" %>
+          </dd>
+        </div>
+        <div>
+          <dt>Solutions to explore</dt>
+          <dd>
+            <% interests = Array(payload.dig("solution_interests", "interests")) %>
+            <%= interests.any? ? interests.map { |key| wizard.interest_label(key) }.join(", ") : "None selected" %>
+            <%= link_to "Edit", onboarding_path(step: "solution_interests"), class: "es-onboard-review__edit" %>
+          </dd>
+        </div>
+      </dl>
+
+      <%= render Ui::SelectionGroupComponent.new(
+            name: "onboarding[confirmed]",
+            mode: :single,
+            legend: "Confirmation",
+            required: true,
+            value: ActiveModel::Type::Boolean.new.cast(payload.dig("review", "confirmed")) ? "1" : nil,
             options: [
-              { value: "GH", label: "Ghana" },
-              { value: "NG", label: "Nigeria" },
-              { value: "KE", label: "Kenya" }
+              {
+                value: "1",
+                title: "These details look correct",
+                description: "Create my school workspace with the information above.",
+                icon: "shield-check",
+                accent: :violet
+              }
             ]
           ) %>
-      <%= render Ui::TextFieldComponent.new(name: "onboarding[timezone]", label: "Timezone", value: payload.dig("country_configuration", "timezone") || "Africa/Accra", hint: "Example: Africa/Accra") %>
-      <%= render Ui::TextareaComponent.new(name: "onboarding[education_note]", label: "Education notes (optional)", value: payload.dig("country_configuration", "education_note")) %>
-    <% elsif current == "institutional_structure" %>
-      <fieldset class="es-auth-fieldset">
-        <legend>Structure</legend>
-        <label class="es-auth-choice">
-          <input type="radio" name="onboarding[structure]" value="independent" <%= "checked" if (payload.dig("institutional_structure", "structure") || "independent") == "independent" %>>
-          <span><strong>Independent school</strong><em>One school under one organisation — recommended default.</em></span>
-        </label>
-        <label class="es-auth-choice">
-          <input type="radio" name="onboarding[structure]" value="multi_school" <%= "checked" if payload.dig("institutional_structure", "structure") == "multi_school" %>>
-          <span><strong>Multi-school organisation</strong><em>We’ll create your first school now; advanced group setup comes later.</em></span>
-        </label>
-      </fieldset>
-    <% elsif current == "main_campus" %>
-      <%= render Ui::TextFieldComponent.new(name: "onboarding[campus_name]", label: "Main campus name", value: payload.dig("main_campus", "campus_name") || "Main campus") %>
-      <%= render Ui::TextFieldComponent.new(name: "onboarding[location_label]", label: "Location label (optional)", value: payload.dig("main_campus", "location_label")) %>
-    <% elsif current == "solution_interests" %>
-      <p class="es-field-hint">Interests are recorded only. No subscriptions, trials, or commercial entitlements are created.</p>
-      <div class="es-auth-interest-grid">
-        <% Onboarding::Wizard::INTEREST_KEYS.each do |key| %>
-          <label class="es-auth-choice">
-            <input type="checkbox" name="onboarding[interests][]" value="<%= key %>" <%= "checked" if Array(payload.dig("solution_interests", "interests")).include?(key) %>>
-            <span><%= key.capitalize %></span>
-          </label>
-        <% end %>
-      </div>
-    <% elsif current == "review" %>
-      <dl class="es-auth-review">
-        <div><dt>School</dt><dd><%= payload.dig("school_details", "school_name") %></dd></div>
-        <div><dt>Country</dt><dd><%= payload.dig("country_configuration", "country_code") %></dd></div>
-        <div><dt>Structure</dt><dd><%= payload.dig("institutional_structure", "structure")&.humanize %></dd></div>
-        <div><dt>Campus</dt><dd><%= payload.dig("main_campus", "campus_name") %></dd></div>
-        <div><dt>Interests</dt><dd><%= Array(payload.dig("solution_interests", "interests")).presence&.join(", ") || "None selected" %></dd></div>
-      </dl>
-      <label class="es-auth-choice">
-        <input type="checkbox" name="onboarding[confirmed]" value="1" required>
-        <span>I confirm these details and want to create this school workspace.</span>
-      </label>
     <% end %>
 
-    <%= render Ui::ButtonComponent.new(
-          label: (current == "review" ? "Create school workspace" : "Continue"),
-          variant: :primary,
-          type: :submit,
-          full_width: true
-        ) %>
+    <div class="es-onboard-actions">
+      <% if wizard.previous_step(current) %>
+        <button type="submit" name="intent" value="back" class="es-btn es-btn--ghost es-btn--md">Back</button>
+      <% end %>
+      <button type="submit" name="intent" value="save_exit" class="es-btn es-btn--ghost es-btn--md">Save &amp; exit</button>
+      <%= render Ui::ButtonComponent.new(
+            label: (current == "review" ? "Create school workspace" : "Continue"),
+            variant: :primary,
+            type: :submit,
+            name: "intent",
+            value: "continue",
+            disabled: current == "review" && !ActiveModel::Type::Boolean.new.cast(payload.dig("review", "confirmed")),
+            data: (current == "review" ? { onboarding_review_target: "submit" } : nil)
+          ) %>
+    </div>
   <% end %>
 <% end %>

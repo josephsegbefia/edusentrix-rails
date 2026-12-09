@@ -18,12 +18,39 @@
   pointer-events: auto;
 }
 
+/* Full-viewport layer above the workspace shell stacking context. */
+.es-modals-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  pointer-events: none;
+}
+.es-modals-root .es-backdrop,
+.es-modals-root .es-dialog,
+.es-modals-root .es-drawer,
+.es-modals-root .es-sheet {
+  pointer-events: auto;
+}
+
 .es-backdrop {
   position: fixed;
   inset: 0;
-  z-index: var(--es-z-index-overlay);
-  background: color-mix(in srgb, var(--es-color-bg-inverse) var(--es-opacity-overlay), transparent);
-  backdrop-filter: blur(2px);
+  z-index: 1200;
+  background: rgb(25 21 42 / 0.48);
+  backdrop-filter: blur(3px);
+}
+/* Author `display` rules otherwise beat the HTML hidden attribute. */
+.es-backdrop[hidden],
+.es-dialog[hidden],
+.es-drawer[hidden],
+.es-sheet[hidden] {
+  display: none !important;
+}
+.es-backdrop:not([hidden]),
+.es-dialog:not([hidden]) {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto;
 }
 html.dark .es-backdrop {
   background: color-mix(in srgb, #000 55%, transparent);
@@ -31,34 +58,44 @@ html.dark .es-backdrop {
 
 /* —— Dialog / drawer / sheet —— */
 .es-dialog {
+  /* Avoid transform here — it creates a containing block that breaks
+     position:fixed descendants (date picker calendar modal). */
   position: fixed;
-  z-index: var(--es-z-index-modal);
-  inset-inline: 50% auto;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  z-index: 1201;
+  inset: 0;
   width: min(32rem, calc(100vw - 2rem));
-  max-height: min(85vh, 40rem);
+  max-height: min(88vh, 44rem);
+  margin: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--es-space-4);
-  padding: var(--es-space-6);
-  border-radius: var(--es-comp-card-radius);
-  border: 1px solid var(--es-color-border-default);
+  gap: var(--es-space-5);
+  padding: 1.5rem 1.65rem 1.35rem;
+  border-radius: 1.15rem;
+  border: 1px solid color-mix(in oklab, var(--es-color-border-default) 80%, transparent);
   background: var(--es-color-bg-elevated);
   color: var(--es-color-fg-default);
-  box-shadow: var(--es-shadow-lg);
+  box-shadow:
+    0 24px 64px color-mix(in oklab, #1e1b4b 16%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--es-color-border-brand) 8%, transparent);
 }
-.es-dialog--sm { width: min(24rem, calc(100vw - 2rem)); }
-.es-dialog--md { width: min(32rem, calc(100vw - 2rem)); }
-.es-dialog--lg { width: min(42rem, calc(100vw - 2rem)); }
+.es-dialog--sm { width: min(26rem, calc(100vw - 2rem)); }
+.es-dialog--md { width: min(36rem, calc(100vw - 2rem)); }
+.es-dialog--lg { width: min(48rem, calc(100vw - 2rem)); }
+.es-dialog--xl {
+  width: min(58rem, calc(100vw - 2rem));
+  max-height: min(90vh, 52rem);
+  padding: 1.75rem 1.85rem 1.5rem;
+}
 .es-dialog--full {
-  width: calc(100vw - 1rem);
-  max-height: min(95vh, 48rem);
+  width: calc(100vw - 1.5rem);
+  max-height: min(94vh, 56rem);
 }
 .es-dialog__description {
-  margin: 0;
+  margin: 0.35rem 0 0;
   font-size: var(--es-font-size-sm);
   color: var(--es-color-fg-muted);
+  line-height: 1.45;
+  max-width: 42rem;
 }
 .es-dialog__header,
 .es-drawer__header,
@@ -73,8 +110,9 @@ html.dark .es-backdrop {
 .es-sheet__title {
   margin: 0;
   font-family: var(--es-font-family-brand);
-  font-size: var(--es-font-size-lg);
-  font-weight: var(--es-font-weight-semibold);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 .es-drawer__description,
 .es-sheet__description {
@@ -245,7 +283,7 @@ html.dark .es-backdrop {
   font-size: var(--es-font-size-sm);
 }
 .es-select--compact .es-select__panel {
-  z-index: var(--es-z-index-dropdown, 40);
+  z-index: 1210;
   max-height: min(16rem, 42vh);
 }
 .es-select__trigger {
@@ -330,11 +368,12 @@ html.dark .es-backdrop {
 }
 .es-select__trigger[aria-expanded="true"] .es-select__chevron { transform: rotate(180deg); }
 
-/* Panel: never use .es-overlay-root (inset:0). Width set by positioning.matchWidth. */
+/* Panel: never use .es-overlay-root (inset:0). Width set by positioning.matchWidth.
+   Sit above modal dialogs (1201) so selects work inside stepped wizards. */
 .es-select__panel {
   box-sizing: border-box;
   position: fixed;
-  z-index: var(--es-z-index-dropdown);
+  z-index: 1210;
   display: flex;
   flex-direction: column;
   max-height: min(18rem, 50vh);
@@ -452,17 +491,92 @@ html.dark .es-backdrop {
 }
 .es-select__tag-remove:hover { background: var(--es-color-bg-hover); }
 
-/* —— Datepicker / calendar —— */
+/* —— Datepicker / calendar (V1-inspired centered modal) —— */
 .es-datepicker,
 .es-timepicker {
   display: grid;
-  gap: var(--es-space-3);
+  gap: var(--es-space-2);
 }
 .es-datepicker__input-row,
 .es-timepicker__input-row {
   display: flex;
   gap: var(--es-space-2);
   align-items: stretch;
+}
+.es-datepicker__trigger {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--es-color-border-default);
+  border-radius: 0.75rem;
+  background: var(--es-color-bg-surface);
+  color: var(--es-color-fg-default);
+  font: inherit;
+  font-size: var(--es-font-size-sm);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color var(--es-motion-duration-fast) var(--es-motion-easing-standard),
+    box-shadow var(--es-motion-duration-fast) var(--es-motion-easing-standard),
+    background-color var(--es-motion-duration-fast) var(--es-motion-easing-standard);
+}
+.es-datepicker__trigger:hover:not(:disabled) {
+  border-color: color-mix(in oklab, var(--es-color-border-brand) 45%, var(--es-color-border-default));
+}
+.es-datepicker__trigger.is-open,
+.es-datepicker__trigger:focus-visible {
+  outline: none;
+  border-color: var(--es-color-border-brand);
+  box-shadow: 0 0 0 1px var(--es-color-border-brand);
+}
+.es-datepicker__trigger.is-empty .es-datepicker__display {
+  color: var(--es-color-fg-subtle);
+}
+.es-datepicker__trigger:disabled,
+.es-datepicker__trigger.is-disabled {
+  opacity: var(--es-opacity-disabled);
+  cursor: not-allowed;
+}
+.es-datepicker__trigger-icon {
+  display: grid;
+  place-items: center;
+  color: var(--es-color-fg-muted);
+  flex: 0 0 auto;
+}
+.es-datepicker__display {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.es-datepicker__clear {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 0.65rem;
+  background: transparent;
+  color: var(--es-color-fg-muted);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.es-datepicker__clear:hover {
+  background: var(--es-color-bg-hover);
+  color: var(--es-color-fg-default);
+}
+.es-datepicker__clear.is-hidden,
+.es-datepicker__clear[hidden] {
+  display: none !important;
+}
+.es-datepicker__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--es-z-index-modal) + 5);
+  background: color-mix(in srgb, #020617 55%, transparent);
+  backdrop-filter: blur(6px);
 }
 .es-datepicker__calendar,
 .es-calendar {
@@ -472,53 +586,113 @@ html.dark .es-backdrop {
   background: var(--es-color-bg-elevated);
   box-shadow: var(--es-shadow-md);
 }
+.es-datepicker__calendar--modal {
+  position: fixed;
+  z-index: calc(var(--es-z-index-modal) + 6);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(20rem, calc(100vw - 2rem));
+  padding: 1.25rem;
+  border-radius: 1.15rem;
+  box-shadow:
+    0 28px 64px color-mix(in oklab, #1e1b4b 22%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--es-color-border-brand) 10%, transparent);
+}
 .es-calendar__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--es-space-2);
-  margin-bottom: var(--es-space-2);
+  margin-bottom: 1rem;
 }
 .es-calendar__title {
-  font-weight: var(--es-font-weight-semibold);
+  font-weight: 650;
   font-size: var(--es-font-size-sm);
+  text-align: center;
+  flex: 1 1 auto;
+}
+.es-datepicker__nav-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+.es-datepicker__nav {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0.2rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--es-color-fg-muted);
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.es-datepicker__nav:hover {
+  background: var(--es-color-bg-hover);
+  color: var(--es-color-fg-default);
 }
 .es-calendar__weekdays,
 .es-calendar__grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: var(--es-space-1);
+  gap: 0.25rem;
 }
 .es-calendar__weekday {
   text-align: center;
   font-size: var(--es-font-size-xs);
+  font-weight: 600;
   color: var(--es-color-fg-muted);
   min-height: 2rem;
   display: grid;
   place-items: center;
 }
 .es-calendar__day {
-  min-height: var(--es-control-height-md);
-  min-width: var(--es-control-height-md);
+  position: relative;
+  min-height: 2.25rem;
+  min-width: 2.25rem;
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: var(--es-radius-md);
+  border-radius: 0.65rem;
   background: transparent;
   font: inherit;
   font-size: var(--es-font-size-sm);
+  font-weight: 550;
   color: var(--es-color-fg-default);
   cursor: pointer;
 }
-.es-calendar__day:hover { background: var(--es-color-bg-hover); }
-.es-calendar__day.is-outside { color: var(--es-color-fg-subtle); }
+button.es-calendar__day:hover:not(:disabled) {
+  background: var(--es-color-bg-hover);
+}
+.es-calendar__day.is-outside {
+  color: var(--es-color-fg-subtle);
+  cursor: default;
+  pointer-events: none;
+}
 .es-calendar__day.is-today {
-  box-shadow: inset 0 0 0 1px var(--es-color-border-brand);
+  color: var(--es-color-fg-brand-strong);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--es-color-border-brand) 55%, transparent);
 }
 .es-calendar__day[aria-selected="true"],
 .es-calendar__day.is-selected {
   background: var(--es-color-bg-brand);
   color: var(--es-color-fg-on-brand);
+  box-shadow: 0 10px 20px color-mix(in oklab, var(--es-color-bg-brand) 35%, transparent);
+}
+.es-calendar__today-dot {
+  position: absolute;
+  bottom: 0.28rem;
+  left: 50%;
+  width: 0.28rem;
+  height: 0.28rem;
+  border-radius: 999px;
+  background: var(--es-color-bg-brand);
+  transform: translateX(-50%);
 }
 .es-calendar__day:disabled {
   opacity: var(--es-opacity-disabled);
@@ -550,9 +724,15 @@ html.dark .es-backdrop {
 }
 .es-datepicker__footer {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
   gap: var(--es-space-2);
-  margin-top: var(--es-space-2);
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--es-color-border-default);
+}
+.es-datepicker__today {
+  color: var(--es-color-fg-brand-strong) !important;
 }
 .es-calendar__day.is-in-range {
   background: var(--es-color-bg-brand-soft);
@@ -821,13 +1001,29 @@ html.dark .es-backdrop {
 }
 
 .es-otp {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: var(--es-space-2);
+  justify-items: start;
 }
+.es-otp__cells {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--es-space-3);
+  width: max-content;
+  max-width: 100%;
+}
+/* Beat `.es-input { width: 100% }` from later stylesheets (equal single-class specificity). */
+.es-input.es-otp__cell,
 .es-otp__cell {
+  box-sizing: border-box;
   width: var(--es-control-height-md);
+  max-width: var(--es-control-height-md);
+  min-width: var(--es-control-height-md);
   height: var(--es-control-height-md);
+  flex: 0 0 var(--es-control-height-md);
+  padding-inline: 0;
   text-align: center;
   font-size: var(--es-font-size-lg);
   font-variant-numeric: tabular-nums;
@@ -835,6 +1031,7 @@ html.dark .es-backdrop {
   border: 1px solid var(--es-color-border-default);
   background: var(--es-color-bg-surface);
 }
+.es-input.es-otp__cell:focus,
 .es-otp__cell:focus {
   border-color: var(--es-color-border-brand);
   box-shadow: var(--es-shadow-focus);
@@ -900,7 +1097,7 @@ html.dark .es-backdrop {
 
 /* —— Motion entry (respects reduced-motion tokens) —— */
 @media (prefers-reduced-motion: no-preference) {
-  .es-dialog {
+  .es-dialog:not([hidden]) {
     animation: es-adv-dialog-in var(--es-motion-duration-normal) var(--es-motion-easing-standard);
   }
   .es-drawer,
@@ -914,8 +1111,8 @@ html.dark .es-backdrop {
   }
 }
 @keyframes es-adv-dialog-in {
-  from { opacity: 0; transform: translate(-50%, calc(-50% + 6px)); }
-  to { opacity: 1; transform: translate(-50%, -50%); }
+  from { opacity: 0; margin-top: 0.5rem; }
+  to { opacity: 1; margin-top: auto; }
 }
 @keyframes es-adv-fade-in {
   from { opacity: 0; }
@@ -936,3 +1133,179 @@ html.dark .es-backdrop {
     animation: none !important;
   }
 }
+/* —— Premium selection cards —— */
+.es-selection-group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--es-space-3);
+  container-type: inline-size;
+  container-name: selection-group;
+}
+.es-selection-group__legend {
+  padding: 0;
+  font-size: var(--es-font-size-sm);
+  font-weight: 650;
+  color: var(--es-color-fg-default);
+}
+.es-selection-group__count {
+  margin: 0;
+  font-size: var(--es-font-size-sm);
+  color: var(--es-color-fg-muted);
+}
+.es-selection-group__grid {
+  display: grid;
+  gap: 1rem; /* 16px */
+  align-items: stretch;
+}
+.es-selection-group--cols-2 .es-selection-group__grid,
+.es-selection-group--cols-3 .es-selection-group__grid {
+  grid-template-columns: 1fr;
+}
+@container selection-group (min-width: 28rem) {
+  .es-selection-group--cols-2 .es-selection-group__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container selection-group (min-width: 42rem) {
+  .es-selection-group--cols-3 .es-selection-group__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .es-selection-group--cols-2 .es-selection-group__grid,
+  .es-selection-group--cols-3 .es-selection-group__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.es-selection-card {
+  position: relative;
+  display: block;
+  height: 100%;
+  cursor: pointer;
+  border-radius: 1rem;
+  border: 1px solid var(--es-color-border-default);
+  background: var(--es-color-bg-surface);
+  transition:
+    border-color var(--es-motion-duration-fast) var(--es-motion-easing-standard),
+    background-color var(--es-motion-duration-fast) var(--es-motion-easing-standard),
+    box-shadow var(--es-motion-duration-fast) var(--es-motion-easing-standard),
+    transform var(--es-motion-duration-fast) var(--es-motion-easing-standard);
+}
+.es-selection-card__input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+.es-selection-card__body {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.85rem;
+  align-items: start;
+  padding: 1.125rem; /* 18px within 16–20px */
+  box-sizing: border-box;
+  height: 100%;
+}
+/* Do not use grid-auto-rows: 1fr here — in a height-constrained
+   onboarding panel it compresses rows below content size and cards overlap. */
+.es-selection-card--stacked {
+  height: auto;
+  min-height: 10rem;
+}
+.es-selection-card--stacked .es-selection-card__body {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto auto;
+  gap: 0.75rem;
+  height: auto;
+}
+.es-selection-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.es-selection-card__icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  border-radius: 0.8rem;
+  color: var(--es-color-fg-brand-strong);
+  background: color-mix(in oklab, var(--es-color-bg-brand-soft) 80%, white);
+}
+.es-selection-card__copy {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  align-content: start;
+}
+.es-selection-card--stacked .es-selection-card__copy {
+  width: 100%;
+}
+.es-selection-card__title {
+  font-weight: 650;
+  color: var(--es-color-fg-default);
+  line-height: 1.3;
+  font-size: var(--es-font-size-md);
+}
+.es-selection-card__desc {
+  font-size: var(--es-font-size-sm);
+  color: var(--es-color-fg-muted);
+  line-height: 1.45;
+}
+.es-selection-card__indicator {
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  border: 1.5px solid var(--es-color-border-default);
+  display: grid;
+  place-items: center;
+  color: transparent;
+  background: white;
+  transition:
+    background-color var(--es-motion-duration-fast) var(--es-motion-easing-standard),
+    border-color var(--es-motion-duration-fast) var(--es-motion-easing-standard),
+    color var(--es-motion-duration-fast) var(--es-motion-easing-standard);
+}
+.es-selection-card__indicator .es-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+.es-selection-card:hover:not(.is-disabled) {
+  border-color: color-mix(in oklab, var(--es-color-border-brand) 55%, var(--es-color-border-default));
+  box-shadow: 0 10px 24px color-mix(in oklab, #4c1d95 8%, transparent);
+}
+.es-selection-card.is-selected {
+  border-color: var(--es-color-border-brand);
+  background: color-mix(in oklab, var(--es-color-bg-brand-soft) 70%, white);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--es-color-border-brand) 35%, transparent);
+}
+.es-selection-card.is-selected .es-selection-card__indicator {
+  background: var(--es-color-bg-brand);
+  border-color: var(--es-color-bg-brand);
+  color: white;
+}
+.es-selection-card__input:focus-visible + .es-selection-card__body {
+  outline: 2px solid var(--es-color-border-brand);
+  outline-offset: 2px;
+  border-radius: 0.85rem;
+}
+.es-selection-card.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.es-selection-card--indigo .es-selection-card__icon { color: #4338ca; background: #e0e7ff; }
+.es-selection-card--teal .es-selection-card__icon { color: #0f766e; background: #ccfbf1; }
+.es-selection-card--amber .es-selection-card__icon { color: #b45309; background: #fef3c7; }
+.es-selection-card--rose .es-selection-card__icon { color: #be123c; background: #ffe4e6; }
+.es-selection-card--sky .es-selection-card__icon { color: #0369a1; background: #e0f2fe; }
+.es-selection-card--emerald .es-selection-card__icon { color: #047857; background: #d1fae5; }
+.es-selection-card--violet .es-selection-card__icon { color: #6d28d9; background: #ede9fe; }

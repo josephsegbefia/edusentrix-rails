@@ -1,43 +1,217 @@
-<% content_for :title, "#{@school&.display_name || @organisation.display_name} · Workspace" %>
+<% content_for :title, "Home · #{@dashboard.school_name}" %>
+<% content_for :hide_page_header, "1" %>
 
-<section class="es-workspace-hero">
+<section class="es-welcome" aria-label="Welcome">
   <div>
-    <p class="es-auth-eyebrow">Authenticated workspace</p>
-    <h1 class="es-workspace-title"><%= @school&.display_name || @organisation.display_name %></h1>
-    <p class="es-workspace-lead">A minimal home for your real identity and institutional context. Full school operations arrive in ED2-04.</p>
-  </div>
-  <%= image_tag "marketing/illustrations/leadership.webp", class: "es-workspace-hero__art", alt: "" %>
-</section>
-
-<section class="es-workspace-grid" aria-label="Current context">
-  <article>
-    <h2>Identity</h2>
-    <p><strong><%= current_user.display_name %></strong></p>
-    <p><%= current_user.primary_phone_e164 %></p>
-    <% if current_user.primary_email.present? %><p><%= current_user.primary_email %></p><% end %>
-  </article>
-  <article>
-    <h2>Institution</h2>
-    <p>Organisation: <%= @organisation.display_name %></p>
-    <p>School: <%= @school&.display_name || "—" %></p>
-    <p>Campus: <%= @campus&.display_name || "—" %></p>
-  </article>
-  <article>
-    <h2>Authorization</h2>
-    <p>Roles: <%= @roles.map(&:humanize).join(", ").presence || "None" %></p>
-    <p>Onboarding: <%= @onboarding_completed ? "Completed" : "In progress" %></p>
-    <p>Membership status: <%= @membership.status %></p>
-  </article>
-</section>
-
-<section class="es-workspace-actions" aria-label="Available actions">
-  <h2>Available now</h2>
-  <ul>
-    <li><%= link_to "Switch school context", institutional_context_path %></li>
-    <% if Authorization::Gate.new(actor: current_user, membership: @membership, organisation: @organisation, school: @school, campus: @campus).allow?("invitations.sms.manage") %>
-      <li><%= link_to "Invite a teammate", new_workspace_invitation_path %></li>
+    <p class="es-welcome__eyebrow">
+      <% if @dashboard.newly_registered? %>
+        Welcome aboard
+      <% elsif @dashboard.administrator_focus? %>
+        Operations overview
+      <% else %>
+        School overview
+      <% end %>
+    </p>
+    <h1>Hello, <%= @dashboard.welcome_name %></h1>
+    <p class="es-welcome__copy">
+      <%= @dashboard.context_subtitle %>.
+      <%= @dashboard.welcome_copy %>
+    </p>
+    <% if @dashboard.next_action %>
+      <div class="es-welcome__cta" style="margin-top:0.85rem;">
+        <%= link_to "Continue setup", @dashboard.next_action.path, class: "es-btn es-btn--primary" %>
+      </div>
     <% end %>
-    <li><%= button_to "Sign out", sign_out_path, method: :delete, class: "es-linkish" %></li>
-  </ul>
-  <p class="es-workspace-note">Finance dashboards, student records, and staff directories are not available here yet. Unimplemented features are intentionally omitted.</p>
+  </div>
+  <% if ApplicationIllustrations.available?("school-setup-welcome") %>
+    <%= image_tag ApplicationIllustrations.path("school-setup-welcome"), class: "es-welcome__art", alt: "" %>
+  <% end %>
+</section>
+
+<section class="es-stat-grid" aria-label="Institution snapshot">
+  <% @dashboard.stats.each do |stat| %>
+    <% if stat.path.present? %>
+      <%= link_to stat.path, class: "es-stat-card" do %>
+        <div class="es-stat-card__top">
+          <span class="es-stat-card__icon es-stat-card__icon--<%= stat.accent %>">
+            <%= render Ui::IconComponent.new(name: stat.icon, size: :sm) %>
+          </span>
+        </div>
+        <div>
+          <div class="es-stat-card__value"><%= stat.value %></div>
+          <div class="es-stat-card__label"><%= stat.label %></div>
+          <div class="es-stat-card__hint"><%= stat.hint %></div>
+        </div>
+      <% end %>
+    <% else %>
+      <article class="es-stat-card">
+        <div class="es-stat-card__top">
+          <span class="es-stat-card__icon es-stat-card__icon--<%= stat.accent %>">
+            <%= render Ui::IconComponent.new(name: stat.icon, size: :sm) %>
+          </span>
+        </div>
+        <div>
+          <div class="es-stat-card__value"><%= stat.value %></div>
+          <div class="es-stat-card__label"><%= stat.label %></div>
+          <div class="es-stat-card__hint"><%= stat.hint %></div>
+        </div>
+      </article>
+    <% end %>
+  <% end %>
+</section>
+
+<% if @dashboard.current_academic_year %>
+  <section class="es-panel" style="margin-bottom:1.15rem;" aria-label="Current academic calendar">
+    <div class="es-detail-grid">
+      <div class="es-detail-item">
+        <span class="es-detail-item__label">Academic year</span>
+        <div class="es-detail-item__value"><%= @dashboard.current_academic_year.name %></div>
+      </div>
+      <div class="es-detail-item">
+        <span class="es-detail-item__label">Current / upcoming period</span>
+        <div class="es-detail-item__value"><%= @dashboard.current_academic_period&.name || "No period set" %></div>
+      </div>
+    </div>
+  </section>
+<% end %>
+
+<section class="es-dash-grid" aria-label="Setup and actions">
+  <div>
+    <div class="es-panel">
+      <h2>Essential setup</h2>
+      <p class="es-panel__hint">
+        <% if @dashboard.core_only? %>
+          Finish institutional basics for a Core school — profile, location, and team. Academic configuration is optional and available below when you need it.
+        <% else %>
+          Institutional basics for this school context.
+        <% end %>
+      </p>
+      <% essential = @dashboard.essential_checklist %>
+      <% if essential.any? %>
+        <div class="es-setup-progress">
+          <div class="es-setup-progress__meta">
+            <span><%= essential.count(&:complete) %> of <%= essential.size %> complete</span>
+          </div>
+          <ul class="es-setup-list">
+            <% essential.each do |item| %>
+              <li>
+                <%= link_to item.path, class: "es-setup-item" do %>
+                  <span class="es-setup-item__mark <%= item.complete ? "es-setup-item__mark--done" : "es-setup-item__mark--todo" %>" aria-hidden="true">
+                    <%= render Ui::IconComponent.new(name: item.complete ? "check" : "circle", size: :sm) %>
+                  </span>
+                  <span>
+                    <span class="es-setup-item__title"><%= item.label %></span>
+                    <p class="es-setup-item__desc"><%= item.description %></p>
+                  </span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      <% else %>
+        <p class="es-empty-inline">No essential checklist items are available for your permissions.</p>
+      <% end %>
+    </div>
+
+    <% if @dashboard.academic_setup %>
+      <div style="margin-top:1rem;">
+        <p class="es-panel__hint" style="margin-bottom:0.5rem;">Optional academic configuration — useful when you run classes, subjects, or assessments. Not required for Core record-keeping alone.</p>
+        <%= render "workspace/shared/setup_rail", setup: @dashboard.academic_setup %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="es-panel">
+    <h2>Quick actions</h2>
+    <% if @dashboard.quick_actions.any? %>
+      <div class="es-action-grid">
+        <% @dashboard.quick_actions.each do |action| %>
+          <%= link_to action[:path], class: "es-action-card" do %>
+            <span class="es-action-card__icon" aria-hidden="true">
+              <%= render Ui::IconComponent.new(name: action[:icon], size: :sm) %>
+            </span>
+            <span><%= action[:label] %></span>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="es-empty-inline">No actions available for your role.</p>
+    <% end %>
+
+    <h2 style="margin-top:1.25rem;">Pending invitations</h2>
+    <p class="es-empty-inline" style="margin:0;">
+      <strong style="color:var(--es-app-ink);font-size:1.15rem;"><%= @dashboard.pending_invitation_count %></strong>
+      open invitation<%= @dashboard.pending_invitation_count == 1 ? "" : "s" %>
+      <% if @dashboard.pending_invitation_count.positive? && workspace_gate.allow?("invitations.sms.manage") %>
+        · <%= link_to "Review", workspace_invitations_path %>
+      <% end %>
+    </p>
+  </div>
+</section>
+
+<section class="es-dash-grid es-dash-grid--secondary" aria-label="Solutions and activity">
+  <div class="es-panel">
+    <h2>Saved interests</h2>
+    <p class="es-panel__hint">Exploration preferences only — never a subscription or activation.</p>
+    <% if @dashboard.active_entitlements.any? %>
+      <div style="margin-bottom:1rem;">
+        <h3 style="margin:0 0 0.35rem;font-size:0.95rem;">Active entitlements</h3>
+        <p class="es-panel__hint" style="margin:0 0 0.5rem;">Modules your institution is entitled to use.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <% @dashboard.active_entitlements.each do |entitlement| %>
+            <span class="es-badge es-badge--ok"><%= entitlement.solution_key.humanize %></span>
+          <% end %>
+        </div>
+      </div>
+    <% elsif @dashboard.core_only? %>
+      <p class="es-empty-inline" style="margin-bottom:1rem;">Core-only school — no commercial solution entitlements are active.</p>
+    <% end %>
+    <% if @dashboard.recommended_solutions.any? %>
+      <div class="es-solutions-grid">
+        <% @dashboard.recommended_solutions.first(4).each do |entry| %>
+          <%= link_to workspace_solution_path(entry.key), class: "es-solution-card" do %>
+            <span class="es-solution-card__icon" aria-hidden="true">
+              <%= render Ui::IconComponent.new(name: entry.icon, size: :sm) %>
+            </span>
+            <strong><%= entry.name %></strong>
+            <span class="es-solution-card__desc"><%= entry.tagline %></span>
+            <div class="es-solution-card__meta">
+              <span class="es-badge">Interest saved</span>
+              <% unless Solutions::Catalogue.available_for_purchase?(entry.key) %>
+                <span class="es-badge es-badge--muted">Explore only</span>
+              <% end %>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="es-empty-inline">
+        No saved interests yet.
+        <% if workspace_gate.allow?("billing.subscription.read") %>
+          <%= link_to "Browse the Solutions Centre", workspace_solutions_path %>.
+        <% end %>
+      </p>
+    <% end %>
+  </div>
+
+  <div class="es-panel">
+    <h2>Recent activity</h2>
+    <% if @dashboard.recent_activity.any? %>
+      <ul class="es-activity-list">
+        <% @dashboard.recent_activity.each do |item| %>
+          <li class="es-activity-item">
+            <span class="es-activity-item__icon" aria-hidden="true">
+              <%= render Ui::IconComponent.new(name: item.icon, size: :sm) %>
+            </span>
+            <div>
+              <div class="es-activity-item__title"><%= item.title %></div>
+              <div class="es-activity-item__meta"><%= item.meta %></div>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="es-empty-inline">No recent activity in this context yet.</p>
+    <% end %>
+  </div>
 </section>

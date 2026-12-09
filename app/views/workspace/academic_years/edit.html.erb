@@ -1,0 +1,26 @@
+<%= form_with model: @year, url: workspace_academic_year_path(@year), local: true, class: "es-panel" do |f| %>
+  <div class="es-form-grid">
+    <div class="es-span-2">
+      <%= render Ui::TextFieldComponent.new(name: "academic_year[name]", label: "Name", value: @year.name, required: true) %>
+    </div>
+    <%= render Ui::DatePickerComponent.new(name: "academic_year[starts_on]", label: "Starts on", value: @year.starts_on&.iso8601, required: true) %>
+    <%= render Ui::DatePickerComponent.new(name: "academic_year[ends_on]", label: "Ends on", value: @year.ends_on&.iso8601, required: true) %>
+    <div class="es-detail-item">
+      <span class="es-detail-item__label">Lifecycle</span>
+      <div class="es-detail-item__value">
+        <span class="es-badge es-badge--muted"><%= @year.status.humanize %></span>
+        <span style="display:block;margin-top:0.35rem;font-size:0.8rem;color:var(--es-app-muted);">
+          Use Activate on the year page to change lifecycle status.
+        </span>
+      </div>
+    </div>
+    <div class="es-span-2">
+      <%= render Ui::TextareaComponent.new(name: "academic_year[notes]", label: "Notes", value: @year.notes) %>
+    </div>
+  </div>
+  <div style="margin-top:1rem;display:flex;gap:0.5rem;">
+    <%= f.submit "Save academic year", class: "es-btn es-btn--primary" %>
+    <%= link_to "Cancel", workspace_academic_year_path(@year), class: "es-btn es-btn--ghost" %>
+  </div>
+<% end %>
+

@@ -1,0 +1,107 @@
+<div class="es-entity-hero">
+  <div>
+    <div class="es-entity-hero__meta">
+      <span class="es-badge es-badge--muted"><%= @staff.staff_category.humanize %></span>
+      <span class="es-badge <%= @staff.employment_status == "active" ? "" : "es-badge--muted" %>"><%= @staff.employment_status.humanize %></span>
+    </div>
+    <h1 class="es-entity-hero__title"><%= @staff.display_name %></h1>
+    <div class="es-entity-hero__meta">
+      <span><%= @staff.campus&.display_name || "No campus" %></span>
+      <span><%= @staff.employee_code.presence || "No employee code" %></span>
+    </div>
+  </div>
+  <div class="es-entity-hero__actions">
+    <%= link_to "Edit", edit_workspace_staff_member_path(@staff), class: "es-btn es-btn--secondary es-btn--sm" %>
+    <%= render Ui::DialogComponent.new(
+          title: "Add teaching assignment",
+          description: "Uses the canonical TeachingAssigner. No timetable conflict checks yet.",
+          id: "staff-assign-dialog",
+          size: :md,
+          open: false
+        ) do |dialog| %>
+      <% dialog.with_trigger do %>
+        <button type="button" class="es-btn es-btn--primary es-btn--sm" data-action="click->dialog#open">Assign</button>
+      <% end %>
+      <%= form_with url: assign_workspace_staff_member_path(@staff), method: :post, data: { turbo_frame: "_top" } do %>
+        <div class="es-form-grid">
+          <%= render Ui::SelectComponent.new(
+                name: "academic_year_id",
+                label: "Academic year",
+                options: @years.map { |y| { value: y.id, label: y.name } },
+                required: true
+              ) %>
+          <%= render Ui::SelectComponent.new(
+                name: "class_section_id",
+                label: "Class (optional)",
+                clearable: true,
+                searchable: true,
+                options: @classes.map { |c| { value: c.id, label: c.name } }
+              ) %>
+          <%= render Ui::SelectComponent.new(
+                name: "subject_id",
+                label: "Subject (optional)",
+                clearable: true,
+                searchable: true,
+                options: @subjects.map { |s| { value: s.id, label: s.name } }
+              ) %>
+          <%= render Ui::SelectComponent.new(
+                name: "assignment_role",
+                label: "Role",
+                value: "subject_teacher",
+                options: TeachingAssignment::ROLES.map { |r| { value: r, label: r.humanize } }
+              ) %>
+        </div>
+        <div class="es-modal-wizard__actions">
+          <%= submit_tag "Save assignment", class: "es-btn es-btn--primary" %>
+          <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+
+<section class="es-panel" style="margin-bottom:1rem;">
+  <div class="es-detail-grid">
+    <div class="es-detail-item"><span class="es-detail-item__label">Phone</span><div class="es-detail-item__value"><%= @staff.contact_phone_e164.presence || "—" %></div></div>
+    <div class="es-detail-item"><span class="es-detail-item__label">Email</span><div class="es-detail-item__value"><%= @staff.contact_email.presence || "—" %></div></div>
+  </div>
+</section>
+
+<% if workspace_gate.allow?("invitations.sms.manage") && @staff.contact_phone_e164.present? %>
+<section class="es-panel" style="margin-bottom:1rem;">
+  <h2 style="margin-top:0;">Invite to EduSentrix</h2>
+  <p class="es-panel__hint">Creates a membership invitation. Staff records can exist without login access.</p>
+  <%= form_with url: invite_workspace_staff_member_path(@staff), method: :post do %>
+    <%= hidden_field_tag :phone, @staff.contact_phone_e164 %>
+    <div class="es-form-grid">
+      <%= render Ui::SelectComponent.new(
+            name: "role_key",
+            label: "Role",
+            value: @staff.teacher? ? "teacher" : "general_staff",
+            options: @invite_roles.map { |r| { value: r, label: Authorization::RoleCatalogue.label_for(r) } }
+          ) %>
+    </div>
+    <div class="es-modal-wizard__actions">
+      <%= submit_tag "Send invitation", class: "es-btn es-btn--primary es-btn--sm" %>
+    </div>
+  <% end %>
+</section>
+<% end %>
+
+<section class="es-panel">
+  <h2 style="margin-top:0;">Teaching assignments</h2>
+  <% if @assignments.any? %>
+    <ul class="es-record-list">
+      <% @assignments.each do |assignment| %>
+        <li class="es-record-row" style="cursor:default;">
+          <span>
+            <span class="es-record-row__title"><%= assignment.academic_year.name %></span>
+            <div class="es-record-row__meta"><%= assignment.assignment_role.humanize %> · <%= assignment.class_section&.name || "—" %> · <%= assignment.subject&.name || "—" %></div>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="es-empty-inline">No assignments yet. Use Assign to attach classes and subjects.</p>
+  <% end %>
+</section>

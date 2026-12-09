@@ -1,0 +1,28 @@
+<%# locals: preview: %>
+<%= render "workspace/shared/suggestion",
+      body: "#{Localization::EducationPacks.curriculum_note_for(current_school.country_code)} Deselect anything you do not need, add custom names, then confirm. Existing catalogue subjects are marked and will not be duplicated." %>
+
+<%= form_with url: curriculum_create_workspace_subjects_path, method: :post, data: { turbo_frame: "_top" } do %>
+  <div class="es-level-grid" style="margin-bottom:1rem;">
+    <% preview.each do |row| %>
+      <label class="es-level-option">
+        <%= check_box_tag "subject_names[]", row["name"], !row["duplicate"], disabled: row["duplicate"] %>
+        <span>
+          <div class="es-level-option__name"><%= row["name"] %></div>
+          <div class="es-level-option__hint"><%= row["duplicate"] ? "Already in catalogue" : "Template" %></div>
+        </span>
+      </label>
+    <% end %>
+  </div>
+
+  <%= render Ui::TextFieldComponent.new(
+        name: "custom_subjects",
+        label: "Custom subjects (comma-separated)",
+        hint: "Optional additions not listed above"
+      ) %>
+
+  <div class="es-modal-wizard__actions">
+    <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
+    <%= submit_tag "Create selected subjects", class: "es-btn es-btn--primary" %>
+  </div>
+<% end %>

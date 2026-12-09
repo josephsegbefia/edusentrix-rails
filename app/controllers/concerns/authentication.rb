@@ -73,7 +73,13 @@ module Authentication
     return false if current_user.blank?
     return false if current_auth_session&.membership.present? && Auth::SessionManager.operable_membership(current_auth_session.membership)
 
-    current_user.memberships.active.count > 1
+    eligible_memberships_for(current_user).size > 1
+  end
+
+  def eligible_memberships_for(user)
+    user.memberships.active.includes(:organisation, :school, :campus, :role_assignments).select do |membership|
+      Auth::SessionManager.operable_membership(membership).present?
+    end
   end
 
   def establish_current_from_session

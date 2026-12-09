@@ -1,8 +1,9 @@
 # ED2 — Staging strategy (proposed)
 
-**Status:** Owner-proposed · **Not provisioned** · **Deferred until after ED2-03**  
-**Proposed staging URL:** https://rails.edusentrix.app  
-**Hard constraint:** EduSentrix V1 at tryedusentrix.app (domain, DB, infra) remains untouched.
+**Status:** ED2-DEP-01A prepared · **Not provisioned** · **ED2-DEP-01B authorized next**  
+**Staging URL:** https://rails.edusentrix.app  
+**Hard constraint:** EduSentrix V1 at tryedusentrix.app (domain, DB, infra) remains untouched.  
+**Operator guide:** `docs/deployment/ED2_STAGING_DEPLOYMENT_GUIDE.md`
 
 ## Intent
 

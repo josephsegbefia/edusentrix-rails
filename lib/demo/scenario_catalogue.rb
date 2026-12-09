@@ -8,13 +8,15 @@ module Demo
         display_name: "Sunrise Education Group",
         legal_name: "Sunrise Education Group Ltd",
         country_code: "GH",
-        default_timezone: "Africa/Accra"
+        default_timezone: "Africa/Accra",
+        governance_mode: "educational_organisation"
       },
       "oakwood_education_trust" => {
         display_name: "Oakwood Education Trust",
         legal_name: "Oakwood Education Trust",
         country_code: "NG",
-        default_timezone: "Africa/Lagos"
+        default_timezone: "Africa/Lagos",
+        governance_mode: "educational_organisation"
       }
     }.freeze
 
@@ -138,10 +140,18 @@ module Demo
       { demo_key: "m_oakwood_admin", user: "demo_oakwood_admin", organisation: "oakwood_education_trust", school: "oakwood_prep", scope_type: "school", roles: %w[school_administrator] }
     ].freeze
 
+    # Internal entitlement fixtures for ED2-04E scenarios (not customer subscriptions).
+    # 1) Core-only → empty_school (no rows)
+    # 2) Timetable-only → oakwood_prep
+    # 3–5) Multi / Timetable+Finance → sunrise_academy (+ attendance)
+    # 6) Expired/revoked → sunrise_international finance expired
+    # 7) Entitled school + user lacking permission → teacher on sunrise_academy (timetable entitled; teacher lacks billing.subscription.read? has timetable.read)
     ENTITLEMENTS = [
       { demo_key: "ent_sunrise_academy_timetable", organisation: "sunrise_education_group", school: "sunrise_academy", solution_key: "timetable" },
       { demo_key: "ent_sunrise_academy_attendance", organisation: "sunrise_education_group", school: "sunrise_academy", solution_key: "attendance" },
-      { demo_key: "ent_sunrise_academy_finance", organisation: "sunrise_education_group", school: "sunrise_academy", solution_key: "finance" }
+      { demo_key: "ent_sunrise_academy_finance", organisation: "sunrise_education_group", school: "sunrise_academy", solution_key: "finance" },
+      { demo_key: "ent_oakwood_prep_timetable_only", organisation: "oakwood_education_trust", school: "oakwood_prep", solution_key: "timetable" },
+      { demo_key: "ent_sunrise_international_finance_expired", organisation: "sunrise_education_group", school: "sunrise_international", solution_key: "finance", status: "expired" }
     ].freeze
 
     module_function

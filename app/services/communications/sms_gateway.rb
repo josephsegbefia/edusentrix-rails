@@ -24,7 +24,10 @@ module Communications
     end
 
     def self.default_adapter_name
-      Rails.env.test? ? "test" : "development"
+      return "test" if Rails.env.test?
+      return "recorded" if Edusentrix::Runtime.production_like? && !Edusentrix::Runtime.external_dispatch_enabled?
+
+      "development"
     end
 
     def self.build_adapter(name)
@@ -33,6 +36,10 @@ module Communications
         TestAdapter.new
       when "development"
         DevelopmentAdapter.new
+      when "recorded", "simulated"
+        RecordedAdapter.new
+      when "arkesel"
+        ArkeselAdapter.new
       when "provider"
         ProviderAdapter.new
       else
@@ -88,10 +95,36 @@ module Communications
       end
     end
 
+    # Hosted staging / production with external dispatch disabled.
+    # Persists encrypted inspection payload without SMS send or Dev Lab exposure.
+    class RecordedAdapter < BaseAdapter
+      def deliver!(destination:, template_key:, body:, metadata: {})
+        raise AdapterError, "Recorded SMS adapter refuses live external dispatch" if Edusentrix::Runtime.external_dispatch_enabled?
+
+        meta = metadata.deep_dup
+        inspection_secret = meta.delete(:inspection_code) ||
+          meta.delete("inspection_code") ||
+          meta.delete(:inspection_token) ||
+          meta.delete("inspection_token")
+
+        CommunicationDelivery.create!(
+          channel: "sms",
+          destination: destination,
+          template_key: template_key,
+          status: "simulated",
+          metadata: meta.stringify_keys.merge(
+            "adapter" => "recorded",
+            "external_dispatch" => false
+          ),
+          secure_payload: Communications::SecurePayload.encrypt(inspection_secret)
+        )
+      end
+    end
+
     class ProviderAdapter < BaseAdapter
       def deliver!(destination:, template_key:, body:, metadata: {})
         Edusentrix::ExternalDispatch.ensure_enabled!("sms")
-        raise AdapterError, "No SMS provider adapter configured for production dispatch"
+        raise AdapterError, "No SMS provider adapter configured — set COMMUNICATIONS_SMS_ADAPTER=arkesel after owner approval"
       end
     end
 

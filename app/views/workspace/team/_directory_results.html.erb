@@ -1,0 +1,84 @@
+<%# locals: directory:, rows: %>
+<% if directory.view == "table" %>
+  <div class="es-panel es-directory-table-wrap">
+    <table class="es-directory-table">
+      <thead>
+        <tr>
+          <th>Member</th>
+          <th>Roles</th>
+          <th>Scope</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <% membership = row.membership %>
+          <tr>
+            <td>
+              <div class="es-directory-table__person">
+                <%= render Ui::AvatarComponent.new(name: membership.user.display_name, size: :sm) %>
+                <div>
+                  <div class="es-directory-table__name"><%= membership.user.display_name %></div>
+                  <div class="es-directory-table__meta"><%= membership.user.primary_email.presence || membership.user.primary_phone_e164.presence || "No contact" %></div>
+                </div>
+              </div>
+            </td>
+            <td><%= row.role_labels.to_sentence.presence || "No role" %></td>
+            <td><%= row.scope_label %></td>
+            <td><span class="es-badge <%= membership.active? ? 'es-badge--ok' : 'es-badge--muted' %>"><%= membership.status.humanize %></span></td>
+            <td class="es-directory-table__actions">
+              <%= link_to "Open", member_workspace_team_path(membership), class: "es-btn es-btn--ghost es-btn--sm" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="es-staff-card-grid">
+    <% rows.each do |row| %>
+      <% membership = row.membership %>
+      <article class="es-staff-card">
+        <div class="es-staff-card__top">
+          <div class="es-staff-card__identity">
+            <%= render Ui::AvatarComponent.new(name: membership.user.display_name, size: :md) %>
+            <div>
+              <h3 class="es-staff-card__name">
+                <%= link_to membership.user.display_name, member_workspace_team_path(membership) %>
+              </h3>
+              <p class="es-staff-card__contact">
+                <%= membership.user.primary_email.presence || membership.user.primary_phone_e164.presence || "No contact" %>
+              </p>
+            </div>
+          </div>
+          <%= link_to member_workspace_team_path(membership), class: "es-student-card__menu", aria: { label: "Open #{membership.user.display_name}" } do %>
+            <%= render Ui::IconComponent.new(name: "more-horizontal", size: :sm) %>
+          <% end %>
+        </div>
+        <div class="es-student-card__badges">
+          <span class="es-badge <%= membership.active? ? 'es-badge--ok' : (membership.invited? ? 'es-badge--warning' : 'es-badge--muted') %>">
+            <%= membership.status.humanize %>
+          </span>
+          <span class="es-badge es-badge--muted"><%= membership.scope_type.humanize %></span>
+        </div>
+        <div class="es-staff-card__subjects">
+          <span class="es-staff-card__subjects-label">Roles</span>
+          <% if row.role_labels.any? %>
+            <div class="es-staff-card__subject-tags">
+              <% row.role_labels.each do |label| %>
+                <span class="es-badge es-badge--muted"><%= label %></span>
+              <% end %>
+            </div>
+          <% else %>
+            <span class="es-staff-card__subjects-empty">No role assigned</span>
+          <% end %>
+        </div>
+        <div class="es-staff-card__footer">
+          <span><%= row.scope_label %></span>
+          <span><%= pluralize(row.role_labels.size, "role") %></span>
+        </div>
+      </article>
+    <% end %>
+  </div>
+<% end %>

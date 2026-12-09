@@ -1,0 +1,125 @@
+# ED2-DEP-01A — repository-managed Coolify / local rehearsal topology.
+# Isolated from the owner development server (:3000) and local Postgres (:55432).
+#
+# Selected topology for early staging:
+#   - Single PostgreSQL with EDUSENTRIX_SOLID_ON_PRIMARY=true
+#   - Separate web + worker containers
+#   - Controlled one-shot migrate service (no concurrent workers migrating)
+#   - Local disk storage volume until Hetzner Object Storage is provisioned in ED2-DEP-01B
+#
+# Multi-database Solid Cache/Queue/Cable remains the durable production target once
+# dedicated migrate paths and Coolify DB services are provisioned.
+#
+# Usage (local rehearsal — does not touch development DB):
+#   docker compose -f docker-compose.staging.yml --project-name edusentrix-staging-rehearsal up -d --build
+#   docker compose -f docker-compose.staging.yml --project-name edusentrix-staging-rehearsal run --rm migrate
+#   docker compose -f docker-compose.staging.yml --project-name edusentrix-staging-rehearsal up -d web worker
+#
+# Do not run db:seed or destructive restore tasks from these services.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: edusentrix
+      POSTGRES_PASSWORD: edusentrix_staging_rehearsal
+      POSTGRES_DB: edusentrix_rails_staging
+    ports:
+      - "55433:5432"
+    volumes:
+      - edusentrix_staging_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edusentrix -d edusentrix_rails_staging"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - edusentrix_staging_private
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment: &rails_env
+      RAILS_ENV: production
+      EDUSENTRIX_DEPLOY_ENV: staging
+      APP_HOST: localhost
+      RAILS_ALLOWED_HOSTS: localhost,127.0.0.1,web
+      DATABASE_URL: postgres://edusentrix:edusentrix_staging_rehearsal@postgres:5432/edusentrix_rails_staging
+      EDUSENTRIX_SOLID_ON_PRIMARY: "true"
+      EDUSENTRIX_FORCE_SSL: "false"
+      EDUSENTRIX_ASSUME_SSL: "false"
+      EDUSENTRIX_EXTERNAL_DISPATCH: "false"
+      COMMUNICATIONS_SMS_ADAPTER: recorded
+      ACTIVE_STORAGE_SERVICE: local
+      SECRET_KEY_BASE: staging-rehearsal-secret-key-base-not-for-production-use-0123456789abcdef
+      RUN_DB_PREPARE: "true"
+      RAILS_LOG_LEVEL: info
+    command: ["bin/rails", "db:prepare"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - edusentrix_staging_private
+    restart: "no"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      <<: *rails_env
+      RUN_DB_PREPARE: "false"
+      ACTION_CABLE_ALLOWED_REQUEST_ORIGINS: http://127.0.0.1:13000,http://localhost:13000
+      PORT: "80"
+    command: ["./bin/thrust", "./bin/rails", "server"]
+    ports:
+      - "13000:80"
+    volumes:
+      - edusentrix_staging_storage:/rails/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:80/up >/dev/null && curl -fsS http://127.0.0.1:80/ready >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    stop_grace_period: 30s
+    networks:
+      - edusentrix_staging_private
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      <<: *rails_env
+      RUN_DB_PREPARE: "false"
+    command: ["bin/jobs"]
+    volumes:
+      - edusentrix_staging_storage:/rails/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      web:
+        condition: service_healthy
+    stop_grace_period: 30s
+    networks:
+      - edusentrix_staging_private
+    restart: unless-stopped
+
+networks:
+  edusentrix_staging_private:
+    driver: bridge
+
+volumes:
+  edusentrix_staging_pg:
+  edusentrix_staging_storage:

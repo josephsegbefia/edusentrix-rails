@@ -1,0 +1,172 @@
+<%# locals: step:, draft:, campuses:, years:, classes:, existing_guardians:, modal: true %>
+<% modal = local_assigns.fetch(:modal, true)
+   campuses = local_assigns.fetch(:campuses)
+   years = local_assigns.fetch(:years)
+   classes = local_assigns.fetch(:classes)
+   existing_guardians = local_assigns.fetch(:existing_guardians)
+   draft = local_assigns.fetch(:draft)
+   step = local_assigns.fetch(:step)
+   frame_data = modal ? { turbo_frame: "student_register_wizard" } : {}
+   query = modal ? { modal: "1" } : {} %>
+
+<%= render "workspace/shared/wizard_steps", steps: StudentRegistrationDraft::STEPS, current: step %>
+
+<% case step.to_s %>
+<% when "personal" %>
+  <%= form_with url: register_workspace_students_path(query), method: :patch, data: frame_data do %>
+    <%= hidden_field_tag :modal, "1" if modal %>
+    <%= hidden_field_tag :step, "personal" %>
+    <% personal = draft.payload["personal"] || {} %>
+    <div class="es-form-grid">
+      <%= render Ui::TextFieldComponent.new(name: "personal[given_name]", label: "Given name", value: personal["given_name"], required: true) %>
+      <%= render Ui::TextFieldComponent.new(name: "personal[family_name]", label: "Family name", value: personal["family_name"], required: true) %>
+      <%= render Ui::TextFieldComponent.new(name: "personal[other_names]", label: "Other names", value: personal["other_names"]) %>
+      <%= render Ui::TextFieldComponent.new(name: "personal[student_identifier]", label: "Student ID (optional)", value: personal["student_identifier"], hint: "Leave blank to add later using your school’s identifier rules.") %>
+      <%= render Ui::DatePickerComponent.new(name: "personal[date_of_birth]", label: "Date of birth", value: personal["date_of_birth"]) %>
+      <%= render Ui::TextFieldComponent.new(name: "personal[gender]", label: "Gender (optional)", value: personal["gender"]) %>
+    </div>
+    <div class="es-modal-wizard__actions">
+      <%= submit_tag "Continue", class: "es-btn es-btn--primary" %>
+      <% if modal %>
+        <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
+      <% end %>
+    </div>
+  <% end %>
+
+<% when "placement" %>
+  <%= form_with url: register_workspace_students_path(query), method: :patch, data: frame_data do %>
+    <%= hidden_field_tag :modal, "1" if modal %>
+    <%= hidden_field_tag :step, "placement" %>
+    <% placement = draft.payload["placement"] || {} %>
+    <div class="es-form-grid">
+      <%= render Ui::SelectComponent.new(
+            name: "placement[campus_id]",
+            label: "Campus",
+            value: placement["campus_id"],
+            options: campuses.map { |c| { value: c.id, label: c.display_name } },
+            required: true
+          ) %>
+      <%= render Ui::SelectComponent.new(
+            name: "placement[academic_year_id]",
+            label: "Academic year",
+            value: placement["academic_year_id"],
+            options: years.map { |y| { value: y.id, label: y.name } },
+            required: true
+          ) %>
+      <%= render Ui::SelectComponent.new(
+            name: "placement[class_section_id]",
+            label: "Class (optional)",
+            value: placement["class_section_id"],
+            clearable: true,
+            options: classes.map { |c| { value: c.id, label: c.name } }
+          ) %>
+      <%= render Ui::DatePickerComponent.new(name: "placement[enrolled_on]", label: "Enrolled on", value: placement["enrolled_on"] || Date.current.iso8601) %>
+    </div>
+    <div class="es-modal-wizard__actions">
+      <% if modal %>
+        <%= link_to "Back", register_workspace_students_path(query.merge(step: "personal")), class: "es-btn es-btn--ghost", data: frame_data %>
+      <% else %>
+        <%= link_to "Back", register_workspace_students_path(step: "personal"), class: "es-btn es-btn--ghost" %>
+      <% end %>
+      <%= submit_tag "Continue", class: "es-btn es-btn--primary" %>
+    </div>
+  <% end %>
+
+<% when "guardians" %>
+  <%= form_with url: register_workspace_students_path(query), method: :patch, data: frame_data do %>
+    <%= hidden_field_tag :modal, "1" if modal %>
+    <%= hidden_field_tag :step, "guardians" %>
+    <%= render "workspace/shared/suggestion",
+          body: "Reuse an existing guardian for siblings when authorized. Matching a phone number alone never grants portal access or merges identities." %>
+    <% if existing_guardians.any? %>
+      <h3 style="margin-top:0;">Link existing guardian</h3>
+      <%= render Ui::SelectComponent.new(
+            name: "guardians[entries][][guardian_id]",
+            label: "Existing guardian",
+            clearable: true,
+            searchable: true,
+            options: existing_guardians.map { |g| { value: g.id, label: g.display_name } }
+          ) %>
+      <%= render Ui::SelectComponent.new(
+            name: "guardians[entries][][relationship_type]",
+            label: "Relationship",
+            value: "parent",
+            options: %w[parent guardian other].map { |r| { value: r, label: r.humanize } }
+          ) %>
+      <label style="display:flex;gap:0.5rem;align-items:center;margin:0.75rem 0;">
+        <%= check_box_tag "guardians[entries][][legal_guardian]", "1", true %>
+        <span>Legal guardian</span>
+      </label>
+    <% end %>
+
+    <h3>Or create a new guardian</h3>
+    <div class="es-form-grid">
+      <%= render Ui::TextFieldComponent.new(name: "guardians[entries][][display_name]", label: "Display name") %>
+      <%= render Ui::TextFieldComponent.new(name: "guardians[entries][][contact_phone_e164]", label: "Phone (optional)") %>
+      <%= render Ui::TextFieldComponent.new(name: "guardians[entries][][contact_email]", label: "Email (optional)") %>
+      <%= render Ui::SelectComponent.new(
+            name: "guardians[entries][][relationship_type]",
+            label: "Relationship",
+            value: "parent",
+            options: %w[parent guardian other].map { |r| { value: r, label: r.humanize } }
+          ) %>
+    </div>
+    <div class="es-modal-wizard__actions">
+      <% if modal %>
+        <%= link_to "Back", register_workspace_students_path(query.merge(step: "placement")), class: "es-btn es-btn--ghost", data: frame_data %>
+      <% else %>
+        <%= link_to "Back", register_workspace_students_path(step: "placement"), class: "es-btn es-btn--ghost" %>
+      <% end %>
+      <%= submit_tag "Continue", class: "es-btn es-btn--primary" %>
+    </div>
+  <% end %>
+
+<% when "additional" %>
+  <%= form_with url: register_workspace_students_path(query), method: :patch, data: frame_data do %>
+    <%= hidden_field_tag :modal, "1" if modal %>
+    <%= hidden_field_tag :step, "additional" %>
+    <% additional = draft.payload["additional"] || {} %>
+    <%= render Ui::TextareaComponent.new(name: "additional[notes]", label: "Additional notes (optional)", value: additional["notes"]) %>
+    <div class="es-modal-wizard__actions">
+      <% if modal %>
+        <%= link_to "Back", register_workspace_students_path(query.merge(step: "guardians")), class: "es-btn es-btn--ghost", data: frame_data %>
+      <% else %>
+        <%= link_to "Back", register_workspace_students_path(step: "guardians"), class: "es-btn es-btn--ghost" %>
+      <% end %>
+      <%= submit_tag "Continue", class: "es-btn es-btn--primary" %>
+    </div>
+  <% end %>
+
+<% else %>
+  <% personal = draft.payload["personal"] || {} %>
+  <% placement = draft.payload["placement"] || {} %>
+  <h2 style="margin-top:0;">Review & confirm</h2>
+  <div class="es-detail-grid">
+    <div class="es-detail-item">
+      <span class="es-detail-item__label">Student</span>
+      <div class="es-detail-item__value"><%= personal["given_name"] %> <%= personal["family_name"] %></div>
+    </div>
+    <div class="es-detail-item">
+      <span class="es-detail-item__label">Student ID</span>
+      <div class="es-detail-item__value"><%= personal["student_identifier"].presence || "Not set" %></div>
+    </div>
+    <div class="es-detail-item">
+      <span class="es-detail-item__label">Campus</span>
+      <div class="es-detail-item__value"><%= campuses.find { |c| c.id == placement["campus_id"] }&.display_name %></div>
+    </div>
+    <div class="es-detail-item">
+      <span class="es-detail-item__label">Academic year</span>
+      <div class="es-detail-item__value"><%= years.find { |y| y.id == placement["academic_year_id"] }&.name %></div>
+    </div>
+  </div>
+  <p class="es-suggest__body" style="margin:1rem 0;">Final registration is transactional and idempotent. No child login is created.</p>
+  <div class="es-modal-wizard__actions">
+    <% if modal %>
+      <%= link_to "Back", register_workspace_students_path(query.merge(step: "additional")), class: "es-btn es-btn--ghost", data: frame_data %>
+      <%= button_to "Confirm registration", register_complete_workspace_students_path, method: :post, class: "es-btn es-btn--primary", form: { data: { turbo_frame: "_top" } } %>
+    <% else %>
+      <%= link_to "Back", register_workspace_students_path(step: "additional"), class: "es-btn es-btn--ghost" %>
+      <%= button_to "Confirm registration", register_complete_workspace_students_path, method: :post, class: "es-btn es-btn--primary" %>
+    <% end %>
+  </div>
+<% end %>

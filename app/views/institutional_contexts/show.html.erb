@@ -2,22 +2,32 @@
 
 <section class="es-workspace-hero es-workspace-hero--compact">
   <div>
-    <p class="es-auth-eyebrow">Institutional context</p>
-    <h1 class="es-workspace-title">Choose where to work</h1>
-    <p class="es-workspace-lead">Only memberships you are authorized to use are listed.</p>
+    <p class="es-auth-eyebrow">Your schools</p>
+    <h1 class="es-workspace-title">Choose where to continue</h1>
+    <p class="es-workspace-lead">Only schools you are authorized to access are listed.</p>
   </div>
 </section>
 
 <ul class="es-context-list">
   <% @memberships.each do |membership| %>
-    <li>
+    <% roles = membership.role_assignments.map { |ra| Authorization::RoleCatalogue.label_for(ra.role_key) } %>
+    <li class="es-context-card">
       <%= form_with url: institutional_context_path, method: :patch, data: { turbo: false } do %>
         <input type="hidden" name="membership_id" value="<%= membership.id %>">
-        <div>
-          <strong><%= membership.school&.display_name || membership.organisation.display_name %></strong>
-          <span><%= membership.organisation.display_name %> · <%= membership.role_assignments.map(&:role_key).map(&:humanize).join(", ") %></span>
+        <div class="es-context-card__body">
+          <span class="es-context-card__icon" aria-hidden="true">
+            <%= render Ui::IconComponent.new(name: "school", size: :md) %>
+          </span>
+          <div>
+            <strong><%= membership.school&.display_name || membership.organisation.display_name %></strong>
+            <span>
+              <%= membership.organisation.display_name %>
+              ·
+              <%= roles.join(", ").presence || "Member" %>
+            </span>
+          </div>
         </div>
-        <%= render Ui::ButtonComponent.new(label: "Continue", variant: :secondary, type: :submit, size: :sm) %>
+        <%= render Ui::ButtonComponent.new(label: "Enter", variant: :secondary, type: :submit, size: :sm) %>
       <% end %>
     </li>
   <% end %>

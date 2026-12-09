@@ -1,0 +1,83 @@
+<div class="es-entity-hero">
+  <div>
+    <div class="es-entity-hero__meta">
+      <span class="es-badge <%= @year.status == "active" ? "" : "es-badge--muted" %>"><%= @year.status == "active" ? "Current year" : @year.status.humanize %></span>
+    </div>
+    <h1 class="es-entity-hero__title"><%= @year.name %></h1>
+    <div class="es-entity-hero__meta">
+      <span><%= @year.starts_on.strftime("%d %b %Y") %> – <%= @year.ends_on.strftime("%d %b %Y") %></span>
+      <span><%= pluralize(@periods.size, "period") %></span>
+    </div>
+  </div>
+  <div class="es-entity-hero__actions">
+    <% if @year.status != "active" %>
+      <%= button_to "Make current", activate_workspace_academic_year_path(@year), method: :post, class: "es-btn es-btn--secondary es-btn--sm" %>
+    <% end %>
+    <%= link_to "Edit year", edit_workspace_academic_year_path(@year), class: "es-btn es-btn--ghost es-btn--sm" %>
+    <%= render Ui::DialogComponent.new(
+          title: "Add period",
+          description: "Suggestions continue from the previous period when available.",
+          id: "add-period-dialog",
+          size: :lg,
+          open: false
+        ) do |dialog| %>
+      <% dialog.with_trigger do %>
+        <button type="button" class="es-btn es-btn--primary es-btn--sm" data-action="click->dialog#open">Add period</button>
+      <% end %>
+      <%= render "workspace/academic_periods/form_fields", period: @period, year: @year, modal: true %>
+    <% end %>
+  </div>
+</div>
+
+<section class="es-panel">
+  <h2 style="margin-top:0;">Period sequence</h2>
+  <% if @periods.any? %>
+    <div class="es-timeline">
+      <% @periods.each do |period| %>
+        <div class="es-timeline__item">
+          <span class="es-timeline__dot" aria-hidden="true"></span>
+          <div class="es-timeline__card">
+            <div style="display:flex;justify-content:space-between;gap:0.75rem;align-items:flex-start;flex-wrap:wrap;">
+              <div>
+                <strong><%= period.name %></strong>
+                <div class="es-record-row__meta"><%= period.period_kind.humanize %> · <%= period.starts_on.strftime("%d %b %Y") %> – <%= period.ends_on.strftime("%d %b %Y") %></div>
+              </div>
+              <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
+                <span class="es-badge es-badge--muted"><%= period.status.humanize %></span>
+                <% if period.status != "current" && period.status != "archived" %>
+                  <%= button_to "Make current", mark_current_workspace_academic_period_path(period), method: :post, class: "es-btn es-btn--ghost es-btn--sm" %>
+                <% end %>
+                <% if period.status == "current" %>
+                  <%= button_to "Complete", complete_workspace_academic_period_path(period), method: :post, class: "es-btn es-btn--ghost es-btn--sm" %>
+                <% end %>
+                <% if period.status != "archived" %>
+                  <%= button_to "Archive", archive_workspace_academic_period_path(period), method: :post, class: "es-btn es-btn--ghost es-btn--sm", form: { data: { turbo_confirm: "Archive #{period.name}?" } } %>
+                <% end %>
+                <%= render Ui::DialogComponent.new(
+                      title: "Edit #{period.name}",
+                      id: "edit-period-#{period.id}",
+                      size: :lg,
+                      open: false
+                    ) do |dialog| %>
+                  <% dialog.with_trigger do %>
+                    <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="click->dialog#open">Edit</button>
+                  <% end %>
+                  <%= render "workspace/academic_periods/form_fields", period: period, year: @year, modal: true %>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+        <% br = @period_breaks.find { |item| item[:after].id == period.id } %>
+        <% if br && br[:days].positive? %>
+          <p class="es-break-note">Break before next period: <%= pluralize(br[:days], "day") %></p>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <%= render "workspace/shared/premium_empty",
+          title: "No periods yet",
+          description: "Add terms, semesters or custom periods for this year. Suggestions continue from your country pack and prior periods.",
+          illustration_key: "empty-academic-years" %>
+  <% end %>
+</section>

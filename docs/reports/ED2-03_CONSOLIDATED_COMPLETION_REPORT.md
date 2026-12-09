@@ -3,7 +3,7 @@
 **Date:** 2026-12-08  
 **Scope:** Coordinated ED2-03A–G checkpoint (first-party phone OTP, sessions, owner registration, guided onboarding, invitations, minimal workspace, Dev Lab persona sessions)  
 **ED2-02 status:** Technically complete locally (ED2-02G); owner closure recommended; hosted verification outstanding (ED2-DEP-01C)  
-**Recommendation:** **GO for owner review of ED2-03** · **NO-GO for ED2-DEP-01A** until ED2-03 accepted  
+**Recommendation:** **FUNCTIONALLY ACCEPTED by owner (2026-12-08)** · ED2-DEP-01A authorized/completed · hosted visual/security checks retained for DEP-01C  
 
 ## Summary
 

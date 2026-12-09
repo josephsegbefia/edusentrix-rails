@@ -36,6 +36,36 @@ module Events
         channels: %w[institution],
         resource_ref_required: true,
         description: "Institutional file metadata available for authorized download"
+      },
+      "institution.school.created" => {
+        schema_version: 1,
+        channels: %w[institution],
+        resource_ref_required: true,
+        description: "School created within an organisation"
+      },
+      "institution.school.updated" => {
+        schema_version: 1,
+        channels: %w[institution],
+        resource_ref_required: true,
+        description: "School profile or preferences updated"
+      },
+      "institution.campus.changed" => {
+        schema_version: 1,
+        channels: %w[institution],
+        resource_ref_required: true,
+        description: "Campus created or updated"
+      },
+      "institution.people.changed" => {
+        schema_version: 1,
+        channels: %w[institution],
+        resource_ref_required: true,
+        description: "Student, guardian or staff directory invalidation (ids only)"
+      },
+      "institution.academic.structure.changed" => {
+        schema_version: 1,
+        channels: %w[institution],
+        resource_ref_required: true,
+        description: "Academic year, period, class, subject or assignment invalidation"
       }
     }.freeze
 

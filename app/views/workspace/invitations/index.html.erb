@@ -1,0 +1,42 @@
+<div class="es-toolbar">
+  <p class="es-toolbar__copy">Invitation history for your authorized institutional context. External SMS remains disabled — local delivery is recorded.</p>
+  <%= link_to "Invite teammate", new_workspace_invitation_path, class: "es-btn es-btn--primary es-btn--sm" %>
+</div>
+
+<% if @invitations.any? %>
+  <div class="es-panel">
+    <ul class="es-record-list">
+      <% @invitations.each do |invitation| %>
+        <li>
+          <div class="es-record-row">
+            <div>
+              <div class="es-record-row__title"><%= Authorization::RoleCatalogue.label_for(invitation.role_key) %></div>
+              <div class="es-record-row__meta">
+                <%= invitation.destination_e164.to_s.sub(/(\+\d{3})\d+(\d{3})/, '\1****\2') %>
+                · <%= invitation.scope_type.humanize %>
+                · created <%= invitation.created_at.strftime("%d %b %Y") %>
+                <% if invitation.expires_at %> · expires <%= invitation.expires_at.strftime("%d %b %Y") %><% end %>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0.35rem;align-items:flex-end;">
+              <span class="es-badge es-badge--muted"><%= invitation.status %></span>
+              <% if invitation.pending? %>
+                <div style="display:flex;gap:0.35rem;">
+                  <%= button_to "Resend", resend_workspace_invitation_path(invitation), method: :post, class: "es-btn es-btn--ghost es-btn--sm" %>
+                  <%= button_to "Revoke", revoke_workspace_invitation_path(invitation), method: :post, class: "es-btn es-btn--ghost es-btn--sm", form: { data: { turbo_confirm: "Revoke this invitation?" } } %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% else %>
+  <div class="es-panel es-app-empty">
+    <% if ApplicationIllustrations.available?("team-invitations") %>
+      <%= image_tag ApplicationIllustrations.path("team-invitations"), class: "es-app-empty__art", alt: "" %>
+    <% end %>
+    <p class="es-empty-inline">No invitations yet.</p>
+  </div>
+<% end %>

@@ -1,0 +1,144 @@
+<%# locals: step:, draft:, previous_year: nil, suggested_kind: nil, suggested_count: nil, modal: true %>
+<% steps = %w[details structure review] %>
+<% draft = local_assigns.fetch(:draft, {}) %>
+<% modal = local_assigns.fetch(:modal, true) %>
+<% frame_data = modal ? { turbo_frame: "academic_year_wizard" } : {} %>
+
+<%= render "workspace/shared/wizard_steps", steps: steps, current: step %>
+
+<% case step.to_s %>
+<% when "details" %>
+  <%= render "workspace/shared/suggestion",
+        body: "Country pack for #{current_school.country_code} suggests #{Localization::EducationPacks.suggested_period_count(current_school.country_code)} #{Localization::EducationPacks.suggested_period_kind(current_school.country_code).to_s.pluralize}. You will review editable dates next. Schools may start in any month." %>
+
+  <%= form_with url: workspace_academic_years_path, method: :post, data: frame_data do %>
+    <%= hidden_field_tag :modal, "1" if modal %>
+    <%= hidden_field_tag :step, "details" %>
+    <div class="es-form-grid">
+      <div class="es-span-2">
+        <%= render Ui::TextFieldComponent.new(
+              name: "academic_year[name]",
+              label: "Academic year name",
+              value: draft["name"] || Academics::PeriodPlanner.suggest_year_name(from_name: previous_year&.name),
+              required: true,
+              hint: "Example: 2026/2027"
+            ) %>
+      </div>
+      <%= render Ui::DatePickerComponent.new(name: "academic_year[starts_on]", label: "Starts on", value: draft["starts_on"], required: true) %>
+      <%= render Ui::DatePickerComponent.new(name: "academic_year[ends_on]", label: "Ends on", value: draft["ends_on"], required: true) %>
+      <div class="es-span-2">
+        <%= render Ui::TextareaComponent.new(name: "academic_year[notes]", label: "Notes", value: draft["notes"], hint: "Optional internal notes") %>
+      </div>
+    </div>
+    <div class="es-modal-wizard__actions">
+      <%= submit_tag "Continue", class: "es-btn es-btn--primary" %>
+      <% if modal %>
+        <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
+      <% else %>
+        <%= link_to "Cancel", workspace_academic_years_path, class: "es-btn es-btn--ghost" %>
+      <% end %>
+    </div>
+  <% end %>
+
+<% when "structure" %>
+  <%= form_with url: workspace_academic_years_path, method: :post, data: frame_data do %>
+    <%= hidden_field_tag :modal, "1" if modal %>
+    <%= hidden_field_tag :step, "structure" %>
+    <div class="es-form-grid" style="margin-bottom:1rem;">
+      <%= render Ui::SelectComponent.new(
+            name: "period_kind",
+            label: "Period structure",
+            value: draft["period_kind"] || suggested_kind,
+            options: [
+              { value: "term", label: "Terms" },
+              { value: "semester", label: "Semesters" },
+              { value: "custom", label: "Custom" }
+            ],
+            required: true
+          ) %>
+      <%= render Ui::TextFieldComponent.new(name: "period_count", label: "Number of periods", value: draft["period_count"] || suggested_count, required: true) %>
+    </div>
+    <label style="display:flex;gap:0.5rem;align-items:center;margin-bottom:1rem;">
+      <%= check_box_tag :regenerate_suggestions, "1", draft["periods"].blank? %>
+      <span>Regenerate suggested period dates from the year range</span>
+    </label>
+
+    <div class="es-timeline">
+      <% Array(draft["periods"]).each_with_index do |period, index| %>
+        <div class="es-timeline__item">
+          <span class="es-timeline__dot" aria-hidden="true"></span>
+          <div class="es-timeline__card">
+            <%= hidden_field_tag "periods[][position]", period["position"] || (index + 1) %>
+            <%= hidden_field_tag "periods[][period_kind]", period["period_kind"] || draft["period_kind"] || suggested_kind %>
+            <div class="es-form-grid">
+              <%= render Ui::TextFieldComponent.new(name: "periods[][name]", label: "Period name", value: period["name"], required: true) %>
+              <div></div>
+              <%= render Ui::DatePickerComponent.new(name: "periods[][starts_on]", label: "Starts on", value: period["starts_on"], required: true) %>
+              <%= render Ui::DatePickerComponent.new(name: "periods[][ends_on]", label: "Ends on", value: period["ends_on"], required: true) %>
+            </div>
+            <% if period["break_days_before"].to_i.positive? %>
+              <p class="es-break-note"><%= pluralize(period["break_days_before"], "day") %> break before this period (suggestion).</p>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="es-modal-wizard__actions">
+      <%= link_to "Back",
+            new_workspace_academic_year_path(step: "details", modal: (modal ? 1 : nil)),
+            class: "es-btn es-btn--ghost",
+            data: (modal ? { turbo_frame: "academic_year_wizard" } : {}) %>
+      <%= submit_tag "Review", class: "es-btn es-btn--primary" %>
+    </div>
+  <% end %>
+
+<% else %>
+  <h3 style="margin-top:0;">Review academic year</h3>
+  <div class="es-detail-grid">
+    <div class="es-detail-item">
+      <span class="es-detail-item__label">Name</span>
+      <div class="es-detail-item__value"><%= draft["name"] %></div>
+    </div>
+    <div class="es-detail-item">
+      <span class="es-detail-item__label">Dates</span>
+      <div class="es-detail-item__value"><%= draft["starts_on"] %> – <%= draft["ends_on"] %></div>
+    </div>
+  </div>
+
+  <h4>Proposed periods</h4>
+  <ul class="es-record-list">
+    <% Array(draft["periods"]).each_with_index do |period, index| %>
+      <li class="es-record-row" style="cursor:default;">
+        <span>
+          <span class="es-record-row__title"><%= period["name"] %></span>
+          <div class="es-record-row__meta"><%= period["starts_on"] %> – <%= period["ends_on"] %></div>
+        </span>
+        <span class="es-badge es-badge--muted"><%= period["period_kind"] %></span>
+      </li>
+      <% next_period = Array(draft["periods"])[index + 1] %>
+      <% if next_period %>
+        <% gap = (Date.parse(next_period["starts_on"]) - Date.parse(period["ends_on"]) - 1).to_i rescue 0 %>
+        <% if gap.positive? %>
+          <li class="es-break-note">Break: <%= pluralize(gap, "day") %></li>
+        <% end %>
+      <% end %>
+    <% end %>
+  </ul>
+
+  <%= form_with url: workspace_academic_years_path, method: :post, data: (modal ? { turbo_frame: "_top" } : {}) do %>
+    <%= hidden_field_tag :modal, "1" if modal %>
+    <%= hidden_field_tag :step, "review" %>
+    <label style="display:flex;gap:0.5rem;align-items:center;margin:1rem 0;">
+      <%= check_box_tag :mark_active, "1", false %>
+      <span>Mark as the current academic year (archives any other active year)</span>
+    </label>
+    <div class="es-modal-wizard__actions">
+      <%= link_to "Back",
+            new_workspace_academic_year_path(step: "structure", modal: (modal ? 1 : nil)),
+            class: "es-btn es-btn--ghost",
+            data: (modal ? { turbo_frame: "academic_year_wizard" } : {}) %>
+      <%= submit_tag "Confirm & create", class: "es-btn es-btn--primary" %>
+    </div>
+  <% end %>
+<% end %>

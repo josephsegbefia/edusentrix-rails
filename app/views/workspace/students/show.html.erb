@@ -1,0 +1,55 @@
+<div class="es-toolbar">
+  <p class="es-toolbar__copy"><%= @student.student_identifier.presence || "No institutional ID" %></p>
+  <%= link_to "Edit", edit_workspace_student_path(@student), class: "es-btn es-btn--primary es-btn--sm" %>
+</div>
+<section class="es-panel" style="margin-bottom:1rem;">
+  <div class="es-detail-grid">
+    <div class="es-detail-item"><span class="es-detail-item__label">Name</span><div class="es-detail-item__value"><%= @student.display_name %></div></div>
+    <div class="es-detail-item"><span class="es-detail-item__label">Status</span><div class="es-detail-item__value"><%= @student.status %></div></div>
+    <div class="es-detail-item"><span class="es-detail-item__label">Date of birth</span><div class="es-detail-item__value"><%= @student.date_of_birth&.strftime("%d %b %Y") || "—" %></div></div>
+    <div class="es-detail-item"><span class="es-detail-item__label">Campus</span><div class="es-detail-item__value"><%= @student.primary_campus&.display_name || "—" %></div></div>
+  </div>
+</section>
+<section class="es-panel" style="margin-bottom:1rem;">
+  <h2>Enrolment history</h2>
+  <% if @enrolments.any? %>
+    <ul class="es-record-list">
+      <% @enrolments.each do |enrolment| %>
+        <li>
+          <div class="es-record-row">
+            <span>
+              <span class="es-record-row__title"><%= enrolment.academic_year.name %></span>
+              <div class="es-record-row__meta">
+                <%= enrolment.campus.display_name %> · enrolled <%= enrolment.enrolled_on.strftime("%d %b %Y") %>
+                <% if enrolment.current_placement %> · <%= enrolment.current_placement.class_section.name %><% end %>
+              </div>
+            </span>
+            <span class="es-badge es-badge--muted"><%= enrolment.status %></span>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="es-empty-inline">No enrolments recorded.</p>
+  <% end %>
+</section>
+<section class="es-panel">
+  <h2>Guardians</h2>
+  <% if @relationships.any? %>
+    <ul class="es-record-list">
+      <% @relationships.each do |rel| %>
+        <li>
+          <%= link_to workspace_guardian_path(rel.guardian), class: "es-record-row" do %>
+            <span>
+              <span class="es-record-row__title"><%= rel.guardian.display_name %></span>
+              <div class="es-record-row__meta"><%= rel.relationship_type.humanize %><%= " · Legal guardian" if rel.legal_guardian %><%= " · Emergency" if rel.emergency_contact %><%= " · Financial" if rel.financial_responsibility %></div>
+            </span>
+            <span class="es-badge es-badge--muted"><%= rel.portal_access_authorized? ? "Portal authorized" : "No portal access" %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="es-empty-inline">No guardian links.</p>
+  <% end %>
+</section>

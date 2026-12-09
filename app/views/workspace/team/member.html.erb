@@ -1,0 +1,69 @@
+<% content_for :hide_page_header, "1" %>
+<section class="es-team-page">
+  <header class="es-entity-hero">
+    <div>
+      <p class="es-students-hero__eyebrow">Team member</p>
+      <h1 class="es-entity-hero__title"><%= @member.user.display_name %></h1>
+      <div class="es-entity-hero__meta">
+        <span class="es-badge <%= @member.active? ? 'es-badge--ok' : 'es-badge--muted' %>"><%= @member.status.humanize %></span>
+        <span><%= @member.scope_type.humanize %></span>
+        <% if @member.school %><span><%= @member.school.display_name %></span><% end %>
+        <% if @member.campus %><span><%= @member.campus.display_name %></span><% end %>
+      </div>
+    </div>
+    <div class="es-entity-hero__actions">
+      <% if @can_manage %>
+        <% if @member.active? || @member.invited? %>
+          <%= button_to "Suspend", suspend_workspace_membership_path(@member), method: :post, class: "es-btn es-btn--danger es-btn--sm",
+                form: { data: { turbo_confirm: "Suspend this membership?" } } %>
+        <% elsif @member.suspended? %>
+          <%= button_to "Restore", restore_workspace_membership_path(@member), method: :post, class: "es-btn es-btn--primary es-btn--sm" %>
+        <% end %>
+      <% end %>
+    </div>
+  </header>
+
+  <div class="es-panel" style="margin-bottom:1rem;">
+    <h2 style="margin-top:0;">Profile</h2>
+    <div class="es-detail-grid">
+      <div class="es-detail-item">
+        <span class="es-detail-item__label">Contact</span>
+        <div class="es-detail-item__value"><%= @member.user.primary_email.presence || @member.user.primary_phone_e164.presence || "—" %></div>
+      </div>
+      <div class="es-detail-item">
+        <span class="es-detail-item__label">Roles</span>
+        <div class="es-detail-item__value">
+          <%= @member.role_assignments.map { |ra| Authorization::RoleCatalogue.label_for(ra.role_key) }.to_sentence.presence || "No role" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="es-panel">
+    <h2 style="margin-top:0;">Effective permissions</h2>
+    <p class="es-directory-note">Derived from role catalogue plus membership overrides. Not a fabricated access score.</p>
+    <% if @effective.present? %>
+      <div class="es-staff-card__subject-tags" style="margin-top:0.75rem;">
+        <% Array(@effective).sort.each do |permission| %>
+          <span class="es-badge es-badge--muted"><%= permission %></span>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="es-empty-inline">No effective permissions resolved for this membership.</p>
+    <% end %>
+
+    <% if @overrides.any? %>
+      <h3 style="margin:1.25rem 0 0.5rem;">Overrides</h3>
+      <ul class="es-record-list">
+        <% @overrides.each do |override| %>
+          <li>
+            <div class="es-record-row">
+              <span class="es-record-row__title"><%= override.permission_key %></span>
+              <span class="es-badge es-badge--muted"><%= override.effect %></span>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+</section>

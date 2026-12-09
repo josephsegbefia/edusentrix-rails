@@ -6,20 +6,27 @@ class InstitutionalContextsController < ApplicationController
   before_action :require_authentication!
 
   def show
-    @memberships = current_user.memberships.active.includes(:organisation, :school, :campus, :role_assignments).order(:created_at)
+    @memberships = eligible_memberships_for(current_user).sort_by { |m| m.school&.display_name || m.organisation.display_name }
     redirect_to after_authentication_path and return if @memberships.empty?
-    redirect_to workspace_path and return if @memberships.one? && switch_single!(@memberships.first)
+
+    if @memberships.one?
+      if switch_single!(@memberships.first)
+        redirect_to workspace_path and return
+      end
+    end
   end
 
   def update
     membership = current_user.memberships.active.find_by(id: params.require(:membership_id))
-    unless membership
+    operable = Auth::SessionManager.operable_membership(membership)
+
+    unless operable
       redirect_to institutional_context_path, alert: "That school context is not available." and return
     end
 
     begin
-      Auth::SessionManager.switch_membership!(session: current_auth_session, membership: membership)
-      redirect_to workspace_path, notice: "Switched context."
+      Auth::SessionManager.switch_membership!(session: current_auth_session, membership: operable)
+      redirect_to workspace_path, notice: "Switched school context."
     rescue ArgumentError => e
       redirect_to institutional_context_path, alert: e.message
     end

@@ -1,0 +1,19 @@
+<% content_for :hide_page_header, "1" %>
+<section class="es-welcome" style="margin-bottom:1.15rem;">
+  <div>
+    <p class="es-welcome__eyebrow">Student registration</p>
+    <h1>Register a student</h1>
+    <p class="es-welcome__copy">Guided, resumable registration. Children do not need phone numbers or login accounts. Guardianship does not grant portal access.</p>
+  </div>
+</section>
+
+<div class="es-panel" style="max-width:42rem;">
+  <%= render "workspace/students/register_wizard",
+        step: @step,
+        draft: @draft,
+        campuses: @campuses,
+        years: @years,
+        classes: @classes,
+        existing_guardians: @existing_guardians,
+        modal: false %>
+</div>

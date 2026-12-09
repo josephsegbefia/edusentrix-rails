@@ -1,0 +1,32 @@
+<section class="es-panel" style="margin-bottom:1rem;">
+  <div style="display:flex;gap:1rem;align-items:flex-start;">
+    <span class="es-solution-card__icon" aria-hidden="true">
+      <%= render Ui::IconComponent.new(name: @entry.icon, size: :md) %>
+    </span>
+    <div>
+      <p class="es-welcome__eyebrow" style="margin-bottom:0.35rem;"><%= @entry.release_priority %></p>
+      <p class="es-solution-card__desc" style="max-width:40rem;"><%= @entry.description %></p>
+      <div class="es-solution-card__meta" style="margin-top:0.75rem;">
+        <span class="es-badge es-badge--muted"><%= @entry.implementation_status.humanize %></span>
+        <% if @entitled %><span class="es-badge es-badge--ok">Active entitlement</span><% end %>
+        <% if @interested %><span class="es-badge">Saved interest</span><% end %>
+        <% unless @implemented %><span class="es-badge es-badge--muted">Not available to purchase</span><% end %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="es-panel" style="margin-bottom:1rem;">
+  <h2>Standalone value</h2>
+  <p class="es-panel__hint" style="margin-top:0;"><%= @entry.standalone_value %></p>
+  <h2>Shared records required</h2>
+  <p class="es-panel__hint" style="margin:0;"><%= @entry.mandatory_shared_records.map(&:humanize).to_sentence.presence || "No additional shared records beyond Core." %></p>
+</section>
+
+<% if current_school && workspace_gate.allow?("school.settings.manage") %>
+  <%= button_to(@interested ? "Remove interest" : "Save interest",
+                toggle_interest_workspace_solution_path(@entry.key),
+                method: :post,
+                class: "es-btn es-btn--primary") %>
+  <p class="es-panel__hint" style="margin-top:0.5rem;">Saving an interest does not create a subscription or entitlement.</p>
+<% end %>

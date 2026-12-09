@@ -20,7 +20,7 @@ module Invitations
       @membership = membership
     end
 
-    def issue!(destination:, role_key:, scope_type:, organisation:, school: nil, campus: nil, request: nil)
+    def issue!(destination:, role_key:, scope_type:, organisation:, school: nil, campus: nil, target_staff_member: nil, request: nil)
       raise IssueError, "inactive actor" unless @actor&.active?
       raise IssueError, "inactive membership" unless @membership&.active?
       raise IssueError, "role not invitable" unless INVITABLE_ROLES.include?(role_key.to_s)
@@ -37,6 +37,11 @@ module Invitations
       normalized = Auth::PhoneNormalizer.normalize!(destination)
 
       raw_token = SecureRandom.urlsafe_base64(32)
+      if target_staff_member.present?
+        raise IssueError, "staff record outside invitation school" if school && target_staff_member.school_id != school.id
+        raise IssueError, "staff record already linked to another user" if target_staff_member.user_id.present?
+      end
+
       invitation = Invitation.create!(
         organisation: organisation,
         school: school,
@@ -47,7 +52,8 @@ module Invitations
         token_digest: self.class.token_digest(raw_token),
         status: "pending",
         scope_type: scope_type,
-        expires_at: TTL.from_now
+        expires_at: TTL.from_now,
+        target_staff_member: target_staff_member
       )
 
       Communications::SmsGateway.deliver!(
@@ -71,7 +77,8 @@ module Invitations
         metadata: {
           "role_key" => role_key,
           "scope_type" => scope_type,
-          "destination_masked" => mask(invitation.destination_e164)
+          "destination_masked" => mask(invitation.destination_e164),
+          "target_staff_member_id" => target_staff_member&.id
         }
       )
 

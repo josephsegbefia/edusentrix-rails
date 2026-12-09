@@ -75,3 +75,16 @@
 - Mobile contracts remain provisional (R-10).
 - Refund gap R-32 unchanged.
 - Hetzner self-host + Coolify/Docker direction documented; P-HOST-001–005 pending; no provisioning performed.
+
+## ED2-04F–G updates (2026-12-08)
+
+| ID | Area | Finding | Severity | Notes |
+|---|---|---|---|---|
+| R-46 | Dependencies | ViewComponent 3.27.0 advisory GHSA-8qw7-6phv-7q6p (slot/with_content state leak) | S2 | Upgrade to `>= 4.14.0` before production; deferred mid-checkpoint (major) |
+| R-47 | Identity | Child independent learner identity + privileged step-up remain fail-closed | S1 | Intentionally not weakened for student registration |
+| R-48 | Privacy | Shared people records increase child PII surface | S1 | Mitigated by school scoping, audit, minimized outbox payloads; continue export/attachment reviews in later slices |
+| R-49 | AuthZ | Campus membership could receive sibling-campus rows via school-wide queries | S0 → **mitigated H3** | `Authorization::ResourceScope` + SchoolScoped; regression tests |
+| R-50 | Integrity | Shared tables lacked composite ancestry FKs | S1 → **mitigated H3** | Staged then validated composite FKs; preflight rake |
+| R-51 | Drafts | Idempotency key alone could open another actor’s registration draft | S0 → **mitigated H3** | Actor+school+org bind; expiry; completed_steps |
+| R-52 | Identity | Staff invite accept did not link `StaffMember.user_id` | S1 → **mitigated H3** | `target_staff_member_id` + acceptor link |
+| R-53 | Import | Bulk import/export used ordinary manage permissions | S1 → **mitigated H3** | `imports.run` / `exports.run`; preview-before-confirm for students |

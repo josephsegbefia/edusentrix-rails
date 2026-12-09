@@ -12,5 +12,9 @@ test:
   <<: *default
 
 production:
-  database: cache
   <<: *default
+<% if ENV["EDUSENTRIX_SOLID_ON_PRIMARY"] == "true" %>
+  # Single-Postgres early staging: Solid Cache tables live on primary.
+<% else %>
+  database: cache
+<% end %>

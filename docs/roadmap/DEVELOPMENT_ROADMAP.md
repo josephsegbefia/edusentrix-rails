@@ -1,7 +1,8 @@
 # EduSentrix V2 — Development roadmap
 
 **Authority:** `docs/specs/EDUSENTRIX_V2_MASTER_SPEC.md` §14
-**Updated:** 2026-12-08 (ED2-03 auth/onboarding complete — awaiting acceptance; ED2-02 technical closure recommended)
+**Updated:** 2026-12-09 (ED2-04-H3-R final refinement delivered for consolidated owner acceptance; ED2-04H still blocked)
+
 **Rule:** Do not mark later phases complete without evidence. Discovery ≠ implementation.
 
 ## Development strategy (owner-authorized 2026-12-08)
@@ -17,15 +18,14 @@ From ED2-WEB-01 onward EduSentrix V2 proceeds as **feature-driven application de
 
 **ED2-01A** remains CLOSED. **ED2-01B** remains implemented but not fully accepted — selection positioning/trigger defects (M1 / M1-H1) stay open until owner retest; fix at the reusable layer when those controls are needed. Do not silently close 01B.
 
-## Staging strategy (owner-revised 2026-12-08 — deferred until after ED2-03)
+## Staging strategy (owner-revised 2026-12-08 — deferred until after ED2-04)
 
-- **Proposed staging (unchanged):** https://rails.edusentrix.app on **Hetzner + Docker + Coolify + Cloudflare**
+- **Staging URL:** https://rails.edusentrix.app on **Hetzner + Docker + Coolify + Cloudflare**
 - **V1 hard constraint:** tryedusentrix.app domain, database and infrastructure remain untouched
-- **Sequence revision:** staging infrastructure and deployment preparations (**ED2-DEP-01A/B**, Hetzner, Coolify, Cloudflare) occur **after ED2-03 authentication and onboarding**
-- **Hosted integration verification:** tracked as **ED2-DEP-01C** (not claimed during ED2-02)
-- **Acceptance:** ED2-02/03 local gates first; later owner acceptance primarily on hosted staging
-- **Dev Lab:** keep foundation, seeds and deterministic scenarios; elaborate dashboards remain deferred
-- Detail: `docs/architecture/ED2_STAGING_STRATEGY.md`
+- **ED2-DEP-01A:** preparation complete — **not provisioned**
+- **ED2-DEP-01B/C:** **deferred until after ED2-04** (owner authorized ED2-04 progression first)
+- **Acceptance:** local ED2-04 gates first; later hosted acceptance on staging
+- Detail: `docs/architecture/ED2_STAGING_STRATEGY.md` · `docs/deployment/ED2_STAGING_DEPLOYMENT_GUIDE.md`
 
 ## Stage status
 
@@ -42,15 +42,24 @@ From ED2-WEB-01 onward EduSentrix V2 proceeds as **feature-driven application de
 | **ED2-WEB-03** | Product, institutional & brand pages | **CLOSED** (2026-12-08) | Owner accepted 10/10; see `ED2-WEB-03_FINAL_ACCEPTANCE_REPORT.md` |
 | **Marketing phase** | Public marketing website | **CLOSED** (2026-12-08) | WEB-01–03 accepted; preserve marketing surfaces |
 | **ED2-01C**–L | Design Studio continued | **Deferred / as-needed** | No longer a hard blocker for feature work; Studio remains catalogue |
-| **ED2-02A–C** | Platform / tenancy / identity-authz foundation | **Technically complete — owner closure recommended** | See `ED2-02A-C_CONSOLIDATED_REPORT.md` |
-| **ED2-02D–F** | Outbox/realtime, jobs/tasks, audit/notifications/storage | **Technically complete — owner closure recommended** | See `ED2-02D-F_CONSOLIDATED_REPORT.md` |
-| **ED2-02G** | Integrated platform verification and closure | **Technically complete — owner closure recommended** | See `ED2-02G_PLATFORM_ACCEPTANCE_REPORT.md`; hosted verify = ED2-DEP-01C |
+| **ED2-02A–C** | Platform / tenancy / identity-authz foundation | **CLOSED (local)** | See `ED2-02A-C_CONSOLIDATED_REPORT.md` |
+| **ED2-02D–F** | Outbox/realtime, jobs/tasks, audit/notifications/storage | **CLOSED (local)** | See `ED2-02D-F_CONSOLIDATED_REPORT.md` |
+| **ED2-02G** | Integrated platform verification and closure | **CLOSED (local)** | See `ED2-02G_PLATFORM_ACCEPTANCE_REPORT.md`; hosted verify = ED2-DEP-01C |
 | **ED2-DEV-01** | Development testing infrastructure | **Foundation + ED2-03 persona sessions** | Canonical session persona switch + delivery inspection; no auth bypass |
-| **ED2-DEP-01A/B** | Staging infra + Coolify/Cloudflare prep | **Deferred until after ED2-03 acceptance** | No Hetzner/Coolify/Cloudflare work in this checkpoint |
-| **ED2-DEP-01C** | Hosted integration verification | **Deferred** | Track after staging exists; not claimed locally |
-| ED2-02 | Rails foundation | **Technically complete — owner closure recommended** | Local gates verified; hosted outstanding |
-| ED2-03 | Auth / registration / onboarding | **COMPLETE — awaiting acceptance** | See `ED2-03_CONSOLIDATED_COMPLETION_REPORT.md` |
-| ED2-04 | Core school workspace | Not started | People, structure, imports, onboarding, country packs |
+| **ED2-DEP-01A** | Staging deployment preparation | **COMPLETE** | Guide + report; no provision/deploy. See `ED2-DEP-01A_COMPLETION_REPORT.md` |
+| **ED2-DEP-01B** | Coolify / Cloudflare / Hetzner configure | **Deferred until after ED2-04** | Owner chose ED2-04 first |
+| **ED2-DEP-01C** | Hosted integration verification | **Deferred until after ED2-04** | After staging exists |
+| ED2-02 | Rails foundation | **CLOSED (local)** | Hosted outstanding (DEP-01C) |
+| ED2-03 | Auth / registration / onboarding | **FUNCTIONALLY ACCEPTED** | Hosted visual/security checks retained for DEP-01C |
+| **ED2-04A–E** | Adaptive shell, owner dashboard, institutional mgmt, team, solutions | **ACCEPTED (with H1 visual)** | See `ED2-04A-E_CONSOLIDATED_REPORT.md` + H1 report |
+| **ED2-04-H1** | Authenticated design refinement | **VISUALLY ACCEPTED** | Premium shell/dashboard baseline for subsequent Core pages |
+| **ED2-04F** | Shared people records & enrolment | **Superseded visually by H2** | Domain retained; UX corrected in ED2-04-H2 |
+| **ED2-04G** | Academic structure & administrator ops | **Superseded visually by H2** | Domain retained; UX corrected in ED2-04-H2 |
+| **ED2-04-H2** | V1-informed premium academic + people UX | **IMPLEMENTED — owner review** | Guided/bulk workflows, design-system controls, app illustrations, no-fake-data. See `ED2-04-H2_COMPLETION_REPORT.md` |
+| **ED2-04-H3** | Shared domain integrity + solution-aware capability | **IMPLEMENTED — owner review** | ResourceScope, composite FKs, draft security, academic lifecycle, staff linking, capability matrix, import/export gates. See `ED2-04-H3_CONSOLIDATED_REPORT.md` |
+| **ED2-04-H3-R** | Final refinement + residual closure | **IMPLEMENTED — consolidated owner review** | Adaptive institutional nav, School Profile tabs, dashboard buckets, H3B-05/staff CSV/Selenium closure. See `ED2-04-H3-R_FINAL_REFINEMENT_REPORT.md` |
+| ED2-04 | Core school workspace | **H3-R delivered; stop for consolidated acceptance** | Do **not** begin ED2-04H / ED2-05 until H3 + H3-R accepted |
+
 | ED2-05 | Communications | Not started | Inbound/outbound mail + SMS, routing, inbox |
 | ED2-06 | Commercial foundation | Not started | Entitlements, Solutions Centre, billing, trials, usage |
 | ED2-07 | Timetable | Not started | Standalone solution pilot gate |

@@ -1,7 +1,11 @@
 # frozen_string_literal: true
 
 class SolutionEntitlement < ApplicationRecord
-  SOLUTION_KEYS = %w[finance timetable academics connect attendance admissions learn commercial].freeze
+  SOLUTION_KEYS = %w[
+    timetable finance academics connect admissions attendance
+    teaching workforce library commerce learn intelligence commercial
+  ].freeze
+
   STATUSES = %w[active suspended expired].freeze
 
   belongs_to :organisation

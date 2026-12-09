@@ -6,16 +6,25 @@ module Authorization
     Permission = Data.define(:key, :name, :description, :domain, :applicable_scopes)
 
     CATALOGUE = [
-      Permission.new("school.settings.manage", "Manage school settings", "Configure school settings", "core", %w[organisation school]),
+      Permission.new("school.settings.manage", "Manage school settings", "Configure school settings and branding", "core", %w[organisation school]),
+      Permission.new("schools.create", "Create schools", "Create schools within an authorized organisation", "core", %w[organisation]),
+      Permission.new("campuses.manage", "Manage campuses", "Create and edit campuses", "core", %w[organisation school]),
       Permission.new("people.students.manage", "Manage students", "Create and manage student records", "core", %w[organisation school campus]),
       Permission.new("people.staff.manage", "Manage staff", "Create and manage staff records", "core", %w[organisation school campus]),
       Permission.new("people.guardians.manage", "Manage guardians", "Create and manage guardian relationships", "core", %w[organisation school]),
+      Permission.new("academics.structure.manage", "Manage academic structure", "Manage academic years, periods, education levels, classes and subjects", "core", %w[organisation school campus]),
+      Permission.new("people.memberships.read", "View team members", "View membership directory and access details", "core", %w[organisation school]),
+      Permission.new("people.memberships.manage", "Manage team members", "Suspend, restore or update memberships within delegated authority", "core", %w[organisation school]),
+      Permission.new("people.roles.assign", "Assign roles", "Assign roles within your delegation authority", "core", %w[organisation school]),
       Permission.new("invitations.sms.manage", "Manage SMS invitations", "Invite users by SMS", "core", %w[organisation school]),
-      Permission.new("imports.run", "Run imports", "Import institutional data", "core", %w[organisation school]),
+      Permission.new("imports.run", "Run imports", "Import institutional data after reviewed preview", "core", %w[organisation school]),
+      Permission.new("exports.run", "Run exports", "Export institutional directory data within authorized scope", "core", %w[organisation school campus]),
       Permission.new("audit.read", "Read audit events", "View security-sensitive audit history", "core", %w[organisation school]),
+
       Permission.new("files.read", "Read institutional files", "Download authorized institutional files", "core", %w[organisation school campus]),
       Permission.new("files.upload", "Upload institutional files", "Upload authorized institutional files", "core", %w[organisation school]),
       Permission.new("tasks.read", "Read background tasks", "Inspect own or authorized background tasks", "core", %w[organisation school]),
+      Permission.new("notifications.read", "Read notifications", "View and manage your notifications", "core", %w[organisation school]),
 
       Permission.new("finance.invoices.manage", "Manage invoices", "Create and manage invoices", "finance", %w[organisation school]),
       Permission.new("finance.payments.collect", "Collect payments", "Record fee collections", "finance", %w[organisation school campus]),
@@ -32,7 +41,9 @@ module Authorization
       Permission.new("admissions.review", "Review admissions", "Review applications", "admissions", %w[organisation school]),
       Permission.new("admissions.offer", "Make admissions offers", "Issue offers", "admissions", %w[organisation school]),
       Permission.new("billing.entitlements.manage", "Manage entitlements", "Manage solution entitlements", "commercial", %w[organisation school]),
-      Permission.new("billing.subscription.read", "Read subscription", "View subscription status", "commercial", %w[organisation school]),
+      # Catalogue browsing and interest management are Core — commercial activation remains ED2-06.
+      Permission.new("billing.subscription.read", "Browse solutions", "View solution catalogue, interests and entitlement status", "core", %w[organisation school]),
+
       Permission.new("platform.support.access", "Platform support access", "Controlled support access", "platform", %w[platform]),
       Permission.new("platform.institutions.manage", "Manage institutions", "Platform institution administration", "platform", %w[platform])
     ].freeze

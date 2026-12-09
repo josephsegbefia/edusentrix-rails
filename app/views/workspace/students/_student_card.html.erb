@@ -1,0 +1,49 @@
+<%# locals: row: %>
+<% student = row.student %>
+<article class="es-student-card">
+  <div class="es-student-card__top">
+    <div class="es-student-card__identity">
+      <%= render Ui::AvatarComponent.new(name: student.display_name, size: :md) %>
+      <div>
+        <h3 class="es-student-card__name">
+          <%= link_to student.display_name, workspace_student_path(student) %>
+        </h3>
+        <p class="es-student-card__placement">
+          <%= [ row.level_name, row.class_name ].compact_blank.join(" • ").presence || "No class assigned" %>
+        </p>
+      </div>
+    </div>
+    <%= link_to workspace_student_path(student), class: "es-student-card__menu", aria: { label: "Open #{student.display_name}" } do %>
+      <%= render Ui::IconComponent.new(name: "more-horizontal", size: :sm) %>
+    <% end %>
+  </div>
+
+  <div class="es-student-card__badges">
+    <span class="es-badge <%= student.status == 'active' ? 'es-badge--ok' : 'es-badge--muted' %>"><%= student.status.humanize %></span>
+    <% if student.student_identifier.present? %>
+      <span class="es-badge es-badge--muted"><%= student.student_identifier %></span>
+    <% end %>
+    <% if row.is_new %>
+      <span class="es-badge es-badge--info">New</span>
+    <% end %>
+  </div>
+
+  <div class="es-student-card__fee">
+    <span class="es-student-card__fee-label">Fees</span>
+    <span class="es-student-card__fee-value">No fees assigned yet</span>
+  </div>
+
+  <div class="es-student-card__footer">
+    <span class="es-student-card__enrolled">
+      <%= render Ui::IconComponent.new(name: "calendar", size: :sm) %>
+      <% if row.enrolled_on.present? %>
+        Enrolled <%= row.enrolled_on.strftime("%b %Y") %>
+      <% else %>
+        Enrolment pending
+      <% end %>
+    </span>
+    <% if row.campus_name.present? %>
+      <span class="es-student-card__campus"><%= row.campus_name %></span>
+    <% end %>
+  </div>
+</article>

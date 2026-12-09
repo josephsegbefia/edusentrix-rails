@@ -10,8 +10,33 @@ module Edusentrix
       ENV.fetch("RAILS_ENV", "development")
     end
 
+    # Explicit deploy identity. Staging runs with RAILS_ENV=production plus
+    # EDUSENTRIX_DEPLOY_ENV=staging so production-grade settings stay on while
+    # indexing, Dev Lab, and shared-secret reuse stay off.
+    def deploy_env
+      explicit = ENV["EDUSENTRIX_DEPLOY_ENV"].to_s.strip.downcase
+      return explicit if explicit.present?
+      return "staging" if env_name.to_s.in?(%w[staging stage])
+      return "production" if env_name.to_s == "production"
+
+      env_name.to_s
+    end
+
+    def staging?
+      deploy_env == "staging"
+    end
+
+    def production_deploy?
+      deploy_env == "production"
+    end
+
     def production_like?(env = env_name)
-      env.to_s.in?(%w[production staging stage])
+      env.to_s.in?(%w[production staging stage]) || staging?
+    end
+
+    # Public search indexing only for the real production deploy identity.
+    def public_indexing?
+      production_deploy? && !staging?
     end
 
     # Early Coolify staging may use a single Postgres until multi-DB is provisioned.
@@ -62,6 +87,12 @@ module Edusentrix
       else
         :local
       end
+    end
+
+    # Comma-separated CIDRs or IPs for Cloudflare / Coolify reverse proxies.
+    # Empty means Rails default trusted-proxy behaviour.
+    def trusted_proxies
+      ENV.fetch("RAILS_TRUSTED_PROXIES", "").split(",").map(&:strip).reject(&:blank?)
     end
   end
 end

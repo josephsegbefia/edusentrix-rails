@@ -1,0 +1,26 @@
+<% content_for :title, "Invitation sent · EduSentrix" %>
+
+<section class="es-workspace-hero es-workspace-hero--compact">
+  <div>
+    <p class="es-auth-eyebrow">Invitation sent</p>
+    <h1 class="es-workspace-title">Your teammate can join next</h1>
+    <p class="es-workspace-lead">
+      An invitation for <strong><%= @role_label %></strong> was prepared for
+      <strong><%= @masked_destination %></strong>.
+      It expires on <%= l(@invitation.expires_at, format: :long) %>.
+    </p>
+  </div>
+</section>
+
+<div class="es-auth-callout">
+  <p>
+    In local development, open Dev Lab → Deliveries for the full invitation link.
+    Live SMS delivery remains disabled.
+  </p>
+</div>
+
+<p class="es-auth-footer">
+  <%= link_to "Invite another person", new_workspace_invitation_path %>
+  ·
+  <%= link_to "Back to workspace", workspace_path %>
+</p>

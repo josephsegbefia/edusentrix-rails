@@ -1,0 +1,20 @@
+<%# locals: title:, description: nil, illustration_key: nil, action_label: nil, action_path: nil %>
+<% description = local_assigns[:description]
+   illustration_key = local_assigns[:illustration_key]
+   action_label = local_assigns[:action_label]
+   action_path = local_assigns[:action_path] %>
+<div class="es-panel es-premium-empty">
+  <% if illustration_key.present? && ApplicationIllustrations.available?(illustration_key) %>
+    <% begin %>
+      <%= image_tag ApplicationIllustrations.path(illustration_key), alt: "" %>
+    <% rescue Propshaft::MissingAssetError, Sprockets::Rails::Helper::AssetNotFound %>
+    <% end %>
+  <% end %>
+  <h3 style="margin:0;font-family:var(--es-fontfamily-brand);font-size:1.15rem;"><%= title %></h3>
+  <% if description.present? %>
+    <p style="margin:0;max-width:28rem;color:var(--es-app-muted);"><%= description %></p>
+  <% end %>
+  <% if action_label.present? && action_path.present? %>
+    <%= link_to action_label, action_path, class: "es-btn es-btn--primary" %>
+  <% end %>
+</div>
