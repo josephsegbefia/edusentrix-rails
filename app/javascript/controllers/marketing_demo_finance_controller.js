@@ -31,7 +31,7 @@ const DATA = {
     payments: [
       { name: "Term invoices · Ridge campus", amount: 18400, meta: "Batch · This week" },
       { name: "Installment plan · 12 families", amount: 9600, meta: "Scheduled · This month" },
-      { name: "Application fees · Admissions", amount: 2400, meta: "Linked preview · Demo" }
+      { name: "Application fees · Admissions", amount: 2400, meta: "Admissions · Example" }
     ]
   },
   term: {

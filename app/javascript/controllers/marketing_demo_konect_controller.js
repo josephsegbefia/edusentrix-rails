@@ -48,7 +48,7 @@ export default class extends Controller {
     this.tabTargets.forEach((tab) => tab.classList.toggle("is-active", tab.dataset.role === this.role))
     const data = ROLES[this.role] || ROLES.parent
     this.screenTarget.innerHTML = `
-      <p class="es-mkt-phone__label">Konect · concept</p>
+      <p class="es-mkt-phone__label">Konect · Your community</p>
       <h3>${data.title}</h3>
       <ul>${data.items.map((item) => `<li><strong>${item.label}</strong><span>${item.body}</span></li>`).join("")}</ul>
     `

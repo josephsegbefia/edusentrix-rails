@@ -34,8 +34,11 @@ export default class extends Controller {
     }
 
     if (shouldOpen) {
-      if (!this.openValue) this.openValue = true
-      else this.present()
+      // An initial value callback may already have presented this dialog.
+      // Popping that entry can toggle true -> false -> true within one mutation
+      // batch, so do not depend on a second value callback to restore visibility.
+      this.openValue = true
+      this.present()
     } else {
       this.hideDom()
     }

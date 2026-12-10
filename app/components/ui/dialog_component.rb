@@ -15,6 +15,8 @@ module Ui
       open: false,
       id: nil,
       footer: nil,
+      appearance: :default,
+      icon: nil,
       **html
     )
       @title = title
@@ -24,18 +26,21 @@ module Ui
       @open = open
       @id = id || "es-dialog-#{object_id.abs}"
       @footer_content = footer
+      @appearance = appearance.to_sym
+      @icon = icon
       @html = html
       raise ArgumentError, "Invalid size: #{@size}" unless SIZES.include?(@size)
+      raise ArgumentError, "Invalid dialog appearance" unless %i[default form].include?(@appearance)
     end
 
     def call
       content_tag(
         :div,
-        class: @html.delete(:class),
+        class: token_list("es-dialog-host--#{@appearance}", @html.delete(:class)),
         data: dialog_stimulus_data,
         **@html
       ) do
-        safe_join([(trigger if trigger?), backdrop, panel].compact)
+        safe_join([ (trigger if trigger?), backdrop, panel ].compact)
       end
     end
 
@@ -75,7 +80,7 @@ module Ui
         hidden: !@open,
         data: { dialog_target: "panel" }
       ) do
-        safe_join([header, body_section, footer_section].compact)
+        safe_join([ header, body_section, footer_section ].compact)
       end
     end
 
@@ -86,8 +91,13 @@ module Ui
         safe_join([
           content_tag(:div) do
             safe_join([
-              (@title ? content_tag(:h2, @title, class: "es-dialog__title", id: title_id) : nil),
-              (@description ? content_tag(:p, @description, class: "es-dialog__description", id: description_id) : nil)
+              (render(Ui::IconBadgeComponent.new(icon: @icon)) if @icon),
+              content_tag(:div) do
+                safe_join([
+                  (@title ? content_tag(:h2, @title, class: "es-dialog__title", id: title_id) : nil),
+                  (@description ? content_tag(:p, @description, class: "es-dialog__description", id: description_id) : nil)
+                ].compact)
+              end
             ].compact)
           end,
           (@dismissible ? close_button : nil)

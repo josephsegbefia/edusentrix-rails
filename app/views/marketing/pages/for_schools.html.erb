@@ -1,5 +1,5 @@
 <% content_for :title, "For Schools — EduSentrix" %>
-<% content_for :meta_description, "EduSentrix is being designed for schools of different sizes and structures — start with the solution that fits your institution." %>
+<% content_for :meta_description, "A connected workspace for growing schools, established institutions and multi-school organisations. Find your school’s starting point with EduSentrix." %>
 <% content_for :canonical, marketing_canonical_url("/for-schools") %>
 <% content_for :og_image, "#{request.base_url}#{asset_path("marketing/illustrations/leadership.webp")}" %>
 
@@ -10,7 +10,7 @@
         <p class="es-mkt-eyebrow">For schools</p>
         <h1 class="es-mkt-h1" style="max-width:14ch;">Every school is different. That’s a good thing.</h1>
       </div>
-      <p class="es-mkt-lead">Your school has its own people, priorities and ambitions. EduSentrix is being designed to adapt to the way your institution works.</p>
+      <p class="es-mkt-lead">Your school has its own people, priorities and ambitions. Give that work a shared foundation, with the flexibility to organise your school, campuses, people and academic structure.</p>
     </div>
 
     <div class="es-mkt-sol-hero__grid" data-marketing-reveal-target="item" style="margin:2rem 0;">
@@ -21,7 +21,7 @@
           ["Primary schools", "Organize people, attendance, fees and progress with clearer everyday tools."],
           ["Secondary schools", "Coordinate denser schedules, assessments and community communication."],
           ["Individual institutions", "Adopt what fits your school’s stage and structure."],
-          ["Multi-school groups", "Build toward calmer oversight across campuses as the product matures."]
+          ["Multi-school groups", "Keep schools and campuses distinct while giving the right leaders a connected view."]
         ].each do |title, body| %>
           <article class="es-mkt-sol-cap"><h3><%= title %></h3><p><%= body %></p></article>
         <% end %>
@@ -41,11 +41,11 @@
         <li>Progressive adoption over time</li>
         <li>Africa-first product direction</li>
       </ul>
-      <p class="es-mkt-footnote">We do not claim every educational level, country or curriculum is already supported.</p>
+      <p class="es-mkt-footnote">Your school’s country, timezone and curriculum are separate choices. Set up a structure that reflects the way you teach.</p>
     </div>
 
     <section class="es-mkt-demo" data-controller="marketing-demo-schools" data-marketing-reveal-target="item" aria-label="Solution discovery demonstration" style="margin-top:2rem;">
-      <div class="es-mkt-demo__chrome"><p>Solution discovery · Marketing recommendation</p><em>Demo</em></div>
+      <div class="es-mkt-demo__chrome"><p>Find your starting point</p><em>Your priorities</em></div>
       <div class="es-mkt-demo__toolbar">
         <div class="es-mkt-demo__control">
           <%= render Ui::SelectComponent.new(
@@ -95,16 +95,18 @@
         </div>
       </div>
       <div class="es-mkt-schools-result" data-marketing-demo-schools-target="result"></div>
-      <p class="es-mkt-demo__hint">This is a marketing recommendation demonstration, not an actual school configuration engine. Useful content is visible without completing a questionnaire.</p>
+      <p class="es-mkt-demo__hint">Choose a priority to explore a relevant solution. You can change your starting point as your school’s needs evolve.</p>
     </section>
 
     <div class="es-mkt-sol-index-cta" data-marketing-reveal-target="item">
       <h2 class="es-mkt-h2" style="max-width:16ch;">Talk about your school.</h2>
-      <p class="es-mkt-lead">Request a demo or join early access — tell us what your institution needs most.</p>
+      <p class="es-mkt-lead">Tell us where administration slows your team down. Let’s find a clearer way forward.</p>
       <div class="es-mkt-hero__ctas">
         <%= render Ui::ButtonComponent.new(label: "Request a demo", variant: :primary, size: :lg, href: request_demo_path(product: "General school enquiry")) %>
-        <%= render Ui::ButtonComponent.new(label: "Get early access", variant: :secondary, size: :lg, href: get_started_path(product: "General school enquiry")) %>
+        <%= render Ui::ButtonComponent.new(label: "Find your starting point", variant: :secondary, size: :lg, href: get_started_path(product: "General school enquiry")) %>
       </div>
     </div>
   </div>
 </section>
+
+<%= render "marketing/shared/getting_started_steps" %>

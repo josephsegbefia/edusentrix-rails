@@ -20,7 +20,7 @@ module Marketing
       assert_redirected_to thank_you_path(kind: "early_access")
       follow_redirect!
       assert_select "h1", /Thank you/
-      assert_match(/early-access interest has been received/i, response.body)
+      assert_match(/enquiry has been received/i, response.body)
     end
 
     test "direct thank you visit is not a confirmation" do
@@ -89,4 +89,3 @@ module Marketing
     end
   end
 end
-

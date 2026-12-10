@@ -1,0 +1,122 @@
+<% if %w[general contact location locale].include?(section) %>
+  <% details = case section
+     when "general"
+       { title: "General information", description: "The identity behind your school.", icon: "school", tone: :violet,
+         items: [
+           { label: "School name", value: school.display_name },
+           { label: "Classification", value: school.school_classification.humanize },
+           { label: "Status", value: school.status.humanize }
+         ] + (experience.educational_organisation? ? [{ label: "Organisation", value: school.organisation.display_name }] : []) }
+     when "contact"
+       { title: "Contact details", description: "How families and colleagues can reach your school.", icon: "contact-round", tone: :blue,
+         items: [
+           { label: "Email address", value: school.contact_email.presence || "Not set", empty: school.contact_email.blank? },
+           { label: "Phone number", value: school.contact_phone_e164.presence || "Not set", empty: school.contact_phone_e164.blank? }
+         ] }
+     when "location"
+       { title: "Address and location", description: "Your school’s main address.", icon: "map-pin", tone: :amber,
+         items: [{ label: "School address", value: school.contact_address.presence || "No school address on file", full: true, empty: school.contact_address.blank? }] }
+     when "locale"
+       { title: "Country and timezone", description: "Local settings for your school’s day-to-day operations.", icon: "clock", tone: :cyan,
+         items: [
+           { label: "Country", value: "#{school.country_configuration&.display_name || school.country_code} (#{school.country_code})" },
+           { label: "Timezone", value: school.timezone }
+         ] }
+     end %>
+  <%= render Ui::DetailsCardComponent.new(**details, appearance: :profile) do |card| %>
+    <% card.with_actions do %><%= render "workspace/schools/edit_trigger" %><% end %>
+    <% if section == "locale" %>
+      <% card.with_footer do %>
+        <p class="es-profile-note"><%= render Ui::IconComponent.new(name: "info", size: :sm) %> Country and timezone set local defaults. Your curriculum is configured separately.</p>
+      <% end %>
+    <% end %>
+  <% end %>
+
+<% elsif section == "branding" %>
+  <%= render Ui::CardComponent.new(title: "School branding", description: "A familiar identity across your workspace.", icon: "palette", class: "es-brand-card") do |card| %>
+    <% card.with_actions do %><%= render "workspace/schools/edit_trigger" %><% end %>
+    <div class="es-brand-card__preview">
+      <div class="es-brand-card__canvas">
+        <%= render Ui::AvatarComponent.new(name: school.display_name, src: logo_url, size: :xl, class: "es-profile-mark") %>
+      </div>
+      <div class="es-brand-card__copy">
+        <span class="es-profile-eyebrow">School logo</span>
+        <h3><%= logo_url ? school.display_name : "Make it your own" %></h3>
+        <p><%= logo_url ? school.logo_file.original_filename : "No logo uploaded yet. Add your school logo in Edit profile to complete your identity." %></p>
+        <span class="es-brand-card__format">PNG, JPEG or WebP</span>
+      </div>
+    </div>
+    <% card.with_footer do %>
+      <p class="es-profile-note"><%= render Ui::IconComponent.new(name: "shield-check", size: :sm) %> Your school logo is stored securely and shared with authorised workspace members.</p>
+    <% end %>
+  <% end %>
+
+<% elsif section == "curriculum" %>
+  <%= render Ui::CardComponent.new(title: "Curriculum configuration", description: "Build the academic structure your school needs.", icon: "notebook-tabs", variant: :actions) do |card| %>
+    <p class="es-profile-paragraph"><%= curriculum_note %></p>
+    <% if workspace_gate.allow?("academics.structure.manage") %>
+      <div class="es-card-actions-grid">
+        <%= render Ui::ActionCardComponent.new(title: "Manage subjects", description: "Your school’s subject catalogue", icon: "book-open", href: workspace_subjects_path, tone: :violet) %>
+        <%= render Ui::ActionCardComponent.new(title: "Education levels", description: "Levels and learning stages", icon: "layers", href: workspace_education_levels_path, tone: :cyan) %>
+      </div>
+    <% else %>
+      <% card.with_footer do %><p class="es-profile-note"><%= render Ui::IconComponent.new(name: "shield-check", size: :sm) %> You do not have permission to configure curriculum structure. Contact your school administrator.</p><% end %>
+    <% end %>
+  <% end %>
+
+<% elsif section == "campuses" %>
+  <section class="es-profile-collection" aria-label="Campus management">
+    <header class="es-profile-collection__header">
+      <div class="es-card__heading">
+        <%= render Ui::IconBadgeComponent.new(icon: "map-pinned", tone: :warning) %>
+        <div>
+          <h2 class="es-card__title">Campus management <span class="es-profile-count"><%= campus_count %></span></h2>
+          <p class="es-card__description"><%= experience.consolidate_campus_into_profile? ? "Your school’s campus lives here. Add another site when you’re ready." : "The places where your school comes together." %></p>
+        </div>
+      </div>
+      <% if workspace_gate.allow?("campuses.manage") %>
+        <%= link_to new_workspace_campus_path(school_id: school.id), class: "es-btn es-btn--primary es-btn--sm" do %><%= render Ui::IconComponent.new(name: "plus", size: :sm) %> Add campus<% end %>
+      <% end %>
+    </header>
+    <% if campuses.any? %>
+      <div class="es-profile-collection__grid">
+        <% campuses.each_with_index do |campus, index| %>
+          <%= render Ui::ResourceCardComponent.new(title: campus.display_name, description: campus.location_label.presence || "No location label", icon: "map-pinned", href: workspace_campus_path(campus), tone: [:amber, :cyan, :blue, :violet][index % 4]) do |card| %>
+            <% card.with_meta do %><%= render Ui::BadgeComponent.new(text: campus.status.humanize, tone: (campus.active? ? :success : :neutral)) %><% end %>
+          <% end %>
+        <% end %>
+      </div>
+      <% unless experience.consolidate_campus_into_profile? %>
+        <div class="es-profile-collection__footer">
+          <span><%= "Showing #{campuses.size} of #{campus_count} campuses" if campus_count > campuses.size %></span>
+          <%= link_to workspace_campuses_path(school_id: school.id), class: "es-btn es-btn--ghost es-btn--sm" do %>View all campuses <%= render Ui::IconComponent.new(name: "chevron-right", size: :sm) %><% end %>
+        </div>
+      <% end %>
+    <% else %>
+      <%= render Ui::EmptyStateComponent.new(title: "No campuses yet", description: "Add a campus so classes and people can be connected to a physical site.", illustration: ApplicationIllustrations.path("institutional-management"), class: "es-card") %>
+    <% end %>
+  </section>
+
+<% elsif section == "growth" %>
+  <section class="es-profile-collection" aria-label="Institutional growth">
+    <header class="es-profile-collection__header">
+      <div class="es-card__heading">
+        <%= render Ui::IconBadgeComponent.new(icon: "building-2", tone: :info) %>
+        <div><h2 class="es-card__title">Institutional growth</h2><p class="es-card__description">A foundation for wherever your school goes next.</p></div>
+      </div>
+    </header>
+    <% if experience.show_expansion_panel? %>
+      <div class="es-profile-collection__grid es-profile-collection__grid--three">
+        <%= render Ui::ResourceCardComponent.new(title: "This school", description: "Keep your school profile, branding, and contact details up to date.", icon: "school", tone: :violet) do |card| %>
+          <% card.with_meta do %><%= render Ui::BadgeComponent.new(text: "Your current workspace", tone: :brand) %><% end %>
+        <% end %>
+        <%= render Ui::ResourceCardComponent.new(title: "More campuses", description: (experience.can_add_campus? ? "Open another site while keeping the same school identity." : "Contact your school administrator to add another site."), icon: "map-pinned", tone: :cyan, href: (new_workspace_campus_path(school_id: school.id) if experience.can_add_campus?)) do |card| %>
+          <% if experience.can_add_campus? %><% card.with_meta do %><span class="es-link">Add campus</span><% end %><% end %>
+        <% end %>
+        <%= render Ui::ResourceCardComponent.new(title: "A group of schools", description: "Ready to manage several schools together? Contact Appsentrix support to discuss an educational organisation.", icon: "building-2", tone: :amber) %>
+      </div>
+    <% else %>
+      <%= render Ui::CardComponent.new(title: "Connected through your organisation", description: "Your organisation already manages multiple schools. Use Schools and Organisation navigation to manage them together.", icon: "building-2") %>
+    <% end %>
+  </section>
+<% end %>

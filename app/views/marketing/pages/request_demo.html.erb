@@ -1,22 +1,7 @@
 <% content_for :title, "Request a demo — EduSentrix" %>
-<% content_for :meta_description, "Request an EduSentrix demonstration for your school and tell us which solution matters most." %>
+<% content_for :meta_description, "Request a personal EduSentrix walkthrough around your school’s people, records and priorities." %>
 <% content_for :canonical, marketing_canonical_url("/request-demo") %>
-
-<section class="es-mkt-page">
-  <div class="es-mkt-shell es-mkt-page__split">
-    <div>
-      <p class="es-mkt-eyebrow">Demonstration</p>
-      <h1 class="es-mkt-h1">Request a demo</h1>
-      <p class="es-mkt-lead">
-        Tell us about your school and the solution you care about most. We will record your enquiry and follow up.
-      </p>
-      <%= marketing_illustration "leadership", alt: "", width: 640, height: 480, class: "es-mkt-illust es-mkt-illust--form" %>
-    </div>
-    <div>
-      <% if flash[:alert] %>
-        <p class="es-mkt-form__flash" role="alert"><%= flash[:alert] %></p>
-      <% end %>
-      <%= render "marketing/shared/enquiry_form", enquiry: @enquiry, submit_label: "Request a demo" %>
-    </div>
-  </div>
-</section>
+<section class="es-mkt-page es-mkt-contact-page"><div class="es-mkt-shell es-mkt-page__split">
+  <div class="es-mkt-contact-copy"><p class="es-mkt-eyebrow">Let’s make it about your school</p><h1 class="es-mkt-h1">Request a demo.<br>See your next step.</h1><p class="es-mkt-lead">Bring your priorities. We’ll walk through the workspace and the workflows that matter most to your school.</p><ul class="es-mkt-contact-points"><li><%= render Ui::IconComponent.new(name: "school", size: :md) %><span><strong>Start with your institution</strong>Explore schools, campuses and a shared identity.</span></li><li><%= render Ui::IconComponent.new(name: "users-round", size: :md) %><span><strong>Focus on your people</strong>See how records, roles and responsibilities fit together.</span></li><li><%= render Ui::IconComponent.new(name: "list-checks", size: :md) %><span><strong>Leave with a starting point</strong>Discuss the next step around your team’s priorities.</span></li></ul><%= marketing_illustration "leadership", alt: "Illustration of a school leader", width: 640, height: 480, class: "es-mkt-illust es-mkt-illust--form" %></div>
+  <div class="es-mkt-contact-form"><span class="es-mkt-eyebrow">A walkthrough with purpose</span><h2>What would you like to explore?</h2><p>Tell us a little about your school and how we can reach you.</p><% if flash[:alert] %><p class="es-mkt-form__flash" role="alert"><%= flash[:alert] %></p><% end %><%= render "marketing/shared/enquiry_form", enquiry: @enquiry, submit_label: "Request my demo" %></div>
+</div></section>

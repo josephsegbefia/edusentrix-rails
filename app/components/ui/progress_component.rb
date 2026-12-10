@@ -1,9 +1,11 @@
 # frozen_string_literal: true
+
 module Ui
   class ProgressComponent < ApplicationComponent
-    def initialize(value:, label: nil, max: 100, **html)
+    def initialize(value:, label: nil, detail: nil, max: 100, **html)
       @value = value.to_f
       @label = label
+      @detail = detail
       @max = max.to_f
       @html = html
     end
@@ -15,7 +17,7 @@ module Ui
         safe_join([
           content_tag(:div, class: "es-progress__meta") do
             safe_join([
-              content_tag(:span, @label || "Progress"),
+              content_tag(:span, @detail || @label || "Progress"),
               content_tag(:span, "#{percent}%", class: "es-tabular")
             ])
           end,

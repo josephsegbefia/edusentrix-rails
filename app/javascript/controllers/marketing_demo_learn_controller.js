@@ -25,14 +25,14 @@ const PANELS = {
       <article><p>Streak</p><strong>5 days</strong></article>
       <article><p>Badge</p><strong>Curious Fox</strong></article>
     </div>
-    <p class="es-mkt-demo__hint">Achievement example is fictional and does not imply academic guarantees.</p>
+    <p class="es-mkt-demo__hint">Recognise the small steps that make a learning routine worth returning to.</p>
   `,
   leo: `
     <h3>Leo Tutor · demo dialogue</h3>
     <div class="es-mkt-leo">
       <p><strong>Learner:</strong> Why do we see lightning before we hear thunder?</p>
       <p><strong>Leo:</strong> Light travels faster than sound. The flash reaches us first, then the rumble follows — like a friend waving from far away before their voice arrives.</p>
-      <p class="es-mkt-demo__hint">Prerecorded fictional educational content. Not a live tutoring session. No AI API is called.</p>
+      <p class="es-mkt-demo__hint">Explore a sample explanation, then try the question for yourself.</p>
     </div>
   `
 }

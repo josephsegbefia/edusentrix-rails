@@ -8,7 +8,8 @@ class MarketingAuthNavTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match(/Sign in/, response.body)
     assert_match(/Register school/, response.body)
-    assert_match(/Get early access/, response.body)
+    assert_match(/Find your starting point/, response.body)
+    assert_no_match(/Get early access|before public launch|not a released/i, response.body)
 
     get get_started_path
     assert_response :success

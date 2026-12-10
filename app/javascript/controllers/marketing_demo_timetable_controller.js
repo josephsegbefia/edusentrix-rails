@@ -58,7 +58,7 @@ export default class extends Controller {
     })
     this.gridTarget.innerHTML = html
     this.noteTarget.textContent = showConflict
-      ? "Illustrative conflict only — not a production scheduling engine result."
-      : "Schedules are fictional and internally consistent for demonstration only."
+      ? "This example highlights two lessons competing for the same teacher. Review the affected slots before sharing the schedule."
+      : "Choose a class to explore its school week."
   }
 }

@@ -1,0 +1,5 @@
+<div class="es-mkt-product-capture" data-controller="marketing-preview" data-preview-kind="owner-screenshot">
+  <div class="es-mkt-product-capture__bar"><span><i aria-hidden="true"></i> The school owner workspace</span><div aria-label="Owner screens"><% [["Overview", "owner-home.jpg", "Current owner account school overview"]].each_with_index do |(label, file, alt), index| %><button type="button" class="<%= 'is-active' if index.zero? %>" aria-pressed="<%= index.zero? %>" data-marketing-preview-target="button" data-image="<%= asset_path("marketing/screenshots/#{file}") %>" data-alt="<%= alt %>" data-action="marketing-preview#select"><%= label %></button><% end %></div></div>
+  <div class="es-mkt-product-capture__viewport"><%= image_tag "marketing/screenshots/owner-home.jpg", alt: "Current owner account school overview", width: 3420, height: 2146, loading: "lazy", decoding: "async", data: { marketing_preview_target: "image" } %></div>
+  <p class="es-mkt-product-capture__caption">School overview, useful next actions, and a shared place to begin.</p>
+</div>

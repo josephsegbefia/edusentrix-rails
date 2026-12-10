@@ -1,43 +1,13 @@
 <footer class="es-mkt-footer">
   <div class="es-mkt-shell es-mkt-footer__grid">
     <div class="es-mkt-footer__brand">
-      <div class="es-mkt-brand es-mkt-brand--footer">
-        <%= render "marketing/shared/brand_mark", size: :md %>
-        <span class="es-mkt-brand__text">EduSentrix</span>
-      </div>
-      <p>Running your school. Made beautifully simple.</p>
+      <%= link_to root_path, class: "es-mkt-brand" do %><%= render "marketing/shared/brand_mark", size: :md %><span class="es-mkt-brand__text">EduSentrix</span><% end %>
+      <p>Less administration.<br>More room for education.</p>
+      <%= link_to "Create your school workspace", register_path, class: "es-mkt-text-link" %>
     </div>
-
-    <div>
-      <h2 class="es-mkt-footer__heading">Explore</h2>
-      <ul class="es-mkt-footer__list">
-        <li><%= link_to "Solutions", solutions_path %></li>
-        <li><%= link_to "Products", products_path %></li>
-        <li><%= link_to "For schools", for_schools_path %></li>
-        <li><%= link_to "About", about_path %></li>
-      </ul>
-    </div>
-
-    <div>
-      <h2 class="es-mkt-footer__heading">Products</h2>
-      <ul class="es-mkt-footer__list">
-        <% Marketing::ProductCatalogue.all.each do |product| %>
-          <li><%= link_to product.name, product_path(product.slug) %></li>
-        <% end %>
-      </ul>
-    </div>
-
-    <div>
-      <h2 class="es-mkt-footer__heading">Next steps</h2>
-      <ul class="es-mkt-footer__list">
-        <li><%= link_to "Get early access", get_started_path %></li>
-        <li><%= link_to "Request a demo", request_demo_path %></li>
-      </ul>
-      <p class="es-mkt-footer__note">We use enquiry details only to respond. Privacy policy will be published before public launch.</p>
-    </div>
+    <div><h2 class="es-mkt-footer__heading">Solutions</h2><ul class="es-mkt-footer__list"><% Marketing::SolutionCatalogue.all.each do |entry| %><li><%= link_to entry.name, solution_path(entry.slug) %></li><% end %><li><%= link_to "All solutions", solutions_path %></li></ul></div>
+    <div><h2 class="es-mkt-footer__heading">Our products</h2><ul class="es-mkt-footer__list"><% Marketing::ProductCatalogue.all.each do |entry| %><li><%= link_to entry.name, product_path(entry.slug) %></li><% end %><li><%= link_to "All products", products_path %></li></ul></div>
+    <div><h2 class="es-mkt-footer__heading">Let’s talk school</h2><ul class="es-mkt-footer__list"><li><%= link_to "For schools", for_schools_path %></li><li><%= link_to "About EduSentrix", about_path %></li><li><%= link_to "Request a demo", request_demo_path %></li><li><%= link_to "Find your starting point", get_started_path %></li><li><%= link_to "Sign in", sign_in_path %></li></ul></div>
   </div>
-
-  <div class="es-mkt-shell es-mkt-footer__bottom">
-    <p>© <%= Time.current.year %> EduSentrix · An Appsentrix product</p>
-  </div>
+  <div class="es-mkt-shell es-mkt-footer__bottom"><p>© <%= Time.current.year %> EduSentrix · An Appsentrix product</p><p>Thoughtfully built for the people behind every school day.</p></div>
 </footer>

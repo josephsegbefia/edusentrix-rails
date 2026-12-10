@@ -1,136 +1,65 @@
 <header class="es-mkt-header" data-controller="marketing-nav" data-action="keydown@window->marketing-nav#keydown">
   <div class="es-mkt-shell es-mkt-header__inner">
     <%= link_to root_path, class: "es-mkt-brand", "aria-label": "EduSentrix home" do %>
-      <%= render "marketing/shared/brand_mark", size: :md %>
-      <span class="es-mkt-brand__text">EduSentrix</span>
+      <%= render "marketing/shared/brand_mark", size: :md %><span class="es-mkt-brand__text">EduSentrix</span>
     <% end %>
-
     <nav class="es-mkt-nav" aria-label="Primary">
-      <div class="es-mkt-nav-item" data-marketing-nav-target="solutionsItem">
-        <button
-          type="button"
-          class="es-mkt-nav-trigger"
-          data-marketing-nav-target="solutionsButton"
-          data-action="marketing-nav#toggleSolutions"
-          aria-expanded="false"
-          aria-controls="es-mkt-solutions-menu"
-        >
-          Solutions
-          <span class="es-mkt-nav-trigger__chev" aria-hidden="true"></span>
-        </button>
-        <div id="es-mkt-solutions-menu" class="es-mkt-mega" data-marketing-nav-target="solutionsMenu" hidden>
-          <div class="es-mkt-mega__inner">
-            <%= link_to solutions_path, class: "es-mkt-mega__all" do %>
-              <strong>All solutions</strong>
-              <span>Start small. Grow confidently.</span>
-            <% end %>
-            <ul class="es-mkt-mega__grid">
-              <% marketing_solutions.each do |solution| %>
-                <li>
-                  <%= link_to solution_path(solution[:key]), class: "es-mkt-mega__link" do %>
-                    <span class="es-mkt-mega__icon" aria-hidden="true" style="--solution-accent: <%= solution[:accent] %>;">
-                      <%= render Ui::IconComponent.new(name: solution[:icon], size: :sm) %>
-                    </span>
-                    <span>
-                      <strong><%= solution[:name] %></strong>
-                      <em><%= solution[:blurb] %></em>
-                    </span>
-                  <% end %>
-                </li>
-              <% end %>
-            </ul>
+      <% ["solutions", "products"].each do |kind| %>
+        <div class="es-mkt-nav-item" data-marketing-nav-target="<%= kind %>Item">
+          <button type="button" class="es-mkt-nav-trigger" data-marketing-nav-target="<%= kind %>Button" data-action="marketing-nav#toggle<%= kind.capitalize %>" aria-expanded="false" aria-controls="es-mkt-<%= kind %>-menu">
+            <%= kind.capitalize %> <%= render Ui::IconComponent.new(name: "chevron-down", size: :sm) %>
+          </button>
+          <div id="es-mkt-<%= kind %>-menu" class="es-mkt-mega es-mkt-mega--<%= kind %>" data-marketing-nav-target="<%= kind %>Menu" hidden>
+            <div class="es-mkt-mega__intro">
+              <span class="es-mkt-eyebrow"><%= kind == "solutions" ? "Make every school day work better" : "One family. A world of possibility." %></span>
+              <%= link_to(kind == "solutions" ? solutions_path : products_path, class: "es-mkt-text-link") do %>All <%= kind %> <%= render Ui::IconComponent.new(name: "chevron-right", size: :sm) %><% end %>
+            </div>
+            <div class="es-mkt-mega__inner">
+              <ul class="es-mkt-mega__grid <%= 'es-mkt-mega__grid--3' if kind == 'products' %>">
+                <% entries = kind == "solutions" ? marketing_solutions : Marketing::ProductCatalogue.all.map { |p| { key: p.slug, name: p.name, icon: p.icon, accent: p.accent, blurb: p.tagline, illustration: p.illustration } } %>
+                <% entries.each do |entry| %>
+                  <li><%= link_to(kind == "solutions" ? solution_path(entry[:key]) : product_path(entry[:key]), class: "es-mkt-mega__link", style: "--solution-accent: #{entry[:accent]};") do %>
+                    <%= marketing_illustration(entry[:illustration], alt: "", width: 640, height: 480, class: "es-mkt-illust es-mkt-mega__product-art") if kind == "products" %>
+                    <span class="es-mkt-mega__icon"><%= render Ui::IconComponent.new(name: entry[:icon], size: :md) %></span>
+                    <span><strong><%= entry[:name] %></strong><em><%= entry[:blurb] %></em></span>
+                    <%= render Ui::IconComponent.new(name: "chevron-right", size: :sm, class: "es-mkt-mega__arrow") %>
+                  <% end %></li>
+                <% end %>
+              </ul>
+              <aside class="es-mkt-mega__feature">
+                <%= marketing_illustration(kind == "solutions" ? "leadership" : "hero-community", alt: "", width: 640, height: 480) %>
+                <strong><%= kind == "solutions" ? "A school that runs together." : "From the school office to every discovery." %></strong>
+                <p><%= kind == "solutions" ? "Choose your starting point. Keep your people and records connected." : "Thoughtful tools for school operations, community and learning." %></p>
+                <%= link_to "Find your starting point", get_started_path, class: "es-mkt-text-link" %>
+              </aside>
+            </div>
           </div>
         </div>
-      </div>
-
-      <div class="es-mkt-nav-item" data-marketing-nav-target="productsItem">
-        <button
-          type="button"
-          class="es-mkt-nav-trigger"
-          data-marketing-nav-target="productsButton"
-          data-action="marketing-nav#toggleProducts"
-          aria-expanded="false"
-          aria-controls="es-mkt-products-menu"
-        >
-          Products
-          <span class="es-mkt-nav-trigger__chev" aria-hidden="true"></span>
-        </button>
-        <div id="es-mkt-products-menu" class="es-mkt-mega es-mkt-mega--products" data-marketing-nav-target="productsMenu" hidden>
-          <div class="es-mkt-mega__inner">
-            <%= link_to products_path, class: "es-mkt-mega__all" do %>
-              <strong>All products</strong>
-              <span>Education, beautifully connected.</span>
-            <% end %>
-            <ul class="es-mkt-mega__grid es-mkt-mega__grid--3">
-              <% Marketing::ProductCatalogue.all.each do |product| %>
-                <li>
-                  <%= link_to product_path(product.slug), class: "es-mkt-mega__link" do %>
-                    <span class="es-mkt-mega__icon" aria-hidden="true" style="--solution-accent: <%= product.accent %>;">
-                      <%= render Ui::IconComponent.new(name: product.icon, size: :sm) %>
-                    </span>
-                    <span>
-                      <strong><%= product.name %></strong>
-                      <em><%= product.tagline %></em>
-                    </span>
-                  <% end %>
-                </li>
-              <% end %>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <%= link_to "For schools", for_schools_path %>
-      <%= link_to "About", about_path %>
-      <%= link_to "Request a demo", request_demo_path %>
-      <%= link_to "Sign in", sign_in_path %>
+      <% end %>
+      <%= link_to "For schools", for_schools_path %><%= link_to "About", about_path %>
     </nav>
-
     <div class="es-mkt-header__actions">
-      <%= link_to "Register school", register_path, class: "es-mkt-header__secondary" %>
-      <%= render Ui::ButtonComponent.new(label: "Get early access", variant: :primary, size: :sm, href: get_started_path, class: "es-mkt-cta") %>
-      <button
-        type="button"
-        class="es-mkt-nav-toggle"
-        data-marketing-nav-target="button"
-        data-action="marketing-nav#toggle"
-        aria-expanded="false"
-        aria-controls="es-mkt-mobile-nav"
-      >
-        <span class="es-mkt-nav-toggle__bars" aria-hidden="true"></span>
-        <span class="sr-only">Menu</span>
+      <%= link_to "Sign in", sign_in_path, class: "es-mkt-header__secondary" %>
+      <%= render Ui::ButtonComponent.new(label: "Register school", variant: :primary, size: :sm, href: register_path, class: "es-mkt-cta") %>
+      <button type="button" class="es-mkt-nav-toggle" data-marketing-nav-target="button" data-action="marketing-nav#toggle" aria-expanded="false" aria-controls="es-mkt-mobile-nav" aria-label="Open navigation">
+        <%= render Ui::IconComponent.new(name: "menu", size: :md) %>
       </button>
     </div>
   </div>
-
   <div class="es-mkt-nav-backdrop" data-marketing-nav-target="backdrop" data-action="click->marketing-nav#closeAll" hidden></div>
-  <div id="es-mkt-mobile-nav" class="es-mkt-mobile-nav" data-marketing-nav-target="panel" hidden>
+  <div id="es-mkt-mobile-nav" class="es-mkt-mobile-nav" role="dialog" aria-modal="true" aria-label="Site navigation" data-marketing-nav-target="panel" hidden>
+    <button type="button" class="es-mkt-mobile-nav__close" data-action="marketing-nav#close"><%= render Ui::IconComponent.new(name: "x", size: :md) %> Close menu</button>
     <nav aria-label="Mobile">
-      <details class="es-mkt-mobile-solutions">
-        <summary>Solutions</summary>
-        <div class="es-mkt-mobile-solutions__links">
-          <%= link_to "All solutions", solutions_path, data: { action: "marketing-nav#close" } %>
-          <% marketing_solutions.each do |solution| %>
-            <%= link_to solution[:name], solution_path(solution[:key]), data: { action: "marketing-nav#close" } %>
-          <% end %>
-        </div>
-      </details>
-      <details class="es-mkt-mobile-solutions">
-        <summary>Products</summary>
-        <div class="es-mkt-mobile-solutions__links">
-          <%= link_to "All products", products_path, data: { action: "marketing-nav#close" } %>
-          <% Marketing::ProductCatalogue.all.each do |product| %>
-            <%= link_to product.name, product_path(product.slug), data: { action: "marketing-nav#close" } %>
-          <% end %>
-        </div>
-      </details>
-      <%= link_to "For schools", for_schools_path, data: { action: "marketing-nav#close" } %>
-      <%= link_to "About", about_path, data: { action: "marketing-nav#close" } %>
-      <a href="<%= root_path %>#faq" data-action="marketing-nav#close">FAQ</a>
-      <%= link_to "Request a demo", request_demo_path, data: { action: "marketing-nav#close" } %>
-      <%= link_to "Sign in", sign_in_path, data: { action: "marketing-nav#close" } %>
-      <%= link_to "Register school", register_path, data: { action: "marketing-nav#close" } %>
-      <%= render Ui::ButtonComponent.new(label: "Get early access", variant: :primary, href: get_started_path, full_width: true) %>
+      <% ["solutions", "products"].each do |kind| %>
+        <details class="es-mkt-mobile-solutions"><summary><%= kind.capitalize %></summary><div class="es-mkt-mobile-solutions__links">
+          <%= link_to "All #{kind}", (kind == "solutions" ? solutions_path : products_path) %>
+          <% entries = kind == "solutions" ? Marketing::SolutionCatalogue.all : Marketing::ProductCatalogue.all %>
+          <% entries.each do |entry| %><%= link_to(kind == "solutions" ? solution_path(entry.slug) : product_path(entry.slug)) do %><%= render Ui::IconComponent.new(name: entry.icon, size: :sm) %> <%= entry.name %><% end %><% end %>
+        </div></details>
+      <% end %>
+      <%= link_to "For schools", for_schools_path %><%= link_to "About", about_path %><%= link_to "Questions & answers", "#{root_path}#faq" %>
+      <%= link_to "Request a demo", request_demo_path %><%= link_to "Find your starting point", get_started_path %><%= link_to "Sign in", sign_in_path %>
+      <%= render Ui::ButtonComponent.new(label: "Register school", href: register_path, full_width: true) %>
     </nav>
   </div>
 </header>

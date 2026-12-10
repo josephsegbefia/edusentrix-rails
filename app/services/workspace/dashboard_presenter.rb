@@ -43,25 +43,25 @@ module Workspace
       "onboarding.school_provisioned" => "school",
       "schools.create" => "school",
       "schools.update" => "pencil",
-      "campuses.create" => "map-pin",
-      "campuses.update" => "map-pin",
-      "invitation.issued" => "mail",
-      "invitation.resent" => "mail",
+      "campuses.create" => "map-pinned",
+      "campuses.update" => "map-pinned",
+      "invitation.issued" => "send",
+      "invitation.resent" => "send",
       "invitation.accepted" => "user-check",
       "invitation.revoked" => "ban",
       "organisations.update" => "building-2",
       "auth.sign_in.completed" => "log-in",
       "auth.registration.completed" => "user-plus",
-      "membership.activated" => "users",
+      "membership.activated" => "users-round",
       "membership.suspended" => "user-x",
       "files.upload" => "upload",
       "dev_lab.persona_session.created" => "user",
       "students.register" => "graduation-cap",
       "students.update" => "graduation-cap",
       "guardians.create" => "heart",
-      "staff_members.create" => "users",
-      "academic_years.create" => "calendar",
-      "class_sections.create" => "library",
+      "staff_members.create" => "users-round",
+      "academic_years.create" => "calendar-range",
+      "class_sections.create" => "presentation",
       "subjects.create" => "book-open"
     }.freeze
 
@@ -209,7 +209,7 @@ module Workspace
             "Teachers & staff",
             staff_count,
             staff_count.positive? ? "Institutional staff records" : "Add teachers or staff",
-            "users",
+            "users-round",
             "blue",
             @gate.allow?("people.staff.manage") ? @helpers.workspace_staff_members_path : nil
           ),
@@ -217,7 +217,7 @@ module Workspace
             "Classes",
             class_count,
             current_academic_year ? "In #{current_academic_year.name}" : "Create an academic year first",
-            "library",
+            "presentation",
             "teal",
             @gate.allow?("academics.structure.manage") ? @helpers.workspace_class_sections_path : nil
           ),
@@ -225,7 +225,7 @@ module Workspace
             "Campuses",
             campus_count,
             campus_count.positive? ? "Active sites" : "Add your first campus",
-            "map-pin",
+            "map-pinned",
             "amber",
             @gate.allow?("campuses.manage") ? @helpers.workspace_campuses_path : nil
           )
@@ -234,11 +234,11 @@ module Workspace
         [
           StatItem.new("Schools", school_count, "Active in your organisation", "school", "violet",
                        @gate.allow?("school.settings.manage") ? @helpers.workspace_schools_path : nil),
-          StatItem.new("Team members", active_team_count, "Active people", "users", "blue",
+          StatItem.new("Team members", active_team_count, "Active people", "users-round", "blue",
                        @gate.allow?("people.memberships.read") ? @helpers.workspace_team_path : nil),
           StatItem.new("Active solutions", active_solution_count, "Entitled modules", "layout-grid", "amber",
                        @gate.allow?("billing.subscription.read") ? @helpers.workspace_solutions_path : nil),
-          StatItem.new("Pending invitations", pending_invitation_count, "Open invitations", "mail", "teal",
+          StatItem.new("Pending invitations", pending_invitation_count, "Open invitations", "send", "teal",
                        @gate.allow?("invitations.sms.manage") ? @helpers.workspace_invitations_path : nil)
         ]
       end
@@ -380,13 +380,13 @@ module Workspace
       end
       if @school && @gate.allow?("academics.structure.manage")
         if current_academic_year
-          actions << { label: "Add class", path: @helpers.new_workspace_class_section_path, icon: "library" }
+          actions << { label: "Add class", path: @helpers.new_workspace_class_section_path, icon: "presentation" }
         else
-          actions << { label: "Create academic year", path: @helpers.workspace_academic_years_path, icon: "calendar" }
+          actions << { label: "Create academic year", path: @helpers.workspace_academic_years_path, icon: "calendar-range" }
         end
       end
       if @gate.allow?("invitations.sms.manage")
-        actions << { label: "Invite teammate", path: @helpers.new_workspace_invitation_path, icon: "mail" }
+        actions << { label: "Invite teammate", path: @helpers.new_workspace_invitation_path, icon: "send" }
       end
       if @gate.allow?("billing.subscription.read")
         actions << { label: "Browse solutions", path: @helpers.workspace_solutions_path, icon: "layout-grid" }

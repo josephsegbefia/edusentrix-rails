@@ -1,77 +1,52 @@
 <% content_for :hide_page_header, "1" %>
 <% experience = @experience || institutional_experience %>
-<section class="es-schools-page">
-  <header class="es-students-hero">
-    <div class="es-students-hero__copy">
-      <p class="es-students-hero__eyebrow">School profile</p>
-      <h1 class="es-students-hero__title"><%= @school.display_name %></h1>
-      <p class="es-students-hero__lede">
-        <% if experience.independent_school? %>
-          Your school’s institutional identity, branding, campuses, and localisation.
-        <% else %>
-          Institutional identity for this school under <%= @school.organisation.display_name %>.
-        <% end %>
-      </p>
-      <div class="es-students-hero__shortcuts">
-        <span class="es-badge <%= @school.active? ? 'es-badge--ok' : (@school.suspended? ? 'es-badge--warning' : 'es-badge--muted') %>">
-          <%= @school.status.humanize %>
-        </span>
-        <span class="es-badge es-badge--muted"><%= @school.school_classification.humanize %></span>
-        <span class="es-badge es-badge--muted"><%= @school.country_code %></span>
-        <span class="es-badge es-badge--muted"><%= pluralize(@campus_count, "campus") %></span>
-      </div>
-    </div>
-    <div class="es-students-hero__actions">
-      <% if experience.show_all_schools_shortcut? %>
-        <%= link_to workspace_schools_path, class: "es-btn es-btn--secondary es-btn--sm" do %>
-          <%= render Ui::IconComponent.new(name: "building-2", size: :sm) %>
-          All schools
-        <% end %>
-      <% end %>
+<% logo_url = nil %>
+<% if @school.logo_file&.document&.attached? %>
+  <% token = Storage::DownloadToken.issue(file: @school.logo_file, user: current_user, membership: current_membership, organisation: current_organisation, school: @school) %>
+  <% logo_url = institutional_file_path(@school.logo_file, token: token) %>
+<% end %>
+
+<section class="es-school-profile">
+  <%= render Ui::HeroCardComponent.new(
+        title: @school.display_name,
+        eyebrow: "School profile",
+        description: (experience.independent_school? ? "Your school’s identity, contact details, and places of learning." : "School identity and details under #{@school.organisation.display_name}."),
+        class: "es-school-profile__hero"
+      ) do |hero| %>
+    <% hero.with_meta do %>
+      <%= render Ui::BadgeComponent.new(text: @school.status.humanize, tone: (@school.active? ? :success : (@school.suspended? ? :warning : :neutral))) %>
+      <%= render Ui::BadgeComponent.new(text: @school.school_classification.humanize, tone: :neutral) %>
+      <span class="es-profile-meta"><%= render Ui::IconComponent.new(name: "map-pin", size: :sm) %> <%= @school.country_configuration&.display_name || @school.country_code %></span>
+    <% end %>
+    <% hero.with_visual do %>
+      <%= render Ui::AvatarComponent.new(name: @school.display_name, src: logo_url, size: :xl, class: "es-profile-mark") %>
+      <span class="es-profile-mark__caption"><%= logo_url ? "School identity" : "School initials" %></span>
+    <% end %>
+    <% hero.with_actions do %>
+      <%= render "workspace/schools/edit_trigger", label: "Edit profile", primary: true %>
       <% if experience.show_campuses_shortcut? %>
         <%= link_to workspace_campuses_path(school_id: @school.id), class: "es-btn es-btn--secondary es-btn--sm" do %>
-          <%= render Ui::IconComponent.new(name: "map-pin", size: :sm) %>
-          Campuses
+          <%= render Ui::IconComponent.new(name: "map-pinned", size: :sm) %> Campuses
         <% end %>
       <% end %>
-      <button type="button"
-              class="es-btn es-btn--primary es-btn--sm"
-              data-controller="dialog-open"
-              data-dialog-open-id-value="edit-school-dialog"
-              data-action="dialog-open#open">
-        <%= render Ui::IconComponent.new(name: "pencil", size: :sm) %>
-        Edit profile
-      </button>
-    </div>
-  </header>
+      <% if experience.show_all_schools_shortcut? %>
+        <%= link_to workspace_schools_path, class: "es-btn es-btn--ghost es-btn--sm" do %>
+          <%= render Ui::IconComponent.new(name: "building-2", size: :sm) %> All schools
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
 
-  <div class="es-stat-grid">
+  <div class="es-school-profile__stats" aria-label="School at a glance">
     <% @profile_stats.each do |stat| %>
-      <article class="es-stat-card">
-        <div class="es-stat-card__top">
-          <span class="es-stat-card__icon es-stat-card__icon--<%= stat[:accent] %>">
-            <%= render Ui::IconComponent.new(name: stat[:icon], size: :sm) %>
-          </span>
-        </div>
-        <div class="es-stat-card__value"><%= stat[:value] %></div>
-        <div class="es-stat-card__label"><%= stat[:label] %></div>
-        <div class="es-stat-card__hint"><%= stat[:hint] %></div>
-      </article>
+      <%= render Ui::StatCardComponent.new(**stat) %>
     <% end %>
   </div>
 
-  <%= render "workspace/schools/profile_tabs",
-        school: @school,
-        campuses: @campuses,
-        campus_count: @campus_count,
-        experience: experience,
-        curriculum_note: @curriculum_note %>
+  <%= render "workspace/schools/profile_tabs", school: @school, campuses: @campuses,
+        campus_count: @campus_count, experience: experience, curriculum_note: @curriculum_note, logo_url: logo_url %>
 </section>
 
 <% content_for :modals do %>
-  <%= render "workspace/schools/edit_wizard",
-        school: @school,
-        countries: @countries,
-        open: @edit_open,
-        show_trigger: false %>
+  <%= render "workspace/schools/edit_wizard", school: @school, countries: @countries, open: @edit_open, show_trigger: false, logo_url: logo_url %>
 <% end %>

@@ -6,10 +6,10 @@
       <p class="es-mkt-lead"><%= product.support %></p>
       <p class="es-mkt-product-positioning"><%= product.positioning %></p>
       <div class="es-mkt-hero__ctas">
-        <%= render Ui::ButtonComponent.new(label: "Get early access", variant: :primary, size: :lg, href: get_started_path(product: product.enquiry_name)) %>
+        <%= render Ui::ButtonComponent.new(label: "Find your starting point", variant: :primary, size: :lg, href: get_started_path(product: product.enquiry_name)) %>
         <%= render Ui::ButtonComponent.new(label: "Request a demo", variant: :secondary, size: :lg, href: request_demo_path(product: product.enquiry_name)) %>
       </div>
-      <p class="es-mkt-hero__note">Early access preview — intended product vision, not a released production experience.</p>
+      <p class="es-mkt-hero__note">A thoughtful place for your school’s next chapter.</p>
     </div>
     <div data-marketing-reveal-target="item">
       <figure class="es-mkt-sol-hero__art">

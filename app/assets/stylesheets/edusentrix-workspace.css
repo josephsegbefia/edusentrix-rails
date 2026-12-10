@@ -309,6 +309,9 @@ a.es-app-school:hover {
   min-width: 0;
 }
 
+.es-app-topbar__left { flex: 1 1 0; }
+.es-app-topbar__right { flex: 0 0 auto; }
+
 .es-app-menu-trigger {
   display: none;
   align-items: center;
@@ -320,6 +323,7 @@ a.es-app-school:hover {
   background: transparent;
   color: var(--es-app-ink);
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .es-app-menu-trigger:hover {
@@ -336,6 +340,7 @@ a.es-app-school:hover {
   flex-direction: column;
   gap: 0.05rem;
   min-width: 0;
+  flex: 1 1 0;
 }
 
 .es-app-context__label {

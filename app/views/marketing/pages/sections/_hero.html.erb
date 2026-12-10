@@ -1,20 +1,21 @@
 <section class="es-mkt-hero" aria-labelledby="hero-heading">
   <div class="es-mkt-shell es-mkt-hero__grid">
     <div class="es-mkt-hero__copy" data-marketing-reveal-target="item">
-      <p class="es-mkt-eyebrow">Early access for schools</p>
+      <p class="es-mkt-eyebrow">For the people who make school happen</p>
       <h1 id="hero-heading" class="es-mkt-hero__title">
         Running your school.<br>
         <span class="es-mkt-hero__accent">Made beautifully simple.</span>
       </h1>
       <p class="es-mkt-lead">
-        From school fees and timetables to student progress and parent communication.
-        Discover a smarter way to bring your school together.
+        Bring your people, records and everyday school work into one connected workspace.
+        Less time chasing information. More time moving your school forward.
       </p>
       <div class="es-mkt-hero__ctas">
-        <%= render Ui::ButtonComponent.new(label: "Get early access", variant: :primary, size: :lg, href: get_started_path) %>
+        <%= render Ui::ButtonComponent.new(label: "Create your school workspace", variant: :primary, size: :lg, href: register_path) %>
         <%= render Ui::ButtonComponent.new(label: "Request a demo", variant: :secondary, size: :lg, href: request_demo_path) %>
       </div>
-      <p class="es-mkt-hero__note">Start with one solution. Grow when your school is ready.</p>
+      <p class="es-mkt-hero__note">Guided setup. Clear roles. A starting point that fits your school.</p>
+      <a class="es-mkt-text-link es-mkt-hero__tour" href="#showcase">Take a look inside <%= render Ui::IconComponent.new(name: "chevron-down", size: :sm) %></a>
     </div>
 
     <div class="es-mkt-hero__visual" data-marketing-reveal-target="item">

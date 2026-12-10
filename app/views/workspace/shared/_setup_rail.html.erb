@@ -1,31 +1,9 @@
-<%# locals: setup — home dashboard only; never render on academic feature indexes %>
+<%# Home composes the shared checklist card; feature pages can use the same component. %>
 <% if setup %>
-  <aside class="es-panel" style="margin-bottom:1rem;" aria-label="Academic setup progress">
-    <div class="es-setup-progress__meta">
-      <h2 style="margin:0;font-size:1.05rem;">Academic setup</h2>
-      <span><%= setup.complete_count %> of <%= setup.steps.size %> complete · <%= setup.percent %>%</span>
-    </div>
-    <div class="es-setup-progress__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= setup.percent %>">
-      <div class="es-setup-progress__fill" style="width:<%= setup.percent %>%"></div>
-    </div>
-    <ul class="es-setup-list" style="margin-top:0.75rem;">
-      <% setup.steps.each do |step| %>
-        <li>
-          <%= link_to step.path, class: "es-setup-item" do %>
-            <span class="es-setup-item__mark <%= step.complete ? "es-setup-item__mark--done" : "es-setup-item__mark--todo" %>" aria-hidden="true">
-              <% if step.complete %>
-                <%= render Ui::IconComponent.new(name: "check", size: :sm) %>
-              <% else %>
-                <%= render Ui::IconComponent.new(name: "circle", size: :sm) %>
-              <% end %>
-            </span>
-            <span>
-              <span class="es-setup-item__title"><%= step.label %></span>
-              <p class="es-setup-item__desc"><%= step.description %></p>
-            </span>
-          <% end %>
-        </li>
-      <% end %>
-    </ul>
-  </aside>
+  <% step_icons = { "academic_year" => "calendar-range", "education_levels" => "layers", "classes" => "presentation", "subjects" => "notebook-tabs", "assignments" => "users-round" } %>
+  <%= render Ui::ChecklistCardComponent.new(
+        title: "Academic setup", description: "Get ready for classes, subjects, and teaching.",
+        icon: "book-open", optional: true, appearance: :readiness, class: "es-home__academic",
+        items: setup.steps.map { |step| { label: step.label, description: step.description, complete: step.complete, href: step.path, icon: step_icons.fetch(step.key, "book-open") } }
+      ) %>
 <% end %>

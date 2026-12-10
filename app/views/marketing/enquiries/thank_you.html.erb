@@ -14,22 +14,22 @@
         <% if @kind == "demo" %>
           Your demonstration request has been received. Our team will follow up using the contact details you shared.
         <% else %>
-          Your early-access interest has been received. Our team will follow up using the contact details you shared.
+          Your enquiry has been received. Our team will follow up using the contact details you shared.
         <% end %>
       </p>
-      <p class="es-mkt-footnote">No school account was created from this form.</p>
+      <p class="es-mkt-footnote">Want to explore while we follow up? You can create your school workspace now.</p>
     <% else %>
       <p class="es-mkt-eyebrow">No submission found</p>
       <h1 class="es-mkt-h1">Let’s get you to the right place</h1>
       <p class="es-mkt-lead">
         <%= flash[:alert].presence || "We could not confirm an enquiry from this browser session." %>
-        Please submit the early-access or demo form to share your interest.
+        Send an enquiry or request a demo to start a conversation with our team.
       </p>
     <% end %>
 
     <div class="es-mkt-hero__ctas">
       <%= render Ui::ButtonComponent.new(label: "Back to homepage", variant: :primary, href: root_path) %>
-      <%= render Ui::ButtonComponent.new(label: "Get early access", variant: :secondary, href: get_started_path) %>
+      <%= render Ui::ButtonComponent.new(label: "Create your school workspace", variant: :secondary, href: register_path) %>
     </div>
   </div>
 </section>

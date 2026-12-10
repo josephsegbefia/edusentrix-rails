@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { FocusTrap } from "es/focus_trap"
 
 // Mobile navigation + Solutions/Products discovery menus.
 export default class extends Controller {
@@ -9,6 +10,7 @@ export default class extends Controller {
   ]
 
   connect() {
+    this.focusTrap = new FocusTrap()
     this.closeAll()
     this._onDocClick = this.onDocClick.bind(this)
     document.addEventListener("click", this._onDocClick)
@@ -16,6 +18,8 @@ export default class extends Controller {
 
   disconnect() {
     document.removeEventListener("click", this._onDocClick)
+    this.focusTrap.deactivate()
+    document.documentElement.classList.remove("es-mkt-nav-open")
   }
 
   toggle(event) {
@@ -51,11 +55,13 @@ export default class extends Controller {
     this.backdropTarget.hidden = false
     this.buttonTarget.setAttribute("aria-expanded", "true")
     document.documentElement.classList.add("es-mkt-nav-open")
+    this.focusTrap.activate(this.panelTarget)
   }
 
   closeMobile() {
     if (!this.hasPanelTarget) return
     this.panelTarget.hidden = true
+    this.focusTrap?.deactivate()
     if (this.hasButtonTarget) this.buttonTarget.setAttribute("aria-expanded", "false")
     document.documentElement.classList.remove("es-mkt-nav-open")
     this.syncBackdrop()
@@ -119,6 +125,23 @@ export default class extends Controller {
   }
 
   keydown(event) {
-    if (event.key === "Escape") this.closeAll()
+    if (event.key === "Escape") {
+      const trigger = this.hasSolutionsMenuTarget && !this.solutionsMenuTarget.hidden ? this.solutionsButtonTarget :
+        (this.hasProductsMenuTarget && !this.productsMenuTarget.hidden ? this.productsButtonTarget : null)
+      this.closeAll()
+      trigger?.focus()
+    }
+    if (event.key === "ArrowDown" && event.target === this.solutionsButtonTarget) {
+      event.preventDefault()
+      this.closeProducts()
+      this.openSolutions()
+      this.solutionsMenuTarget.querySelector("a")?.focus()
+    }
+    if (event.key === "ArrowDown" && event.target === this.productsButtonTarget) {
+      event.preventDefault()
+      this.closeSolutions()
+      this.openProducts()
+      this.productsMenuTarget.querySelector("a")?.focus()
+    }
   }
 }

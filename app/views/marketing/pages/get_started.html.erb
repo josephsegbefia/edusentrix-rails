@@ -1,23 +1,7 @@
-<% content_for :title, "Get early access — EduSentrix" %>
-<% content_for :meta_description, "Register your interest in EduSentrix early access. Tell us about your school and the solution you need most." %>
+<% content_for :title, "Get started with EduSentrix" %>
+<% content_for :meta_description, "Create your school workspace or talk with our team about the right starting point for your school." %>
 <% content_for :canonical, marketing_canonical_url("/get-started") %>
-
-<section class="es-mkt-page">
-  <div class="es-mkt-shell es-mkt-page__split">
-    <div>
-      <p class="es-mkt-eyebrow">Early access</p>
-      <h1 class="es-mkt-h1">Get early access</h1>
-      <p class="es-mkt-lead">
-        Share a few details about your school. We will record your interest and follow up —
-        no school account is created from this form.
-      </p>
-      <%= marketing_illustration "getting-started", alt: "", width: 640, height: 480, class: "es-mkt-illust es-mkt-illust--form" %>
-    </div>
-    <div>
-      <% if flash[:alert] %>
-        <p class="es-mkt-form__flash" role="alert"><%= flash[:alert] %></p>
-      <% end %>
-      <%= render "marketing/shared/enquiry_form", enquiry: @enquiry, submit_label: "Submit early-access interest" %>
-    </div>
-  </div>
-</section>
+<section class="es-mkt-page es-mkt-contact-page"><div class="es-mkt-shell es-mkt-page__split">
+  <div class="es-mkt-contact-copy"><p class="es-mkt-eyebrow">A clearer school day starts here</p><h1 class="es-mkt-h1">Your school.<br>Your next chapter.</h1><p class="es-mkt-lead">Create a shared workspace for the people and records behind your school. Or tell us what you want to improve, and we’ll help you choose a starting point.</p><%= render Ui::ButtonComponent.new(label: "Create your school workspace", href: register_path, size: :lg) %><p class="es-mkt-contact-copy__note">Already have an account? <%= link_to "Sign in", sign_in_path, class: "es-mkt-text-link" %></p><%= marketing_illustration "getting-started", alt: "Illustration of a school leader organising the next step", width: 640, height: 480, class: "es-mkt-illust es-mkt-illust--form" %></div>
+  <div class="es-mkt-contact-form"><span class="es-mkt-eyebrow">Let’s find the right fit</span><h2>Tell us about your school</h2><p>A few details will help us focus the conversation on what matters to your team.</p><% if flash[:alert] %><p class="es-mkt-form__flash" role="alert"><%= flash[:alert] %></p><% end %><%= render "marketing/shared/enquiry_form", enquiry: @enquiry, submit_label: "Talk to our team" %></div>
+</div></section>

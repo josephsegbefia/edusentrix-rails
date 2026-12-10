@@ -1,0 +1,10 @@
+<button type="button"
+        class="es-btn es-btn--<%= local_assigns[:primary] ? 'primary' : 'secondary' %> es-btn--sm"
+        data-controller="dialog-open"
+        data-dialog-open-id-value="edit-school-dialog"
+        data-action="dialog-open#open"
+        aria-haspopup="dialog"
+        aria-controls="edit-school-dialog">
+  <%= render Ui::IconComponent.new(name: "pencil", size: :sm) %>
+  <%= local_assigns.fetch(:label, "Edit profile") %>
+</button>

@@ -16,13 +16,13 @@ export default class extends Controller {
     event?.preventDefault()
     if (!this.#validateCurrent()) return
     if (this.indexValue >= this.#lastIndex()) return
-    this.indexValue += 1
+    this.#moveTo(this.indexValue + 1)
   }
 
   back(event) {
     event?.preventDefault()
     if (this.indexValue <= 0) return
-    this.indexValue -= 1
+    this.#moveTo(this.indexValue - 1)
   }
 
   goTo(event) {
@@ -31,7 +31,27 @@ export default class extends Controller {
     const index = Number(raw)
     if (Number.isNaN(index) || index < 0 || index > this.#lastIndex()) return
     if (index > this.indexValue && !this.#validateCurrent()) return
-    this.indexValue = index
+    // Validate every skipped step before jumping forward.
+    for (let i = this.indexValue; i < index; i += 1) {
+      const invalid = this.#firstInvalid(this.panelTargets[i])
+      if (invalid) {
+        this.#moveTo(i)
+        this.#reportInvalid(invalid)
+        return
+      }
+    }
+    this.#moveTo(index)
+  }
+
+  validateAll(event) {
+    for (let i = 0; i < this.panelTargets.length; i += 1) {
+      const invalid = this.#firstInvalid(this.panelTargets[i])
+      if (!invalid) continue
+      event.preventDefault()
+      this.#moveTo(i)
+      this.#reportInvalid(invalid)
+      return
+    }
   }
 
   indexValueChanged() {
@@ -58,6 +78,8 @@ export default class extends Controller {
     this.indicatorTargets.forEach((item, i) => {
       item.classList.toggle("is-active", i === index)
       item.classList.toggle("is-done", i < index)
+      if (i === index) item.setAttribute("aria-current", "step")
+      else item.removeAttribute("aria-current")
     })
 
     if (this.hasBackTarget) this.backTarget.hidden = index === 0
@@ -69,15 +91,33 @@ export default class extends Controller {
     const panel = this.panelTargets[this.indexValue]
     if (!panel) return true
 
-    const fields = panel.querySelectorAll("input:not([type='hidden']), select, textarea")
-    for (const field of fields) {
-      if (field.disabled || field.closest("[hidden]")) continue
-      if (typeof field.checkValidity === "function" && !field.checkValidity()) {
-        field.reportValidity()
-        field.focus()
-        return false
-      }
+    const invalid = this.#firstInvalid(panel)
+    if (invalid) {
+      this.#reportInvalid(invalid)
+      return false
     }
     return true
+  }
+
+  #firstInvalid(panel) {
+    return Array.from(panel.querySelectorAll("input:not([type='hidden']), select, textarea"))
+      .find((field) => field.willValidate && !field.checkValidity())
+  }
+
+  #reportInvalid(field) {
+    const trigger = field.closest(".es-select")?.querySelector(".es-select__trigger")
+    if (trigger) trigger.focus()
+    else {
+      field.reportValidity()
+      field.focus()
+    }
+  }
+
+  #moveTo(index) {
+    this.indexValue = index
+    this.#render()
+    this.panelTargets[index]?.querySelector("[data-wizard-steps-heading]")?.focus({ preventScroll: true })
+    const scroller = this.panelTargets[index]?.closest(".es-form-wizard__panels")
+    if (scroller) scroller.scrollTop = 0
   }
 }

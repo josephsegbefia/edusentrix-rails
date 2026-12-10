@@ -123,15 +123,15 @@ module Workspace
           label: "Campuses",
           value: @campus_count,
           hint: "Sites under this school",
-          icon: "map-pin",
-          accent: "violet"
+          icon: "map-pinned",
+          accent: "amber"
         },
         {
           label: "Status",
           value: @school.status.humanize,
-          hint: "Institutional lifecycle",
+          hint: "Current school status",
           icon: "shield-check",
-          accent: (@school.active? ? "emerald" : "amber")
+          accent: (@school.active? ? "violet" : "amber")
         },
         {
           label: "Classification",
@@ -144,7 +144,7 @@ module Workspace
           label: "Country",
           value: @school.country_code,
           hint: @school.timezone,
-          icon: "school",
+          icon: "landmark",
           accent: "teal"
         }
       ]

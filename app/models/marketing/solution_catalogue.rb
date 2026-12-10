@@ -22,7 +22,7 @@ module Marketing
         eyebrow: "EduSentrix Finance",
         headline: "Take control of your school’s finances.",
         support: "Know what has been paid, what is outstanding and where your school’s money is going.",
-        audience: ["School owners", "Bursars", "Accountants", "School administrators"],
+        audience: [ "School owners", "Bursars", "Accountants", "School administrators" ],
         outcomes: [
           "Organized school fee management",
           "Clear payment visibility",
@@ -51,15 +51,15 @@ module Marketing
           { title: "Late-night reconciliation", body: "Matching payments takes hours that leaders cannot spare." }
         ],
         faqs: [
-          { q: "Can we use Finance independently?", a: "Yes. Finance is designed to stand alone. You can add other solutions later." },
-          { q: "Can different classes have different school fees?", a: "Yes. Fee structures are intended to reflect how your school charges different classes or programmes." },
-          { q: "Can families pay in installments?", a: "Installment arrangements are part of the intended Finance experience and will be refined during early access." },
-          { q: "How will payments be reconciled?", a: "Finance is designed to help schools record payments and reduce reconciliation friction. Provider integrations expand as readiness allows — we do not advertise unsupported banking features." },
-          { q: "Can we bring existing fee records?", a: "Migration support is planned carefully. During early access we will discuss your current records and a safe path forward." },
-          { q: "Which payment methods will be supported?", a: "Payment-method availability will be shared during early-access conversations. We do not invent provider availability on the public site." }
+          { q: "What does Finance help our school organise?", a: "Fee structures, payment records, outstanding balances and collection summaries. A clearer shared picture helps the bursar follow up and gives school leaders the context to make decisions." },
+          { q: "Where should we start with our fee records?", a: "Bring your class fee structure, opening balances and current collection process to a walkthrough. We can map a sensible starting point around the way your school works." },
+          { q: "How can it support conversations with families?", a: "A clear record of charges, payments and balances gives staff a consistent reference for answering questions and discussing payment arrangements." },
+          { q: "Is Finance useful for school owners as well as bursars?", a: "Yes. Bursars need the detail behind collections; owners need an understandable overview. Role-based access keeps responsibilities clear." },
+          { q: "How do we discuss payment channels and reconciliation?", a: "Tell us which payment channels your school uses when you request a demo. The walkthrough can focus on recording, matching and reviewing those payments." },
+          { q: "Do we need to adopt every solution?", a: "Start with the area that matters most. Add academic, scheduling or communication tools around the same school identity as your needs grow." }
         ],
         seo_title: "School Fee Management Software — EduSentrix Finance",
-        seo_description: "Organize school fees, outstanding balances and payment visibility with EduSentrix Finance — early access for African schools.",
+        seo_description: "Organize school fees, outstanding balances and payment visibility with EduSentrix Finance.",
         og_image: "finance",
         preview_kind: "finance"
       ),
@@ -73,7 +73,7 @@ module Marketing
         eyebrow: "EduSentrix Timetable",
         headline: "Give every school day a better rhythm.",
         support: "Plan classes, coordinate teachers and create more organized school schedules.",
-        audience: ["Headteachers", "School administrators", "Academic coordinators", "Timetable officers"],
+        audience: [ "Headteachers", "School administrators", "Academic coordinators", "Timetable officers" ],
         outcomes: [
           "Less manual scheduling effort",
           "Easier timetable adjustments",
@@ -101,15 +101,15 @@ module Marketing
           { title: "Painful last-minute changes", body: "One substitution can unravel an entire day." }
         ],
         faqs: [
-          { q: "Can we use Timetable without other modules?", a: "Yes. Timetable is designed for standalone adoption." },
-          { q: "Can schools define their own lesson periods?", a: "Yes. Configurable lesson periods are part of the intended Timetable experience." },
-          { q: "How will teacher conflicts be handled?", a: "Conflict detection is intended to highlight clashes early. Not every scheduling puzzle can be solved automatically — schools remain in control of adjustments." },
-          { q: "Can we adjust a generated timetable?", a: "Yes. Manual refinement after assisted generation is an expected part of the workflow." },
-          { q: "Can we manage different school levels?", a: "Timetable is designed to support schools with multiple levels and class structures. Exact configurations will be refined with early-access schools." },
-          { q: "How will teachers access their schedules?", a: "Teachers will access schedules through the EduSentrix workspace as the product matures. Publishing clarity is a core design priority." }
+          { q: "Who is Timetable for?", a: "Administrators planning the school week, teachers managing their lessons and leaders who need a clear picture of how teaching time is organised." },
+          { q: "What should we prepare before planning?", a: "Your school periods, class groups, subjects, teacher assignments and any scheduling constraints. Bringing these together makes planning more deliberate." },
+          { q: "How does a shared timetable help teachers?", a: "A consistent reference for lessons, rooms and class groups reduces the need to chase separate versions of the schedule." },
+          { q: "How should we handle a schedule change?", a: "Review the affected lessons and teacher commitments before sharing an updated schedule. Keep one agreed timetable as the reference for the school." },
+          { q: "Can different school sections have different routines?", a: "Use the walkthrough to map the daily routines of your primary, secondary or other sections, including the places where their schedules overlap." },
+          { q: "Where do we begin?", a: "Create your school workspace, organise your academic structure and request a Timetable walkthrough around your school week." }
         ],
         seo_title: "School Timetable Software — EduSentrix Timetable",
-        seo_description: "Plan class schedules, teacher assignments and clearer school weeks with EduSentrix Timetable — early access for schools.",
+        seo_description: "Plan class schedules, teacher assignments and clearer school weeks with EduSentrix Timetable.",
         og_image: "timetable",
         preview_kind: "timetable"
       ),
@@ -123,7 +123,7 @@ module Marketing
         eyebrow: "EduSentrix Academics",
         headline: "Help every learner move forward.",
         support: "Bring assessments, examinations, results and student progress together in one organized experience.",
-        audience: ["Academic coordinators", "Teachers", "Headteachers", "School administrators"],
+        audience: [ "Academic coordinators", "Teachers", "Headteachers", "School administrators" ],
         outcomes: [
           "Easier assessment organization",
           "Consistent academic records",
@@ -151,15 +151,15 @@ module Marketing
           { title: "Uneven family conversations", body: "Parents need clearer progress stories, earlier." }
         ],
         faqs: [
-          { q: "Can grading policies differ between schools?", a: "Yes. Configurable grading policies are part of the intended Academics direction." },
-          { q: "How will report cards work?", a: "Report-card workflows are planned with review and release steps so schools stay in control of what families see." },
-          { q: "Can teachers manage their own assessments?", a: "Teachers are intended to manage classroom assessments within school policies." },
-          { q: "Can school leaders review results before release?", a: "Yes. Review-before-release is a core design priority for Academics." },
-          { q: "How will parents access academic information?", a: "Family-facing progress will expand through EduSentrix and Konect over time. Availability grows with the product." },
-          { q: "Will different curricula be supported?", a: "Curriculum and grading support will expand carefully. We do not advertise unvalidated curricula as currently supported." }
+          { q: "What does Academics bring together?", a: "The relationship between classes, subjects, assessments and student progress, so academic work has a consistent structure across the school." },
+          { q: "Who benefits from a shared academic structure?", a: "Teachers get a clear context for class work, academic leaders get better visibility and families can have more informed conversations about learning." },
+          { q: "How should we prepare our grading policies?", a: "Bring your assessment categories, grading approach and report-review process to a walkthrough. These school decisions should guide your setup." },
+          { q: "Can our school choose its own education levels?", a: "The school workspace lets you configure education levels and class groups. Country and timezone settings remain separate from curriculum choices." },
+          { q: "How do we improve the quality of academic records?", a: "Start with consistent class and subject names, clear ownership and a review process. Shared records make inconsistencies easier to identify." },
+          { q: "Can we start by organising classes and subjects?", a: "Yes. Create your workspace and establish your academic year, education levels, classes and subjects before expanding your academic workflow." }
         ],
         seo_title: "School Assessment & Report Card Software — EduSentrix Academics",
-        seo_description: "Organize assessments, results and student progress with EduSentrix Academics — early access for schools.",
+        seo_description: "Organize assessments, results and student progress with EduSentrix Academics.",
         og_image: "academics",
         preview_kind: "academics"
       ),
@@ -173,7 +173,7 @@ module Marketing
         eyebrow: "EduSentrix Connect",
         headline: "A school community that stays connected.",
         support: "Create a clearer line of communication between your school, its educators and its families.",
-        audience: ["School administrators", "School leaders", "Teachers", "Parents"],
+        audience: [ "School administrators", "School leaders", "Teachers", "Parents" ],
         outcomes: [
           "Fewer scattered communications",
           "Better organized school announcements",
@@ -201,15 +201,15 @@ module Marketing
           { title: "Lost context", body: "Important conversations disappear into personal phones." }
         ],
         faqs: [
-          { q: "How will schools communicate with parents?", a: "Connect is designed for announcements and organized school-to-family messaging. Channels expand as readiness allows." },
-          { q: "Can teachers communicate with families?", a: "Yes. Teacher-to-family communication is part of the intended Connect experience, within school policies." },
-          { q: "Will parents need to download Konect?", a: "Konect will deepen the family experience over time. Parent app availability continues to expand — we do not claim it is fully released today." },
-          { q: "How will school announcements work?", a: "Schools will publish announcements from an organized workspace so updates are easier to find and trust." },
-          { q: "Can schools organize incoming enquiries?", a: "Organized school inboxes and conversation ownership are core Connect design priorities." },
-          { q: "Can Connect be used independently?", a: "Yes. Connect can start on its own and grow alongside other solutions." }
+          { q: "What is Connect for?", a: "School announcements and family conversations that need a clear audience, a consistent home and the right context." },
+          { q: "How is Connect different from Konect?", a: "Connect is the school communication solution within EduSentrix. Konect is the wider mobile community experience for staying close to school life." },
+          { q: "Why move beyond scattered chat groups?", a: "School information is easier to follow when families know where to find updates and staff have clear responsibility for each conversation." },
+          { q: "What makes a useful school announcement?", a: "A clear audience, a concise message and an obvious next step. Build your communication process around what families need to know and do." },
+          { q: "How should we organise communication responsibilities?", a: "Decide who can publish whole-school updates, who handles class conversations and how families can raise questions. School roles help keep those responsibilities clear." },
+          { q: "Can we discuss our current communication tools?", a: "Yes. Request a walkthrough and tell us how your office, teachers and families communicate today so the conversation focuses on your real needs." }
         ],
         seo_title: "School-Parent Communication Software — EduSentrix Connect",
-        seo_description: "Organize school announcements and family conversations with EduSentrix Connect — early access for schools.",
+        seo_description: "Organize school announcements and family conversations with EduSentrix Connect.",
         og_image: "connect",
         preview_kind: "connect"
       ),
@@ -223,7 +223,7 @@ module Marketing
         eyebrow: "EduSentrix Admissions",
         headline: "Make every new beginning simpler.",
         support: "Give prospective families a welcoming experience while keeping school admissions organized.",
-        audience: ["Admissions officers", "Administrators", "School owners", "Headteachers"],
+        audience: [ "Admissions officers", "Administrators", "School owners", "Headteachers" ],
         outcomes: [
           "Organized applications",
           "Better visibility into admissions progress",
@@ -235,7 +235,7 @@ module Marketing
           { title: "Application records", body: "Keep prospective learner information in one place." },
           { title: "Admissions review", body: "Help staff evaluate applications with shared context." },
           { title: "Status tracking", body: "See where each applicant is in the journey." },
-          { title: "Document workflows", body: "Organize supporting documents as infrastructure matures." },
+          { title: "Document workflows", body: "Keep supporting documents connected to the application and review stage." },
           { title: "Enrollment transition", body: "Move admitted learners into school records more calmly." },
           { title: "Guided onboarding", body: "Help families start school life with clearer next steps." }
         ],
@@ -251,15 +251,15 @@ module Marketing
           { title: "Repetitive follow-ups", body: "Families are asked for the same information twice." }
         ],
         faqs: [
-          { q: "How will schools organize applications?", a: "Admissions is designed around application records, review stages and status tracking." },
-          { q: "Can staff review prospective students?", a: "Yes. Shared review context for admissions staff is a core outcome." },
-          { q: "How will application documents be managed?", a: "Document workflows are part of the intended direction and mature with product infrastructure. We do not claim a completed portal today." },
-          { q: "Can admitted students transition into school records?", a: "Yes. Enrollment transition into school records is an intended Admissions outcome." },
-          { q: "Can schools use their own admissions processes?", a: "EduSentrix is designed to support school-specific admissions journeys rather than force a single rigid process." },
-          { q: "Can Admissions be adopted independently?", a: "Yes. Start with Admissions and add other solutions when ready." }
+          { q: "What does Admissions help a school see?", a: "Where each application stands, what information is still needed and which decisions or follow-ups come next." },
+          { q: "Who should be involved in an admissions workflow?", a: "The staff who receive applications, review documents, make decisions and welcome new families. A shared process keeps handovers clear." },
+          { q: "How should we organise application documents?", a: "Agree which documents are needed at each stage and who reviews them. Clear requirements reduce repeated requests to families." },
+          { q: "How do admissions and student records relate?", a: "An accepted application is the beginning of a student’s school record. Planning that handover helps avoid collecting the same information twice." },
+          { q: "Can our school keep its own admissions process?", a: "Your review stages, entry requirements and decision responsibilities should guide the workflow. Bring them to your walkthrough." },
+          { q: "What is the best first step?", a: "Map one admissions cycle: enquiry, application, review, decision and enrolment. We can use that journey to discuss the right setup for your school." }
         ],
         seo_title: "School Admissions Software — EduSentrix Admissions",
-        seo_description: "Organize school applications, review stages and enrollment journeys with EduSentrix Admissions — early access.",
+        seo_description: "Organize school applications, review stages and enrollment journeys with EduSentrix Admissions.",
         og_image: "admissions",
         preview_kind: "admissions"
       ),
@@ -273,7 +273,7 @@ module Marketing
         eyebrow: "EduSentrix Attendance",
         headline: "Every student. Every school day.",
         support: "Make attendance easier to record, understand and follow up on.",
-        audience: ["Teachers", "School administrators", "Headteachers", "School owners"],
+        audience: [ "Teachers", "School administrators", "Headteachers", "School owners" ],
         outcomes: [
           "Less repetitive attendance administration",
           "Clearer daily attendance visibility",
@@ -287,7 +287,7 @@ module Marketing
           { title: "Attendance history", body: "Keep organized records for follow-up and support." },
           { title: "Configurable statuses", body: "Reflect how your school marks present, absent and late." },
           { title: "Leadership visibility", body: "Help leaders spot concerns earlier." },
-          { title: "Relevant family updates", body: "Share attendance signals through Connect as readiness allows." }
+          { title: "Relevant family updates", body: "Keep attendance follow-up connected to the conversations your school has with families." }
         ],
         workflow: [
           { step: "1", title: "Record the day", body: "Teachers mark class attendance quickly." },
@@ -301,12 +301,12 @@ module Marketing
           { title: "Fragmented follow-up", body: "Teachers, offices and families lack a shared picture." }
         ],
         faqs: [
-          { q: "How will teachers record attendance?", a: "Teachers are intended to mark daily class attendance through a calm classroom experience." },
-          { q: "Can attendance be reviewed by school leaders?", a: "Yes. Leadership visibility into attendance patterns is a core outcome." },
-          { q: "Will schools be able to view historical records?", a: "Organized attendance history is part of the intended Attendance experience." },
-          { q: "Can attendance statuses be customized?", a: "Configurable statuses are planned so schools can reflect present, absent, late and related marks." },
-          { q: "How will parents receive relevant updates?", a: "Family updates are intended to expand through Connect over time. Availability grows with the product." },
-          { q: "Can Attendance be used independently?", a: "Yes. Attendance can work from class rosters without requiring Timetable." }
+          { q: "Why bring attendance into a shared workspace?", a: "A shared record helps teachers, the school office and leaders understand the day without collecting and combining separate registers." },
+          { q: "What should teachers be able to record?", a: "A clear mark against the correct class roster, with enough context for the school to understand absences, lateness and follow-up needs." },
+          { q: "How can leaders make attendance records useful?", a: "Look for repeated absences and changes over time, then combine those signals with knowledge of the learner’s circumstances." },
+          { q: "How should our school define attendance statuses?", a: "Agree what present, absent and late mean in your school and who can correct a mark. Consistency makes summaries more meaningful." },
+          { q: "What does a helpful family follow-up look like?", a: "Use a clear record and a respectful conversation to understand the reason for an absence and agree the support a learner needs." },
+          { q: "Do we have to change all our school processes at once?", a: "No. Begin with a clear class roster and a daily routine, then extend the workflow as your staff become comfortable." }
         ],
         seo_title: "School Attendance Software — EduSentrix Attendance",
         seo_description: "Record daily attendance, spot concerns earlier and keep clearer school records with EduSentrix Attendance.",
