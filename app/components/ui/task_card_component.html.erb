@@ -1,0 +1,8 @@
+<article class="es-card es-task-card es-task-card--<%= @status %> <%= card_style_classes(@state[:tone], Ui::CardStyleHelpers::DEFAULT_PATTERNS.fetch(@state[:tone])) %>">
+  <header class="es-task-card__header"><%= render Ui::IconBadgeComponent.new(icon: @state[:icon]) %><span class="es-badge <%= @state[:badge] %>"><%= @status.humanize %></span></header>
+  <div class="es-task-card__copy"><p class="es-task-card__eyebrow">Background task</p><h3><%= link_to @title, @href %></h3></div>
+  <div class="es-task-card__progress">
+    <% if @progress.present? %><%= render Ui::ProgressComponent.new(value: @progress, label: "#{@title} progress", detail: @stage.presence || @state[:hint]) %><% else %><p><span class="es-task-card__state-dot" aria-hidden="true"></span><%= @stage.presence || @state[:hint] %></p><% end %>
+  </div>
+  <footer class="es-task-card__footer"><span><%= @timestamp ? @timestamp.strftime("%d %b %Y · %H:%M") : "Time unavailable" %></span><%= link_to @href, class: "es-task-card__open", aria: {label: "Open #{@title}"} do %>Open <%= render Ui::IconComponent.new(name: "arrow-up-right", size: :sm) %><% end %></footer>
+</article>

@@ -1,82 +1,17 @@
 <% content_for :hide_page_header, "1" %>
 <% directory = @directory %>
-<section class="es-staff-page" data-controller="directory-chrome" data-directory-chrome-open-value="<%= directory.filters_open? %>">
-  <header class="es-students-hero">
-    <div class="es-students-hero__copy">
-      <p class="es-students-hero__eyebrow">Staff management &amp; directory</p>
-      <h1 class="es-students-hero__title">Teachers</h1>
-      <p class="es-students-hero__lede">
-        Manage staff profiles, subjects, and homeroom assignments for <%= current_school.display_name %>.
-        Staff records stay independent of login accounts.
-      </p>
-      <div class="es-students-hero__shortcuts">
-        <span class="es-kbd-hint"><kbd>/</kbd> Focus search</span>
-      </div>
-    </div>
-    <div class="es-students-hero__actions">
-      <%= render Ui::DialogComponent.new(
-            title: "Import staff CSV",
-            description: "Creates staff identity rows only. Invite login access separately from each profile.",
-            id: "import-staff-dialog",
-            size: :md,
-            open: false
-          ) do |dialog| %>
-        <% dialog.with_trigger do %>
-          <button type="button" class="es-btn es-btn--secondary es-btn--sm" data-action="click->dialog#open">
-            <%= render Ui::IconComponent.new(name: "upload", size: :sm) %>
-            Import CSV
-          </button>
-        <% end %>
-        <%= form_with url: import_workspace_staff_members_path, method: :post, multipart: true, local: true, class: "es-students-import" do %>
-          <div class="es-field">
-            <%= render Ui::LabelComponent.new(text: "CSV file") %>
-            <input type="file" name="csv_file" accept=".csv,text/csv" required class="es-input">
-            <p style="margin:0.4rem 0 0;font-size:0.8rem;color:var(--es-app-muted);">
-              Headers: display_name, given_name, family_name, employee_code, staff_category, employment_status, contact_email, contact_phone_e164, campus, notes.
-              Exported subjects/homerooms columns are ignored — teaching assignments stay on the staff profile.
-            </p>
-          </div>
-          <label class="es-field" style="display:flex;gap:0.5rem;align-items:center;">
-            <input type="checkbox" name="confirm" value="1">
-            <span>I reviewed this file and confirm import</span>
-          </label>
-          <div class="es-students-import__actions">
-            <%= submit_tag "Preview / Import", class: "es-btn es-btn--primary es-btn--sm" %>
-          </div>
-        <% end %>
-      <% end %>
-
-      <%= render Ui::DialogComponent.new(
-            title: "Add teacher",
-            description: "Create a staff record without granting login access.",
-            id: "add-staff-dialog",
-            size: :lg,
-            open: false
-          ) do |dialog| %>
-        <% dialog.with_trigger do %>
-          <button type="button" class="es-btn es-btn--primary es-btn--sm" data-action="click->dialog#open">
-            <%= render Ui::IconComponent.new(name: "user-plus", size: :sm) %>
-            Add Teacher
-          </button>
-        <% end %>
-        <%= render "workspace/staff_members/form", staff: @staff, campuses: @campuses, modal: true %>
-      <% end %>
-    </div>
-  </header>
-
-  <div class="es-stat-grid">
-    <% directory.stats.each do |stat| %>
-      <article class="es-stat-card">
-        <div class="es-stat-card__top">
-          <span class="es-stat-card__icon es-stat-card__icon--<%= stat.accent %>">
-            <%= render Ui::IconComponent.new(name: stat.icon, size: :sm) %>
-          </span>
-        </div>
-        <div class="es-stat-card__value"><%= stat.value %></div>
-        <div class="es-stat-card__label"><%= stat.label %></div>
-        <div class="es-stat-card__hint"><%= stat.hint %></div>
-      </article>
+<section class="es-staff-page es-directory-page" data-controller="directory-chrome" data-directory-chrome-open-value="<%= directory.filters_open? %>">
+  <%= render Ui::HeroCardComponent.new(title: "Teachers & staff", eyebrow: "People & teaching", context: current_school.display_name,
+        description: "Keep your school team’s profiles, teaching subjects and homeroom responsibilities together.", class: "es-directory-page__hero") do |hero| %>
+    <% hero.with_meta do %><span class="es-directory-page__note"><%= render Ui::IconComponent.new(name: "shield-check", size: :sm) %> Staff records and login access are managed separately</span><% end %>
+    <% hero.with_actions do %>
+      <% if @can_import %><%= render Ui::ButtonComponent.new(variant: :secondary, size: :sm, data: { controller: "dialog-open", dialog_open_id_value: "import-staff-dialog", action: "dialog-open#open" }, aria: { haspopup: "dialog", controls: "import-staff-dialog" }) do %><%= render Ui::IconComponent.new(name: "upload", size: :sm) %> Import CSV<% end %><% end %>
+      <%= render Ui::ButtonComponent.new(size: :sm, data: { controller: "dialog-open", dialog_open_id_value: "add-staff-dialog", action: "dialog-open#open" }, aria: { haspopup: "dialog", controls: "add-staff-dialog" }) do %><%= render Ui::IconComponent.new(name: "user-plus", size: :sm) %> Add staff member<% end %>
     <% end %>
+  <% end %>
+  <div class="es-directory-page__stats" aria-label="School staff overview">
+    <% tones = { "total" => :violet, "active" => :blue, "inactive" => :amber, "homeroom" => :cyan } %>
+    <% directory.stats.each do |stat| %><%= render Ui::StatCardComponent.new(label: stat.label, value: number_with_delimiter(stat.value), hint: stat.hint, icon: stat.icon, tone: tones.fetch(stat.key)) %><% end %>
   </div>
 
   <section class="es-directory" aria-labelledby="staff-directory-heading">
@@ -86,7 +21,7 @@
           <%= render Ui::IconComponent.new(name: "users", size: :sm) %>
         </span>
         <div>
-          <h2 id="staff-directory-heading" class="es-directory__title">Teacher Directory</h2>
+          <h2 id="staff-directory-heading" class="es-directory__title">Staff Directory</h2>
           <p class="es-directory__subtitle">Search, filter, and manage staff profiles</p>
         </div>
       </div>
@@ -116,13 +51,14 @@
           <%= render Ui::IconComponent.new(name: "search", size: :sm) %>
           <input
             type="search"
+            aria-label="Search staff by name, email or employee code"
             name="q"
             value="<%= directory.q %>"
-            placeholder="Search teachers by name, email, or ID..."
+            placeholder="Search by name, email or employee code…"
             class="es-directory-search-field__input"
             data-directory-chrome-target="search"
             autocomplete="off">
-          <kbd class="es-directory-search-field__kbd">/</kbd>
+          <button type="submit" class="es-directory-search-submit" aria-label="Search staff"><%= render Ui::IconComponent.new(name: "arrow-right", size: :sm) %></button>
         </div>
       <% end %>
 
@@ -153,11 +89,13 @@
           <% end %>
         </div>
 
+        <% if @can_export %>
         <%= link_to export_workspace_staff_members_path(directory.query_params),
               class: "es-btn es-btn--secondary es-btn--sm",
               data: { turbo: false } do %>
           <%= render Ui::IconComponent.new(name: "download", size: :sm) %>
           Export
+        <% end %>
         <% end %>
       </div>
     </div>
@@ -219,20 +157,9 @@
     <% end %>
 
     <% if directory.rows.any? %>
-      <p class="es-directory-note"><%= pluralize(directory.total_count, "staff member") %> found</p>
       <%= render "workspace/staff_members/directory_results", directory: directory, rows: directory.rows %>
 
-      <% if directory.total_pages > 1 %>
-        <nav class="es-directory-pagination" aria-label="Directory pages">
-          <% if directory.page > 1 %>
-            <%= link_to "Previous", workspace_staff_members_path(directory.query_params(page: directory.page - 1)), class: "es-btn es-btn--secondary es-btn--sm" %>
-          <% end %>
-          <span class="es-directory-pagination__meta">Page <%= directory.page %> of <%= directory.total_pages %></span>
-          <% if directory.page < directory.total_pages %>
-            <%= link_to "Next", workspace_staff_members_path(directory.query_params(page: directory.page + 1)), class: "es-btn es-btn--secondary es-btn--sm" %>
-          <% end %>
-        </nav>
-      <% end %>
+      <%= render Ui::PaginationComponent.new(page: directory.page, per_page: People::StaffDirectory::PER_PAGE, total_count: directory.total_count, item_label: "staff members", label: "Staff directory pages", url: ->(page) { workspace_staff_members_path(directory.query_params(page: page)) }) %>
     <% elsif directory.q.present? || directory.active_filter_chips.any? || directory.tab != "all" %>
       <%= render "workspace/shared/premium_empty",
             title: "No staff match these filters",
@@ -243,8 +170,12 @@
     <% else %>
       <%= render "workspace/shared/premium_empty",
             title: "No teachers or staff yet",
-            description: "Create staff records with Add Teacher. Invite authenticated users separately when needed.",
+            description: "Add your first team member above, or bring existing staff records across with a CSV import.",
             illustration_key: "empty-staff" %>
     <% end %>
   </section>
 </section>
+<% content_for :modals do %>
+  <%= render "workspace/staff_members/dialog" %>
+  <% if @can_import %><%= render "workspace/shared/csv_import_dialog", title: "Import staff", description: "Bring your existing team records into one school directory.", dialog_id: "import-staff-dialog", url: import_workspace_staff_members_path, frame_id: "staff_import_preview", file_id: "staff_csv_file", item_label: "staff member", file_hint: "Names are required. Employee codes help identify existing records.", required_columns: %w[display_name], optional_columns: %w[given_name family_name employee_code staff_category employment_status contact_email contact_phone_e164 campus notes], guide: "You can also provide given_name and family_name instead of display_name. Match campus names to your school. Subject and homeroom columns do not change teaching assignments.", note: "Import adds staff records. Teaching assignments and login invitations are managed separately." %><% end %>
+<% end %>

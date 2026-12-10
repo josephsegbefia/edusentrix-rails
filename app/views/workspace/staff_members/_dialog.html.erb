@@ -1,0 +1,3 @@
+<%= render Ui::DialogComponent.new(title: "Add staff member", description: "Bring the people behind your school into one workspace.", icon: "users-round", appearance: :form, id: "add-staff-dialog", size: :lg, open: @staff_modal_open || false) do %>
+  <%= render "workspace/staff_members/form", staff: @staff, campuses: @campuses, modal: true %>
+<% end %>

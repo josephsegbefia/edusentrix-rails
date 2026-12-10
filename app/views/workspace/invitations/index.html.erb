@@ -1,42 +1,20 @@
-<div class="es-toolbar">
-  <p class="es-toolbar__copy">Invitation history for your authorized institutional context. External SMS remains disabled — local delivery is recorded.</p>
-  <%= link_to "Invite teammate", new_workspace_invitation_path, class: "es-btn es-btn--primary es-btn--sm" %>
-</div>
-
-<% if @invitations.any? %>
-  <div class="es-panel">
-    <ul class="es-record-list">
-      <% @invitations.each do |invitation| %>
-        <li>
-          <div class="es-record-row">
-            <div>
-              <div class="es-record-row__title"><%= Authorization::RoleCatalogue.label_for(invitation.role_key) %></div>
-              <div class="es-record-row__meta">
-                <%= invitation.destination_e164.to_s.sub(/(\+\d{3})\d+(\d{3})/, '\1****\2') %>
-                · <%= invitation.scope_type.humanize %>
-                · created <%= invitation.created_at.strftime("%d %b %Y") %>
-                <% if invitation.expires_at %> · expires <%= invitation.expires_at.strftime("%d %b %Y") %><% end %>
-              </div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:0.35rem;align-items:flex-end;">
-              <span class="es-badge es-badge--muted"><%= invitation.status %></span>
-              <% if invitation.pending? %>
-                <div style="display:flex;gap:0.35rem;">
-                  <%= button_to "Resend", resend_workspace_invitation_path(invitation), method: :post, class: "es-btn es-btn--ghost es-btn--sm" %>
-                  <%= button_to "Revoke", revoke_workspace_invitation_path(invitation), method: :post, class: "es-btn es-btn--ghost es-btn--sm", form: { data: { turbo_confirm: "Revoke this invitation?" } } %>
-                </div>
-              <% end %>
-            </div>
-          </div>
-        </li>
-      <% end %>
-    </ul>
-  </div>
-<% else %>
-  <div class="es-panel es-app-empty">
-    <% if ApplicationIllustrations.available?("team-invitations") %>
-      <%= image_tag ApplicationIllustrations.path("team-invitations"), class: "es-app-empty__art", alt: "" %>
-    <% end %>
-    <p class="es-empty-inline">No invitations yet.</p>
-  </div>
-<% end %>
+<% content_for :hide_page_header, "1" %>
+<% directory = @directory %>
+<section class="es-directory-page es-invitations-page" data-controller="directory-chrome">
+  <%= render Ui::HeroCardComponent.new(title: "Invitations", eyebrow: "Team & access", context: current_school&.display_name || current_organisation.display_name, description: "Bring your team into one workspace, with the right role from the start.", illustration: ApplicationIllustrations.path("team-invitations"), class: "es-directory-page__hero") do |hero| %>
+    <% hero.with_meta do %><span class="es-directory-page__note"><%= render Ui::IconComponent.new(name: "shield-check", size: :sm) %> Track each invitation from preparation to acceptance</span><% end %>
+    <% hero.with_actions do %><%= render "workspace/shared/dialog_trigger", id: "invite-teammate-dialog", label: "Invite teammate", icon: "user-plus" %><%= link_to "View team", workspace_team_path, class: "es-btn es-btn--secondary" %><% end %>
+  <% end %>
+  <div class="es-directory-page__stats"><% directory.stats.each do |stat| %><%= render Ui::StatCardComponent.new(**stat) %><% end %></div>
+  <section class="es-directory" aria-labelledby="invitations-heading">
+    <header class="es-directory__header"><div class="es-directory__title-row"><span class="es-directory__icon"><%= render Ui::IconComponent.new(name: "mail", size: :sm) %></span><div><h2 id="invitations-heading" class="es-directory__title">Invitation history</h2><p class="es-directory__subtitle">See who is waiting, who joined and what needs attention</p></div></div><span class="es-directory__count"><%= pluralize(directory.total_count, "invitation") %></span></header>
+    <nav class="es-directory-tabs" aria-label="Invitation status"><% Invitations::Directory::TABS.each do |tab| %><%= link_to tab.humanize, workspace_invitations_path(directory.query_params(tab: tab, page: 1)), class: "es-directory-tab #{'is-active' if directory.tab == tab}", aria: {current: directory.tab == tab ? "page" : nil} %><% end %></nav>
+    <div class="es-directory-toolbar"><%= form_with url: workspace_invitations_path, method: :get, class: "es-directory-toolbar__search" do %><%= hidden_field_tag :tab, directory.tab %><div class="es-directory-search-field"><%= render Ui::IconComponent.new(name: "search", size: :sm) %><input type="search" name="q" value="<%= directory.q %>" aria-label="Search invitations by mobile number or role" placeholder="Search mobile number or role…" class="es-directory-search-field__input" data-directory-chrome-target="search"><button type="submit" class="es-directory-search-submit" aria-label="Search invitations"><%= render Ui::IconComponent.new(name: "arrow-right", size: :sm) %></button></div><% end %></div>
+    <% if directory.q %><div class="es-directory-chips"><%= link_to workspace_invitations_path(tab: directory.tab), class: "es-directory-chip" do %><span>Search: <%= directory.q %></span><%= render Ui::IconComponent.new(name: "x", size: :sm) %><% end %></div><% end %>
+    <% if directory.rows.any? %>
+      <div class="es-academic-grid"><% directory.rows.each do |invitation| %><%= render "workspace/invitations/invitation_card", invitation: invitation, manageable: true %><% end %></div>
+      <%= render Ui::PaginationComponent.new(page: directory.page, per_page: Invitations::Directory::PER_PAGE, total_count: directory.total_count, item_label: "invitations", label: "Invitation history pages", url: ->(page) { workspace_invitations_path(directory.query_params(page: page)) }) %>
+    <% else %><%= render "workspace/shared/premium_empty", title: directory.q || directory.tab != "all" ? "No invitations match this view" : "No invitations yet", description: "Invite a teammate above, or clear your filters to review invitation history.", illustration_key: "team-invitations", action_label: directory.q || directory.tab != "all" ? "Clear filters" : nil, action_path: workspace_invitations_path %><% end %>
+  </section>
+</section>
+<% content_for :modals do %><%= render "workspace/invitations/dialog" %><% end %>

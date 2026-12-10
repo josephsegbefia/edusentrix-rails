@@ -1,11 +1,11 @@
 <%# locals: steps, current %>
-<nav class="es-wizard-steps" aria-label="Wizard progress">
+<% form_appearance = local_assigns[:appearance] == :form %>
+<nav class="<%= form_appearance ? 'es-form-wizard__steps' : 'es-wizard-steps' %>" aria-label="Wizard progress">
   <% steps.each_with_index do |step, index| %>
     <% active = step.to_s == current.to_s %>
     <% done = steps.index(current.to_s).to_i > index %>
-    <span class="es-wizard-steps__item <%= "is-active" if active %> <%= "is-done" if done %>">
-      <span><%= index + 1 %></span>
-      <span><%= step.to_s.humanize %></span>
+    <span class="<%= form_appearance ? 'es-form-wizard__step' : 'es-wizard-steps__item' %> <%= "is-active" if active %> <%= "is-done" if done %>" aria-current="<%= 'step' if active %>">
+      <% if form_appearance %><span class="es-form-wizard__number" aria-hidden="true"><span><%= index + 1 %></span><%= render Ui::IconComponent.new(name: "check", size: :sm) %></span><span class="es-form-wizard__step-copy"><strong><%= step.to_s.humanize %></strong></span><% else %><span><%= index + 1 %></span><span><%= step.to_s.humanize %></span><% end %>
     </span>
   <% end %>
 </nav>

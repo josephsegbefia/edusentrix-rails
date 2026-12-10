@@ -3,6 +3,7 @@
 module Workspace
   class InvitationsController < BaseController
     include PhoneParams
+    include Workspace::ModalRespondable
 
     def index
       return unless authorize_workspace!("invitations.sms.manage")
@@ -11,10 +12,7 @@ module Workspace
         { label: "Home", path: workspace_path },
         { label: "Invitations" }
       ])
-      @invitations = Invitation.where(organisation_id: current_organisation.id)
-                               .where(school_id: [ nil, current_school&.id ])
-                               .order(created_at: :desc)
-                               .limit(100)
+      load_directory!
     end
 
     def new
@@ -25,7 +23,7 @@ module Workspace
         { label: "Invitations", path: workspace_invitations_path },
         { label: "Invite" }
       ])
-      @roles = Invitations::Issuer::INVITABLE_ROLES
+      load_roles!
     end
 
     def create
@@ -40,7 +38,7 @@ module Workspace
         scope_type: current_membership.scope_type,
         organisation: current_organisation,
         school: current_school,
-        campus: current_campus,
+        campus: current_membership.scope_type == "campus" ? current_campus : nil,
         request: request
       )
       @invitation = issue.invitation
@@ -57,10 +55,17 @@ module Workspace
         { label: "Created" }
       ])
       render :created
-    rescue Invitations::Issuer::IssueError, Authorization::Denied, Auth::PhoneNormalizer::InvalidPhoneError => e
-      flash.now[:alert] = e.message
-      @roles = Invitations::Issuer::INVITABLE_ROLES
-      render :new, status: :unprocessable_entity
+    rescue Invitations::Issuer::IssueError, Authorization::Denied, Auth::PhoneNormalizer::InvalidPhoneError, ActionController::ParameterMissing => e
+      @invitation_error = e.is_a?(Auth::PhoneNormalizer::InvalidPhoneError) ? "Enter a valid mobile number for the selected country." : e.message
+      load_roles!
+      if modal_flow?
+        load_directory!
+        @invitation_modal_open = true
+        set_page!(title: "Invitations", breadcrumbs: [ { label: "Home", path: workspace_path }, { label: "Invitations" } ])
+        render :index, status: :unprocessable_entity
+      else
+        render :new, status: :unprocessable_entity
+      end
     end
 
     def revoke
@@ -104,6 +109,15 @@ module Workspace
     end
 
     private
+
+    def load_roles!
+      @roles = Invitations::Issuer::INVITABLE_ROLES.select { |role| Authorization::RoleCatalogue.allowed_for_scope?(role, current_membership.scope_type) }
+    end
+
+    def load_directory!
+      @directory = Invitations::Directory.new(scope: scoped_invitations, params: params)
+      load_roles!
+    end
 
     def scoped_invitations
       Invitation.where(organisation_id: current_organisation.id, school_id: [ nil, current_school&.id ])

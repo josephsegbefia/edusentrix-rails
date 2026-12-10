@@ -1,0 +1,13 @@
+<% if @view == "table" %>
+  <div class="es-directory-table-wrap"><table class="es-directory-table"><caption class="es-sr-only">Guardian directory records</caption><thead><tr><th scope="col">Guardian</th><th scope="col">Phone</th><th scope="col">Email</th><th scope="col">Students</th><th scope="col">Status</th><th scope="col"><span class="es-sr-only">Actions</span></th></tr></thead><tbody>
+    <% @guardians.each do |guardian| %><tr>
+      <td><div class="es-directory-table__person"><%= render Ui::AvatarComponent.new(name: guardian.display_name, size: :sm) %><div class="es-directory-table__name"><%= link_to guardian.display_name, workspace_guardian_path(guardian) %></div></div></td>
+      <td><%= guardian.contact_phone_e164.presence || "Not provided" %></td><td><%= guardian.contact_email.presence || "Not provided" %></td><td><%= @linked_counts.fetch(guardian.id, 0) %></td><td><span class="es-badge <%= guardian.status == 'active' ? 'es-badge--ok' : 'es-badge--muted' %>"><%= guardian.status.humanize %></span></td><td><%= link_to "View", workspace_guardian_path(guardian), class: "es-btn es-btn--ghost es-btn--sm", aria: { label: "View #{guardian.display_name}" } %></td>
+    </tr><% end %>
+  </tbody></table></div>
+<% else %>
+  <div class="es-person-card-grid">
+    <% @guardians.each do |guardian| %><%= render Ui::PersonCardComponent.new(name: guardian.display_name, href: workspace_guardian_path(guardian), identifier: "Parent / guardian", subtitle: pluralize(@linked_counts.fetch(guardian.id, 0), "linked student"), status: guardian.status,
+      details: [{ icon: "contact-round", label: "Phone", value: guardian.contact_phone_e164.presence || "Not provided" }, { icon: "mail", label: "Email", value: guardian.contact_email.presence || "Not provided" }]) %><% end %>
+  </div>
+<% end %>

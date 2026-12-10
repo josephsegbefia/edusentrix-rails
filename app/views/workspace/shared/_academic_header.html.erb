@@ -1,0 +1,11 @@
+<%= render Ui::HeroCardComponent.new(title: title, eyebrow: "Academic setup", context: current_school.display_name, description: description, class: "es-directory-page__hero") do |hero| %>
+  <% hero.with_meta do %><span class="es-directory-page__note"><%= render Ui::IconComponent.new(name: icon, size: :sm) %><%= note %></span><% end %>
+  <% hero.with_actions do %>
+    <% actions.each do |action| %><%= render "workspace/shared/dialog_trigger", **action %><% end %>
+  <% end %>
+<% end %>
+<nav class="es-academic-nav" aria-label="Academic setup pages">
+  <% [["Academic years", workspace_academic_years_path, "calendar-range"], ["Education levels", workspace_education_levels_path, "graduation-cap"], ["Classes", workspace_class_sections_path, "layers"], ["Subjects", workspace_subjects_path, "book-open"]].each do |label, path, glyph| %>
+    <%= link_to path, class: "es-academic-nav__link #{'is-active' if request.path == path}", aria: { current: (request.path == path ? "page" : nil) } do %><%= render Ui::IconComponent.new(name: glyph, size: :sm) %><%= label %><% end %>
+  <% end %>
+</nav>

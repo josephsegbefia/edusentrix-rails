@@ -1,26 +1,6 @@
-<% content_for :title, "Invitation sent · EduSentrix" %>
-
-<section class="es-workspace-hero es-workspace-hero--compact">
-  <div>
-    <p class="es-auth-eyebrow">Invitation sent</p>
-    <h1 class="es-workspace-title">Your teammate can join next</h1>
-    <p class="es-workspace-lead">
-      An invitation for <strong><%= @role_label %></strong> was prepared for
-      <strong><%= @masked_destination %></strong>.
-      It expires on <%= l(@invitation.expires_at, format: :long) %>.
-    </p>
-  </div>
+<% content_for :hide_page_header, "1" %>
+<section class="es-directory-page">
+  <%= render Ui::HeroCardComponent.new(title: "Invitation prepared", eyebrow: "Team & access", context: current_school&.display_name || current_organisation.display_name, description: "Your teammate’s invitation is ready. They can accept with the mobile number you selected.", illustration: ApplicationIllustrations.path("team-invitations")) do |hero| %><% hero.with_actions do %><%= link_to "View invitations", workspace_invitations_path, class: "es-btn es-btn--primary" %><%= link_to "Invite another person", new_workspace_invitation_path, class: "es-btn es-btn--secondary" %><% end %><% end %>
+  <%= render Ui::DetailsCardComponent.new(title: "Invitation details", icon: "mail", tone: :amber, items: [{label: "Mobile number", value: @masked_destination}, {label: "Role", value: @role_label}, {label: "Expires", value: l(@invitation.expires_at, format: :long)}, {label: "Status", value: "Pending acceptance"}]) %>
+  <% if DevLab.enabled? %><p class="es-form-wizard__note">Local delivery is recorded. Open Dev Lab → Deliveries to inspect the invitation link.</p><% end %>
 </section>
-
-<div class="es-auth-callout">
-  <p>
-    In local development, open Dev Lab → Deliveries for the full invitation link.
-    Live SMS delivery remains disabled.
-  </p>
-</div>
-
-<p class="es-auth-footer">
-  <%= link_to "Invite another person", new_workspace_invitation_path %>
-  ·
-  <%= link_to "Back to workspace", workspace_path %>
-</p>

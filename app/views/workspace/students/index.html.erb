@@ -1,90 +1,27 @@
 <% content_for :hide_page_header, "1" %>
 <% directory = @directory %>
-<section class="es-students-page" data-controller="directory-chrome" data-directory-chrome-open-value="<%= directory.filters_open? %>">
-  <header class="es-students-hero">
-    <div class="es-students-hero__copy">
-      <p class="es-students-hero__eyebrow">Enrollment &amp; academic records</p>
-      <h1 class="es-students-hero__title">Students</h1>
-      <p class="es-students-hero__lede">
-        Manage enrollment, class placements, and student records for <%= current_school.display_name %>.
-        Children do not need phone numbers or login accounts.
-      </p>
-      <div class="es-students-hero__shortcuts">
-        <span class="es-kbd-hint"><kbd>/</kbd> Focus search</span>
-      </div>
-    </div>
-    <div class="es-students-hero__actions">
+<section class="es-students-page es-directory-page" data-controller="directory-chrome" data-directory-chrome-open-value="<%= directory.filters_open? %>">
+  <%= render Ui::HeroCardComponent.new(title: "Students", eyebrow: "People & enrolment", context: current_school.display_name,
+        description: "Keep every learner’s records, class placement and school journey in one place.", class: "es-directory-page__hero") do |hero| %>
+    <% hero.with_meta do %>
+      <span class="es-directory-page__note"><%= render Ui::IconComponent.new(name: "shield-check", size: :sm) %> No student login or phone number needed</span>
+    <% end %>
+    <% hero.with_actions do %>
       <% if @can_import %>
-        <%= render Ui::DialogComponent.new(
-              title: "Import students CSV",
-              description: "Preview first. Confirming creates identity rows only. Use Register student for campus, year, and class placement.",
-              id: "import-students-dialog",
-              size: :md,
-              open: false
-            ) do |dialog| %>
-          <% dialog.with_trigger do %>
-            <button type="button" class="es-btn es-btn--secondary es-btn--sm" data-action="click->dialog#open">
-              <%= render Ui::IconComponent.new(name: "upload", size: :sm) %>
-              Import CSV
-            </button>
-          <% end %>
-          <%= form_with url: import_workspace_students_path, method: :post, multipart: true, local: true, class: "es-students-import" do %>
-            <div class="es-field">
-              <%= render Ui::LabelComponent.new(text: "CSV file") %>
-              <input type="file" name="csv_file" accept=".csv,text/csv" required class="es-input">
-              <p style="margin:0.4rem 0 0;font-size:0.8rem;color:var(--es-app-muted);">Headers: given_name, family_name, other_names, student_identifier, gender, date_of_birth, status, campus, notes</p>
-            </div>
-            <label class="es-field" style="display:flex;gap:0.5rem;align-items:center;">
-              <input type="checkbox" name="confirm" value="1">
-              <span>I reviewed this file and confirm import</span>
-            </label>
-            <div class="es-students-import__actions">
-              <%= submit_tag "Preview / Import", class: "es-btn es-btn--primary es-btn--sm" %>
-            </div>
-          <% end %>
+        <%= render Ui::ButtonComponent.new(variant: :secondary, size: :sm, data: { controller: "dialog-open", dialog_open_id_value: "import-students-dialog", action: "dialog-open#open" }, aria: { haspopup: "dialog", controls: "import-students-dialog" }) do %>
+          <%= render Ui::IconComponent.new(name: "upload", size: :sm) %> Import CSV
         <% end %>
       <% end %>
-
-
-      <%= render Ui::DialogComponent.new(
-            title: "Register student",
-            description: "Guided, resumable registration. Guardianship does not grant portal access.",
-            id: "register-student-dialog",
-            size: :xl,
-            open: false
-          ) do |dialog| %>
-        <% dialog.with_trigger do %>
-          <button type="button" class="es-btn es-btn--primary es-btn--sm" data-action="click->dialog#open">
-            <%= render Ui::IconComponent.new(name: "user-plus", size: :sm) %>
-            Add Student
-          </button>
-        <% end %>
-        <div class="es-modal-wizard">
-          <%= turbo_frame_tag "student_register_wizard",
-                src: register_workspace_students_path(modal: 1),
-                loading: :lazy do %>
-            <p class="es-empty-inline">Loading registration…</p>
-          <% end %>
-        </div>
+      <%= render Ui::ButtonComponent.new(size: :sm, data: { controller: "dialog-open", dialog_open_id_value: "register-student-dialog", action: "dialog-open#open" }, aria: { haspopup: "dialog", controls: "register-student-dialog" }) do %>
+        <%= render Ui::IconComponent.new(name: "user-plus", size: :sm) %> Add student
       <% end %>
-    </div>
-  </header>
+    <% end %>
+  <% end %>
 
-  <div class="es-stat-grid es-students-stats">
+  <div class="es-directory-page__stats" aria-label="School student overview">
+    <% tones = { "total" => :violet, "active" => :blue, "unplaced" => :amber, "new_this_month" => :cyan } %>
     <% directory.stats.each do |stat| %>
-      <article class="es-stat-card <%= "es-stat-card--muted" unless stat.available %>">
-        <div class="es-stat-card__top">
-          <span class="es-stat-card__icon es-stat-card__icon--<%= stat.accent %>">
-            <%= render Ui::IconComponent.new(name: stat.icon, size: :sm) %>
-          </span>
-          <% unless stat.available %>
-            <span class="es-badge es-badge--muted">Soon</span>
-          <% end %>
-        </div>
-        <div class="es-stat-card__value"><%= stat.value %></div>
-        <div class="es-stat-card__label"><%= stat.label %></div>
-        <div class="es-stat-card__hint"><%= stat.hint %></div>
-      </article>
+      <%= render Ui::StatCardComponent.new(label: stat.label, value: number_with_delimiter(stat.value), hint: stat.hint, icon: stat.icon, tone: tones.fetch(stat.key)) %>
     <% end %>
   </div>
 
@@ -92,7 +29,7 @@
     <div class="es-directory__header">
       <div class="es-directory__title-row">
         <span class="es-directory__icon" aria-hidden="true">
-          <%= render Ui::IconComponent.new(name: "sparkles", size: :sm) %>
+          <%= render Ui::IconComponent.new(name: "contact-round", size: :sm) %>
         </span>
         <div>
           <h2 id="student-directory-heading" class="es-directory__title">Student Directory</h2>
@@ -125,13 +62,15 @@
           <%= render Ui::IconComponent.new(name: "search", size: :sm) %>
           <input
             type="search"
+            id="student-directory-search"
+            aria-label="Search students by name, ID or class"
             name="q"
             value="<%= directory.q %>"
             placeholder="Search by name, ID, or class..."
             class="es-directory-search-field__input"
             data-directory-chrome-target="search"
             autocomplete="off">
-          <kbd class="es-directory-search-field__kbd">/</kbd>
+          <button type="submit" class="es-directory-search-submit" aria-label="Search students"><%= render Ui::IconComponent.new(name: "arrow-right", size: :sm) %></button>
         </div>
       <% end %>
 
@@ -287,17 +226,9 @@
         <%= render "workspace/students/directory_results", directory: directory, rows: directory.rows %>
       <% end %>
 
-      <% if directory.total_pages > 1 %>
-        <nav class="es-directory-pagination" aria-label="Directory pages">
-          <% if directory.page > 1 %>
-            <%= link_to "Previous", workspace_students_path(directory.query_params(page: directory.page - 1)), class: "es-btn es-btn--secondary es-btn--sm" %>
-          <% end %>
-          <span class="es-directory-pagination__meta">Page <%= directory.page %> of <%= directory.total_pages %></span>
-          <% if directory.page < directory.total_pages %>
-            <%= link_to "Next", workspace_students_path(directory.query_params(page: directory.page + 1)), class: "es-btn es-btn--secondary es-btn--sm" %>
-          <% end %>
-        </nav>
-      <% end %>
+      <%= render Ui::PaginationComponent.new(page: directory.page, per_page: People::StudentDirectory::PER_PAGE,
+            total_count: directory.total_count, item_label: "students", label: "Student directory pages",
+            url: ->(page) { workspace_students_path(directory.query_params(page: page)) }) %>
     <% elsif directory.q.present? || directory.active_filter_chips.any? %>
       <%= render "workspace/shared/premium_empty",
             title: "No students match these filters",
@@ -308,8 +239,12 @@
     <% else %>
       <%= render "workspace/shared/premium_empty",
             title: directory.tab == "alumni" ? "No alumni yet" : "No students yet",
-            description: directory.tab == "alumni" ? "Students marked as alumni appear in this tab." : "Register students with the guided wizard above. Guardians can be linked without granting portal access.",
+            description: directory.tab == "alumni" ? "Students marked as alumni appear in this tab." : "Add your first learner above, or bring your existing records across with a CSV import.",
             illustration_key: "empty-students" %>
     <% end %>
   </section>
 </section>
+<% content_for :modals do %>
+  <%= render "workspace/students/import_dialog" if @can_import %>
+  <%= render "workspace/students/register_dialog" %>
+<% end %>

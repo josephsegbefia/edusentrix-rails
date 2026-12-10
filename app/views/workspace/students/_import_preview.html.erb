@@ -1,0 +1,1 @@
+<%= render "workspace/shared/csv_import_preview", preview: preview, error: error, resource_label: "student", heading_id: "student-import-heading", rows: preview&.sample&.map { |row| { name: [row[:given_name], row[:family_name]].compact_blank.join(" "), identifier: row[:student_identifier].presence || "No student ID" } } %>

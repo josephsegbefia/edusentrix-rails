@@ -17,6 +17,7 @@ module Workspace
       )
       @can_invite = workspace_gate.allow?("invitations.sms.manage")
       @can_manage = workspace_gate.allow?("people.memberships.manage")
+      @roles = Invitations::Issuer::INVITABLE_ROLES.select { |role| Authorization::RoleCatalogue.allowed_for_scope?(role, current_membership.scope_type) }
     end
 
     def member

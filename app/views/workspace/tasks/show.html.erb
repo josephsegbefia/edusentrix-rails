@@ -1,18 +1,13 @@
-<section class="es-panel">
-  <p><strong>Type:</strong> <%= @task.task_type %></p>
-  <p><strong>Status:</strong> <span class="es-badge es-badge--muted"><%= @task.status %></span></p>
-  <p><strong>Queue:</strong> <%= @task.queue_name %></p>
-  <p><strong>Queued:</strong> <%= @task.queued_at&.strftime("%d %b %Y %H:%M:%S") || "—" %></p>
-  <p><strong>Started:</strong> <%= @task.started_at&.strftime("%d %b %Y %H:%M:%S") || "—" %></p>
-  <p><strong>Completed:</strong> <%= @task.completed_at&.strftime("%d %b %Y %H:%M:%S") || "—" %></p>
-  <% if @task.progress_percent.present? %>
-    <p><strong>Progress:</strong> <%= @task.progress_percent %>% <%= @task.progress_stage.present? ? "(#{@task.progress_stage})" : "" %></p>
+<% content_for :hide_page_header, "1" %>
+<% finished_at = @task.cancelled_at || @task.completed_at; finished_value = finished_at&.strftime("%d %b %Y · %H:%M:%S") || (@task.status.in?(%w[completed failed cancelled]) ? "Time not recorded" : "Not finished") %>
+<section class="es-directory-page">
+  <%= render Ui::HeroCardComponent.new(title: task_title(@task), eyebrow: "Task details", context: current_school&.display_name || current_organisation.display_name, description: "Check the progress, timing and outcome of this background task.") do |hero| %>
+    <% hero.with_meta do %><span class="es-badge <%= task_status_class(@task) %>"><%= @task.status.humanize %></span><% end %><% hero.with_actions do %><%= link_to workspace_task_path(@task), class: "es-btn es-btn--secondary" do %><%= render Ui::IconComponent.new(name: "refresh-cw", size: :sm) %> Refresh status<% end %><%= link_to "All tasks", workspace_tasks_path, class: "es-btn es-btn--ghost" %><% end %>
   <% end %>
-  <% if @task.error_message.present? %>
-    <p><strong>Error:</strong> <%= @task.error_message %></p>
+  <%= render Ui::CardComponent.new(title: "Progress", icon: "list-todo", class: "es-task-progress-detail") do %>
+    <% if @task.progress_measurable? && @task.progress_percent.present? %><%= render Ui::ProgressComponent.new(value: @task.progress_percent, label: "Task progress", detail: @task.progress_stage.presence || @task.status.humanize) %><% else %><p class="es-task-state-copy"><%= @task.status == "failed" ? "This task did not complete successfully. Review the details below." : Ui::TaskCardComponent::STATES.fetch(@task.status)[:hint] %><% if @task.status == "running" %>. Progress is reported by stage for this task.<% end %></p><% end %>
   <% end %>
-  <% if @task.result_payload.present? %>
-    <p><strong>Result:</strong></p>
-    <pre style="white-space:pre-wrap;font-size:0.85rem;"><%= @task.result_payload.to_json %></pre>
-  <% end %>
+  <%= render Ui::DetailsCardComponent.new(title: "Task timeline", icon: "clock", appearance: :profile, tone: :blue, items: [{label: "Queued", value: @task.queued_at&.strftime("%d %b %Y · %H:%M:%S") || "Not recorded"}, {label: "Started", value: @task.started_at&.strftime("%d %b %Y · %H:%M:%S") || (@task.status == "queued" ? "Not started" : "Time not recorded")}, {label: @task.status == "cancelled" ? "Cancelled" : "Finished", value: finished_value}, {label: "Queue", value: @task.queue_name}]) %>
+  <% if @task.error_message.present? %><%= render Ui::CardComponent.new(title: "What happened", icon: "alert-circle", class: "es-task-error") do %><p><%= @task.error_message %></p><% end %><% end %>
+  <% if @task.result_payload.present? %><%= render Ui::CardComponent.new(title: "Task result", icon: "check-square", class: "es-task-result") do %><pre><%= JSON.pretty_generate(@task.result_payload) %></pre><% end %><% end %>
 </section>

@@ -1,46 +1,11 @@
 <% content_for :hide_page_header, "1" %>
 <% directory = @directory %>
-<section class="es-team-page" data-controller="directory-chrome" data-directory-chrome-open-value="<%= directory.filters_open? %>">
-  <header class="es-students-hero">
-    <div class="es-students-hero__copy">
-      <p class="es-students-hero__eyebrow">Access &amp; permissions</p>
-      <h1 class="es-students-hero__title">Team</h1>
-      <p class="es-students-hero__lede">
-        Manage login memberships, roles, and invitations for <%= current_organisation.display_name %>.
-        This is separate from Teachers &amp; staff institutional records.
-      </p>
-      <div class="es-students-hero__shortcuts">
-        <span class="es-kbd-hint"><kbd>/</kbd> Focus search</span>
-      </div>
-    </div>
-    <div class="es-students-hero__actions">
-      <% if @can_invite %>
-        <%= link_to new_workspace_invitation_path, class: "es-btn es-btn--primary es-btn--sm" do %>
-          <%= render Ui::IconComponent.new(name: "user-plus", size: :sm) %>
-          Invite teammate
-        <% end %>
-        <%= link_to workspace_invitations_path, class: "es-btn es-btn--secondary es-btn--sm" do %>
-          <%= render Ui::IconComponent.new(name: "mail", size: :sm) %>
-          All invitations
-        <% end %>
-      <% end %>
-    </div>
-  </header>
-
-  <div class="es-stat-grid">
-    <% directory.stats.each do |stat| %>
-      <article class="es-stat-card">
-        <div class="es-stat-card__top">
-          <span class="es-stat-card__icon es-stat-card__icon--<%= stat.accent %>">
-            <%= render Ui::IconComponent.new(name: stat.icon, size: :sm) %>
-          </span>
-        </div>
-        <div class="es-stat-card__value"><%= stat.value %></div>
-        <div class="es-stat-card__label"><%= stat.label %></div>
-        <div class="es-stat-card__hint"><%= stat.hint %></div>
-      </article>
-    <% end %>
-  </div>
+<section class="es-team-page es-directory-page" data-controller="directory-chrome" data-directory-chrome-open-value="<%= directory.filters_open? %>">
+  <%= render Ui::HeroCardComponent.new(title: "Team & permissions", eyebrow: "People & access", context: current_school&.display_name || current_organisation.display_name, description: "Know who has access to your workspace and what each person can do.", class: "es-directory-page__hero") do |hero| %>
+    <% hero.with_meta do %><span class="es-directory-page__note"><%= render Ui::IconComponent.new(name: "shield-check", size: :sm) %> Login access, roles and institutional scope in one place</span><% end %>
+    <% hero.with_actions do %><% if @can_invite %><%= render "workspace/shared/dialog_trigger", id: "invite-teammate-dialog", label: "Invite teammate", icon: "user-plus" %><%= link_to "All invitations", workspace_invitations_path, class: "es-btn es-btn--secondary" %><% end %><% end %>
+  <% end %>
+  <div class="es-directory-page__stats"><% directory.stats.each_with_index do |stat, index| %><%= render Ui::StatCardComponent.new(label: stat.label, value: number_with_delimiter(stat.value), hint: stat.hint, icon: stat.icon, tone: [:violet, :cyan, :amber, :blue][index]) %><% end %></div>
 
   <section class="es-directory" aria-labelledby="team-directory-heading">
     <div class="es-directory__header">
@@ -75,9 +40,9 @@
         <% end %>
         <div class="es-directory-search-field">
           <%= render Ui::IconComponent.new(name: "search", size: :sm) %>
-          <input type="search" name="q" value="<%= directory.q %>" placeholder="Search name, phone, or email..."
+          <input type="search" aria-label="Search team by name, phone or email" name="q" value="<%= directory.q %>" placeholder="Search name, phone, or email..."
                  class="es-directory-search-field__input" data-directory-chrome-target="search" autocomplete="off">
-          <kbd class="es-directory-search-field__kbd">/</kbd>
+          <button type="submit" class="es-directory-search-submit" aria-label="Search team"><%= render Ui::IconComponent.new(name: "arrow-right", size: :sm) %></button>
         </div>
       <% end %>
 
@@ -145,17 +110,7 @@
 
     <% if directory.rows.any? %>
       <%= render "workspace/team/directory_results", directory: directory, rows: directory.rows %>
-      <% if directory.total_pages > 1 %>
-        <nav class="es-directory-pagination" aria-label="Directory pages">
-          <% if directory.page > 1 %>
-            <%= link_to "Previous", workspace_team_path(directory.query_params(page: directory.page - 1)), class: "es-btn es-btn--secondary es-btn--sm" %>
-          <% end %>
-          <span class="es-directory-pagination__meta">Page <%= directory.page %> of <%= directory.total_pages %></span>
-          <% if directory.page < directory.total_pages %>
-            <%= link_to "Next", workspace_team_path(directory.query_params(page: directory.page + 1)), class: "es-btn es-btn--secondary es-btn--sm" %>
-          <% end %>
-        </nav>
-      <% end %>
+      <%= render Ui::PaginationComponent.new(page: directory.page, per_page: People::TeamDirectory::PER_PAGE, total_count: directory.total_count, item_label: "members", label: "Team directory pages", url: ->(page) { workspace_team_path(directory.query_params(page: page)) }) %>
     <% else %>
       <%= render "workspace/shared/premium_empty",
             title: directory.q.present? ? "No members match this search" : "No members in this view",
@@ -166,28 +121,11 @@
     <% end %>
   </section>
 
-  <% if directory.pending_invitations.any? %>
-    <section class="es-panel" style="margin-top:1rem;">
-      <div class="es-toolbar" style="margin-bottom:0.75rem;">
-        <h2 style="margin:0;">Pending invitations</h2>
-        <%= link_to "All invitations", workspace_invitations_path, class: "es-btn es-btn--ghost es-btn--sm" if @can_invite %>
-      </div>
-      <ul class="es-record-list">
-        <% directory.pending_invitations.each do |invitation| %>
-          <li>
-            <div class="es-record-row">
-              <span>
-                <span class="es-record-row__title"><%= Authorization::RoleCatalogue.label_for(invitation.role_key) %></span>
-                <div class="es-record-row__meta">
-                  <%= invitation.destination_e164.to_s.sub(/(\+\d{3})\d+(\d{3})/, '\1****\2') %>
-                  · expires <%= invitation.expires_at&.strftime("%d %b %Y") %>
-                </div>
-              </span>
-              <span class="es-badge es-badge--warning"><%= invitation.status.humanize %></span>
-            </div>
-          </li>
-        <% end %>
-      </ul>
-    </section>
+  <% if @can_invite && directory.pending_invitations.any? %>
+    <%= render Ui::CardComponent.new(title: "Pending invitations", description: "A place on your team is waiting to be accepted", icon: "mail", padding: false, class: "es-team-invitations") do |card| %>
+      <% card.with_actions do %><%= link_to "All invitations", workspace_invitations_path(tab: "pending"), class: "es-btn es-btn--ghost es-btn--sm" %><% end %>
+      <div class="es-academic-grid"><% directory.pending_invitations.first(3).each do |invitation| %><%= render "workspace/invitations/invitation_card", invitation: invitation %><% end %></div>
+    <% end %>
   <% end %>
 </section>
+<% if @can_invite %><% content_for :modals do %><%= render "workspace/invitations/dialog" %><% end %><% end %>

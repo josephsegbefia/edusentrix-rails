@@ -56,7 +56,7 @@ class WorkspaceTeamSolutionsTasksDirectoryTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match(/Task Directory/i, response.body)
     assert_match(/Your tasks/, response.body)
-    assert_match(/demo.deterministic/, response.body)
+    assert_match(/Demo deterministic/, response.body)
     assert_match(/Open/, response.body)
   end
 

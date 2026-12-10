@@ -37,7 +37,7 @@ class WorkspaceSubjectsDirectoryTest < ActionDispatch::IntegrationTest
     assert_match(/Set up offerings/, response.body)
     assert_match(/Add subject/, response.body)
     assert_match(/Export/, response.body)
-    assert_match(/All grade bands/, response.body)
+    assert_select "label", text: "Grade band"
   end
 
   test "table view and search work" do

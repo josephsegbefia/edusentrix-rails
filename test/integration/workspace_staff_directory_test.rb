@@ -32,11 +32,11 @@ class WorkspaceStaffDirectoryTest < ActionDispatch::IntegrationTest
   test "staff index renders teacher directory chrome" do
     get workspace_staff_members_path(view: "cards")
     assert_response :success
-    assert_match(/Teacher Directory/i, response.body)
+    assert_match(/Staff Directory/i, response.body)
     assert_match(/Total Staff/, response.body)
     assert_match(/Kojo Mensah/, response.body)
     assert_match(/Homeroom/, response.body)
-    assert_match(/Add Teacher/, response.body)
+    assert_match(/Add staff member/, response.body)
     assert_match(/Export/, response.body)
   end
 

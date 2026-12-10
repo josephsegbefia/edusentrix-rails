@@ -5,9 +5,9 @@ module Solutions
   class Directory
     TABS = [
       { key: "all", label: "All", icon: "layers" },
-      { key: "interested", label: "Interested", icon: "heart" },
-      { key: "entitled", label: "Entitled", icon: "shield-check" },
-      { key: "not_interested", label: "Not interested", icon: "circle" }
+      { key: "interested", label: "Saved interests", icon: "heart" },
+      { key: "entitled", label: "Active access", icon: "shield-check" },
+      { key: "not_interested", label: "Explore more", icon: "circle" }
     ].freeze
 
     VIEWS = %w[cards table].freeze
@@ -15,6 +15,10 @@ module Solutions
     Row = Data.define(:entry, :interested, :entitled, :implemented)
 
     Stat = Data.define(:key, :label, :value, :hint, :icon, :accent)
+
+    def self.priority_label(priority)
+      { "P1" => "First releases", "P2" => "Later releases", "P0/P2" => "Learning roadmap" }.fetch(priority, priority)
+    end
 
     def initialize(entries:, interests:, entitlements:, params: {})
       @entries = Array(entries)
@@ -46,10 +50,10 @@ module Solutions
 
     def stats
       [
-        Stat.new("total", "Catalogue", @entries.size, "Commercial solutions", "layers", "violet"),
+        Stat.new("total", "Catalogue", @entries.size, "Tools for school life", "layers", "violet"),
         Stat.new("interested", "Interests saved", @interests.size, "Preferences only — not subscriptions", "heart", "rose"),
-        Stat.new("entitled", "Active entitlements", @entitlements.size, "From real entitlements", "shield-check", "teal"),
-        Stat.new("planned", "Planned", @entries.count { |e| e.implementation_status == "planned" }, "Not available to purchase yet", "clock", "amber")
+        Stat.new("entitled", "Active access", @entitlements.size, "Enabled for your school", "shield-check", "teal"),
+        Stat.new("planned", "On the roadmap", @entries.count { |e| e.implementation_status == "planned" }, "Explore and save your interests", "clock", "amber")
       ]
     end
 
@@ -64,7 +68,7 @@ module Solutions
     def active_filter_chips
       chips = []
       chips << { label: "Search: #{q}", clear: { q: nil } } if q.present?
-      chips << { label: "Priority: #{priority}", clear: { priority: nil } } if priority.present?
+      chips << { label: "Release group: #{self.class.priority_label(priority)}", clear: { priority: nil } } if priority.present?
       chips
     end
 

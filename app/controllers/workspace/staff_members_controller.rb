@@ -3,6 +3,7 @@
 module Workspace
   class StaffMembersController < BaseController
     include Workspace::SchoolScoped
+    include Workspace::ModalRespondable
 
     before_action -> { require_current_school! }
     before_action :set_staff, only: %i[show edit update invite assign]
@@ -36,6 +37,7 @@ module Workspace
 
       file = params[:csv_file]
       if file.blank?
+        return render_import_preview!(error: "Choose a CSV file to preview.", status: :unprocessable_entity) if modal_flow?
         redirect_to workspace_staff_members_path, alert: "Choose a CSV file to import." and return
       end
 
@@ -56,12 +58,14 @@ module Workspace
           school: current_school,
           io: file
         ).preview
+        return render_import_preview!(preview: preview) if modal_flow?
         session[:staff_import_preview] = preview.as_json
         ignored = preview.ignored_columns.any? ? " Ignored columns: #{preview.ignored_columns.join(', ')} (assignments stay separate)." : ""
         redirect_to workspace_staff_members_path(import_preview: 1),
                     notice: "Preview ready: #{preview.valid_rows} valid, #{preview.invalid_rows} invalid, #{preview.duplicates} possible duplicates.#{ignored} Confirm to import."
       end
-    rescue People::StaffCsvImporter::Error => error
+    rescue People::StaffCsvImporter::Error, CSV::MalformedCSVError => error
+      return render_import_preview!(error: error.message, status: :unprocessable_entity) if modal_flow?
       redirect_to workspace_staff_members_path, alert: error.message
     end
 
@@ -99,8 +103,15 @@ module Workspace
         redirect_to workspace_staff_member_path(@staff), notice: "Staff member created."
       else
         @campuses = current_school.campuses.active.order(:display_name)
-        flash.now[:alert] = @staff.errors.full_messages.to_sentence
-        render :new, status: :unprocessable_entity
+        if modal_flow?
+          load_directory!
+          @staff_modal_open = true
+          set_page!(title: "Teachers & staff", breadcrumbs: [ { label: "Home", path: workspace_path }, { label: "Teachers & staff" } ])
+          render :index, status: :unprocessable_entity
+        else
+          flash.now[:alert] = @staff.errors.full_messages.to_sentence
+          render :new, status: :unprocessable_entity
+        end
       end
     end
 
@@ -173,6 +184,15 @@ module Workspace
 
     private
 
+    def render_import_preview!(preview: nil, error: nil, status: :ok)
+      render html: helpers.turbo_frame_tag("staff_import_preview", data: { csv_import_target: "preview" }) {
+        helpers.render("workspace/shared/csv_import_preview", preview: preview, error: error,
+          resource_label: "staff member", heading_id: "staff-import-heading",
+          rows: preview&.sample&.map { |row| { name: row[:name], identifier: row[:employee_code].presence || "No employee code" } },
+          note: "Teaching subjects and homerooms are managed separately on staff profiles; importing does not change assignments or grant login access.")
+      }, layout: false, status: status
+    end
+
     def set_staff
       @staff = scoped_relation(StaffMember).find(params[:id])
     rescue ActiveRecord::RecordNotFound
@@ -185,6 +205,8 @@ module Workspace
         organisation: current_organisation,
         params: params
       )
+      @can_import = workspace_gate.allow?("imports.run")
+      @can_export = workspace_gate.allow?("exports.run")
     end
 
     def staff_params

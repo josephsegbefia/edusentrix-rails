@@ -8,22 +8,17 @@
   }
 %>
 
-<%= form_with url: configure_workspace_education_levels_path, method: :post, data: { turbo_frame: "_top" } do %>
-  <div class="es-modal-wizard">
+<%= form_with url: configure_workspace_education_levels_path, method: :post, data: { turbo_frame: "_top", controller: "academic-setup" }, class: "es-form-wizard es-academic-form" do %>
+  <div class="es-form-wizard__panels">
     <%= render "workspace/shared/suggestion",
           body: "Templates stay inactive until you confirm. Select individual levels or an entire stage — nothing activates automatically." %>
 
     <% @templates_by_band.each do |band, levels| %>
       <% meta = band_meta.fetch(band.to_s, band_meta["other"]) %>
-      <div class="es-level-band">
+      <div class="es-level-band" data-academic-stage>
         <div class="es-level-band__header">
           <h3 class="es-level-band__title"><%= Localization::EducationPacks.band_label(band) %></h3>
-          <%= button_tag "Select entire stage",
-                name: "select_band",
-                value: "1",
-                formaction: configure_workspace_education_levels_path(band: band, select_band: "1"),
-                class: "es-btn es-btn--ghost es-btn--sm",
-                formmethod: :post %>
+          <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="academic-setup#selectStage">Select entire stage</button>
         </div>
         <%= render Ui::SelectionGroupComponent.new(
               name: "level_keys",
@@ -49,9 +44,9 @@
       </div>
     <% end %>
 
-    <div class="es-modal-wizard__actions">
-      <%= submit_tag "Confirm selected levels", class: "es-btn es-btn--primary" %>
-      <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
-    </div>
   </div>
+  <footer class="es-form-wizard__actions">
+    <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
+    <%= submit_tag "Confirm selected levels", class: "es-btn es-btn--primary", data: {turbo_submits_with: "Configuring…"} %>
+  </footer>
 <% end %>

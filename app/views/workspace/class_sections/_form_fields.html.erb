@@ -1,7 +1,10 @@
 <%# locals: section:, years:, campuses:, levels:, teachers:, modal: false %>
-<%= form_with model: section, url: workspace_class_sections_path, data: (local_assigns[:modal] ? { turbo_frame: "_top" } : {}) do |f| %>
-  <%= render "workspace/shared/suggestion",
-        body: "Defaults use the current academic year and campus where available. Class names can follow your level + stream pattern." %>
+<%= form_with model: section, url: workspace_class_sections_path, data: (local_assigns[:modal] ? { turbo_frame: "_top" } : {}), class: "es-form-wizard es-academic-form" do |f| %>
+  <%= hidden_field_tag :modal, "1" if local_assigns[:modal] %>
+  <div class="es-form-wizard__panels">
+    <% if section.errors.any? %><div class="es-form-errors" role="alert"><p><%= section.errors.full_messages.to_sentence %></p></div><% end %>
+    <% if years.blank? || campuses.blank? || levels.blank? %><p class="es-form-wizard__note">Add an academic year, an active campus and education levels before creating a class. <%= link_to "Academic setup", workspace_education_levels_path, data: {turbo_frame: "_top"} %></p><% end %>
+    <div class="es-form-wizard__intro"><h3>Give this class a place in your school</h3><p>Choose its year, campus and level, then add a name your team recognises.</p></div>
   <div class="es-form-grid">
     <%= render Ui::SelectComponent.new(
           name: "class_section[academic_year_id]",
@@ -24,7 +27,7 @@
           options: levels.map { |l| { value: l.id, label: l.name } },
           required: true
         ) %>
-    <%= render Ui::TextFieldComponent.new(name: "class_section[name]", label: "Class / stream name", value: section.name, required: true) %>
+    <%= render Ui::TextFieldComponent.new(name: "class_section[name]", label: "Class / stream name", value: section.name, required: true, error: section.errors[:name].to_sentence.presence) %>
     <%= render Ui::TextFieldComponent.new(name: "class_section[capacity]", label: "Capacity (optional)", value: section.capacity, type: "number") %>
     <%= render Ui::SelectComponent.new(
           name: "class_section[class_teacher_staff_member_id]",
@@ -34,10 +37,6 @@
           options: teachers.map { |t| { value: t.id, label: t.display_name } }
         ) %>
   </div>
-  <div class="es-modal-wizard__actions">
-    <%= f.submit "Create class", class: "es-btn es-btn--primary" %>
-    <% if local_assigns[:modal] %>
-      <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
-    <% end %>
   </div>
+  <footer class="es-form-wizard__actions"><% if local_assigns[:modal] %><button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button><% else %><%= link_to "Classes", workspace_class_sections_path, class: "es-btn es-btn--ghost" %><% end %><%= f.submit "Create class", class: "es-btn es-btn--primary", disabled: years.blank? || campuses.blank? || levels.blank?, data: {turbo_submits_with: "Creating…"} %></footer>
 <% end %>

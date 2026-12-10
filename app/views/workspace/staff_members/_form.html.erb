@@ -1,50 +1,50 @@
-<%# locals: staff: optional via @staff, campuses:, modal: false %>
 <% modal = local_assigns.fetch(:modal, false)
    staff = local_assigns.fetch(:staff, @staff)
    campuses = local_assigns.fetch(:campuses, @campuses)
-   form_opts = {
-     model: staff,
-     url: (staff.persisted? ? workspace_staff_member_path(staff) : workspace_staff_members_path),
-     data: (modal ? { turbo_frame: "_top" } : {})
-   }
-   form_opts[:class] = modal ? nil : "es-panel"
-   form_opts[:style] = modal ? nil : "max-width:36rem;" %>
-
-<%= form_with(**form_opts) do |f| %>
-  <div class="es-form-grid">
-    <%= render Ui::TextFieldComponent.new(name: "staff_member[display_name]", label: "Display name", value: staff.display_name, required: true) %>
-    <%= render Ui::TextFieldComponent.new(name: "staff_member[given_name]", label: "Given name", value: staff.given_name) %>
-    <%= render Ui::TextFieldComponent.new(name: "staff_member[family_name]", label: "Family name", value: staff.family_name) %>
-    <%= render Ui::TextFieldComponent.new(name: "staff_member[employee_code]", label: "Employee code", value: staff.employee_code) %>
-    <%= render Ui::SelectComponent.new(
-          name: "staff_member[staff_category]",
-          label: "Category",
-          value: staff.staff_category || "teacher",
-          options: StaffMember::CATEGORIES.map { |c| { value: c, label: c.humanize } }
-        ) %>
-    <%= render Ui::SelectComponent.new(
-          name: "staff_member[employment_status]",
-          label: "Status",
-          value: staff.employment_status || "active",
-          options: StaffMember::STATUSES.map { |s| { value: s, label: s.humanize } }
-        ) %>
-    <%= render Ui::SelectComponent.new(
-          name: "staff_member[campus_id]",
-          label: "Campus",
-          value: staff.campus_id,
-          clearable: true,
-          options: campuses.map { |c| { value: c.id, label: c.display_name } }
-        ) %>
-    <%= render Ui::TextFieldComponent.new(name: "staff_member[contact_phone_e164]", label: "Phone", value: staff.contact_phone_e164) %>
-    <%= render Ui::TextFieldComponent.new(name: "staff_member[contact_email]", label: "Email", value: staff.contact_email) %>
-    <div class="es-span-2">
-      <%= render Ui::TextareaComponent.new(name: "staff_member[notes]", label: "Notes", value: staff.notes) %>
+   initial_step = staff.errors[:contact_email].any? ? 1 : 0
+   steps = [["Profile", "Name, role & campus"], ["Contact", "How to reach them"], ["Notes", "Useful context"]]
+%>
+<div class="es-form-wizard <%= 'es-card es-staff-form-page' unless modal %>" data-controller="wizard-steps" data-wizard-steps-index-value="<%= initial_step %>">
+  <nav class="es-form-wizard__steps" aria-label="Staff details steps">
+    <% steps.each_with_index do |(label, detail), index| %><button type="button" class="es-form-wizard__step <%= 'is-active' if index == initial_step %>" aria-controls="staff-step-<%= index %>" data-wizard-steps-target="indicator" data-action="wizard-steps#goTo" data-wizard-steps-index-param="<%= index %>"><span class="es-form-wizard__number" aria-hidden="true"><span><%= index + 1 %></span><%= render Ui::IconComponent.new(name: "check", size: :sm) %></span><span class="es-form-wizard__step-copy"><strong><%= label %></strong><small><%= detail %></small></span></button><% end %>
+  </nav>
+  <%= form_with model: staff, url: (staff.persisted? ? workspace_staff_member_path(staff) : workspace_staff_members_path), data: { turbo_frame: "_top", action: "submit->wizard-steps#validateAll" }, html: { novalidate: true }, class: "es-staff-form" do %>
+    <%= hidden_field_tag :modal, "1" if modal %>
+    <div class="es-form-wizard__panels">
+      <% if staff.errors.any? %><div class="es-form-errors" role="alert"><%= render Ui::IconComponent.new(name: "alert-circle", size: :sm) %><div><strong>Check the staff details</strong><p><%= staff.errors.full_messages.to_sentence %></p></div></div><% end %>
+      <section id="staff-step-0" data-wizard-steps-target="panel" <%= 'hidden' unless initial_step == 0 %>>
+        <div class="es-form-wizard__intro"><h3 tabindex="-1" data-wizard-steps-heading>Meet your next team member</h3><p>Add their name, role and place in your school.</p></div>
+        <div class="es-form-grid">
+          <div class="es-span-2"><%= render Ui::TextFieldComponent.new(name: "staff_member[display_name]", label: "Display name", value: staff.display_name, required: true, error: staff.errors[:display_name].to_sentence.presence, autocomplete: "name") %></div>
+          <%= render Ui::TextFieldComponent.new(name: "staff_member[given_name]", label: "Given name", value: staff.given_name, autocomplete: "given-name") %>
+          <%= render Ui::TextFieldComponent.new(name: "staff_member[family_name]", label: "Family name", value: staff.family_name, autocomplete: "family-name") %>
+          <%= render Ui::TextFieldComponent.new(name: "staff_member[employee_code]", label: "Employee code", value: staff.employee_code, error: staff.errors[:employee_code].to_sentence.presence, hint: "Optional. Use your school’s employee identifier.") %>
+          <%= render Ui::SelectComponent.new(name: "staff_member[staff_category]", label: "Category", value: staff.staff_category.presence || "teacher", required: true, clearable: false, options: StaffMember::CATEGORIES.map { |c| { value: c, label: c.humanize } }) %>
+          <%= render Ui::SelectComponent.new(name: "staff_member[employment_status]", label: "Status", value: staff.employment_status.presence || "active", required: true, clearable: false, error: staff.errors[:employment_status].to_sentence.presence, options: StaffMember::STATUSES.map { |c| { value: c, label: c.humanize } }) %>
+          <%= render Ui::SelectComponent.new(name: "staff_member[campus_id]", label: "Campus", value: staff.campus_id, clearable: true, options: campuses.map { |c| { value: c.id, label: c.display_name } }) %>
+        </div>
+      </section>
+      <section id="staff-step-1" data-wizard-steps-target="panel" <%= 'hidden' unless initial_step == 1 %>>
+        <div class="es-form-wizard__intro"><h3 tabindex="-1" data-wizard-steps-heading>Keep their contact details close</h3><p>Phone and email are optional. Add the details your school uses to reach this team member.</p></div>
+        <div class="es-form-grid">
+          <%= render Ui::TextFieldComponent.new(name: "staff_member[contact_phone_e164]", label: "Phone", type: "tel", value: staff.contact_phone_e164, hint: "Include the country code, e.g. +233.", autocomplete: "tel") %>
+          <%= render Ui::TextFieldComponent.new(name: "staff_member[contact_email]", label: "Email", type: "email", value: staff.contact_email, error: staff.errors[:contact_email].to_sentence.presence, autocomplete: "email") %>
+        </div>
+        <p class="es-form-wizard__note"><%= render Ui::IconComponent.new(name: "shield-check", size: :sm) %> Contact details do not grant login access. Send a separate invitation from the staff profile when needed.</p>
+      </section>
+      <section id="staff-step-2" data-wizard-steps-target="panel" hidden>
+        <div class="es-form-wizard__intro"><h3 tabindex="-1" data-wizard-steps-heading>Helpful context for your team</h3><p>Add useful notes for your authorised school team, or save the profile as it is.</p></div>
+        <%= render Ui::TextareaComponent.new(name: "staff_member[notes]", id: "staff_notes", label: "Notes", value: staff.notes, rows: 4, hint: "Optional. Add only information your school needs.") %>
+        <p class="es-form-wizard__note"><%= render Ui::IconComponent.new(name: "check", size: :sm) %> Save adds a staff record. Teaching assignments and login invitations are managed separately.</p>
+      </section>
     </div>
-  </div>
-  <div class="<%= modal ? "es-modal-wizard__actions" : "" %>" style="<%= modal ? nil : "margin-top:1rem;" %>">
-    <%= f.submit "Save staff member", class: "es-btn es-btn--primary" %>
-    <% if modal %>
-      <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
-    <% end %>
-  </div>
-<% end %>
+    <footer class="es-form-wizard__actions">
+      <% if modal %><button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button><% else %><%= link_to "Staff directory", workspace_staff_members_path, class: "es-btn es-btn--ghost" %><% end %>
+      <div class="es-form-wizard__navigation">
+        <button type="button" class="es-btn es-btn--secondary" data-wizard-steps-target="back" data-action="wizard-steps#back" hidden><%= render Ui::IconComponent.new(name: "chevron-left", size: :sm) %> Back</button>
+        <button type="button" class="es-btn es-btn--primary" data-wizard-steps-target="next" data-action="wizard-steps#next">Continue <%= render Ui::IconComponent.new(name: "chevron-right", size: :sm) %></button>
+        <button type="submit" class="es-btn es-btn--primary" data-wizard-steps-target="submit" data-turbo-submits-with="Saving…" hidden>Save staff member</button>
+      </div>
+    </footer>
+  <% end %>
+</div>

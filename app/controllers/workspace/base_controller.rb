@@ -85,8 +85,8 @@ module Workspace
       @breadcrumbs = []
       @back_link = nil
       @eligible_workspace_memberships = eligible_memberships_for(current_user)
-      @unread_notifications_count = Notification.for_recipient(current_user).unread.count
-      @open_tasks_count = BackgroundTask.where(actor_id: current_user.id, status: %w[queued running]).count
+      @unread_notifications_count = Notification.for_recipient(current_user).unread.where(organisation_id: [ nil, current_organisation.id ]).count
+      @open_tasks_count = BackgroundTask.where(actor_id: current_user.id, organisation_id: [ nil, current_organisation.id ], status: %w[queued running]).count
       @nav_registry = Navigation::Registry.new(
         gate: workspace_gate,
         helpers: self,

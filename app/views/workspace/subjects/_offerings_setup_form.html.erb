@@ -1,5 +1,7 @@
 <%# locals: templates:, pack_label:, years:, levels:, active_year:, default_level_ids:, default_subject_names:, existing_subject_names: %>
-<%= form_with url: curriculum_create_workspace_subjects_path, method: :post, data: { turbo_frame: "_top" }, class: "es-offerings-setup" do %>
+<%= form_with url: curriculum_create_workspace_subjects_path, method: :post, data: { turbo_frame: "_top" }, class: "es-form-wizard es-academic-form es-offerings-setup" do %>
+  <div class="es-form-wizard__panels">
+  <% if years.blank? || levels.blank? %><p class="es-form-wizard__note">Create an academic year and configure education levels before adding offerings. <%= link_to "Academic setup", workspace_education_levels_path, data: {turbo_frame: "_top"} %></p><% end %>
   <div class="es-offerings-setup__intro">
     <p class="es-offerings-setup__lede">
       Generate curriculum-aware offerings, tie them to matching grades, and optionally assign them to class groups in those grades.
@@ -9,6 +11,7 @@
   <div class="es-directory-filters__grid" style="margin-bottom:1rem;">
     <%= render Ui::SelectComponent.new(
           name: "academic_year_id",
+          id: "offerings_academic_year",
           label: "Academic year",
           value: active_year&.id,
           required: true,
@@ -39,7 +42,6 @@
   <section class="es-offerings-setup__section">
     <div class="es-level-band__header">
       <h3 class="es-level-band__title">Grades covered</h3>
-      <span class="es-badge es-badge--muted" data-offerings-count="levels"><%= default_level_ids.size %> selected</span>
     </div>
     <%= render Ui::SelectionGroupComponent.new(
           name: "education_level_ids",
@@ -65,7 +67,7 @@
     <section class="es-offerings-setup__section">
       <div class="es-level-band__header">
         <h3 class="es-level-band__title"><%= category.humanize %> subjects</h3>
-        <span class="es-badge es-badge--muted"><%= pluralize(rows.size, "offering") %></span>
+        <span class="es-badge es-badge--muted"><%= pluralize(rows.size, "subject") %></span>
       </div>
       <div class="es-offerings-setup__grid">
         <% rows.each do |template| %>
@@ -102,11 +104,12 @@
     </div>
   </section>
 
-  <div class="es-modal-wizard__actions">
+  </div>
+  <footer class="es-form-wizard__actions">
     <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
-    <%= button_tag type: "submit", class: "es-btn es-btn--primary" do %>
+    <%= button_tag type: "submit", disabled: years.blank? || levels.blank?, class: "es-btn es-btn--primary", data: {turbo_submits_with: "Creating…"} do %>
       <%= render Ui::IconComponent.new(name: "check", size: :sm) %>
       Create offerings
     <% end %>
-  </div>
+  </footer>
 <% end %>

@@ -203,6 +203,48 @@ Submitted shapes: civil `YYYY-MM-DD`, range as two fields, zoned bundle as hidde
     ) %>
 ```
 
+## Directory records and pagination
+
+Students, Guardians and Staff share the `es-directory-page` shell, `es-person-card-grid`, toolbar, table and responsive pagination styles. Reuse these classes when adding another directory.
+
+Use `Ui::PersonCardComponent` for a student, staff member or contact. Supply only supported details; the entire card is one link, so avoid nested links or buttons. Status and the optional badge remain concise metadata.
+
+```erb
+<%= render Ui::PersonCardComponent.new(
+      name: student.display_name, href: workspace_student_path(student),
+      subtitle: class_name, identifier: student.student_identifier,
+      status: student.status,
+      details: [{ icon: "building-2", label: "Campus", value: campus_name }]
+    ) %>
+
+<%= render Ui::PaginationComponent.new(
+      page: directory.page, per_page: People::StudentDirectory::PER_PAGE,
+      total_count: directory.total_count, item_label: "students",
+      label: "Student directory pages",
+      url: ->(page) { workspace_students_path(directory.query_params(page: page)) }
+    ) %>
+```
+
+Pagination performs no database queries. The caller supplies the filtered count and a URL builder that preserves its search, segments, filters and view. It renders an accurate result range, disabled boundaries, a bounded window of page links and direct endpoints. Phone layouts retain Previous/Next and a compact position. Clamp stale requested pages before fetching rows, memoize the filtered count and include a unique ordering tie-breaker. Rendering a single-page footer is useful; zero-result directories can use the existing empty-state component.
+
+Student and staff CSV imports share `workspace/shared/csv_import_dialog`, `workspace/shared/csv_import_preview` and `CsvImportController`. Supply the route, unique frame/file IDs, item label, column guidance and supported workflow notes. The file stays in the form during preview; selecting another file resets confirmation. Keep assignments, invitations and login access separate from imported identity records. The student controller retains its existing identifiers through a compatibility subclass.
+
+Mount form dialogs in the workspace layout’s `content_for :modals` slot and use `dialog-open` triggers from hero/cards. This keeps overlays outside card stacking contexts. Use `appearance: :form`, an icon, and the shared `es-form-wizard` steps/panels/actions structure to match the school editor. A populated frame rendered after a server error must allow immediate step navigation; keep initial registration lazy so opening a directory does not create a draft.
+
+Team memberships use `Ui::PersonCardComponent` with the `es-person-card--team` accent and explicit role/scope metadata. Invitation history and the team preview reuse `workspace/invitations/invitation_card`; mask recipients, derive overdue pending records as expired, and expose reminder/revoke actions only for current pending invitations. The shared invitation form works in the form dialog and standalone page. It retains full-response submission, with `form-submission` providing busy feedback, duplicate-submit protection and browser-back recovery.
+
+Solution previews reuse `Ui::ResourceCardComponent` through `workspace/solutions/solution_card`, with product-specific tones and an availability badge separate from entitlement and saved-interest state. Keep interest changes separate from subscriptions. Use customer-facing release-group labels in filters; preserve their existing query values.
+
+Notifications use `workspace/notifications/notification` as a compact inbox row, grouped by date, with an explicit read state and a separate mark-read action. Keep recipient and organisation scopes identical across the directory, read actions and header counts. Preserve filters and clamp the page again after read actions remove rows from an unread segment.
+
+Use `Ui::TaskCardComponent` for operational work, supplying a destination, state, queued timestamp and optional measured progress/stage. Supply percentages only for measurable tasks; stage-only work must not invent a percentage. The account menu lives in `workspace/shared/account_menu` and reuses `action-menu` keyboard, dismissal and positioning behaviour. Its links follow the user's actual permissions, and sign-out remains a DELETE form. Optional menu width values retain the existing defaults for other menus.
+
+## Academic setup
+
+Academic setup pages use `workspace/shared/academic_header` for their hero, actions and four-page navigation. `Ui::AcademicCardComponent` supplies an icon, status, optional title link, factual rows and an optional actions slot. Use blue calendars, stage-coloured education levels, cyan classes and category-coloured subjects; retain the shared spacing and patterns. Classes and subjects use the same `Ui::PaginationComponent` contract as the people directories.
+
+Year and bulk-class flows use `workspace/shared/wizard_steps` with `appearance: :form`, the `es-academic-frame` wrapper, and `es-academic-form` with scrolling panels and fixed actions. Keep previews separate from confirmation, give repeated inputs unique IDs, and reopen the populated dialog after validation errors. Stage-wide education-level selection changes local checkboxes; only Confirm activates records.
+
 ## Specialized inputs (ED2-01B)
 
 ```erb

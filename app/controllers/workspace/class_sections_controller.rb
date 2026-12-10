@@ -44,7 +44,7 @@ module Workspace
       @enrolment_count = @placements.size
       load_assignment_wizard_collections!
       @assign_step = "subjects"
-      @assign_draft = assign_draft_from_session
+      @assign_draft = assign_draft_for_section!(@section)
     end
 
     def assign_wizard
@@ -176,8 +176,15 @@ module Workspace
         redirect_to workspace_class_section_path(@section), notice: "Class created."
       else
         load_form_collections
-        flash.now[:alert] = @section.errors.full_messages.to_sentence
-        render :new, status: :unprocessable_entity
+        if modal_flow?
+          load_directory!
+          @class_dialog_open = true
+          set_page!(title: "Classes", breadcrumbs: [ { label: "Home", path: workspace_path }, { label: "Classes" } ])
+          render :index, status: :unprocessable_entity
+        else
+          flash.now[:alert] = @section.errors.full_messages.to_sentence
+          render :new, status: :unprocessable_entity
+        end
       end
     end
 

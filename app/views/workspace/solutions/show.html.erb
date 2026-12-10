@@ -1,32 +1,11 @@
-<section class="es-panel" style="margin-bottom:1rem;">
-  <div style="display:flex;gap:1rem;align-items:flex-start;">
-    <span class="es-solution-card__icon" aria-hidden="true">
-      <%= render Ui::IconComponent.new(name: @entry.icon, size: :md) %>
-    </span>
-    <div>
-      <p class="es-welcome__eyebrow" style="margin-bottom:0.35rem;"><%= @entry.release_priority %></p>
-      <p class="es-solution-card__desc" style="max-width:40rem;"><%= @entry.description %></p>
-      <div class="es-solution-card__meta" style="margin-top:0.75rem;">
-        <span class="es-badge es-badge--muted"><%= @entry.implementation_status.humanize %></span>
-        <% if @entitled %><span class="es-badge es-badge--ok">Active entitlement</span><% end %>
-        <% if @interested %><span class="es-badge">Saved interest</span><% end %>
-        <% unless @implemented %><span class="es-badge es-badge--muted">Not available to purchase</span><% end %>
-      </div>
-    </div>
+<% content_for :hide_page_header, "1" %>
+<section class="es-directory-page">
+  <%= render Ui::HeroCardComponent.new(title: @entry.name, eyebrow: "EduSentrix solutions", context: @entry.tagline, description: @entry.description) do |hero| %>
+    <% hero.with_meta do %><%= render Ui::IconBadgeComponent.new(icon: @entry.icon) %><span class="es-badge <%= @implemented ? 'es-badge--ok' : 'es-badge--muted' %>"><%= @implemented ? "Available" : "Planned" %></span><% if @interested %><span class="es-badge es-badge--info">Saved interest</span><% end %><% end %>
+    <% hero.with_actions do %><% if @can_toggle_interest %><%= button_to toggle_interest_workspace_solution_path(@entry.key), method: :post, class: "es-btn es-btn--primary", data: {turbo_submits_with: "Updating…"} do %><%= render Ui::IconComponent.new(name: "heart", size: :sm) %> <%= @interested ? "Remove interest" : "Save interest" %><% end %><% end %><%= link_to "All solutions", workspace_solutions_path, class: "es-btn es-btn--secondary" %><% end %>
+  <% end %>
+  <div class="es-solution-detail-grid">
+    <%= render Ui::DetailsCardComponent.new(title: "How it fits your school", icon: @entry.icon, tone: :blue, appearance: :profile, items: [{label: "Purpose", value: @entry.description, full: true}, {label: "School records used", value: @entry.mandatory_shared_records.map { |record| record.humanize }.to_sentence.presence || "Your existing school workspace", full: true}]) do |card| %><% card.with_footer do %>Shared school records keep people, classes and subjects connected across your workspace.<% end %><% end %>
+    <%= render Ui::DetailsCardComponent.new(title: "Your school’s interest", icon: "heart", tone: :amber, appearance: :profile, items: [{label: "Saved preference", value: @interested ? "Interest saved" : "Not saved"}, {label: "Access", value: @entitled ? "Active entitlement" : "No active entitlement"}, {label: "Availability", value: @implemented ? "Available" : "On the roadmap", full: true}]) do |card| %><% card.with_footer do %>Saving an interest does not create a subscription or entitlement.<% end %><% end %>
   </div>
 </section>
-
-<section class="es-panel" style="margin-bottom:1rem;">
-  <h2>Standalone value</h2>
-  <p class="es-panel__hint" style="margin-top:0;"><%= @entry.standalone_value %></p>
-  <h2>Shared records required</h2>
-  <p class="es-panel__hint" style="margin:0;"><%= @entry.mandatory_shared_records.map(&:humanize).to_sentence.presence || "No additional shared records beyond Core." %></p>
-</section>
-
-<% if current_school && workspace_gate.allow?("school.settings.manage") %>
-  <%= button_to(@interested ? "Remove interest" : "Save interest",
-                toggle_interest_workspace_solution_path(@entry.key),
-                method: :post,
-                class: "es-btn es-btn--primary") %>
-  <p class="es-panel__hint" style="margin-top:0.5rem;">Saving an interest does not create a subscription or entitlement.</p>
-<% end %>

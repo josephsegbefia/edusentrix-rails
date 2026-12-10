@@ -2,6 +2,7 @@
 <% if directory.view == "table" %>
   <div class="es-panel es-directory-table-wrap">
     <table class="es-directory-table">
+      <caption class="es-sr-only">Class sections directory</caption>
       <thead>
         <tr>
           <th>Class</th>
@@ -11,7 +12,7 @@
           <th>Year</th>
           <th>Students</th>
           <th>Status</th>
-          <th></th>
+          <th><span class="es-sr-only">Actions</span></th>
         </tr>
       </thead>
       <tbody>
@@ -24,7 +25,7 @@
                   <%= render Ui::IconComponent.new(name: "graduation-cap", size: :sm) %>
                 </span>
                 <div>
-                  <div class="es-directory-table__name"><%= section.name %></div>
+                  <div class="es-directory-table__name"><%= link_to section.name, workspace_class_section_path(section) %></div>
                   <% if row.teacher_name.present? %>
                     <div class="es-directory-table__meta"><%= row.teacher_name %></div>
                   <% end %>
@@ -46,7 +47,7 @@
     </table>
   </div>
 <% else %>
-  <div class="es-class-card-grid">
+  <div class="es-academic-grid">
     <% rows.each do |row| %>
       <%= render "workspace/class_sections/class_card", row: row %>
     <% end %>

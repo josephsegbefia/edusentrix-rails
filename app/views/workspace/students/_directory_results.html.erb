@@ -2,6 +2,7 @@
 <% if directory.view == "table" %>
   <div class="es-panel es-directory-table-wrap">
     <table class="es-directory-table">
+      <caption class="es-sr-only">Student directory records</caption>
       <thead>
         <tr>
           <th>Student</th>
@@ -10,7 +11,7 @@
           <th>Campus</th>
           <th>Status</th>
           <th>Enrolled</th>
-          <th></th>
+          <th><span class="es-sr-only">Actions</span></th>
         </tr>
       </thead>
       <tbody>
@@ -21,7 +22,7 @@
               <div class="es-directory-table__person">
                 <%= render Ui::AvatarComponent.new(name: student.display_name, size: :sm) %>
                 <div>
-                  <div class="es-directory-table__name"><%= student.display_name %></div>
+                  <div class="es-directory-table__name"><%= link_to student.display_name, workspace_student_path(student) %></div>
                   <% if row.level_name.present? %>
                     <div class="es-directory-table__meta"><%= row.level_name %></div>
                   <% end %>
@@ -42,7 +43,7 @@
     </table>
   </div>
 <% else %>
-  <div class="es-student-card-grid">
+  <div class="es-student-card-grid es-person-card-grid">
     <% rows.each do |row| %>
       <%= render "workspace/students/student_card", row: row %>
     <% end %>

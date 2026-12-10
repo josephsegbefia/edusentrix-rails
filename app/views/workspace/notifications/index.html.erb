@@ -1,39 +1,20 @@
-<div class="es-toolbar">
-  <p class="es-toolbar__copy">Persistent notifications for your account. Temporary toasts appear separately after actions.</p>
-  <% if @notifications.any? { |n| !n.read? } %>
-    <%= button_to "Mark all read", mark_all_read_workspace_notifications_path, method: :post, class: "es-btn es-btn--ghost es-btn--sm" %>
+<% content_for :hide_page_header, "1" %>
+<% directory = @directory %>
+<section class="es-directory-page es-notifications-page" data-controller="directory-chrome" data-directory-chrome-open-value="<%= directory.filters_open? %>">
+  <%= render Ui::HeroCardComponent.new(title: "Notifications", eyebrow: "Your workspace inbox", context: current_organisation.display_name, description: "Stay close to the updates that matter, and pick up where you left off.", class: "es-directory-page__hero") do |hero| %>
+    <% hero.with_meta do %><span class="es-directory-page__note"><%= render Ui::IconComponent.new(name: "bell", size: :sm) %> Updates for your account, all in one place</span><% end %>
+    <% hero.with_actions do %><% if directory.unread_count.positive? %><%= button_to mark_all_read_workspace_notifications_path(directory.query_params), method: :post, class: "es-btn es-btn--primary", data: {turbo_submits_with: "Updating…"} do %><%= render Ui::IconComponent.new(name: "check-square", size: :sm) %> Mark all read<% end %><% end %><% end %>
   <% end %>
-</div>
-
-<% if @notifications.any? %>
-  <div class="es-panel">
-    <ul class="es-record-list">
-      <% @notifications.each do |notification| %>
-        <li>
-          <div class="es-record-row">
-            <div>
-              <div class="es-record-row__title"><%= notification.title %></div>
-              <div class="es-record-row__meta"><%= notification.body %></div>
-              <div class="es-record-row__meta"><%= notification.created_at.strftime("%d %b %Y %H:%M") %> · <%= notification.category %></div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:0.35rem;align-items:flex-end;">
-              <% if notification.read? %>
-                <span class="es-badge es-badge--muted">Read</span>
-              <% else %>
-                <span class="es-badge">Unread</span>
-                <%= button_to "Mark read", mark_read_workspace_notification_path(notification), method: :post, class: "es-btn es-btn--ghost es-btn--sm" %>
-              <% end %>
-            </div>
-          </div>
-        </li>
-      <% end %>
-    </ul>
-  </div>
-<% else %>
-  <div class="es-panel es-app-empty">
-    <% if ApplicationIllustrations.available?("empty-notifications") %>
-      <%= image_tag ApplicationIllustrations.path("empty-notifications"), class: "es-app-empty__art", alt: "" %>
-    <% end %>
-    <p class="es-empty-inline">No notifications yet.</p>
-  </div>
-<% end %>
+  <div class="es-directory-page__stats"><% directory.stats.each do |stat| %><%= render Ui::StatCardComponent.new(**stat) %><% end %></div>
+  <section class="es-directory" aria-labelledby="notifications-heading">
+    <header class="es-directory__header"><div class="es-directory__title-row"><span class="es-directory__icon"><%= render Ui::IconComponent.new(name: "bell", size: :sm) %></span><div><h2 id="notifications-heading" class="es-directory__title">Your updates</h2><p class="es-directory__subtitle">Review new activity and keep track of what you have read</p></div></div><span class="es-directory__count"><%= pluralize(directory.total_count, "update") %></span></header>
+    <nav class="es-directory-tabs" aria-label="Notification status"><% Notifications::Directory::TABS.each do |tab| %><%= link_to tab.humanize, workspace_notifications_path(directory.query_params(tab: tab, page: 1)), class: "es-directory-tab #{'is-active' if directory.tab == tab}", aria: {current: directory.tab == tab ? "page" : nil} %><% end %></nav>
+    <div class="es-directory-toolbar"><%= form_with url: workspace_notifications_path, method: :get, class: "es-directory-toolbar__search" do %><% directory.query_params(q: nil, page: 1).each do |key,value| %><%= hidden_field_tag key, value %><% end %><div class="es-directory-search-field"><%= render Ui::IconComponent.new(name: "search", size: :sm) %><input type="search" name="q" value="<%= directory.q %>" aria-label="Search notifications" placeholder="Search your updates…" class="es-directory-search-field__input" data-directory-chrome-target="search"><button type="submit" class="es-directory-search-submit" aria-label="Search notifications"><%= render Ui::IconComponent.new(name: "arrow-right", size: :sm) %></button></div><% end %><div class="es-directory-toolbar__actions"><button type="button" class="es-btn es-btn--secondary es-btn--sm" data-directory-chrome-target="filtersToggle" data-action="directory-chrome#toggleFilters" aria-expanded="<%= directory.filters_open? %>" aria-controls="notification-filters"><%= render Ui::IconComponent.new(name: "sliders-horizontal", size: :sm) %> Filters</button></div></div>
+    <div id="notification-filters" class="es-directory-filters" data-directory-chrome-target="panel" <%= "hidden" unless directory.filters_open? %>><%= form_with url: workspace_notifications_path, method: :get do %><%= hidden_field_tag :tab, directory.tab %><%= hidden_field_tag :q, directory.q %><%= hidden_field_tag :filters, "1" %><div class="es-directory-filters__grid"><%= render Ui::SelectComponent.new(name: "category", id: "notification_category", label: "Category", value: directory.category, clearable: true, options: directory.categories.map { |category| {value: category, label: category.tr("._", " ").squish.humanize} }) %></div><div class="es-directory-filters__footer"><%= link_to "Reset filters", workspace_notifications_path(tab: directory.tab), class: "es-btn es-btn--ghost es-btn--sm" %><button type="submit" class="es-btn es-btn--primary es-btn--sm">Apply filters</button></div><% end %></div>
+    <% if directory.q || directory.category %><div class="es-directory-chips"><% if directory.q %><%= link_to workspace_notifications_path(directory.query_params(q: nil, page: 1)), class: "es-directory-chip" do %><span>Search: <%= directory.q %></span><%= render Ui::IconComponent.new(name: "x", size: :sm) %><% end %><% end %><% if directory.category %><%= link_to workspace_notifications_path(directory.query_params(category: nil, page: 1)), class: "es-directory-chip" do %><span><%= directory.category.humanize %></span><%= render Ui::IconComponent.new(name: "x", size: :sm) %><% end %><% end %></div><% end %>
+    <% if directory.rows.any? %>
+      <div class="es-notification-feed"><% directory.rows.group_by { |notification| notification.created_at.in_time_zone.to_date }.each do |date, notifications| %><section class="es-notification-day"><h3 class="es-notification-day__label"><%= date == Date.current ? "Today" : (date == Date.yesterday ? "Yesterday" : l(date, format: :long)) %></h3><% notifications.each do |notification| %><%= render "workspace/notifications/notification", notification: notification, directory: directory %><% end %></section><% end %></div>
+      <%= render Ui::PaginationComponent.new(page: directory.page, per_page: Notifications::Directory::PER_PAGE, total_count: directory.total_count, item_label: "updates", label: "Notification pages", url: ->(page) { workspace_notifications_path(directory.query_params(page: page)) }) %>
+    <% else %><%= render "workspace/shared/premium_empty", title: directory.tab == "unread" && !directory.q && !directory.category ? "You’re all caught up" : (directory.q || directory.category || directory.tab != "all" ? "No updates match this view" : "No notifications yet"), description: "Your school updates will appear here. Return whenever you want to catch up.", illustration_key: "empty-notifications", action_label: directory.q || directory.category || directory.tab != "all" ? "View all updates" : nil, action_path: workspace_notifications_path %><% end %>
+  </section>
+</section>

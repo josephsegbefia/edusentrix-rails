@@ -39,7 +39,7 @@ module People
     end
 
     def page
-      [ @params[:page].to_i, 1 ].max
+      @params[:page].to_i.clamp(1, total_pages)
     end
 
     def q
@@ -69,11 +69,11 @@ module People
     end
 
     def total_count
-      filtered_scope.count
+      @total_count ||= filtered_scope.count
     end
 
     def total_pages
-      [ (total_count.to_f / PER_PAGE).ceil, 1 ].max
+      [ (total_count + PER_PAGE - 1) / PER_PAGE, 1 ].max
     end
 
     def rows
@@ -127,7 +127,7 @@ module People
 
     def page_scope
       filtered_scope.includes(:user, :role_assignments, :school, :campus)
-        .order("users.display_name")
+        .order("users.display_name", "memberships.id")
         .offset((page - 1) * PER_PAGE)
         .limit(PER_PAGE)
     end

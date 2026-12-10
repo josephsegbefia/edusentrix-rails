@@ -3,6 +3,7 @@
 module Workspace
   class SubjectsController < BaseController
     include Workspace::SchoolScoped
+    include Workspace::ModalRespondable
 
     before_action -> { require_current_school! }
     before_action :set_subject, only: %i[show edit update offer]
@@ -61,8 +62,16 @@ module Workspace
         audit!("subjects.create", @subject)
         redirect_to workspace_subject_path(@subject), notice: "Subject created."
       else
-        flash.now[:alert] = @subject.errors.full_messages.to_sentence
-        render :new, status: :unprocessable_entity
+        if modal_flow?
+          load_directory!
+          load_offerings_wizard!
+          @subject_dialog_open = true
+          set_page!(title: "Subjects", breadcrumbs: [ { label: "Home", path: workspace_path }, { label: "Subjects" } ])
+          render :index, status: :unprocessable_entity
+        else
+          flash.now[:alert] = @subject.errors.full_messages.to_sentence
+          render :new, status: :unprocessable_entity
+        end
       end
     end
 

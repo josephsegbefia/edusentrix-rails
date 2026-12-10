@@ -1,74 +1,27 @@
-<div class="es-toolbar">
-  <p class="es-toolbar__copy">
-    Choose the levels <%= current_school.display_name %> actually offers.
-    Country-pack templates for <%= current_school.country_code %> are suggestions — nothing activates until you confirm.
-  </p>
-  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-    <%= render Ui::DialogComponent.new(
-          title: "Configure education levels",
-          description: "Select templates or an entire stage, then confirm. Nothing activates until you confirm.",
-          id: "configure-levels-dialog",
-          size: :xl,
-          open: false
-        ) do |dialog| %>
-      <% dialog.with_trigger do %>
-        <button type="button" class="es-btn es-btn--primary es-btn--sm" data-action="click->dialog#open">Configure levels</button>
-      <% end %>
-      <%= render "workspace/education_levels/configure_form" %>
-    <% end %>
-
-    <%= render Ui::DialogComponent.new(
-          title: "Add custom level",
-          description: "For levels not in the country pack.",
-          id: "custom-level-dialog",
-          size: :md,
-          open: false
-        ) do |dialog| %>
-      <% dialog.with_trigger do %>
-        <button type="button" class="es-btn es-btn--secondary es-btn--sm" data-action="click->dialog#open">Add custom</button>
-      <% end %>
-      <%= form_with url: create_custom_workspace_education_levels_path, method: :post, data: { turbo_frame: "_top" } do %>
-        <div class="es-form-grid">
-          <%= render Ui::TextFieldComponent.new(name: "name", label: "Display name", required: true) %>
-          <%= render Ui::SelectComponent.new(
-                name: "band",
-                label: "Stage",
-                value: "other",
-                options: EducationLevel::BANDS.map { |b| { value: b, label: Localization::EducationPacks.band_label(b) } }
-              ) %>
-        </div>
-        <div class="es-modal-wizard__actions">
-          <%= submit_tag "Add custom level", class: "es-btn es-btn--primary" %>
-          <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
-        </div>
-      <% end %>
-    <% end %>
+<% content_for :hide_page_header, "1" %>
+<% configured = @configured.to_a; tones = {"early_childhood" => :amber, "primary" => :cyan, "junior_secondary" => :violet, "senior_secondary" => :blue, "other" => :slate} %>
+<section class="es-directory-page es-academic-page">
+  <%= render "workspace/shared/academic_header", title: "Education levels", description: "Shape your school’s learning journey, from the first classroom to the final stage.", icon: "graduation-cap", note: "Choose the levels your school offers, or add your own.", actions: [{id: "configure-levels-dialog", label: "Configure levels", icon: "layers"}, {id: "custom-level-dialog", label: "Add custom level", icon: "plus", variant: :secondary}] %>
+  <div class="es-directory-page__stats es-directory-page__stats--three">
+    <%= render Ui::StatCardComponent.new(label: "Configured levels", value: configured.size, hint: "Records for this school", icon: "graduation-cap", tone: :violet) %>
+    <%= render Ui::StatCardComponent.new(label: "Active levels", value: configured.count { |level| level.status == "active" }, hint: "Available for academic setup", icon: "check-square", tone: :blue) %>
+    <%= render Ui::StatCardComponent.new(label: "Learning stages", value: configured.select { |level| level.status == "active" }.map(&:band).uniq.size, hint: "Stages with active levels", icon: "layers", tone: :cyan) %>
   </div>
-</div>
-
-<% if @configured.any? %>
-  <section class="es-panel" style="margin-bottom:1rem;">
-    <h2 style="margin-top:0;">Configured for this school</h2>
-    <ul class="es-record-list">
-      <% @configured.each do |level| %>
-        <li class="es-record-row" style="cursor:default;">
-          <span>
-            <span class="es-record-row__title"><%= level.name %></span>
-            <div class="es-record-row__meta"><%= Localization::EducationPacks.band_label(level.band) %></div>
-          </span>
-          <span style="display:flex;gap:0.5rem;align-items:center;">
-            <span class="es-badge <%= level.status == "active" ? "" : "es-badge--muted" %>"><%= level.status.humanize %></span>
-            <% if level.status == "active" %>
-              <%= button_to "Archive", archive_workspace_education_level_path(level), method: :post, class: "es-btn es-btn--ghost es-btn--sm", form: { data: { turbo_confirm: "Archive #{level.name}? Levels with dependent classes cannot be archived." } } %>
-            <% end %>
-          </span>
-        </li>
-      <% end %>
-    </ul>
+  <section class="es-directory" aria-labelledby="education-levels-heading">
+    <header class="es-directory__header"><div class="es-directory__title-row"><span class="es-directory__icon"><%= render Ui::IconComponent.new(name: "graduation-cap", size: :sm) %></span><div><h2 id="education-levels-heading" class="es-directory__title">Configured for this school</h2><p class="es-directory__subtitle">The stages and levels behind your class structure</p></div></div><span class="es-directory__count"><%= pluralize(configured.size, "level") %></span></header>
+    <% if configured.any? %><div class="es-academic-grid">
+      <% configured.each do |level| %><%= render Ui::AcademicCardComponent.new(title: level.name, icon: "graduation-cap", eyebrow: Localization::EducationPacks.band_label(level.band), status: level.status, tone: tones.fetch(level.band, :violet), facts: [{label: "Stage", value: Localization::EducationPacks.band_label(level.band)}, {label: "Source", value: level.key.start_with?("custom_") ? "School defined" : "Country template"}]) do |card| %>
+        <% if level.status == "active" %><% card.with_actions do %><%= link_to "Create a class", new_workspace_class_section_path(education_level_id: level.id), class: "es-btn es-btn--ghost es-btn--sm" %><%= button_to "Archive", archive_workspace_education_level_path(level), method: :post, class: "es-btn es-btn--ghost es-btn--sm", form: {data: {turbo_confirm: "Archive #{level.name}? Levels with dependent classes cannot be archived."}} %><% end %><% end %>
+      <% end %><% end %>
+    </div><% else %><%= render "workspace/shared/premium_empty", title: "No education levels configured", description: "Select the stages and levels your school runs. Review your selection before confirming.", illustration_key: "empty-education-levels" %><% end %>
   </section>
-<% else %>
-  <%= render "workspace/shared/premium_empty",
-        title: "No education levels configured",
-        description: "Select the stages and levels your school runs. Templates stay inactive until you confirm.",
-        illustration_key: "empty-education-levels" %>
+</section>
+<% content_for :modals do %>
+  <%= render Ui::DialogComponent.new(title: "Configure education levels", description: "Choose the stages and levels your school offers.", icon: "layers", appearance: :form, id: "configure-levels-dialog", size: :lg) do %><%= render "workspace/education_levels/configure_form" %><% end %>
+  <%= render Ui::DialogComponent.new(title: "Add custom level", description: "Make room for the way your school teaches.", icon: "graduation-cap", appearance: :form, id: "custom-level-dialog", size: :lg) do %>
+    <%= form_with url: create_custom_workspace_education_levels_path, method: :post, data: {turbo_frame: "_top"}, class: "es-form-wizard es-academic-form" do %>
+      <div class="es-form-wizard__panels"><div class="es-form-wizard__intro"><h3>A level that fits your school</h3><p>Add a clear name and place it in the right learning stage.</p></div><div class="es-form-grid"><%= render Ui::TextFieldComponent.new(name: "name", label: "Display name", required: true) %><%= render Ui::SelectComponent.new(name: "band", label: "Stage", value: "other", clearable: false, options: EducationLevel::BANDS.map { |b| {value: b, label: Localization::EducationPacks.band_label(b)} }) %></div></div>
+      <footer class="es-form-wizard__actions"><button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button><%= submit_tag "Add custom level", class: "es-btn es-btn--primary", data: {turbo_submits_with: "Adding…"} %></footer>
+    <% end %>
+  <% end %>
 <% end %>

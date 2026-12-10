@@ -3,6 +3,9 @@
 module Ui
   class IconComponent < ApplicationComponent
     PATHS = {
+      "arrow-right" => %q(<path d="M5 12h14m-6-6 6 6-6 6"/>).freeze,
+      "arrow-up-right" => %q(<path d="M7 17 17 7M7 7h10v10"/>).freeze,
+      "file-spreadsheet" => %q(<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 13h8m-8 4h8m-4-4v8"/>).freeze,
       "layout-dashboard" => %q(<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>).freeze,
       "landmark" => %q(<path d="m3 9 9-6 9 6H3Z"/><path d="M5 10v8m5-8v8m4-8v8m5-8v8M3 21h18M3 18h18"/>).freeze,
       "map-pinned" => %q(<path d="M18 8c0 4-6 8-6 8S6 12 6 8a6 6 0 1 1 12 0Z"/><circle cx="12" cy="8" r="2"/><path d="m6 14-3 1-1 7 7-2 6 2 7-2-1-7-3-1M9 17v3m6-3v5"/>).freeze,

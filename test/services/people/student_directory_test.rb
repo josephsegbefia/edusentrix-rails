@@ -86,6 +86,25 @@ module People
       assert_includes csv, "Primary 5 A"
     end
 
+    test "pagination clamps stale pages and keeps filters while counting only once" do
+      directory = People::StudentDirectory.new(school: @school, organisation: @organisation,
+        params: { page: 999_999, q: "Ama", view: "table", gender: "female" })
+      counts = []
+      callback = ->(*args) { counts << args.last[:sql] if args.last[:sql].match?(/SELECT COUNT\(\*\) FROM "students"/) }
+      ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+        assert_equal 1, directory.total_count
+        assert_equal 1, directory.total_pages
+        assert_equal 1, directory.page
+        assert_equal 1, directory.query_params[:page]
+      end
+      assert_equal 1, counts.size
+      assert_equal [ @active.id ], directory.rows.map { |row| row.student.id }
+      assert_equal "Ama", directory.query_params(page: 2)[:q]
+      assert_equal "table", directory.query_params(page: 2)[:view]
+      assert_equal "female", directory.query_params(page: 2)[:gender]
+      assert_equal 2, directory.query_params(page: 2)[:page]
+    end
+
     private
 
     def create_student!(name, status:, identifier:)

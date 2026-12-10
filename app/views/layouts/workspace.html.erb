@@ -44,31 +44,25 @@
           </div>
 
           <div class="es-app-topbar__right">
-            <%= link_to workspace_notifications_path, class: "es-app-icon-btn", "aria-label": "Notifications" do %>
+            <% if workspace_gate.allow?("notifications.read") %>
+            <%= link_to workspace_notifications_path, class: "es-app-icon-btn #{'is-active' if controller_path == 'workspace/notifications'}", "aria-label": "Notifications#{@unread_notifications_count.to_i.positive? ? ", #{@unread_notifications_count} unread" : ""}", aria: {current: controller_path == "workspace/notifications" ? "page" : nil} do %>
               <%= render Ui::IconComponent.new(name: "bell", size: :sm) %>
               <% if @unread_notifications_count.to_i > 0 %>
-                <span class="es-icon-badge__count"><%= @unread_notifications_count %></span>
+                <span class="es-icon-badge__count"><%= @unread_notifications_count > 99 ? "99+" : @unread_notifications_count %></span>
               <% end %>
             <% end %>
 
-            <%= link_to workspace_tasks_path, class: "es-app-icon-btn", "aria-label": "Task centre" do %>
+            <% end %>
+            <% if workspace_gate.allow?("tasks.read") %>
+            <%= link_to workspace_tasks_path, class: "es-app-icon-btn #{'is-active' if controller_path == 'workspace/tasks'}", "aria-label": "Task centre#{@open_tasks_count.to_i.positive? ? ", #{@open_tasks_count} open" : ""}", aria: {current: controller_path == "workspace/tasks" ? "page" : nil} do %>
               <%= render Ui::IconComponent.new(name: "list-todo", size: :sm) %>
               <% if @open_tasks_count.to_i > 0 %>
-                <span class="es-icon-badge__count"><%= @open_tasks_count %></span>
+                <span class="es-icon-badge__count"><%= @open_tasks_count > 99 ? "99+" : @open_tasks_count %></span>
               <% end %>
             <% end %>
 
-            <details class="es-app-account">
-              <summary aria-label="Account menu">
-                <%= render Ui::AvatarComponent.new(name: current_user&.display_name.to_s, size: :sm) %>
-                <span class="es-app-account__name"><%= current_user&.display_name %></span>
-                <%= render Ui::IconComponent.new(name: "chevron-down", size: :sm) %>
-              </summary>
-              <div class="es-app-account__menu" role="menu">
-                <p class="es-app-context__label" style="margin:0 0 0.55rem;"><%= current_user&.primary_phone_e164 %></p>
-                <%= button_to "Sign out", sign_out_path, method: :delete, class: "es-btn es-btn--ghost es-btn--sm", style: "width:100%;justify-content:flex-start;" %>
-              </div>
-            </details>
+            <% end %>
+            <%= render "workspace/shared/account_menu", role_labels: Array(role_labels) %>
           </div>
         </header>
 

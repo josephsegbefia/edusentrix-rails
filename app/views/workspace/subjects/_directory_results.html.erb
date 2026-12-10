@@ -1,6 +1,7 @@
 <%# locals: directory:, rows: %>
 <div class="es-panel es-directory-table-wrap">
   <table class="es-directory-table">
+      <caption class="es-sr-only">Subjects directory</caption>
     <thead>
       <tr>
         <th>Subject</th>
@@ -10,7 +11,7 @@
         <th>Classes</th>
         <th>Teachers</th>
         <th>Status</th>
-        <th></th>
+        <th><span class="es-sr-only">Actions</span></th>
       </tr>
     </thead>
     <tbody>
@@ -22,7 +23,7 @@
               <span class="es-subject-card__glyph es-subject-card__glyph--<%= row.accent %>" aria-hidden="true">
                 <%= render Ui::IconComponent.new(name: row.icon, size: :sm) %>
               </span>
-              <div class="es-directory-table__name"><%= subject.name %></div>
+              <div class="es-directory-table__name"><%= link_to subject.name, workspace_subject_path(subject) %></div>
             </div>
           </td>
           <td><%= subject.code.presence || "—" %></td>

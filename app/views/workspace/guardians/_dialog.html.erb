@@ -1,0 +1,3 @@
+<%= render Ui::DialogComponent.new(title: "Add guardian", description: "Keep the right people connected to each learner.", icon: "users-round", appearance: :form, id: "add-guardian-dialog", size: :lg, open: @guardian_modal_open || false) do %>
+  <%= render "workspace/guardians/form", guardian: @guardian, modal: true %>
+<% end %>

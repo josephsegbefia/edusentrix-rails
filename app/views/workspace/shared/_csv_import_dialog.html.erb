@@ -1,0 +1,22 @@
+<% controller_name = local_assigns.fetch(:controller_name, "csv-import")
+   prefix = controller_name.tr("-", "_")
+   target = ->(name) { { "#{prefix}_target" => name } }
+%>
+<%= render Ui::DialogComponent.new(title: title, description: description, icon: "file-spreadsheet", appearance: :form, id: dialog_id, size: :lg) do %>
+  <%= form_with url: url, method: :post, multipart: true, class: "es-form-wizard es-csv-import #{local_assigns[:form_class]}", data: { controller: controller_name, turbo_frame: frame_id, "#{prefix}_frame_value" => frame_id, "#{prefix}_item_value" => item_label, action: "turbo:frame-load->#{controller_name}#review turbo:submit-start->#{controller_name}#submitting turbo:submit-end->#{controller_name}#submitted" } do %>
+    <%= hidden_field_tag :modal, "1" %><%= hidden_field_tag :confirm, "0", data: target.call("confirm") %>
+    <ol class="es-form-wizard__steps es-import-steps" aria-label="CSV import progress">
+      <li class="es-form-wizard__step is-active" <%= tag.attributes(data: target.call("uploadStep")) %> aria-current="step"><span class="es-form-wizard__number">1</span><span class="es-form-wizard__step-copy"><strong>Choose file</strong><small>Your existing records</small></span></li>
+      <li class="es-form-wizard__step" <%= tag.attributes(data: target.call("reviewStep")) %>><span class="es-form-wizard__number">2</span><span class="es-form-wizard__step-copy"><strong>Review & import</strong><small>Check before adding</small></span></li>
+    </ol>
+    <div class="es-form-wizard__panels">
+      <div class="es-form-wizard__intro"><h3>Start with your <%= item_label %> list</h3><p>Use a CSV with one record per row. Previewing your file does not add any records.</p></div>
+      <div class="es-import-file"><%= render Ui::IconBadgeComponent.new(icon: "file-spreadsheet") %><label for="<%= file_id %>" class="es-label">Choose a CSV file</label><input id="<%= file_id %>" type="file" name="csv_file" accept=".csv,text/csv" required class="es-file-input" aria-describedby="<%= file_id %>-hint" <%= tag.attributes(data: target.call("file").merge(action: "change->#{controller_name}#reset")) %>><p id="<%= file_id %>-hint" class="es-field-hint"><%= file_hint %></p></div>
+      <details class="es-import-guide"><summary>How to prepare your file <%= render Ui::IconComponent.new(name: "chevron-down", size: :sm) %></summary><div><p>Required columns</p><% required_columns.each do |column| %><code><%= column %></code> <% end %><p>Optional columns</p><% optional_columns.each do |column| %><code><%= column %></code> <% end %><p><%= guide %></p></div></details>
+      <%= turbo_frame_tag frame_id, data: target.call("preview") %>
+      <p class="es-form-wizard__note"><%= render Ui::IconComponent.new(name: "info", size: :sm) %><%= note %></p>
+      <p class="es-form-errors" <%= tag.attributes(data: target.call("error")) %> role="alert" hidden>We couldn’t preview the file. Check your connection and try again.</p>
+    </div>
+    <footer class="es-form-wizard__actions"><button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button><button type="submit" class="es-btn es-btn--primary" <%= tag.attributes(data: target.call("submit")) %> data-turbo-submits-with="Checking file…">Preview file <%= render Ui::IconComponent.new(name: "arrow-right", size: :sm) %></button></footer>
+  <% end %>
+<% end %>

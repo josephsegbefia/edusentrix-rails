@@ -1,82 +1,9 @@
 <% content_for :hide_page_header, "1" %>
 <% directory = @directory %>
-<section class="es-classes-page" data-controller="directory-chrome" data-directory-chrome-open-value="<%= directory.filters_open? %>">
-  <header class="es-students-hero">
-    <div class="es-students-hero__copy">
-      <p class="es-students-hero__eyebrow">Academic structure</p>
-      <h1 class="es-students-hero__title">Classes</h1>
-      <p class="es-students-hero__lede">
-        Manage class groups for <%= current_school.display_name %>. Education levels define the stage; classes are the groups students join.
-      </p>
-      <div class="es-students-hero__shortcuts">
-        <span class="es-kbd-hint"><kbd>/</kbd> Focus search</span>
-      </div>
-    </div>
-    <div class="es-students-hero__actions">
-      <%= render Ui::DialogComponent.new(
-            title: "Bulk create classes",
-            description: "Preview proposed names before anything is saved.",
-            id: "bulk-classes-dialog",
-            size: :xl,
-            open: false
-          ) do |dialog| %>
-        <% dialog.with_trigger do %>
-          <button type="button" class="es-btn es-btn--secondary es-btn--sm" data-action="click->dialog#open">
-            <%= render Ui::IconComponent.new(name: "layers", size: :sm) %>
-            Bulk create
-          </button>
-        <% end %>
-        <div class="es-modal-wizard">
-          <%= turbo_frame_tag "bulk_class_wizard" do %>
-            <%= render "workspace/class_sections/bulk_wizard",
-                  step: @bulk_step || "basics",
-                  draft: @bulk_draft || {},
-                  years: @years,
-                  campuses: @campuses,
-                  levels: @levels,
-                  proposals: nil,
-                  modal: true %>
-          <% end %>
-        </div>
-      <% end %>
-
-      <%= render Ui::DialogComponent.new(
-            title: "Add class",
-            description: "Create a single class with intelligent defaults.",
-            id: "add-class-dialog",
-            size: :lg,
-            open: false
-          ) do |dialog| %>
-        <% dialog.with_trigger do %>
-          <button type="button" class="es-btn es-btn--primary es-btn--sm" data-action="click->dialog#open">
-            <%= render Ui::IconComponent.new(name: "plus", size: :sm) %>
-            Add class
-          </button>
-        <% end %>
-        <%= render "workspace/class_sections/form_fields",
-              section: @section,
-              years: @years,
-              campuses: @campuses,
-              levels: @levels,
-              teachers: @teachers,
-              modal: true %>
-      <% end %>
-    </div>
-  </header>
-
-  <div class="es-stat-grid es-stat-grid--3">
-    <% directory.stats.each do |stat| %>
-      <article class="es-stat-card">
-        <div class="es-stat-card__top">
-          <span class="es-stat-card__icon es-stat-card__icon--<%= stat.accent %>">
-            <%= render Ui::IconComponent.new(name: stat.icon, size: :sm) %>
-          </span>
-        </div>
-        <div class="es-stat-card__value"><%= stat.value %></div>
-        <div class="es-stat-card__label"><%= stat.label %></div>
-        <div class="es-stat-card__hint"><%= stat.hint %></div>
-      </article>
-    <% end %>
+<section class="es-classes-page es-directory-page es-academic-page" data-controller="directory-chrome" data-directory-chrome-open-value="<%= directory.filters_open? %>">
+  <%= render "workspace/shared/academic_header", title: "Classes", description: "Organise the class groups students join, with a clear level, campus and academic year.", icon: "layers", note: "Build one class or preview streams across several levels.", actions: [{id: "bulk-classes-dialog", label: "Bulk create", icon: "layers", variant: :secondary}, {id: "add-class-dialog", label: "Add class", icon: "plus"}] %>
+  <div class="es-directory-page__stats es-directory-page__stats--three" aria-label="School classes overview">
+    <% directory.stats.each_with_index do |stat, index| %><%= render Ui::StatCardComponent.new(label: stat.label, value: number_with_delimiter(stat.value), hint: stat.hint, icon: stat.icon, tone: [:violet, :blue, :cyan, :amber][index % 4]) %><% end %>
   </div>
 
   <section class="es-directory" aria-labelledby="class-directory-heading">
@@ -102,13 +29,14 @@
           <%= render Ui::IconComponent.new(name: "search", size: :sm) %>
           <input
             type="search"
+            aria-label="Search classes"
             name="q"
             value="<%= directory.q %>"
             placeholder="Search by name, level, or stage..."
             class="es-directory-search-field__input"
             data-directory-chrome-target="search"
             autocomplete="off">
-          <kbd class="es-directory-search-field__kbd">/</kbd>
+          <button type="submit" class="es-directory-search-submit" aria-label="Search classes"><%= render Ui::IconComponent.new(name: "arrow-right", size: :sm) %></button>
         </div>
       <% end %>
 
@@ -123,30 +51,6 @@
           <%= render Ui::IconComponent.new(name: "sliders-horizontal", size: :sm) %>
           Filters
         </button>
-
-        <%= form_with url: workspace_class_sections_path, method: :get, local: true, class: "es-directory-inline-filters" do %>
-          <% directory.query_params(band: nil, status: nil, page: 1).each do |key, value| %>
-            <%= hidden_field_tag key, value %>
-          <% end %>
-          <label class="es-directory-inline-filters__field">
-            <span class="sr-only">Stage</span>
-            <select name="band" class="es-input es-directory-inline-filters__select" onchange="this.form.requestSubmit()">
-              <option value="">All stages</option>
-              <% EducationLevel::BANDS.each do |band| %>
-                <option value="<%= band %>" <%= "selected" if directory.band == band %>><%= Localization::EducationPacks.band_label(band) %></option>
-              <% end %>
-            </select>
-          </label>
-          <label class="es-directory-inline-filters__field">
-            <span class="sr-only">Status</span>
-            <select name="status" class="es-input es-directory-inline-filters__select" onchange="this.form.requestSubmit()">
-              <option value="">All statuses</option>
-              <% ClassSection::STATUSES.each do |status| %>
-                <option value="<%= status %>" <%= "selected" if directory.status == status %>><%= status.humanize %></option>
-              <% end %>
-            </select>
-          </label>
-        <% end %>
 
         <div class="es-view-toggle" role="group" aria-label="Directory view">
           <%= link_to workspace_class_sections_path(directory.query_params(view: "cards", page: 1)),
@@ -251,17 +155,7 @@
     <% if directory.rows.any? %>
       <%= render "workspace/class_sections/directory_results", directory: directory, rows: directory.rows %>
 
-      <% if directory.total_pages > 1 %>
-        <nav class="es-directory-pagination" aria-label="Directory pages">
-          <% if directory.page > 1 %>
-            <%= link_to "Previous", workspace_class_sections_path(directory.query_params(page: directory.page - 1)), class: "es-btn es-btn--secondary es-btn--sm" %>
-          <% end %>
-          <span class="es-directory-pagination__meta">Page <%= directory.page %> of <%= directory.total_pages %></span>
-          <% if directory.page < directory.total_pages %>
-            <%= link_to "Next", workspace_class_sections_path(directory.query_params(page: directory.page + 1)), class: "es-btn es-btn--secondary es-btn--sm" %>
-          <% end %>
-        </nav>
-      <% end %>
+      <%= render Ui::PaginationComponent.new(page: directory.page, per_page: Academics::ClassDirectory::PER_PAGE, total_count: directory.total_count, item_label: "classes", label: "Classes directory pages", url: ->(page) { workspace_class_sections_path(directory.query_params(page: page)) }) %>
     <% elsif directory.q.present? || directory.active_filter_chips.any? %>
       <%= render "workspace/shared/premium_empty",
             title: "No classes match these filters",
@@ -277,3 +171,4 @@
     <% end %>
   </section>
 </section>
+<% content_for :modals do %><%= render "workspace/class_sections/dialogs" %><% end %>

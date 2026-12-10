@@ -1,35 +1,46 @@
-<%# locals: guardian: optional via @guardian, modal: false %>
 <% modal = local_assigns.fetch(:modal, false)
    guardian = local_assigns.fetch(:guardian, @guardian)
-   form_opts = {
-     model: guardian,
-     url: (guardian.persisted? ? workspace_guardian_path(guardian) : workspace_guardians_path),
-     data: (modal ? { turbo_frame: "_top" } : {})
-   }
-   form_opts[:class] = modal ? nil : "es-panel"
-   form_opts[:style] = modal ? nil : "max-width:36rem;" %>
-
-<%= form_with(**form_opts) do |f| %>
-  <div class="es-form-grid">
-    <%= render Ui::TextFieldComponent.new(name: "guardian[display_name]", label: "Display name", value: guardian.display_name, required: true) %>
-    <%= render Ui::TextFieldComponent.new(name: "guardian[given_name]", label: "Given name", value: guardian.given_name) %>
-    <%= render Ui::TextFieldComponent.new(name: "guardian[family_name]", label: "Family name", value: guardian.family_name) %>
-    <%= render Ui::TextFieldComponent.new(name: "guardian[contact_phone_e164]", label: "Phone", value: guardian.contact_phone_e164) %>
-    <%= render Ui::TextFieldComponent.new(name: "guardian[contact_email]", label: "Email", value: guardian.contact_email) %>
-    <%= render Ui::SelectComponent.new(
-          name: "guardian[status]",
-          label: "Status",
-          value: guardian.status || "active",
-          options: Guardian::STATUSES.map { |s| { value: s, label: s.humanize } }
-        ) %>
-    <div class="es-span-2">
-      <%= render Ui::TextareaComponent.new(name: "guardian[notes]", label: "Notes", value: guardian.notes) %>
+   initial_step = guardian.errors[:contact_email].any? ? 1 : 0
+   steps = [["Identity", "Name & status"], ["Contact", "How to reach them"], ["Notes", "Useful context"]]
+%>
+<div class="es-form-wizard <%= 'es-card es-guardian-form-page' unless modal %>" data-controller="wizard-steps" data-wizard-steps-index-value="<%= initial_step %>">
+  <nav class="es-form-wizard__steps" aria-label="Guardian details steps">
+    <% steps.each_with_index do |(label, detail), index| %><button type="button" class="es-form-wizard__step <%= 'is-active' if index == initial_step %>" aria-controls="guardian-step-<%= index %>" data-wizard-steps-target="indicator" data-action="wizard-steps#goTo" data-wizard-steps-index-param="<%= index %>"><span class="es-form-wizard__number" aria-hidden="true"><span><%= index + 1 %></span><%= render Ui::IconComponent.new(name: "check", size: :sm) %></span><span class="es-form-wizard__step-copy"><strong><%= label %></strong><small><%= detail %></small></span></button><% end %>
+  </nav>
+  <%= form_with model: guardian, url: (guardian.persisted? ? workspace_guardian_path(guardian) : workspace_guardians_path), data: { turbo_frame: "_top", action: "submit->wizard-steps#validateAll" }, html: { novalidate: true }, class: "es-guardian-form" do %>
+    <%= hidden_field_tag :modal, "1" if modal %>
+    <div class="es-form-wizard__panels">
+      <% if guardian.errors.any? %><div class="es-form-errors" role="alert"><%= render Ui::IconComponent.new(name: "alert-circle", size: :sm) %><div><strong>Check the guardian details</strong><p><%= guardian.errors.full_messages.to_sentence %></p></div></div><% end %>
+      <section id="guardian-step-0" data-wizard-steps-target="panel" <%= 'hidden' unless initial_step == 0 %>>
+        <div class="es-form-wizard__intro"><h3 tabindex="-1" data-wizard-steps-heading>A familiar name for your school</h3><p>Use the name your team and the student’s family know them by.</p></div>
+        <div class="es-form-grid">
+          <div class="es-span-2"><%= render Ui::TextFieldComponent.new(name: "guardian[display_name]", label: "Display name", value: guardian.display_name, required: true, error: guardian.errors[:display_name].to_sentence.presence, autocomplete: "name") %></div>
+          <%= render Ui::TextFieldComponent.new(name: "guardian[given_name]", label: "Given name", value: guardian.given_name, autocomplete: "given-name") %>
+          <%= render Ui::TextFieldComponent.new(name: "guardian[family_name]", label: "Family name", value: guardian.family_name, autocomplete: "family-name") %>
+          <%= render Ui::SelectComponent.new(name: "guardian[status]", label: "Status", value: guardian.status.presence || "active", clearable: false, required: true, error: guardian.errors[:status].to_sentence.presence, options: Guardian::STATUSES.map { |s| { value: s, label: s.humanize } }) %>
+        </div>
+      </section>
+      <section id="guardian-step-1" data-wizard-steps-target="panel" <%= 'hidden' unless initial_step == 1 %>>
+        <div class="es-form-wizard__intro"><h3 tabindex="-1" data-wizard-steps-heading>Keep their contact details close</h3><p>Phone and email are optional. Add the details your school uses to reach this person.</p></div>
+        <div class="es-form-grid">
+          <%= render Ui::TextFieldComponent.new(name: "guardian[contact_phone_e164]", label: "Phone", type: "tel", value: guardian.contact_phone_e164, hint: "Include the country code, e.g. +233.", autocomplete: "tel") %>
+          <%= render Ui::TextFieldComponent.new(name: "guardian[contact_email]", label: "Email", type: "email", value: guardian.contact_email, error: guardian.errors[:contact_email].to_sentence.presence, autocomplete: "email") %>
+        </div>
+        <p class="es-form-wizard__note"><%= render Ui::IconComponent.new(name: "shield-check", size: :sm) %> Matching a phone number or email does not merge people or grant portal access.</p>
+      </section>
+      <section id="guardian-step-2" data-wizard-steps-target="panel" hidden>
+        <div class="es-form-wizard__intro"><h3 tabindex="-1" data-wizard-steps-heading>Helpful context for your team</h3><p>Add any useful contact notes, or save the guardian as they are.</p></div>
+        <%= render Ui::TextareaComponent.new(name: "guardian[notes]", id: "guardian_notes", label: "Notes", value: guardian.notes, rows: 4, hint: "Optional. Add only information your school needs.") %>
+        <p class="es-form-wizard__note"><%= render Ui::IconComponent.new(name: "check", size: :sm) %> Save adds a guardian record. Student relationships and portal access are managed separately.</p>
+      </section>
     </div>
-  </div>
-  <div class="<%= modal ? "es-modal-wizard__actions" : "" %>" style="<%= modal ? nil : "margin-top:1rem;" %>">
-    <%= f.submit "Save guardian", class: "es-btn es-btn--primary" %>
-    <% if modal %>
-      <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
-    <% end %>
-  </div>
-<% end %>
+    <footer class="es-form-wizard__actions">
+      <% if modal %><button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button><% else %><%= link_to "Guardian directory", workspace_guardians_path, class: "es-btn es-btn--ghost" %><% end %>
+      <div class="es-form-wizard__navigation">
+        <button type="button" class="es-btn es-btn--secondary" data-wizard-steps-target="back" data-action="wizard-steps#back" hidden><%= render Ui::IconComponent.new(name: "chevron-left", size: :sm) %> Back</button>
+        <button type="button" class="es-btn es-btn--primary" data-wizard-steps-target="next" data-action="wizard-steps#next">Continue <%= render Ui::IconComponent.new(name: "chevron-right", size: :sm) %></button>
+        <button type="submit" class="es-btn es-btn--primary" data-wizard-steps-target="submit" data-turbo-submits-with="Saving…" hidden>Save guardian</button>
+      </div>
+    </footer>
+  <% end %>
+</div>

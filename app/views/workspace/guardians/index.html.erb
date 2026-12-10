@@ -1,58 +1,40 @@
-<div class="es-toolbar">
-  <p class="es-toolbar__copy">Guardian directory. Contact matches never grant portal access automatically.</p>
-  <%= render Ui::DialogComponent.new(
-        title: "Add guardian",
-        description: "Contact details never grant portal access automatically.",
-        id: "add-guardian-dialog",
-        size: :md,
-        open: false
-      ) do |dialog| %>
-    <% dialog.with_trigger do %>
-      <button type="button" class="es-btn es-btn--primary es-btn--sm" data-action="click->dialog#open">Add guardian</button>
+<% content_for :hide_page_header, "1" %>
+<section class="es-guardians-page es-directory-page" data-controller="directory-chrome">
+  <%= render Ui::HeroCardComponent.new(title: "Parents & guardians", eyebrow: "People & relationships", context: current_school.display_name,
+        description: "Keep family contacts and student relationships together, so the right people are always within reach.", class: "es-directory-page__hero") do |hero| %>
+    <% hero.with_meta do %><span class="es-directory-page__note"><%= render Ui::IconComponent.new(name: "shield-check", size: :sm) %> Contact records and portal access are managed separately</span><% end %>
+    <% hero.with_actions do %>
+      <%= render Ui::ButtonComponent.new(size: :sm, data: { controller: "dialog-open", dialog_open_id_value: "add-guardian-dialog", action: "dialog-open#open" }, aria: { haspopup: "dialog", controls: "add-guardian-dialog" }) do %><%= render Ui::IconComponent.new(name: "user-plus", size: :sm) %> Add guardian<% end %>
     <% end %>
-    <%= render "workspace/guardians/form", guardian: @guardian, modal: true %>
   <% end %>
-</div>
-<%= form_with url: workspace_guardians_path, method: :get, local: true, class: "es-panel", style: "margin-bottom:1rem;" do %>
-  <div class="es-form-grid" style="max-width:none;">
-    <div class="es-field">
-      <%= render Ui::LabelComponent.new(text: "Search") %>
-      <%= render Ui::SearchFieldComponent.new(name: "q", value: params[:q], placeholder: "Name, phone or email") %>
-    </div>
+  <div class="es-directory-page__stats" aria-label="School guardian overview">
+    <% @guardian_stats.each do |stat| %><%= render Ui::StatCardComponent.new(**stat.merge(value: number_with_delimiter(stat[:value]))) %><% end %>
   </div>
-  <div style="margin-top:0.85rem;">
-    <%= submit_tag "Search", class: "es-btn es-btn--secondary es-btn--sm" %>
-  </div>
-<% end %>
-<% if @guardians.any? %>
-  <div class="es-panel">
-    <ul class="es-record-list">
-      <% @guardians.each do |guardian| %>
-        <li>
-          <%= link_to workspace_guardian_path(guardian), class: "es-record-row" do %>
-            <span style="display:flex;gap:0.75rem;align-items:center;">
-              <%= render Ui::AvatarComponent.new(name: guardian.display_name, size: :sm) %>
-              <span>
-                <span class="es-record-row__title"><%= guardian.display_name %></span>
-                <div class="es-record-row__meta"><%= guardian.contact_phone_e164.presence || "No phone" %> · <%= guardian.contact_email.presence || "No email" %></div>
-              </span>
-            </span>
-            <span class="es-badge es-badge--muted"><%= guardian.status.humanize %></span>
-          <% end %>
-        </li>
+  <section class="es-directory" aria-labelledby="guardian-directory-heading">
+    <header class="es-directory__header"><div class="es-directory__title-row"><span class="es-directory__icon" aria-hidden="true"><%= render Ui::IconComponent.new(name: "contact-round", size: :sm) %></span><div><h2 id="guardian-directory-heading" class="es-directory__title">Guardian Directory</h2><p class="es-directory__subtitle">Find a family contact and see who they support</p></div></div><span class="es-directory__count"><%= number_with_delimiter(@total_count) %> total</span></header>
+    <nav class="es-directory-tabs" aria-label="Guardian segments">
+      <% [[nil, "All guardians", "users-round"], ["active", "Active", "check-square"], ["archived", "Archived", "archive"]].each do |status, label, icon| %>
+        <%= link_to workspace_guardians_path(@directory_params.merge(status: status).compact_blank), class: "es-directory-tab #{'is-active' if @status == status}", aria: { current: (@status == status ? "page" : nil) } do %><%= render Ui::IconComponent.new(name: icon, size: :sm) %><span><%= label %></span><% end %>
       <% end %>
-    </ul>
-  </div>
-<% elsif params[:q].present? %>
-  <%= render "workspace/shared/premium_empty",
-        title: "No guardians match this search",
-        description: "Try a different name or contact detail, or add a new guardian.",
-        illustration_key: "empty-search",
-        action_label: "Clear search",
-        action_path: workspace_guardians_path %>
-<% else %>
-  <%= render "workspace/shared/premium_empty",
-        title: "No guardians yet",
-        description: "Add guardians with the dialog above, or link them while registering students. Matching contacts never grant portal access automatically.",
-        illustration_key: "empty-guardians" %>
-<% end %>
+    </nav>
+    <div class="es-directory-toolbar">
+      <%= form_with url: workspace_guardians_path, method: :get, local: true, class: "es-directory-toolbar__search" do %>
+        <% @directory_params.except(:q).each do |key, value| %><%= hidden_field_tag key, value %><% end %>
+        <div class="es-directory-search-field"><%= render Ui::IconComponent.new(name: "search", size: :sm) %><input type="search" name="q" value="<%= @q %>" aria-label="Search guardians by name, phone or email" placeholder="Search by name, phone or email…" class="es-directory-search-field__input" data-directory-chrome-target="search" autocomplete="off"><button type="submit" class="es-directory-search-submit" aria-label="Search guardians"><%= render Ui::IconComponent.new(name: "arrow-right", size: :sm) %></button></div>
+      <% end %>
+      <div class="es-directory-toolbar__actions"><div class="es-view-toggle" role="group" aria-label="Directory view">
+        <% [["cards", "Cards", "layout-grid"], ["table", "Table", "table"]].each do |view, label, icon| %><%= link_to workspace_guardians_path(@directory_params.merge(view: view)), class: "es-view-toggle__btn #{'is-active' if @view == view}", aria: { current: (@view == view ? "true" : nil) } do %><%= render Ui::IconComponent.new(name: icon, size: :sm) %> <%= label %><% end %><% end %>
+      </div></div>
+    </div>
+    <% if @q %><div class="es-directory-chips"><%= link_to workspace_guardians_path(@directory_params.except(:q)), class: "es-directory-chip", aria: { label: "Clear guardian search" } do %><span>Search: <%= @q %></span><%= render Ui::IconComponent.new(name: "x", size: :sm) %><% end %></div><% end %>
+    <% if @guardians.any? %>
+      <%= render "workspace/guardians/results" %>
+      <%= render Ui::PaginationComponent.new(page: @page, per_page: Workspace::GuardiansController::PER_PAGE, total_count: @total_count, item_label: "guardians", label: "Guardian directory pages", url: ->(page) { workspace_guardians_path(@directory_params.merge(page: page)) }) %>
+    <% elsif @q || @status %>
+      <%= render "workspace/shared/premium_empty", title: "No guardians match these filters", description: "Try another name or contact detail, or clear your filters to see all guardians.", illustration_key: "empty-search", action_label: "Clear filters", action_path: workspace_guardians_path(view: @view) %>
+    <% else %>
+      <%= render "workspace/shared/premium_empty", title: "No guardians yet", description: "Add your first family contact above, or link a guardian while registering a student.", illustration_key: "empty-guardians" %>
+    <% end %>
+  </section>
+</section>
+<% content_for :modals do %><%= render "workspace/guardians/dialog" %><% end %>

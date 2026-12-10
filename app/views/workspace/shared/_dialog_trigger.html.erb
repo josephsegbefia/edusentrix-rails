@@ -1,0 +1,1 @@
+<%= render Ui::ButtonComponent.new(variant: local_assigns.fetch(:variant, :primary), size: :sm, data: { controller: "dialog-open", dialog_open_id_value: id, action: "dialog-open#open" }, aria: { haspopup: "dialog", controls: id }) do %><%= render Ui::IconComponent.new(name: icon, size: :sm) %> <%= label %><% end %>

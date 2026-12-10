@@ -1,34 +1,8 @@
 <% content_for :hide_page_header, "1" %>
 <% directory = @directory %>
-<section class="es-solutions-page" data-controller="directory-chrome" data-directory-chrome-open-value="<%= directory.filters_open? %>">
-  <header class="es-students-hero">
-    <div class="es-students-hero__copy">
-      <p class="es-students-hero__eyebrow">Commercial catalogue</p>
-      <h1 class="es-students-hero__title">Solutions</h1>
-      <p class="es-students-hero__lede">
-        Explore EduSentrix solutions. Interests are preferences only — they are never subscriptions.
-        Purchase and commercial activation arrive in a later release.
-      </p>
-      <div class="es-students-hero__shortcuts">
-        <span class="es-kbd-hint"><kbd>/</kbd> Focus search</span>
-      </div>
-    </div>
-  </header>
-
-  <div class="es-stat-grid">
-    <% directory.stats.each do |stat| %>
-      <article class="es-stat-card">
-        <div class="es-stat-card__top">
-          <span class="es-stat-card__icon es-stat-card__icon--<%= stat.accent %>">
-            <%= render Ui::IconComponent.new(name: stat.icon, size: :sm) %>
-          </span>
-        </div>
-        <div class="es-stat-card__value"><%= stat.value %></div>
-        <div class="es-stat-card__label"><%= stat.label %></div>
-        <div class="es-stat-card__hint"><%= stat.hint %></div>
-      </article>
-    <% end %>
-  </div>
+<section class="es-solutions-page es-directory-page" data-controller="directory-chrome" data-directory-chrome-open-value="<%= directory.filters_open? %>">
+  <%= render Ui::HeroCardComponent.new(title: "Solutions", eyebrow: "Built around your school", context: current_school&.display_name || current_organisation.display_name, description: "Explore tools for a more connected school day, from timetables and fees to learning and communication.", class: "es-directory-page__hero") do |hero| %><% hero.with_meta do %><span class="es-directory-page__note"><%= render Ui::IconComponent.new(name: "heart", size: :sm) %> Save what matters to your school. Interests never start a subscription.</span><% end %><% end %>
+  <div class="es-directory-page__stats"><% directory.stats.each_with_index do |stat, index| %><%= render Ui::StatCardComponent.new(label: stat.label, value: stat.value, hint: stat.hint, icon: stat.icon, tone: [:violet, :amber, :cyan, :blue][index]) %><% end %></div>
 
   <section class="es-directory" aria-labelledby="solutions-directory-heading">
     <div class="es-directory__header">
@@ -38,7 +12,7 @@
         </span>
         <div>
           <h2 id="solutions-directory-heading" class="es-directory__title">Solutions Directory</h2>
-          <p class="es-directory__subtitle">Search and filter the commercial catalogue</p>
+          <p class="es-directory__subtitle">Find the right tools for your school</p>
         </div>
       </div>
       <span class="es-directory__count"><%= directory.total_count %> total</span>
@@ -63,9 +37,9 @@
         <% end %>
         <div class="es-directory-search-field">
           <%= render Ui::IconComponent.new(name: "search", size: :sm) %>
-          <input type="search" name="q" value="<%= directory.q %>" placeholder="Search solutions by name or description..."
+          <input type="search" aria-label="Search solutions" name="q" value="<%= directory.q %>" placeholder="Search solutions by name or description..."
                  class="es-directory-search-field__input" data-directory-chrome-target="search" autocomplete="off">
-          <kbd class="es-directory-search-field__kbd">/</kbd>
+          <button type="submit" class="es-directory-search-submit" aria-label="Search solutions"><%= render Ui::IconComponent.new(name: "arrow-right", size: :sm) %></button>
         </div>
       <% end %>
 
@@ -99,10 +73,10 @@
         <div class="es-directory-filters__grid">
           <%= render Ui::SelectComponent.new(
                 name: "priority",
-                label: "Release priority",
+                label: "Release group",
                 value: directory.priority,
                 clearable: true,
-                options: directory.priorities.map { |p| { value: p, label: p } }
+                options: directory.priorities.map { |p| { value: p, label: Solutions::Directory.priority_label(p) } }
               ) %>
         </div>
         <div class="es-directory-filters__footer">
@@ -134,24 +108,25 @@
       <% if directory.view == "table" %>
         <div class="es-panel es-directory-table-wrap">
           <table class="es-directory-table">
+            <caption class="es-sr-only">Solutions catalogue</caption>
             <thead>
               <tr>
                 <th>Solution</th>
-                <th>Priority</th>
+                <th>Release group</th>
                 <th>Status</th>
                 <th>Interest</th>
-                <th>Entitlement</th>
-                <th></th>
+                <th>Access</th>
+                <th><span class="es-sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>
               <% directory.rows.each do |row| %>
                 <tr>
                   <td>
-                    <div class="es-directory-table__name"><%= row.entry.name %></div>
+                    <div class="es-directory-table__name"><%= link_to row.entry.name, workspace_solution_path(row.entry.key) %></div>
                     <div class="es-directory-table__meta"><%= row.entry.tagline %></div>
                   </td>
-                  <td><%= row.entry.release_priority %></td>
+                  <td><%= Solutions::Directory.priority_label(row.entry.release_priority) %></td>
                   <td><span class="es-badge es-badge--muted"><%= row.entry.implementation_status.humanize %></span></td>
                   <td><%= row.interested ? "Saved" : "—" %></td>
                   <td><%= row.entitled ? "Active" : "—" %></td>
@@ -164,25 +139,8 @@
           </table>
         </div>
       <% else %>
-        <div class="es-solutions-grid">
-          <% directory.rows.each do |row| %>
-            <%= link_to workspace_solution_path(row.entry.key), class: "es-solution-card" do %>
-              <span class="es-solution-card__icon" aria-hidden="true">
-                <%= render Ui::IconComponent.new(name: row.entry.icon, size: :sm) %>
-              </span>
-              <strong><%= row.entry.name %></strong>
-              <span class="es-solution-card__desc"><%= row.entry.description %></span>
-              <div class="es-solution-card__meta">
-                <span class="es-badge es-badge--muted"><%= row.entry.implementation_status.humanize %></span>
-                <span class="es-badge es-badge--muted"><%= row.entry.release_priority %></span>
-                <% if row.entitled %><span class="es-badge es-badge--ok">Entitled</span><% end %>
-                <% if row.interested %><span class="es-badge es-badge--violet">Interest saved</span><% end %>
-                <% unless Solutions::Catalogue.available_for_purchase?(row.entry.key) %>
-                  <span class="es-badge es-badge--muted">Not available to purchase yet</span>
-                <% end %>
-              </div>
-            <% end %>
-          <% end %>
+        <div class="es-academic-grid es-catalogue-grid">
+          <% directory.rows.each do |row| %><%= render "workspace/solutions/solution_card", row: row %><% end %>
         </div>
       <% end %>
     <% else %>

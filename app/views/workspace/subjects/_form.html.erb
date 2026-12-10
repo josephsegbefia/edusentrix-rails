@@ -1,9 +1,13 @@
 <%# locals: subject: (@subject), modal: false %>
 <% subject = local_assigns[:subject] || @subject %>
 <% modal = local_assigns.fetch(:modal, false) %>
-<%= form_with model: subject, url: (subject.persisted? ? workspace_subject_path(subject) : workspace_subjects_path), data: (modal ? { turbo_frame: "_top" } : {}) do |f| %>
+<%= form_with model: subject, url: (subject.persisted? ? workspace_subject_path(subject) : workspace_subjects_path), data: (modal ? { turbo_frame: "_top" } : {}), class: "es-form-wizard es-academic-form" do |f| %>
+  <%= hidden_field_tag :modal, "1" if modal %>
+  <div class="es-form-wizard__panels">
+    <% if subject.errors.any? %><div class="es-form-errors" role="alert"><p><%= subject.errors.full_messages.to_sentence %></p></div><% end %>
+    <div class="es-form-wizard__intro"><h3>Make room for a subject</h3><p>Add its name and optional code. You can set up grade offerings next.</p></div>
   <div class="es-form-grid">
-    <%= render Ui::TextFieldComponent.new(name: "subject[name]", label: "Name", value: subject.name, required: true) %>
+    <%= render Ui::TextFieldComponent.new(name: "subject[name]", label: "Name", value: subject.name, required: true, error: subject.errors[:name].to_sentence.presence) %>
     <%= render Ui::TextFieldComponent.new(name: "subject[code]", label: "Code (optional)", value: subject.code) %>
     <%= render Ui::SelectComponent.new(
           name: "subject[status]",
@@ -12,10 +16,6 @@
           options: Subject::STATUSES.map { |s| { value: s, label: s.humanize } }
         ) %>
   </div>
-  <div class="es-modal-wizard__actions">
-    <%= f.submit subject.persisted? ? "Save subject" : "Add subject", class: "es-btn es-btn--primary" %>
-    <% if modal %>
-      <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
-    <% end %>
   </div>
+  <footer class="es-form-wizard__actions"><% if modal %><button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button><% else %><%= link_to "Subjects", workspace_subjects_path, class: "es-btn es-btn--ghost" %><% end %><%= f.submit subject.persisted? ? "Save subject" : "Add subject", class: "es-btn es-btn--primary", data: {turbo_submits_with: "Saving…"} %></footer>
 <% end %>

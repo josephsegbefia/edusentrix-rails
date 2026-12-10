@@ -30,6 +30,7 @@ module Workspace
 
       file = params[:csv_file]
       if file.blank?
+        return render_import_preview!(error: "Choose a CSV file to preview.", status: :unprocessable_entity) if modal_flow?
         redirect_to workspace_students_path, alert: "Choose a CSV file to import." and return
       end
 
@@ -53,11 +54,14 @@ module Workspace
           actor: current_user,
           io: file
         ).preview
+        return render_import_preview!(preview: preview) if modal_flow?
+
         session[:student_import_preview] = preview.as_json
         redirect_to workspace_students_path(import_preview: 1),
                     notice: "Preview ready: #{preview.valid_rows} valid, #{preview.invalid_rows} invalid, #{preview.duplicates} possible duplicates. Confirm to import."
       end
-    rescue People::StudentCsvImporter::Error => error
+    rescue People::StudentCsvImporter::Error, CSV::MalformedCSVError => error
+      return render_import_preview!(error: error.message, status: :unprocessable_entity) if modal_flow?
       redirect_to workspace_students_path, alert: error.message
     end
 
@@ -157,6 +161,7 @@ module Workspace
         { label: "Register" }
       ])
     rescue People::StudentRegistrar::Error => error
+      @registration_error = error.message
       flash.now[:alert] = error.message
       @step = params[:step].presence || @draft&.current_step || "personal"
       load_registration_collections
@@ -173,11 +178,27 @@ module Workspace
       notice = student.placed? ? "Student registered." : "Student record created without academic placement."
       redirect_to workspace_student_path(student), notice: notice
     rescue People::StudentRegistrar::Error, ActiveRecord::RecordInvalid, ActiveRecord::RecordNotFound => error
+      if modal_flow? && draft&.status == "draft"
+        @registration_error = error.message
+        @step = "review"
+        @draft = draft
+        load_directory!
+        load_registration_collections
+        set_page!(title: "Students", breadcrumbs: [ { label: "Home", path: workspace_path }, { label: "Students" } ])
+        return render :index, status: :unprocessable_entity
+      end
+      return redirect_to workspace_students_path, alert: error.message if modal_flow?
       redirect_to register_workspace_students_path(step: "review", modal: (params[:modal] if modal_flow?)), alert: error.message
     end
 
 
     private
+
+    def render_import_preview!(preview: nil, error: nil, status: :ok)
+      render html: helpers.turbo_frame_tag("student_import_preview", data: { student_import_target: "preview" }) {
+        helpers.render("workspace/students/import_preview", preview: preview, error: error)
+      }, layout: false, status: status
+    end
 
     def set_student
       @student = scoped_relation(Student).find(params[:id])
@@ -280,4 +301,3 @@ module Workspace
     end
   end
 end
-

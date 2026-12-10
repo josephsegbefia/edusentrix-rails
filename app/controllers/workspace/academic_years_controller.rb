@@ -87,6 +87,7 @@ module Workspace
         @draft["periods"] = []
         session[:academic_year_draft] = @draft
         prepare_structure_suggestions!
+        session[:academic_year_draft] = @draft
         render_wizard_step!("structure")
       when "structure"
         kind = params[:period_kind].presence || @draft["period_kind"]
@@ -127,6 +128,12 @@ module Workspace
     rescue Academics::YearCreator::Error, ArgumentError => error
       flash.now[:alert] = error.message
       prepare_wizard!(step: "review")
+      if modal_flow? && params[:step] == "review"
+        @years = scoped_relation(AcademicYear).includes(:academic_periods).order(starts_on: :desc)
+        @year_dialog_open = true
+        set_page!(title: "Academic years", breadcrumbs: [ { label: "Home", path: workspace_path }, { label: "Academic years" } ])
+        return render :index, status: :unprocessable_entity
+      end
       render_wizard_step!("review", status: :unprocessable_entity)
     end
 

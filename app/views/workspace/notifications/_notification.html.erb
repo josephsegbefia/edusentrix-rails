@@ -1,0 +1,6 @@
+<% icon = notification.category.match?(/task|job/) ? "list-todo" : (notification.category.match?(/invit|access|security/) ? "shield-check" : "bell") %>
+<article class="es-notification <%= 'is-unread' unless notification.read? %>" aria-labelledby="notification-<%= notification.id %>">
+  <span class="es-notification__icon" aria-hidden="true"><%= render Ui::IconComponent.new(name: icon, size: :sm) %></span>
+  <div class="es-notification__copy"><div class="es-notification__meta"><span><%= notification.category.tr("._", " ").squish.humanize %></span><time datetime="<%= notification.created_at.iso8601 %>"><%= notification.created_at.strftime("%H:%M") %></time></div><h3 id="notification-<%= notification.id %>"><%= notification.title %></h3><p><%= notification.body %></p></div>
+  <div class="es-notification__actions"><span class="es-notification__status"><span aria-hidden="true"></span><%= notification.read? ? "Read" : "Unread" %></span><% unless notification.read? %><%= button_to mark_read_workspace_notification_path(notification, directory.query_params), method: :post, class: "es-btn es-btn--ghost es-btn--sm", data: {turbo_submits_with: "Updating…"}, aria: {label: "Mark #{notification.title} as read"} do %><%= render Ui::IconComponent.new(name: "check", size: :sm) %> Mark read<% end %><% end %></div>
+</article>

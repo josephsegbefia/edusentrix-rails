@@ -1,0 +1,4 @@
+<%= render Ui::DialogComponent.new(title: "Bulk create classes", description: "Plan streams across your school’s education levels.", icon: "layers", appearance: :form, id: "bulk-classes-dialog", size: :lg) do %>
+  <%= turbo_frame_tag "bulk_class_wizard", class: "es-academic-frame" do %><%= render "workspace/class_sections/bulk_wizard", step: @bulk_step || "basics", draft: @bulk_draft || {}, years: @years, campuses: @campuses, levels: @levels, proposals: nil, modal: true %><% end %>
+<% end %>
+<%= render Ui::DialogComponent.new(title: "Add class", description: "Give a class its place in your school.", icon: "layers", appearance: :form, id: "add-class-dialog", size: :lg, open: @class_dialog_open || false) do %><%= render "workspace/class_sections/form_fields", section: @section, years: @years, campuses: @campuses, levels: @levels, teachers: @teachers, modal: true %><% end %>

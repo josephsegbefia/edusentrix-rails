@@ -5,6 +5,10 @@ import { uid } from "es/id"
 
 export default class extends Controller {
   static targets = ["trigger", "menu", "list", "item"]
+  static values = {
+    minWidth: { type: Number, default: 160 },
+    maxWidth: { type: Number, default: 352 },
+  }
 
   connect() {
     this.overlayId = uid("action-menu")
@@ -48,8 +52,8 @@ export default class extends Controller {
       placement: "bottom-end",
       offset: 6,
       matchWidth: "min",
-      minWidth: 10 * 16,
-      maxWidth: 22 * 16,
+      minWidth: Math.min(this.minWidthValue, window.innerWidth - 16),
+      maxWidth: this.maxWidthValue,
       padding: 8,
     })
 

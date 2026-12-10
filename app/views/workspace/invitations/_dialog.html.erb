@@ -1,0 +1,3 @@
+<%= render Ui::DialogComponent.new(title: "Invite teammate", description: "Give someone the right access to your school.", icon: "user-plus", appearance: :form, id: "invite-teammate-dialog", size: :lg, open: @invitation_modal_open || false) do %>
+  <%= render "workspace/invitations/form", modal: true %>
+<% end %>

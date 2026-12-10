@@ -1,0 +1,16 @@
+<% modal = local_assigns.fetch(:modal, false) %>
+<%= form_with url: workspace_invitations_path, method: :post, class: "es-form-wizard es-academic-form", data: {turbo: false, controller: "form-submission", action: "submit->form-submission#submit", form_submission_label_value: "Preparing…"} do %>
+  <%= hidden_field_tag :modal, "1" if modal %>
+  <div class="es-form-wizard__panels">
+    <% if @invitation_error.present? %><div class="es-form-errors" role="alert"><p><%= @invitation_error %></p></div><% end %>
+    <div class="es-form-wizard__intro"><h3>Bring the right people on board</h3><p>Choose a role and the mobile number your teammate will use to accept.</p></div>
+    <%= render Ui::PhoneInputComponent.new(name: "phone", label: "Mobile number", country: params[:country_code].presence || "GH", national: params[:phone_national], value: params[:phone], required: true, hint: "Only this mobile number can accept the invitation.") %>
+    <%= render Ui::SelectComponent.new(name: "role_key", id: "invitation_role", label: "Role", required: true, clearable: false, searchable: false, value: params[:role_key].presence || @roles.first, options: @roles.map { |role| {value: role, label: Authorization::RoleCatalogue.label_for(role), description: Authorization::RoleCatalogue.description_for(role)} }, hint: "Review the role before you send. Access starts after acceptance.") %>
+    <p class="es-form-wizard__note"><%= render Ui::IconComponent.new(name: "shield-check", size: :sm) %> Invitations are single-use and expire after seven days.</p>
+    <% if @roles.empty? %><p class="es-form-wizard__note">Switch to a school workspace to invite a teammate.</p><% end %>
+  </div>
+  <footer class="es-form-wizard__actions">
+    <% if modal %><button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button><% else %><%= link_to "Cancel", workspace_invitations_path, class: "es-btn es-btn--ghost" %><% end %>
+    <%= button_tag type: "submit", class: "es-btn es-btn--primary", disabled: @roles.empty?, data: {form_submission_target: "submit"} do %><%= render Ui::IconComponent.new(name: "send", size: :sm) %> Send invitation<% end %>
+  </footer>
+<% end %>

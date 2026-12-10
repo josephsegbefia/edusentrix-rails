@@ -1,0 +1,13 @@
+<%= render Ui::DialogComponent.new(
+      title: "Add student", description: "A clear path from personal details to your school directory.",
+      icon: "user-plus", appearance: :form, id: "register-student-dialog", size: :lg,
+      open: @registration_error.present?
+    ) do %>
+  <%= turbo_frame_tag "student_register_wizard", class: "es-registration-frame", src: (@registration_error.blank? ? register_workspace_students_path(modal: 1) : nil), loading: (@registration_error.present? ? :eager : :lazy) do %>
+    <% if @registration_error.present? %>
+      <%= render "workspace/students/register_wizard", step: @step, draft: @draft, campuses: @campuses, years: @years, classes: @classes, existing_guardians: @existing_guardians, modal: true %>
+    <% else %>
+      <div class="es-registration-loading" role="status"><%= render Ui::IconComponent.new(name: "loader", size: :md) %><strong>Opening registration</strong><span>Preparing your student details…</span></div>
+    <% end %>
+  <% end %>
+<% end %>

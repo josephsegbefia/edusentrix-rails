@@ -1,34 +1,10 @@
 <% content_for :hide_page_header, "1" %>
 <% directory = @directory %>
-<section class="es-tasks-page" data-controller="directory-chrome" data-directory-chrome-open-value="<%= directory.filters_open? %>">
-  <header class="es-students-hero">
-    <div class="es-students-hero__copy">
-      <p class="es-students-hero__eyebrow">Background work</p>
-      <h1 class="es-students-hero__title">Task centre</h1>
-      <p class="es-students-hero__lede">
-        Background tasks you are authorized to inspect. These are distinct from notifications and flash toasts —
-        this is your queue, not an organisation-wide ops board.
-      </p>
-      <div class="es-students-hero__shortcuts">
-        <span class="es-kbd-hint"><kbd>/</kbd> Focus search</span>
-      </div>
-    </div>
-  </header>
-
-  <div class="es-stat-grid">
-    <% directory.stats.each do |stat| %>
-      <article class="es-stat-card">
-        <div class="es-stat-card__top">
-          <span class="es-stat-card__icon es-stat-card__icon--<%= stat.accent %>">
-            <%= render Ui::IconComponent.new(name: stat.icon, size: :sm) %>
-          </span>
-        </div>
-        <div class="es-stat-card__value"><%= stat.value %></div>
-        <div class="es-stat-card__label"><%= stat.label %></div>
-        <div class="es-stat-card__hint"><%= stat.hint %></div>
-      </article>
-    <% end %>
-  </div>
+<section class="es-tasks-page es-directory-page" data-controller="directory-chrome" data-directory-chrome-open-value="<%= directory.filters_open? %>">
+  <%= render Ui::HeroCardComponent.new(title: "Task centre", eyebrow: "Your work in motion", context: current_school&.display_name || current_organisation.display_name, description: "Follow work happening in the background, review completed tasks and see what needs attention.", class: "es-directory-page__hero") do |hero| %>
+    <% hero.with_meta do %><span class="es-directory-page__note"><%= render Ui::IconComponent.new(name: "list-todo", size: :sm) %> A clear view of the tasks started by your account</span><% end %><% hero.with_actions do %><%= link_to workspace_tasks_path(directory.query_params), class: "es-btn es-btn--secondary" do %><%= render Ui::IconComponent.new(name: "refresh-cw", size: :sm) %> Refresh tasks<% end %><% end %>
+  <% end %>
+  <div class="es-directory-page__stats"><% directory.stats.each_with_index do |stat, index| %><%= render Ui::StatCardComponent.new(label: stat.label, value: stat.value, hint: stat.hint, icon: stat.icon, tone: [:violet, :blue, :cyan, :amber][index]) %><% end %></div>
 
   <section class="es-directory" aria-labelledby="tasks-directory-heading">
     <div class="es-directory__header">
@@ -63,9 +39,9 @@
         <% end %>
         <div class="es-directory-search-field">
           <%= render Ui::IconComponent.new(name: "search", size: :sm) %>
-          <input type="search" name="q" value="<%= directory.q %>" placeholder="Search by task type or queue..."
+          <input type="search" aria-label="Search tasks" name="q" value="<%= directory.q %>" placeholder="Search by task type or queue..."
                  class="es-directory-search-field__input" data-directory-chrome-target="search" autocomplete="off">
-          <kbd class="es-directory-search-field__kbd">/</kbd>
+          <button type="submit" class="es-directory-search-submit" aria-label="Search tasks"><%= render Ui::IconComponent.new(name: "arrow-right", size: :sm) %></button>
         </div>
       <% end %>
 
@@ -135,6 +111,7 @@
       <% if directory.view == "table" %>
         <div class="es-panel es-directory-table-wrap">
           <table class="es-directory-table">
+            <caption class="es-sr-only">Your background tasks</caption>
             <thead>
               <tr>
                 <th>Task</th>
@@ -142,14 +119,14 @@
                 <th>Queued</th>
                 <th>Progress</th>
                 <th>Status</th>
-                <th></th>
+                <th><span class="es-sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>
               <% directory.rows.each do |row| %>
                 <% task = row.task %>
                 <tr>
-                  <td><div class="es-directory-table__name"><%= task.task_type %></div></td>
+                  <td><div class="es-directory-table__name"><%= link_to task_title(task), workspace_task_path(task) %></div></td>
                   <td><%= task.queue_name %></td>
                   <td><%= task.queued_at&.strftime("%d %b %Y %H:%M") || "—" %></td>
                   <td><%= task.progress_percent.present? ? "#{task.progress_percent}%" : (task.progress_stage.presence || "—") %></td>
@@ -163,52 +140,15 @@
           </table>
         </div>
       <% else %>
-        <div class="es-staff-card-grid">
-          <% directory.rows.each do |row| %>
-            <% task = row.task %>
-            <article class="es-staff-card">
-              <div class="es-staff-card__top">
-                <div class="es-staff-card__identity">
-                  <span class="es-class-card__glyph" aria-hidden="true">
-                    <%= render Ui::IconComponent.new(name: "list-todo", size: :sm) %>
-                  </span>
-                  <div>
-                    <h3 class="es-staff-card__name">
-                      <%= link_to task.task_type, workspace_task_path(task) %>
-                    </h3>
-                    <p class="es-staff-card__contact"><%= task.queue_name %></p>
-                  </div>
-                </div>
-              </div>
-              <div class="es-student-card__badges">
-                <span class="es-badge <%= task.status == 'completed' ? 'es-badge--ok' : (task.status == 'failed' ? 'es-badge--danger' : (task.status.in?(%w[queued running]) ? 'es-badge--warning' : 'es-badge--muted')) %>">
-                  <%= task.status.humanize %>
-                </span>
-              </div>
-              <div class="es-staff-card__footer">
-                <span><%= task.queued_at&.strftime("%d %b %Y %H:%M") || "Queued time unknown" %></span>
-                <span><%= task.progress_percent.present? ? "#{task.progress_percent}%" : (task.progress_stage.presence || "—") %></span>
-              </div>
-            </article>
-          <% end %>
+        <div class="es-academic-grid es-task-grid">
+          <% directory.rows.each do |row| %><%= render Ui::TaskCardComponent.new(title: task_title(row.task), href: workspace_task_path(row.task), status: row.task.status, timestamp: row.task.queued_at, progress: row.task.progress_measurable? ? row.task.progress_percent : nil, stage: row.task.progress_stage) %><% end %>
         </div>
       <% end %>
-
-      <% if directory.total_pages > 1 %>
-        <nav class="es-directory-pagination" aria-label="Directory pages">
-          <% if directory.page > 1 %>
-            <%= link_to "Previous", workspace_tasks_path(directory.query_params(page: directory.page - 1)), class: "es-btn es-btn--secondary es-btn--sm" %>
-          <% end %>
-          <span class="es-directory-pagination__meta">Page <%= directory.page %> of <%= directory.total_pages %></span>
-          <% if directory.page < directory.total_pages %>
-            <%= link_to "Next", workspace_tasks_path(directory.query_params(page: directory.page + 1)), class: "es-btn es-btn--secondary es-btn--sm" %>
-          <% end %>
-        </nav>
-      <% end %>
+      <%= render Ui::PaginationComponent.new(page: directory.page, per_page: Tasks::Directory::PER_PAGE, total_count: directory.total_count, item_label: "tasks", label: "Task centre pages", url: ->(page) { workspace_tasks_path(directory.query_params(page: page)) }) %>
     <% else %>
       <%= render "workspace/shared/premium_empty",
             title: directory.q.present? || directory.active_filter_chips.any? ? "No tasks match these filters" : "No background tasks yet",
-            description: "Tasks you enqueue will appear here. This centre only shows work you are authorized to inspect.",
+            description: "Your background work will appear here as you use the platform. You can return to check its progress.",
             illustration_key: "empty-tasks",
             action_label: (directory.q.present? || directory.active_filter_chips.any? ? "Clear filters" : nil),
             action_path: (directory.q.present? || directory.active_filter_chips.any? ? workspace_tasks_path : nil) %>

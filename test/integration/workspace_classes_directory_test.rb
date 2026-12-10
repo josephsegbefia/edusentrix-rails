@@ -44,7 +44,7 @@ class WorkspaceClassesDirectoryTest < ActionDispatch::IntegrationTest
     assert_match(/Bulk create/, response.body)
     assert_match(/Add class/, response.body)
     assert_match(/Export/, response.body)
-    assert_match(/All stages/, response.body)
+    assert_select "label", text: "Stage"
   end
 
   test "table view and search work" do

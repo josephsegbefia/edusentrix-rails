@@ -1,48 +1,5 @@
-<% content_for :title, "Invite teammate · EduSentrix" %>
 <% content_for :hide_page_header, "1" %>
-
-<section class="es-welcome" style="margin-bottom:1.15rem;">
-  <div>
-    <p class="es-welcome__eyebrow">Team invitations</p>
-    <h1>Invite someone to your school</h1>
-    <p class="es-welcome__copy">Send a single-use invitation tied to a mobile number and role. Delivery is simulated locally until live messaging is enabled.</p>
-  </div>
-  <% if ApplicationIllustrations.available?("team-invitations") %>
-    <%= image_tag ApplicationIllustrations.path("team-invitations"), class: "es-welcome__art", alt: "" %>
-  <% end %>
+<section class="es-directory-page">
+  <%= render Ui::HeroCardComponent.new(title: "Invite teammate", eyebrow: "Team & access", context: current_school&.display_name || current_organisation.display_name, description: "Welcome someone to your school with a role that fits their work.", illustration: ApplicationIllustrations.path("team-invitations")) %>
+  <%= render Ui::CardComponent.new(padding: false, class: "es-invitation-form-page") do %><%= render "workspace/invitations/form" %><% end %>
 </section>
-
-<%= form_with url: workspace_invitations_path, method: :post, class: "es-panel", style: "max-width:36rem;", data: { turbo: false }, local: true do %>
-  <div style="display:grid;gap:1rem;">
-    <%= render Ui::PhoneInputComponent.new(
-          name: "phone",
-          label: "Mobile number",
-          country: "GH",
-          required: true,
-          hint: "The invitation can only be accepted from this number."
-        ) %>
-
-    <%= render Ui::SelectComponent.new(
-          name: "role_key",
-          id: "role_key",
-          label: "Role",
-          required: true,
-          clearable: false,
-          searchable: false,
-          value: @roles.first,
-          options: @roles.map { |role|
-            {
-              value: role,
-              label: Authorization::RoleCatalogue.label_for(role),
-              description: Authorization::RoleCatalogue.description_for(role)
-            }
-          },
-          hint: "Choose the access this person should receive."
-        ) %>
-
-    <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
-      <%= link_to "Cancel", workspace_invitations_path, class: "es-btn es-btn--ghost es-btn--md" %>
-      <%= render Ui::ButtonComponent.new(label: "Send invitation", variant: :primary, type: :submit) %>
-    </div>
-  </div>
-<% end %>

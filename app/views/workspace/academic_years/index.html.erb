@@ -1,63 +1,25 @@
-<div class="es-toolbar">
-  <div>
-    <p class="es-toolbar__copy">Define the school calendar your classes, enrolments and offerings will reference.</p>
+<% content_for :hide_page_header, "1" %>
+<% years = @years.to_a %>
+<section class="es-directory-page es-academic-page">
+  <%= render "workspace/shared/academic_header", title: "Academic years", description: "Give every class, enrolment and subject offering a clear place in your school calendar.", icon: "calendar-range", note: "Plan dates and learning periods before you confirm.", actions: [{id: "create-academic-year-dialog", label: "Create academic year", icon: "plus"}] %>
+  <div class="es-directory-page__stats es-directory-page__stats--three">
+    <%= render Ui::StatCardComponent.new(label: "Academic years", value: years.size, hint: "Your school calendars", icon: "calendar-range", tone: :violet) %>
+    <%= render Ui::StatCardComponent.new(label: "Current year", value: years.count { |year| year.status == "active" }, hint: "Marked active for your school", icon: "check-square", tone: :blue) %>
+    <%= render Ui::StatCardComponent.new(label: "Learning periods", value: years.sum { |year| year.academic_periods.size }, hint: "Terms, semesters and custom periods", icon: "layers", tone: :cyan) %>
   </div>
-  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-    <%= render Ui::DialogComponent.new(
-          title: "Create academic year",
-          description: "Preview suggested periods before anything is saved.",
-          id: "create-academic-year-dialog",
-          size: :xl,
-          open: false
-        ) do |dialog| %>
-      <% dialog.with_trigger do %>
-        <button type="button" class="es-btn es-btn--primary es-btn--sm" data-action="click->dialog#open">
-          Create academic year
-        </button>
-      <% end %>
-      <div class="es-modal-wizard">
-        <%= turbo_frame_tag "academic_year_wizard" do %>
-          <%= render "workspace/academic_years/wizard",
-                step: @step || "details",
-                draft: @draft || {},
-                previous_year: @previous_year,
-                suggested_kind: @suggested_kind,
-                suggested_count: @suggested_count,
-                modal: true %>
-        <% end %>
+  <section class="es-directory" aria-labelledby="academic-calendar-heading">
+    <header class="es-directory__header"><div class="es-directory__title-row"><span class="es-directory__icon"><%= render Ui::IconComponent.new(name: "calendar-range", size: :sm) %></span><div><h2 id="academic-calendar-heading" class="es-directory__title">School calendar</h2><p class="es-directory__subtitle">Review your years and the periods within them</p></div></div><span class="es-directory__count"><%= pluralize(years.size, "year") %></span></header>
+    <% if years.any? %>
+      <% if @suggested_name.present? %><p class="es-academic-note"><%= render Ui::IconComponent.new(name: "info", size: :sm) %> Suggested next label: <strong><%= @suggested_name %></strong>. You can edit it when creating the year.</p><% end %>
+      <div class="es-academic-grid">
+        <% years.each do |year| %><%= render Ui::AcademicCardComponent.new(title: year.name, href: workspace_academic_year_path(year), icon: "calendar-range", eyebrow: "School calendar", description: pluralize(year.academic_periods.size, "learning period"), status: year.status == "active" ? "current" : year.status, tone: year.status == "active" ? :blue : :slate,
+          facts: [{label: "Starts", value: year.starts_on.strftime("%d %b %Y")}, {label: "Ends", value: year.ends_on.strftime("%d %b %Y")}, {label: "Periods", value: year.academic_periods.any? ? "View calendar" : "Add learning periods"}]) %><% end %>
       </div>
-    <% end %>
-  </div>
-</div>
-
-<% if @years.any? %>
-  <% if @suggested_name.present? %>
-    <%= render "workspace/shared/suggestion",
-          body: "Next year label based on existing records: <strong>#{h @suggested_name}</strong>. Review and edit before creating — nothing is created automatically.".html_safe %>
+    <% else %><%= render "workspace/shared/premium_empty", title: "No academic years yet", description: "Create your first school calendar, review its learning periods and confirm when the dates are right.", illustration_key: "empty-academic-years" %><% end %>
+  </section>
+</section>
+<% content_for :modals do %>
+  <%= render Ui::DialogComponent.new(title: "Create academic year", description: "Build a calendar that fits your school.", icon: "calendar-range", appearance: :form, id: "create-academic-year-dialog", size: :lg, open: @year_dialog_open || false) do %>
+    <%= turbo_frame_tag "academic_year_wizard", class: "es-academic-frame" do %><%= render "workspace/academic_years/wizard", step: @step || "details", draft: @draft || {}, previous_year: @previous_year, suggested_kind: @suggested_kind, suggested_count: @suggested_count, modal: true %><% end %>
   <% end %>
-
-  <div class="es-panel">
-    <ul class="es-record-list">
-      <% @years.each do |year| %>
-        <li>
-          <%= link_to workspace_academic_year_path(year), class: "es-record-row" do %>
-            <span>
-              <span class="es-record-row__title"><%= year.name %></span>
-              <div class="es-record-row__meta">
-                <%= year.starts_on.strftime("%d %b %Y") %> – <%= year.ends_on.strftime("%d %b %Y") %>
-                · <%= pluralize(year.academic_periods.size, "period") %>
-                <% if year.academic_periods.none? %> · periods incomplete<% end %>
-              </div>
-            </span>
-            <span class="es-badge <%= year.status == "active" ? "" : "es-badge--muted" %>"><%= year.status == "active" ? "Current" : year.status.humanize %></span>
-          <% end %>
-        </li>
-      <% end %>
-    </ul>
-  </div>
-<% else %>
-  <%= render "workspace/shared/premium_empty",
-        title: "No academic years yet",
-        description: "Create your first academic year, preview suggested periods from your country configuration, and confirm before anything is saved.",
-        illustration_key: "empty-academic-years" %>
 <% end %>
