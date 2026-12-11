@@ -13,10 +13,7 @@ module Onboarding
     def call!
       raise ProvisionError, "user inactive" unless @user.active? && @user.phone_verified?
 
-      existing = Membership.joins(:role_assignments)
-        .where(user_id: @user.id, status: "active", role_assignments: { role_key: "school_owner" })
-        .includes(:organisation, :school)
-        .first
+      existing = existing_owner_membership
 
       if @draft.completed?
         raise ProvisionError, "draft completed without membership" unless existing
@@ -28,7 +25,7 @@ module Onboarding
       result = nil
       ActiveRecord::Base.transaction do
         existing = Membership.joins(:role_assignments)
-          .where(user_id: @user.id, status: "active", role_assignments: { role_key: "school_owner" })
+          .where(user_id: @user.id, status: "active", role_assignments: { role_key: %w[school_owner organisation_owner] })
           .includes(:organisation, :school)
           .lock
           .first
@@ -86,15 +83,33 @@ module Onboarding
         status: "active"
       )
 
-      membership = Membership.create!(
-        user: @user,
-        organisation: organisation,
-        school: school,
-        scope_type: "school",
-        status: "active",
-        activated_at: Time.current
-      )
-      RoleAssignment.create!(membership: membership, role_key: "school_owner")
+      membership = if governance_mode == "educational_organisation"
+        unless Authorization::RoleCatalogue.keys.include?("organisation_owner")
+          raise ProvisionError, "organisation_owner role is not configured"
+        end
+
+        Membership.create!(
+          user: @user,
+          organisation: organisation,
+          school: nil,
+          scope_type: "organisation",
+          status: "active",
+          activated_at: Time.current
+        ).tap do |row|
+          RoleAssignment.create!(membership: row, role_key: "organisation_owner")
+        end
+      else
+        Membership.create!(
+          user: @user,
+          organisation: organisation,
+          school: school,
+          scope_type: "school",
+          status: "active",
+          activated_at: Time.current
+        ).tap do |row|
+          RoleAssignment.create!(membership: row, role_key: "school_owner")
+        end
+      end
 
       # Record interests only — never create commercial entitlements/subscriptions.
       @draft.payload = @draft.payload.merge(
@@ -136,6 +151,13 @@ module Onboarding
       )
 
       membership
+    end
+
+    def existing_owner_membership
+      Membership.joins(:role_assignments)
+        .where(user_id: @user.id, status: "active", role_assignments: { role_key: %w[school_owner organisation_owner] })
+        .includes(:organisation, :school)
+        .first
     end
 
     def ensure_country!(code)

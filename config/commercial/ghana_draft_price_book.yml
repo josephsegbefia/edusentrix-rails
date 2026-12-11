@@ -1,0 +1,57 @@
+# PROPOSED Ghana launch prices — unpublished draft reference only.
+# Do not auto-publish into the owner-managed database.
+# Source: ED2-06 commercial policy decision register.
+
+code: GH-DRAFT-2026
+name: Ghana draft termly price book (unpublished)
+market_code: GH
+currency: GHS
+status: draft
+notes: >
+  Proposed termly list prices for institutions with up to 200 students.
+  Multipliers and bundles are proposals requiring owner approval.
+  Learn uses a separate per-learner monthly model.
+
+size_multipliers:
+  up_to_200: "1.0"
+  from_201_to_500: "1.6"
+  from_501_to_1000: "2.5"
+  custom_quote: null
+
+termly_prices_ghs_up_to_200:
+  timetable: 200
+  finance: 350
+  academics: 300
+  connect: 150
+  admissions: 150
+  attendance: 150
+  teaching: 180
+  workforce: 150
+  library: 100
+  commerce: 150
+  intelligence: 250
+
+learn:
+  model: per_learner
+  amount_ghs: 3
+  billing_interval: month
+
+bundles:
+  academic_excellence:
+    name: Academic Excellence
+    solutions: [timetable, academics, teaching]
+    individual_total_ghs: 680
+    status: draft
+  essential_school:
+    name: Essential School
+    solutions: [timetable, finance, academics, connect, admissions, attendance]
+    fixed_ghs: 950
+    status: draft
+  complete_school:
+    name: Complete School
+    solutions: [timetable, finance, academics, connect, admissions, attendance, teaching, workforce, library, commerce, intelligence]
+    fixed_ghs: 1650
+    status: draft
+
+annual_discount_percent: 10
+assumed_terms_per_year: 3

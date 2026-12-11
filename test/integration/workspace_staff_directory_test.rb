@@ -3,6 +3,7 @@
 require "test_helper"
 
 class WorkspaceStaffDirectoryTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
   setup do
     @graph = build_org_graph!
     @owner = create_user!(name: "Owner Staff", phone: "+233241000921", phone_verified_at: Time.current)
@@ -68,12 +69,15 @@ class WorkspaceStaffDirectoryTest < ActionDispatch::IntegrationTest
     CSV
     file.rewind
 
+    post import_workspace_staff_members_path, params: {
+      csv_file: Rack::Test::UploadedFile.new(file.path, "text/csv")
+    }
+    review = ImportReview.find_by!(school_id: @school.id, import_type: "staff", actor_id: @owner.id, status: "staged")
+
     assert_difference -> { StaffMember.where(school_id: @school.id).count }, 1 do
-      post import_workspace_staff_members_path, params: {
-        csv_file: Rack::Test::UploadedFile.new(file.path, "text/csv"),
-        confirm: "1"
-      }
+      post import_workspace_staff_members_path, params: { confirm: "1", import_review_id: review.id }
     end
+
     assert_redirected_to workspace_staff_members_path
     assert StaffMember.exists?(school_id: @school.id, employee_code: "NT99")
   ensure
@@ -95,6 +99,7 @@ class WorkspaceStaffDirectoryTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to workspace_staff_members_path(import_preview: 1)
     assert_match(/Preview ready/, flash[:notice].to_s)
+    assert_match(/rejected/, flash[:notice].to_s)
     assert_match(/subjects/, flash[:notice].to_s)
   ensure
     file.close!

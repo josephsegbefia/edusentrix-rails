@@ -25,32 +25,60 @@ module Communications
       MAX_ATTEMPTS = Integer(ENV.fetch("ARKESEL_MAX_ATTEMPTS", "2"))
 
       def deliver!(destination:, template_key:, body:, metadata: {})
-        Edusentrix::ExternalDispatch.ensure_enabled!("sms")
-        validate_configuration!
-        validate_destination!(destination)
-        enforce_dispatch_limits!
-        enforce_duplicate_guard!(destination, template_key, metadata)
-
-        safe_metadata = sanitize_metadata(metadata)
-        response_payload = post_with_retries!(
-          destination: destination,
-          body: body,
-          sandbox: sandbox?
-        )
+        result = send_to_provider!(destination: destination, template_key: template_key, body: body, metadata: metadata)
+        ledger_attrs, safe_metadata, _secret = LedgerAttributes.split(metadata)
 
         CommunicationDelivery.create!(
           channel: "sms",
           destination: destination,
           template_key: template_key,
+          status: result[:status],
+          metadata: safe_metadata.merge(result[:metadata]),
+          secure_payload: nil,
+          provider: "arkesel",
+          provider_message_id: result[:provider_message_id],
+          **ledger_attrs
+        )
+      end
+
+      def transmit_for_delivery!(delivery, body:)
+        send_to_provider!(
+          destination: delivery.destination,
+          template_key: delivery.template_key,
+          body: body,
+          metadata: { "idempotency_key" => delivery.idempotency_key },
+          except_delivery_id: delivery.id
+        )
+      end
+
+      private
+
+      def send_to_provider!(destination:, template_key:, body:, metadata:, except_delivery_id: nil)
+        Edusentrix::ExternalDispatch.ensure_enabled!("sms")
+        validate_configuration!
+        validate_destination!(destination)
+        enforce_dispatch_limits!
+        enforce_duplicate_guard!(destination, template_key, metadata, except_delivery_id: except_delivery_id)
+
+        response_payload = post_with_retries!(
+          destination: destination,
+          body: body,
+          sandbox: sandbox?
+        )
+        message_id = extract_message_id(response_payload)
+
+        {
           status: sandbox? ? "sandbox_accepted" : "accepted",
-          metadata: safe_metadata.merge(
+          provider: "arkesel",
+          provider_message_id: message_id,
+          metadata: {
             "adapter" => "arkesel",
             "provider" => "arkesel",
             "sandbox" => sandbox?,
-            "provider_message_id" => extract_message_id(response_payload),
+            "provider_message_id" => message_id,
             "http_status" => response_payload[:http_status]
-          )
-        )
+          }
+        }
       rescue Edusentrix::ExternalDispatch::DisabledError
         raise
       rescue AdapterError
@@ -59,7 +87,6 @@ module Communications
         raise AdapterError, "Arkesel SMS delivery failed: #{error.class}"
       end
 
-      private
 
       def validate_configuration!
         missing = []
@@ -88,15 +115,16 @@ module Communications
         raise AdapterError, "Arkesel hourly dispatch limit reached"
       end
 
-      def enforce_duplicate_guard!(destination, template_key, metadata)
+      def enforce_duplicate_guard!(destination, template_key, metadata, except_delivery_id: nil)
         idempotency_key = metadata[:idempotency_key] || metadata["idempotency_key"]
         return if idempotency_key.blank?
 
-        exists = CommunicationDelivery.where(channel: "sms", destination: destination, template_key: template_key)
-                                      .where("created_at >= ?", 10.minutes.ago)
-                                      .where("metadata ->> 'idempotency_key' = ?", idempotency_key.to_s)
-                                      .exists?
-        raise AdapterError, "Duplicate Arkesel dispatch blocked" if exists
+        scope = CommunicationDelivery.where(channel: "sms", destination: destination, template_key: template_key)
+                                     .where("created_at >= ?", 10.minutes.ago)
+                                     .where(idempotency_key: idempotency_key.to_s)
+                                     .where(status: %w[accepted sandbox_accepted delivered])
+        scope = scope.where.not(id: except_delivery_id) if except_delivery_id.present?
+        raise AdapterError, "Duplicate Arkesel dispatch blocked" if scope.exists?
       end
 
       def post_with_retries!(destination:, body:, sandbox:)
@@ -167,13 +195,6 @@ module Communications
         when Hash
           data["id"]
         end
-      end
-
-      def sanitize_metadata(metadata)
-        metadata.to_h.stringify_keys.except(
-          "inspection_code", "inspection_token", "otp", "otp_code", "code",
-          "api_key", "arkesel_api_key", "body", "message"
-        )
       end
 
       def api_key

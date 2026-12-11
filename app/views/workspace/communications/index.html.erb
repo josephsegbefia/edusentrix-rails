@@ -1,0 +1,158 @@
+<% content_for :hide_page_header, "1" %>
+<% directory = @directory %>
+<section class="es-directory-page es-communications-page" data-controller="directory-chrome" data-directory-chrome-open-value="<%= directory.filters_open? %>">
+  <%= render Ui::HeroCardComponent.new(
+        title: "Communications",
+        eyebrow: "Institutional delivery",
+        context: current_school.display_name,
+        description: "Review authorized delivery history, channel readiness, and recorded versus external outcomes.",
+        class: "es-directory-page__hero"
+      ) do |hero| %>
+    <% hero.with_meta do %>
+      <span class="es-directory-page__note"><%= render Ui::IconComponent.new(name: "shield-check", size: :sm) %> <%= directory.success_rate_label %></span>
+    <% end %>
+  <% end %>
+
+  <div class="es-directory-page__stats">
+    <% directory.stats.each do |stat| %>
+      <%= render Ui::StatCardComponent.new(**stat) %>
+    <% end %>
+  </div>
+
+  <section class="es-card es-card--default" aria-labelledby="channel-readiness-heading">
+    <header class="es-card__header">
+      <h2 id="channel-readiness-heading" class="es-card__title">Available channels</h2>
+      <p class="es-card__subtitle">Provider credentials are platform-managed and never editable here.</p>
+    </header>
+    <div class="es-card__body">
+      <div class="es-directory-table-wrap">
+        <table class="es-directory-table">
+          <thead>
+            <tr>
+              <th scope="col">Channel</th>
+              <th scope="col">Availability</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @channel_readiness.each do |key, info| %>
+              <tr>
+                <td><%= key.to_s.humanize %></td>
+                <td><%= info[:available] ? "Implemented" : "Planned" %></td>
+                <td><%= info[:label] %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="es-directory" aria-labelledby="communications-heading">
+    <header class="es-directory__header">
+      <div class="es-directory__title-row">
+        <span class="es-directory__icon"><%= render Ui::IconComponent.new(name: "messages-square", size: :sm) %></span>
+        <div>
+          <h2 id="communications-heading" class="es-directory__title">Delivery history</h2>
+          <p class="es-directory__subtitle">Recorded adapters never count as external delivery success.</p>
+        </div>
+      </div>
+      <span class="es-directory__count"><%= pluralize(directory.total_count, "delivery") %></span>
+    </header>
+
+    <nav class="es-directory-tabs" aria-label="Delivery views">
+      <% Communications::Directory::TABS.each do |tab| %>
+        <%= link_to tab.humanize,
+              workspace_communications_path(directory.query_params(tab: tab, page: 1)),
+              class: "es-directory-tab #{'is-active' if directory.tab == tab}",
+              aria: { current: directory.tab == tab ? "page" : nil } %>
+      <% end %>
+    </nav>
+
+    <div class="es-directory-toolbar">
+      <%= form_with url: workspace_communications_path, method: :get, class: "es-directory-toolbar__search" do %>
+        <% directory.query_params(q: nil, page: 1).each do |key, value| %>
+          <%= hidden_field_tag key, value %>
+        <% end %>
+        <div class="es-directory-search-field">
+          <%= render Ui::IconComponent.new(name: "search", size: :sm) %>
+          <input type="search" name="q" value="<%= directory.q %>" aria-label="Search deliveries" placeholder="Search template, destination, operation…" class="es-directory-search-field__input" data-directory-chrome-target="search">
+          <button type="submit" class="es-directory-search-submit" aria-label="Search deliveries"><%= render Ui::IconComponent.new(name: "arrow-right", size: :sm) %></button>
+        </div>
+      <% end %>
+      <div class="es-directory-toolbar__actions">
+        <button type="button" class="es-btn es-btn--secondary es-btn--sm" data-directory-chrome-target="filtersToggle" data-action="directory-chrome#toggleFilters" aria-expanded="<%= directory.filters_open? %>" aria-controls="communication-filters">
+          <%= render Ui::IconComponent.new(name: "sliders-horizontal", size: :sm) %> Filters
+        </button>
+      </div>
+    </div>
+
+    <div id="communication-filters" class="es-directory-filters" data-directory-chrome-target="panel" <%= "hidden" unless directory.filters_open? %>>
+      <%= form_with url: workspace_communications_path, method: :get do %>
+        <%= hidden_field_tag :tab, directory.tab %>
+        <%= hidden_field_tag :q, directory.q %>
+        <%= hidden_field_tag :filters, "1" %>
+        <div class="es-directory-filters__grid">
+          <%= render Ui::SelectComponent.new(name: "channel", id: "communication_channel", label: "Channel", value: directory.channel, clearable: true, options: %w[sms email in_app].map { |c| { value: c, label: c.humanize } }) %>
+          <%= render Ui::SelectComponent.new(name: "category", id: "communication_category", label: "Category", value: directory.category, clearable: true, options: Communications::Categories::ALL.map { |c| { value: c, label: c.tr("_", " ").humanize } }) %>
+        </div>
+        <div class="es-directory-filters__footer">
+          <%= link_to "Reset filters", workspace_communications_path(tab: directory.tab), class: "es-btn es-btn--ghost es-btn--sm" %>
+          <button type="submit" class="es-btn es-btn--primary es-btn--sm">Apply filters</button>
+        </div>
+      <% end %>
+    </div>
+
+    <% if directory.rows.any? %>
+      <div class="es-directory-table-wrap">
+        <table class="es-directory-table">
+          <thead>
+            <tr>
+              <th scope="col">When</th>
+              <th scope="col">Operation</th>
+              <th scope="col">Channel</th>
+              <th scope="col">Destination</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="visually-hidden">Open</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% directory.rows.each do |delivery| %>
+              <tr>
+                <td><%= l(delivery.created_at.in_time_zone, format: :short) %></td>
+                <td><%= delivery.operation_key.presence || delivery.template_key %></td>
+                <td><%= delivery.channel %></td>
+                <td><%= mask_destination(delivery.destination) %></td>
+                <td>
+                  <%= render Ui::BadgeComponent.new(
+                        text: delivery.status.humanize,
+                        tone: (delivery.status == "delivered" ? :success : (delivery.status.in?(%w[failed undeliverable]) ? :warning : :neutral))
+                      ) %>
+                  <% if delivery.recorded_simulation? %>
+                    <span class="es-directory-page__note">Recorded only</span>
+                  <% end %>
+                </td>
+                <td><%= link_to "View", workspace_communication_path(delivery), class: "es-btn es-btn--ghost es-btn--sm" %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <%= render Ui::PaginationComponent.new(
+            page: directory.page,
+            per_page: Communications::Directory::PER_PAGE,
+            total_count: directory.total_count,
+            item_label: "deliveries",
+            label: "Communication pages",
+            url: ->(page) { workspace_communications_path(directory.query_params(page: page)) }
+          ) %>
+    <% else %>
+      <%= render "workspace/shared/premium_empty",
+            title: directory.q || directory.channel || directory.category || directory.tab != "all" ? "No deliveries match this view" : "No communication history yet",
+            description: "Essential authentication and invitation deliveries will appear here when recorded. Optional Connect campaigns are not part of Core.",
+            illustration_key: nil,
+            action_label: directory.tab == "all" ? nil : "View all deliveries",
+            action_path: workspace_communications_path %>
+    <% end %>
+  </section>
+</section>

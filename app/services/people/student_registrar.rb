@@ -73,7 +73,8 @@ module People
         payload: payload,
         current_step: step.to_s,
         completed_steps: completed,
-        expires_at: DRAFT_TTL.from_now
+        expires_at: DRAFT_TTL.from_now,
+        revision: (draft.revision || 0) + 1
       )
       draft
     end
@@ -102,9 +103,10 @@ module People
         raise Error, "Campus and academic year are required when placing a student" if placement["campus_id"].blank? || placement["academic_year_id"].blank?
       end
 
-      campus = placement["campus_id"].present? ? @school.campuses.find(placement["campus_id"]) : nil
-      year = placement["academic_year_id"].present? ? @school.academic_years.find(placement["academic_year_id"]) : nil
-      class_section = placement["class_section_id"].present? ? @school.class_sections.find(placement["class_section_id"]) : nil
+      resource_scope = registration_resource_scope(placement)
+      campus = placement["campus_id"].present? ? resource_scope.relation(Campus).find(placement["campus_id"]) : nil
+      year = placement["academic_year_id"].present? ? resource_scope.relation(AcademicYear).find(placement["academic_year_id"]) : nil
+      class_section = placement["class_section_id"].present? ? resource_scope.relation(ClassSection).find(placement["class_section_id"]) : nil
 
       if class_section
         raise Error, "Selected class does not match the academic year" if year && class_section.academic_year_id != year.id
@@ -121,6 +123,9 @@ module People
           next
         end
         raise Error, "Draft is not completable" unless locked.status == "draft"
+        unless registration_authorized?(locked, campus: campus)
+          raise Error, "You are not authorized to register students"
+        end
 
         student = Student.create!(
           organisation: @organisation,
@@ -137,25 +142,22 @@ module People
         )
 
         enrolment = nil
-        if campus && year
-          enrolment = Enrolment.create!(
-            organisation: @organisation,
-            school: @school,
-            campus: campus,
-            student: student,
-            academic_year: year,
-            status: "active",
-            enrolled_on: placement["enrolled_on"].presence || Date.current
-          )
+        enrolment_manager = StudentEnrolmentManager.new(organisation: @organisation, school: @school, actor: @actor)
+        relationship_manager = GuardianRelationshipManager.new(organisation: @organisation, school: @school, actor: @actor)
 
+        if campus && year
+          enrolled_on = placement["enrolled_on"].presence || Date.current
+          enrolment = enrolment_manager.enrol!(
+            student: student,
+            campus: campus,
+            academic_year: year,
+            enrolled_on: enrolled_on
+          )
           if class_section
-            ClassPlacement.create!(
-              organisation: @organisation,
-              school: @school,
+            enrolment_manager.assign_class!(
               enrolment: enrolment,
               class_section: class_section,
-              status: "current",
-              placed_on: placement["placed_on"].presence || Date.current
+              placed_on: placement["placed_on"].presence || enrolled_on
             )
           end
         end
@@ -163,17 +165,26 @@ module People
         guardians.each do |entry|
           next if entry.blank?
 
-          guardian = resolve_guardian!(entry)
           boolean = ActiveModel::Type::Boolean.new
-          GuardianRelationship.find_or_create_by!(guardian: guardian, student: student) do |rel|
-            rel.organisation = @organisation
-            rel.school = @school
-            rel.relationship_type = entry["relationship_type"].presence || "parent"
-            rel.legal_guardian = boolean.cast(entry["legal_guardian"]) || false
-            rel.emergency_contact = boolean.cast(entry["emergency_contact"]) || false
-            rel.financial_responsibility = boolean.cast(entry["financial_responsibility"]) || false
-            rel.portal_access_authorized = false
-            rel.status = "active"
+          attrs = {
+            relationship_type: entry["relationship_type"].presence || "parent",
+            legal_guardian: boolean.cast(entry["legal_guardian"]) || false,
+            emergency_contact: boolean.cast(entry["emergency_contact"]) || false,
+            financial_responsibility: boolean.cast(entry["financial_responsibility"]) || false
+          }
+          if entry["guardian_id"].present?
+            guardian = registration_resource_scope.relation(Guardian).find(entry["guardian_id"])
+            relationship_manager.link_existing!(student: student, guardian: guardian, **attrs)
+          elsif entry["display_name"].present?
+            relationship_manager.create_and_link!(
+              student: student,
+              display_name: entry["display_name"],
+              given_name: entry["given_name"],
+              family_name: entry["family_name"],
+              contact_phone_e164: entry["contact_phone_e164"],
+              contact_email: entry["contact_email"],
+              **attrs
+            )
           end
         end
 
@@ -248,23 +259,30 @@ module People
       completed - %w[guardians additional review]
     end
 
-    def resolve_guardian!(entry)
-      if entry["guardian_id"].present?
-        return Guardian.for_school(@school.id).find(entry["guardian_id"])
-      end
-
-      raise Error, "Guardian name is required" if entry["display_name"].blank?
-
-      Guardian.create!(
+    def registration_resource_scope(placement = {})
+      campus_id = placement["campus_id"].presence
+      campus = campus_id ? Campus.find_by(id: campus_id, school_id: @school.id) : nil
+      Authorization::ResourceScope.new(
+        membership: @membership,
         organisation: @organisation,
         school: @school,
-        display_name: entry["display_name"],
-        given_name: entry["given_name"].presence,
-        family_name: entry["family_name"].presence,
-        contact_phone_e164: entry["contact_phone_e164"].presence,
-        contact_email: entry["contact_email"].presence,
-        status: "active"
+        campus: @membership.scope_type == "campus" ? @membership.campus : campus
       )
     end
+
+    def registration_authorized?(draft, campus:)
+      placement = draft.payload.fetch("placement", {})
+      scope = registration_resource_scope(placement)
+      Authorization::Gate.new(
+        actor: @actor,
+        membership: @membership,
+        organisation: @organisation,
+        school: @school,
+        campus: campus || (@membership.scope_type == "campus" ? @membership.campus : nil)
+      ).allow?("people.students.manage") && (
+        campus.blank? || scope.allows_record?(campus)
+      )
+    end
+
   end
 end

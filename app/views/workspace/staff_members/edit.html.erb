@@ -1,1 +1,5 @@
-<%= render "form" %>
+<% content_for :hide_page_header, "1" %>
+<section class="es-school-profile">
+  <%= render Ui::HeroCardComponent.new(title: "Edit staff profile", eyebrow: "Teachers & staff", context: current_school.display_name, description: "Keep this team member’s details up to date.") %>
+  <%= render "form" %>
+</section>

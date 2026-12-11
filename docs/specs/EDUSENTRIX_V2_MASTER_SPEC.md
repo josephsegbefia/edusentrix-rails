@@ -1,8 +1,8 @@
 # EduSentrix V2 — Product & Engineering Master Specification
 
-**Version:** 0.2.2 · **Date:** 2026-12-08 · **Status:** Feature-driven implementation in progress; discovery CLOSED; ED2-01A CLOSED; marketing CLOSED; ED2-02/03 functionally accepted locally; ED2-04A–E + H1 visually accepted; **ED2-04-H2 corrective academic/people UX implemented — owner review**  
+**Version:** 0.2.4 · **Date:** 2026-12-11 · **Status:** Feature-driven implementation in progress; discovery CLOSED; ED2-01A CLOSED; marketing CLOSED; ED2-02/03 functionally accepted locally; ED2-04 Core **CLOSED (local)** via ED2-04H; ED2-05 communications engine **delivered for owner review (local)**  
 **Owner:** Appsentrix · **Target:** Africa-first · **Implementation:** Separate Ruby on Rails application  
-**Current checkpoint:** **ED2-04-H2** V1-informed premium academic setup + people management (**stop for consolidated review**). Do not begin ED2-04H / ED2-05 / Timetable / Finance / commercial activation until accepted. Staging deploy still deferred. Preserve marketing. Light-mode-only public surfaces (dark deferred). **ED2-01B** still open (M1 selection defects).
+**Current checkpoint:** **ED2-07A** Timetable foundation — stop before full generation engine/workspace. ED2-06J commercial closure complete (local). Live payments / published prices / ED2-08 Finance still blocked. Live communications providers still NO-GO. Staging deploy still deferred. Preserve marketing and owner premium UI. Light-mode-only public surfaces (dark deferred). **ED2-01B** still open (M1 selection defects).
 
 ## 0. Authority, decision status and change control
 
@@ -234,7 +234,7 @@ Maintain V1 separately, critical fixes only as appropriate. Map MongoDB IDs and 
 | ED2-03 | Identity/permissions | OTP and SMS invitation proof of concept, sessions, school owner onboarding, step-up/recovery, roles and isolation tests — **next authorized phase after ED2-02 closure** |
 | ED2-04 | Core school workspace | People, academic structure, imports, guided onboarding, country packs, minimal module setup |
 | ED2-05 | Communications | Inbound/outbound mail and SMS, secure routing, shared inbox and delivery recovery |
-| ED2-06 | Commercial foundation | Entitlement enforcement, Solutions Centre, billing, trials and usage |
+| ED2-06 | Commercial foundation | **A–I local delivery — owner review** · Entitlement sync, Solutions marketplace, SaaS billing, drafts/trials scaffolding, usage allowance interfaces |
 | ED2-07 | Timetable | Validated standalone solution and pilot gate |
 | ED2-08 | Finance | Validated finance/collections, ledger reconciliation and country payment gate |
 | ED2-09 | Attendance/admissions | Independently usable solutions and optional integrations |
@@ -283,3 +283,7 @@ Representative release scenarios: SMS invite existing/new identity, wrong-phone 
 - 0.1.9 (2026-12-08): **ED2-WEB-03 CLOSED** (owner 10/10). Marketing phase CLOSED. **ED2-02 / ED2-02A–C AUTHORIZED**.
 - 0.1.10 (2026-12-08): **ED2-02A–C implemented** — platform/tenancy/identity-authorization foundation; awaiting acceptance before ED2-02D.
 - 0.2.2 (2026-12-08): **ED2-04-H2** V1-informed premium academic setup and people-management corrective after F–G visual rejection; H1 shell retained; no-fake-data policy enforced for owner-managed development DB; stop before ED2-04H. See `ED2-04-H2_COMPLETION_REPORT.md`.
+- 0.2.3 (2026-12-10): **ED2-04H** formal Core closure for local development (owner-authorized after H4 + manual academic setup). **ED2-05** communications foundation started (Dispatch/categories/ledger); live providers and ED2-06 still blocked. See `ED2-04H_FORMAL_CLOSURE_REPORT.md` and `ED2-05_COMMUNICATIONS_FOUNDATION_REPORT.md`.
+- 0.2.4 (2026-12-11): **ED2-05B–G** shared communications engine (operations, async lifecycle, templates, recipients, preferences/suppressions, receipts, usage, management UI). Live providers and ED2-06 still blocked. See `ED2-05B-G_CONSOLIDATED_REPORT.md`.
+- 0.2.5 (2026-12-11): **ED2-05** accepted for local progression; **ED2-06A–I** commercial foundation delivered (catalogue, price books, quotes, subscriptions, recorded payments, marketplace, platform admin). Ghana prices unpublished; live payments NO-GO; stop before ED2-07. See `ED2-06_CONSOLIDATED_REPORT.md`.
+- 0.2.6 (2026-12-11): **ED2-06J** commercial closure (working policies; checkout journey evidence; 477/4995). **ED2-07A** Timetable foundation (domain, constraints, offerings resolver, generation decision). Timetable not operational/purchasable. See `ED2-06J_FORMAL_COMMERCIAL_CLOSURE_REPORT.md` and `ED2-07A_TIMETABLE_FOUNDATION_REPORT.md`.

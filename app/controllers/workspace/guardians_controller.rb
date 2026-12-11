@@ -8,7 +8,7 @@ module Workspace
     PER_PAGE = 24
 
     before_action -> { require_current_school! }
-    before_action :set_guardian, only: %i[show edit update]
+    before_action :set_guardian, only: %i[show edit update link_student student_relationship archive_student_relationship]
 
     def index
       return unless authorize_workspace!("people.guardians.manage")
@@ -27,6 +27,7 @@ module Workspace
         { label: @guardian.display_name }
       ])
       @relationships = @guardian.guardian_relationships.includes(:student).active
+      @students = scoped_relation(Student).active.order(:family_name, :given_name, :id).limit(50)
     end
 
     def new
@@ -78,7 +79,59 @@ module Workspace
       end
     end
 
+    def link_student
+      return unless authorize_workspace!("people.guardians.manage")
+      student = scoped_relation(Student).find(params.require(:student_id))
+      authorize_scoped_record!(student)
+      relationship = guardian_relationship_manager.link_existing!(
+        student: student,
+        guardian: @guardian,
+        **guardian_relationship_attrs
+      )
+      audit!("guardians.link_student", @guardian, metadata: { "student_id" => student.id, "relationship_id" => relationship.id })
+      redirect_to workspace_guardian_path(@guardian), notice: "Student linked."
+    rescue People::GuardianRelationshipManager::Error, ActiveRecord::RecordNotFound => error
+      redirect_to workspace_guardian_path(@guardian), alert: error.message
+    end
+
+    def student_relationship
+      return unless authorize_workspace!("people.guardians.manage")
+      relationship = @guardian.guardian_relationships.find(params.require(:relationship_id))
+      authorize_scoped_record!(relationship)
+      guardian_relationship_manager.update_relationship!(relationship: relationship, attrs: guardian_relationship_attrs)
+      audit!("guardians.student_relationship.update", relationship)
+      redirect_to workspace_guardian_path(@guardian), notice: "Relationship updated."
+    rescue People::GuardianRelationshipManager::Error, ActiveRecord::RecordNotFound => error
+      redirect_to workspace_guardian_path(@guardian), alert: error.message
+    end
+
+    def archive_student_relationship
+      return unless authorize_workspace!("people.guardians.manage")
+      relationship = @guardian.guardian_relationships.find(params.require(:relationship_id))
+      authorize_scoped_record!(relationship)
+      guardian_relationship_manager.remove_relationship!(relationship: relationship)
+      audit!("guardians.student_relationship.archive", relationship)
+      redirect_to workspace_guardian_path(@guardian), notice: "Student link archived."
+    rescue People::GuardianRelationshipManager::Error, ActiveRecord::RecordNotFound => error
+      redirect_to workspace_guardian_path(@guardian), alert: error.message
+    end
+
     private
+
+    def guardian_relationship_manager
+      People::GuardianRelationshipManager.new(organisation: current_organisation, school: current_school, actor: current_user)
+    end
+
+    def guardian_relationship_attrs
+      boolean = ActiveModel::Type::Boolean.new
+      {
+        relationship_type: params[:relationship_type].presence || "parent",
+        legal_guardian: boolean.cast(params[:legal_guardian]),
+        emergency_contact: boolean.cast(params[:emergency_contact]),
+        financial_responsibility: boolean.cast(params[:financial_responsibility]),
+        portal_access_authorized: boolean.cast(params[:portal_access_authorized])
+      }
+    end
 
     def load_directory!
       base = scoped_relation(Guardian)
@@ -104,6 +157,7 @@ module Workspace
 
     def set_guardian
       @guardian = scoped_relation(Guardian).find(params[:id])
+      authorize_scoped_record!(@guardian)
     rescue ActiveRecord::RecordNotFound
       redirect_to workspace_guardians_path, alert: "Guardian not found."
     end

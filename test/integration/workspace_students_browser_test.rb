@@ -40,12 +40,18 @@ class WorkspaceStudentsBrowserTest < ActiveSupport::TestCase
       assert_equal 24, driver.find_elements(css: ".es-directory-table tbody tr").size
       assert_includes driver.find_element(css: ".es-pagination__summary").text, "1–24 of 53"
       driver.find_element(css: '.es-pagination a[rel="next"]').click
-      wait.until { driver.find_element(css: ".es-pagination__summary").text.include?("25–48") }
+      wait.until {
+        summary = driver.find_elements(css: ".es-pagination__summary").first
+        summary&.text&.include?("25–48")
+      }
       assert_includes driver.current_url, "q=Learner"
       assert_includes driver.current_url, "view=table"
       assert_includes driver.current_url, "gender=female"
       driver.find_element(css: '.es-pagination a[aria-label="Go to page 3"]').click
-      wait.until { driver.find_element(css: ".es-pagination__summary").text.include?("49–53") }
+      wait.until {
+        text = driver.execute_script("return document.querySelector('.es-pagination__summary')?.textContent || ''")
+        text.include?("49–53")
+      }
       assert_equal 5, driver.find_elements(css: ".es-directory-table tbody tr").size
       resize(driver, 1440, 1000)
       capture(driver, output.join("desktop-table.png"))
@@ -159,10 +165,10 @@ class WorkspaceStudentsBrowserTest < ActiveSupport::TestCase
 
       driver.navigate.to("#{host}/workspace/students")
       open_dialog(driver, "import-students-dialog")
-      csv = output.join("students.csv")
-      File.write(csv, "given_name,family_name,student_identifier\nYaw,Imported,IMP01\n,A missing name,IMP02\nExisting,Learner,DIR0\n")
+      mixed_csv = output.join("students-mixed.csv")
+      File.write(mixed_csv, "given_name,family_name,student_identifier\nYaw,Imported,IMP01\n,A missing name,IMP02\nExisting,Learner,DIR0\n")
       input = driver.find_element(id: "student_csv_file")
-      input.send_keys(csv.to_s)
+      input.send_keys(mixed_csv.to_s)
       watch_submit(driver)
       assert_no_difference "Student.count" do
         driver.find_element(css: '.es-student-import button[type="submit"]').click
@@ -170,7 +176,9 @@ class WorkspaceStudentsBrowserTest < ActiveSupport::TestCase
       end
       assert driver.execute_script("return window.studentSubmitting.disabled && window.studentSubmitting.label.includes('Checking')")
       assert_equal 1, driver.execute_script("return document.getElementById('student_csv_file').files.length")
-      wait.until { driver.find_element(css: '.es-student-import button[type="submit"]').text == "Import 1 student" }
+      # All-or-nothing: mixed files stay on Preview until every row is valid.
+      wait.until { driver.find_element(css: '[data-import-ready="0"]') }
+      assert_equal "Preview file", driver.find_element(css: '.es-student-import button[type="submit"]').text
       assert_dialog_fits(driver, "import-students-dialog")
       capture(driver, output.join("mobile-import-preview.png"))
       bad_csv = output.join("malformed.csv")
@@ -180,14 +188,17 @@ class WorkspaceStudentsBrowserTest < ActiveSupport::TestCase
       driver.find_element(css: '.es-student-import button[type="submit"]').click
       wait.until { driver.find_elements(css: '[data-import-result="error"]').any? }
       capture(driver, output.join("mobile-import-error.png"))
-      input.send_keys(csv.to_s)
+      clean_csv = output.join("students.csv")
+      File.write(clean_csv, "given_name,family_name,student_identifier\nYaw,Imported,IMP01\n")
+      input.send_keys(clean_csv.to_s)
       driver.find_element(css: '.es-student-import button[type="submit"]').click
       wait.until { driver.find_element(css: '.es-student-import button[type="submit"]').text == "Import 1 student" }
       assert_difference "Student.count", 1 do
         driver.find_element(css: '.es-student-import button[type="submit"]').click
-        wait.until { !driver.find_element(id: "import-students-dialog").displayed? }
+        wait.until { !driver.find_element(id: "import-students-dialog").displayed? || driver.find_elements(css: '[data-import-result="queued"]').any? || Student.exists?(school: school, student_identifier: "IMP01") }
       end
-      assert Student.exists?(school: school, student_identifier: "IMP01")
+      # Durable import may complete via background job — wait for persistence.
+      wait.until { Student.exists?(school: school, student_identifier: "IMP01") }
       capture(driver, output.join("mobile-import-success.png"))
 
       driver.navigate.to("#{host}/workspace/students?q=NoSuchLearner")

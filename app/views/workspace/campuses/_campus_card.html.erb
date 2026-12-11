@@ -1,0 +1,4 @@
+<%= render Ui::AcademicCardComponent.new(title: campus.display_name, href: workspace_campus_path(campus), icon: "map-pinned", eyebrow: campus.school.display_name, description: campus.location_label.presence || "Location not added", status: campus.status, tone: campus.active? ? :blue : (campus.suspended? ? :amber : :slate), class: "es-campus-card", data: {status: campus.status}, facts: [
+  {label: "Address", value: campus.address_line.presence || "Not added"},
+  {label: "Contact", value: campus.contact_email.presence || campus.contact_phone_e164.presence || "Not added"}
+]) do |card| %><% card.with_actions do %><%= link_to workspace_campus_path(campus), class: "es-btn es-btn--ghost es-btn--sm", aria: {label: "View #{campus.display_name}"} do %>View campus <%= render Ui::IconComponent.new(name: "arrow-up-right", size: :sm) %><% end %><% end %><% end %>

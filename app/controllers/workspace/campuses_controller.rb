@@ -2,6 +2,8 @@
 
 module Workspace
   class CampusesController < BaseController
+    include Workspace::SchoolScoped
+    include Workspace::ModalRespondable
     before_action :set_campus, only: %i[show edit update]
 
     def index
@@ -11,16 +13,13 @@ module Workspace
       @directory = Institutions::CampusDirectory.new(scope: visible_campuses, params: params)
       @schools = visible_schools.order(:display_name)
       @can_manage = workspace_gate.allow?("campuses.manage")
+      @campus = Campus.new(school: current_school)
     end
 
     def show
       return unless authorize_workspace!("campuses.manage")
 
-      set_page!(title: @campus.display_name, breadcrumbs: [
-        { label: "Home", path: workspace_path },
-        { label: "Campuses", path: workspace_campuses_path },
-        { label: @campus.display_name }
-      ])
+      set_profile_page!
     end
 
     def new
@@ -42,11 +41,19 @@ module Workspace
       @campus = Institutions::CampusManager.new(actor: current_user, membership: current_membership)
                                            .create!(school: school, attributes: campus_params.to_h.symbolize_keys)
       redirect_to workspace_campus_path(@campus), notice: "Campus created."
-    rescue Institutions::CampusManager::Error, Authorization::Denied, ActiveRecord::RecordInvalid, ActiveRecord::RecordNotFound => error
-      flash.now[:alert] = error.message
-      @schools = visible_schools
-      @campus = Campus.new(campus_params)
-      render :new, status: :unprocessable_entity
+    rescue Institutions::CampusManager::Error, Authorization::Denied, ActiveRecord::RecordInvalid, ActiveRecord::RecordNotFound, ActionController::ParameterMissing => error
+      @campus_error = error.message
+      @schools = visible_schools.order(:display_name)
+      @campus = error.is_a?(ActiveRecord::RecordInvalid) && error.record.is_a?(Campus) ? error.record : Campus.new(params.fetch(:campus, ActionController::Parameters.new).permit(:display_name, :location_label, :contact_email, :contact_phone_e164, :address_line, :school_id))
+      if modal_flow?
+        @directory = Institutions::CampusDirectory.new(scope: visible_campuses, params: params)
+        @can_manage = workspace_gate.allow?("campuses.manage")
+        @add_campus_open = true
+        set_page!(title: "Campuses", breadcrumbs: [ { label: "Home", path: workspace_path }, { label: "Campuses" } ])
+        render :index, status: :unprocessable_entity
+      else
+        render :new, status: :unprocessable_entity
+      end
     end
 
     def edit
@@ -67,15 +74,32 @@ module Workspace
                                  .update!(@campus, campus_params.to_h.symbolize_keys)
       redirect_to workspace_campus_path(@campus), notice: "Campus updated."
     rescue Institutions::CampusManager::Error, Authorization::Denied, ActiveRecord::RecordInvalid => error
-      flash.now[:alert] = error.message
-      @schools = visible_schools
-      render :edit, status: :unprocessable_entity
+      @campus_error = error.message
+      if modal_flow?
+        @campus_form = @campus
+        @campus = visible_campuses.includes(:school).find(@campus.id)
+        @campus_modal_open = true
+        set_profile_page!
+        render :show, status: :unprocessable_entity
+      else
+        @schools = visible_schools
+        render :edit, status: :unprocessable_entity
+      end
     end
 
     private
 
+    def set_profile_page!
+      set_page!(title: @campus.display_name, breadcrumbs: [
+        { label: "Home", path: workspace_path },
+        { label: "Campuses", path: workspace_campuses_path },
+        { label: @campus.display_name }
+      ])
+    end
+
     def set_campus
-      @campus = visible_campuses.find(params[:id])
+      @campus = visible_campuses.includes(:school).find(params[:id])
+      authorize_scoped_record!(@campus)
     rescue ActiveRecord::RecordNotFound
       redirect_to workspace_campuses_path, alert: "Campus not found in your context."
     end
@@ -89,7 +113,10 @@ module Workspace
     end
 
     def visible_campuses
-      Campus.where(school_id: visible_schools.select(:id))
+      scope = scoped_relation(Campus)
+      return scope if current_membership.scope_type == "organisation"
+
+      scope.where(school_id: visible_schools.select(:id))
     end
 
     def campus_params

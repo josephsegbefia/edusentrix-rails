@@ -4,9 +4,13 @@ module Workspace
   class StudentsController < BaseController
     include Workspace::SchoolScoped
     include Workspace::ModalRespondable
+    include Workspace::CsvImportable
 
     before_action -> { require_current_school! }
-    before_action :set_student, only: %i[show edit update]
+    before_action :set_student, only: %i[
+      show edit update enrol change_class transfer_campus withdraw_enrolment complete_enrolment
+      link_guardian guardian_relationship archive_guardian_relationship
+    ]
 
     def index
       return unless authorize_workspace!("people.students.manage")
@@ -28,39 +32,37 @@ module Workspace
     def import
       return unless authorize_workspace!("imports.run")
 
-      file = params[:csv_file]
-      if file.blank?
-        return render_import_preview!(error: "Choose a CSV file to preview.", status: :unprocessable_entity) if modal_flow?
-        redirect_to workspace_students_path, alert: "Choose a CSV file to import." and return
-      end
-
       if ActiveModel::Type::Boolean.new.cast(params[:confirm])
-        result = People::StudentCsvImporter.new(
-          organisation: current_organisation,
-          school: current_school,
-          actor: current_user,
-          io: file
-        ).call
+        review_id = params[:import_review_id].presence || session[import_review_session_key("students")]
+        if review_id.blank?
+          return render_import_preview!(error: "Preview the file again before importing.", status: :unprocessable_entity) if modal_flow?
+          redirect_to workspace_students_path, alert: "Preview the file again before importing." and return
+        end
 
-        audit!("students.import", current_school, metadata: { created: result.created, skipped: result.skipped })
-        notice = "Imported #{result.created} student#{"s" unless result.created == 1}."
-        notice += " Skipped #{result.skipped}." if result.skipped.positive?
-        notice += " #{result.errors.first}" if result.errors.any?
+        task = csv_import_coordinator.confirm!(
+          import_review_id: review_id,
+          uploaded_file: params[:csv_file].presence
+        )
+        review = ImportReview.find(review_id)
+        audit!("students.import", current_school, metadata: { import_review_id: review.id, background_task_id: task.id })
+        session.delete(import_review_session_key("students"))
+        notice = "Import queued for #{review.row_summary.fetch('valid')} student#{'s' unless review.row_summary.fetch('valid') == 1}. Track progress in Task centre."
         redirect_to workspace_students_path, notice: notice
       else
-        preview = People::StudentCsvImporter.new(
-          organisation: current_organisation,
-          school: current_school,
-          actor: current_user,
-          io: file
-        ).preview
+        file = params[:csv_file]
+        if file.blank?
+          return render_import_preview!(error: "Choose a CSV file to preview.", status: :unprocessable_entity) if modal_flow?
+          redirect_to workspace_students_path, alert: "Choose a CSV file to import." and return
+        end
+
+        preview = csv_import_coordinator.stage!(import_type: "students", file: file)
+        remember_import_review!("students", preview.import_review_id)
         return render_import_preview!(preview: preview) if modal_flow?
 
-        session[:student_import_preview] = preview.as_json
         redirect_to workspace_students_path(import_preview: 1),
-                    notice: "Preview ready: #{preview.valid_rows} valid, #{preview.invalid_rows} invalid, #{preview.duplicates} possible duplicates. Confirm to import."
+                    notice: import_preview_notice(preview, resource: "student")
       end
-    rescue People::StudentCsvImporter::Error, CSV::MalformedCSVError => error
+    rescue Imports::ReviewCoordinator::Error, People::StudentCsvImporter::Error, CSV::MalformedCSVError => error
       return render_import_preview!(error: error.message, status: :unprocessable_entity) if modal_flow?
       redirect_to workspace_students_path, alert: error.message
     end
@@ -71,7 +73,7 @@ module Workspace
       q = params[:q].to_s.strip
       page = [ params[:page].to_i, 1 ].max
       per = 20
-      scope = scoped_relation(Guardian).active.order(:display_name)
+      scope = scoped_relation(Guardian).active.order(:display_name, :id)
       if q.present?
         term = "%#{q.downcase}%"
         scope = scope.where(
@@ -80,15 +82,8 @@ module Workspace
         )
       end
       total = scope.count
-      rows = scope.offset((page - 1) * per).limit(per).map do |guardian|
-        {
-          id: guardian.id,
-          display_name: guardian.display_name,
-          contact_phone_e164: guardian.contact_phone_e164,
-          contact_email: guardian.contact_email
-        }
-      end
-      render json: { q: q, page: page, per: per, total: total, results: rows }
+      options = scope.offset((page - 1) * per).limit(per).map { |guardian| guardian_select_option(guardian) }
+      render json: { options: options, q: q, page: page, per: per, total: total }
     end
 
 
@@ -99,8 +94,9 @@ module Workspace
         { label: "Students", path: workspace_students_path },
         { label: @student.display_name }
       ])
-      @enrolments = @student.enrolments.includes(:academic_year, :campus, :class_placements).order(enrolled_on: :desc)
+      @enrolments = @student.enrolments.includes(:academic_year, :campus, class_placements: :class_section).order(enrolled_on: :desc)
       @relationships = @student.guardian_relationships.includes(:guardian).active
+      load_student_profile_collections!
     end
 
     def new
@@ -118,19 +114,154 @@ module Workspace
         { label: @student.display_name, path: workspace_student_path(@student) },
         { label: "Edit" }
       ])
-      @campuses = current_school.campuses.active.order(:display_name)
+      @campuses = scoped_relation(Campus).active.order(:display_name)
     end
 
     def update
       return unless authorize_workspace!("people.students.manage")
+      if primary_campus_change_blocked?
+        @campuses = scoped_relation(Campus).active.order(:display_name)
+        flash.now[:alert] = @student.errors.full_messages.to_sentence
+        return render :edit, status: :unprocessable_entity
+      end
       if @student.update(student_params)
         audit!("students.update", @student)
         redirect_to workspace_student_path(@student), notice: "Student updated."
       else
-        @campuses = current_school.campuses.active.order(:display_name)
+        @campuses = scoped_relation(Campus).active.order(:display_name)
         flash.now[:alert] = @student.errors.full_messages.to_sentence
         render :edit, status: :unprocessable_entity
       end
+    end
+
+    def enrol
+      return unless authorize_workspace!("people.students.manage")
+      campus = scoped_relation(Campus).find(params.require(:campus_id))
+      year = scoped_relation(AcademicYear).find(params.require(:academic_year_id))
+      authorize_scoped_record!(campus)
+      authorize_scoped_record!(year)
+      enrolment = enrolment_manager.enrol!(
+        student: @student,
+        campus: campus,
+        academic_year: year,
+        enrolled_on: parse_optional_date(params[:enrolled_on]) || Date.current
+      )
+      if params[:class_section_id].present?
+        section = scoped_relation(ClassSection).find(params[:class_section_id])
+        authorize_scoped_record!(section)
+        enrolment_manager.assign_class!(
+          enrolment: enrolment,
+          class_section: section,
+          placed_on: parse_optional_date(params[:placed_on]) || enrolment.enrolled_on
+        )
+      end
+      audit!("students.enrol", @student, metadata: { "enrolment_id" => enrolment.id })
+      redirect_to workspace_student_path(@student), notice: "Student enrolled."
+    rescue People::StudentEnrolmentManager::Error, ActiveRecord::RecordNotFound => error
+      redirect_to workspace_student_path(@student), alert: error.message
+    end
+
+    def change_class
+      return unless authorize_workspace!("people.students.manage")
+      enrolment = scoped_relation(Enrolment).find(params.require(:enrolment_id))
+      authorize_scoped_record!(enrolment)
+      section = scoped_relation(ClassSection).find(params.require(:class_section_id))
+      authorize_scoped_record!(section)
+      enrolment_manager.change_class!(
+        enrolment: enrolment,
+        class_section: section,
+        placed_on: parse_optional_date(params[:placed_on]) || Date.current
+      )
+      audit!("students.change_class", @student, metadata: { "enrolment_id" => enrolment.id, "class_section_id" => section.id })
+      redirect_to workspace_student_path(@student), notice: "Class placement updated."
+    rescue People::StudentEnrolmentManager::Error, ActiveRecord::RecordNotFound => error
+      redirect_to workspace_student_path(@student), alert: error.message
+    end
+
+    def transfer_campus
+      return unless authorize_workspace!("people.students.manage")
+      enrolment = scoped_relation(Enrolment).find(params.require(:enrolment_id))
+      authorize_scoped_record!(enrolment)
+      campus = scoped_relation(Campus).find(params.require(:campus_id))
+      authorize_scoped_record!(campus)
+      section = params[:class_section_id].present? ? scoped_relation(ClassSection).find(params[:class_section_id]) : nil
+      authorize_scoped_record!(section) if section
+      enrolment_manager.transfer_campus!(
+        student: @student,
+        enrolment: enrolment,
+        new_campus: campus,
+        transferred_on: parse_optional_date(params[:transferred_on]) || Date.current,
+        class_section: section
+      )
+      audit!("students.transfer_campus", @student, metadata: { "enrolment_id" => enrolment.id, "campus_id" => campus.id })
+      redirect_to workspace_student_path(@student), notice: "Campus transfer recorded."
+    rescue People::StudentEnrolmentManager::Error, ActiveRecord::RecordNotFound => error
+      redirect_to workspace_student_path(@student), alert: error.message
+    end
+
+    def withdraw_enrolment
+      return unless authorize_workspace!("people.students.manage")
+      enrolment = scoped_relation(Enrolment).find(params.require(:enrolment_id))
+      authorize_scoped_record!(enrolment)
+      enrolment_manager.withdraw!(
+        enrolment: enrolment,
+        withdrawn_on: parse_optional_date(params[:withdrawn_on]) || Date.current
+      )
+      audit!("students.withdraw", @student, metadata: { "enrolment_id" => enrolment.id })
+      redirect_to workspace_student_path(@student), notice: "Enrolment marked withdrawn."
+    rescue People::StudentEnrolmentManager::Error, ActiveRecord::RecordNotFound => error
+      redirect_to workspace_student_path(@student), alert: error.message
+    end
+
+    def complete_enrolment
+      return unless authorize_workspace!("people.students.manage")
+      enrolment = scoped_relation(Enrolment).find(params.require(:enrolment_id))
+      authorize_scoped_record!(enrolment)
+      enrolment_manager.complete_enrolment!(
+        enrolment: enrolment,
+        completed_on: parse_optional_date(params[:completed_on]) || Date.current
+      )
+      audit!("students.complete_enrolment", @student, metadata: { "enrolment_id" => enrolment.id })
+      redirect_to workspace_student_path(@student), notice: "Enrolment marked completed."
+    rescue People::StudentEnrolmentManager::Error, ActiveRecord::RecordNotFound => error
+      redirect_to workspace_student_path(@student), alert: error.message
+    end
+
+    def link_guardian
+      return unless authorize_workspace!("people.students.manage")
+      guardian = scoped_relation(Guardian).find(params.require(:guardian_id))
+      authorize_scoped_record!(guardian)
+      relationship = guardian_relationship_manager.link_existing!(
+        student: @student,
+        guardian: guardian,
+        **guardian_relationship_attrs
+      )
+      audit!("students.link_guardian", @student, metadata: { "guardian_id" => guardian.id, "relationship_id" => relationship.id })
+      redirect_to workspace_student_path(@student), notice: "Guardian linked."
+    rescue People::GuardianRelationshipManager::Error, ActiveRecord::RecordNotFound => error
+      redirect_to workspace_student_path(@student), alert: error.message
+    end
+
+    def guardian_relationship
+      return unless authorize_workspace!("people.students.manage")
+      relationship = @student.guardian_relationships.find(params.require(:relationship_id))
+      authorize_scoped_record!(relationship)
+      guardian_relationship_manager.update_relationship!(relationship: relationship, attrs: guardian_relationship_attrs)
+      audit!("students.guardian_relationship.update", relationship)
+      redirect_to workspace_student_path(@student), notice: "Guardian relationship updated."
+    rescue People::GuardianRelationshipManager::Error, ActiveRecord::RecordNotFound => error
+      redirect_to workspace_student_path(@student), alert: error.message
+    end
+
+    def archive_guardian_relationship
+      return unless authorize_workspace!("people.students.manage")
+      relationship = @student.guardian_relationships.find(params.require(:relationship_id))
+      authorize_scoped_record!(relationship)
+      guardian_relationship_manager.remove_relationship!(relationship: relationship)
+      audit!("students.guardian_relationship.archive", relationship)
+      redirect_to workspace_student_path(@student), notice: "Guardian link archived."
+    rescue People::GuardianRelationshipManager::Error, ActiveRecord::RecordNotFound => error
+      redirect_to workspace_student_path(@student), alert: error.message
     end
 
     def register
@@ -194,6 +325,15 @@ module Workspace
 
     private
 
+    def import_preview_notice(preview, resource:)
+      message = "Preview ready: #{preview.valid_rows} valid, #{preview.invalid_rows} rejected, #{preview.duplicates} existing IDs."
+      if preview.invalid_rows.positive?
+        "#{message} Resolve rejected rows before importing."
+      else
+        "#{message} Confirm to import."
+      end
+    end
+
     def render_import_preview!(preview: nil, error: nil, status: :ok)
       render html: helpers.turbo_frame_tag("student_import_preview", data: { student_import_target: "preview" }) {
         helpers.render("workspace/students/import_preview", preview: preview, error: error)
@@ -202,6 +342,7 @@ module Workspace
 
     def set_student
       @student = scoped_relation(Student).find(params[:id])
+      authorize_scoped_record!(@student)
     rescue ActiveRecord::RecordNotFound
       redirect_to workspace_students_path, alert: "Student not found."
     end
@@ -254,6 +395,7 @@ module Workspace
           years: @years,
           classes: @classes,
           existing_guardians: @existing_guardians,
+          guardian_search_path: @guardian_search_path,
           modal: true
         )
       }, layout: false, status: status
@@ -295,9 +437,77 @@ module Workspace
       @campuses = resource_scope.relation(Campus).active.order(:display_name)
       @years = scoped_relation(AcademicYear).order(starts_on: :desc)
       @classes = scoped_relation(ClassSection).active.order(:name)
-      # Initial page of searchable guardians — full search via guardian_search JSON.
-      @existing_guardians = scoped_relation(Guardian).active.order(:display_name).limit(20)
       @guardian_search_path = guardian_search_workspace_students_path
+      merge_selected_guardians_into_picker!
+    end
+
+    def load_student_profile_collections!
+      @campuses = scoped_relation(Campus).active.order(:display_name)
+      @years = scoped_relation(AcademicYear).order(starts_on: :desc)
+      @classes = scoped_relation(ClassSection).active.includes(:education_level).order(:name)
+      @guardian_search_path = guardian_search_workspace_students_path
+      @existing_guardians = scoped_relation(Guardian).active.order(:display_name, :id).limit(20)
+    end
+
+    def merge_selected_guardians_into_picker!
+      base = scoped_relation(Guardian).active.order(:display_name, :id).limit(20).to_a
+      selected_ids = Array(@draft&.payload&.dig("guardians")).filter_map { |entry| entry["guardian_id"].presence }
+      if selected_ids.any?
+        extras = scoped_relation(Guardian).active.where(id: selected_ids).where.not(id: base.map(&:id))
+        base.concat(extras.to_a)
+      end
+      @existing_guardians = base
+    end
+
+    def enrolment_manager
+      People::StudentEnrolmentManager.new(organisation: current_organisation, school: current_school, actor: current_user)
+    end
+
+    def guardian_relationship_manager
+      People::GuardianRelationshipManager.new(organisation: current_organisation, school: current_school, actor: current_user)
+    end
+
+    def guardian_relationship_attrs
+      boolean = ActiveModel::Type::Boolean.new
+      {
+        relationship_type: params[:relationship_type].presence || "parent",
+        legal_guardian: boolean.cast(params[:legal_guardian]),
+        emergency_contact: boolean.cast(params[:emergency_contact]),
+        financial_responsibility: boolean.cast(params[:financial_responsibility]),
+        portal_access_authorized: boolean.cast(params[:portal_access_authorized])
+      }
+    end
+
+    def guardian_select_option(guardian)
+      description = [ guardian.contact_phone_e164, guardian.contact_email ].compact_blank.join(" · ")
+      { value: guardian.id, label: guardian.display_name, description: description.presence }.compact
+    end
+
+    def primary_campus_change_blocked?
+      return false unless student_params.key?(:primary_campus_id)
+
+      new_campus_id = student_params[:primary_campus_id].presence
+      return false if new_campus_id.to_s == @student.primary_campus_id.to_s
+
+      active = @student.enrolments.active.order(enrolled_on: :desc).first
+      return false unless active
+
+      if new_campus_id.present? && new_campus_id.to_s != active.campus_id.to_s
+        @student.errors.add(
+          :primary_campus_id,
+          "must match the active enrolment campus (#{active.campus.display_name}). Use Transfer campus on the student profile."
+        )
+        return true
+      end
+      false
+    end
+
+    def parse_optional_date(value)
+      return nil if value.blank?
+
+      Date.parse(value.to_s)
+    rescue ArgumentError
+      nil
     end
   end
 end

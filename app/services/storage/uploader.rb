@@ -25,47 +25,47 @@ module Storage
         io.to_s
       end
 
-      record = nil
-      ActiveRecord::Base.transaction do
-        record = InstitutionalFile.create!(
-          organisation: organisation,
-          school: school,
-          uploaded_by: uploaded_by,
-          purpose: purpose,
-          original_filename: filename,
-          content_type: content_type,
-          byte_size: byte_size,
-          status: "available"
-        )
-        record.document.attach(
-          io: StringIO.new(payload),
-          filename: filename,
-          content_type: content_type
-        )
+      # Attach outside the metadata transaction so Active Storage blobs remain
+      # visible under transactional tests and nested after_commit semantics.
+      record = InstitutionalFile.create!(
+        organisation: organisation,
+        school: school,
+        uploaded_by: uploaded_by,
+        purpose: purpose,
+        original_filename: filename,
+        content_type: content_type,
+        byte_size: byte_size,
+        status: "available"
+      )
+      record.document.attach(
+        io: StringIO.new(payload),
+        filename: filename,
+        content_type: content_type
+      )
+      raise ArgumentError, "upload did not attach" unless record.document.attached?
 
-        Events::OutboxPublisher.new.publish!(
-          event_type: "platform.file.available",
-          organisation: organisation,
-          school: school,
-          actor: uploaded_by,
-          resource: record,
-          payload: {
-            "institutional_file_id" => record.id,
-            "purpose" => purpose,
-            "content_type" => content_type,
-            "byte_size" => byte_size
-          }
-        )
+      Events::OutboxPublisher.new.publish!(
+        event_type: "platform.file.available",
+        organisation: organisation,
+        school: school,
+        actor: uploaded_by,
+        resource: record,
+        payload: {
+          "institutional_file_id" => record.id,
+          "purpose" => purpose,
+          "content_type" => content_type,
+          "byte_size" => byte_size
+        }
+      )
 
-        Audit::Recorder.new.record!(
-          action: "files.upload",
-          resource: record,
-          organisation: organisation,
-          school: school,
-          actor: uploaded_by,
-          metadata: { purpose: purpose, content_type: content_type, byte_size: byte_size }
-        )
-      end
+      Audit::Recorder.new.record!(
+        action: "files.upload",
+        resource: record,
+        organisation: organisation,
+        school: school,
+        actor: uploaded_by,
+        metadata: { purpose: purpose, content_type: content_type, byte_size: byte_size }
+      )
 
       record.reload
       record

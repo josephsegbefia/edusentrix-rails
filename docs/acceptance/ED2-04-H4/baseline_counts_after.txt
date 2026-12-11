@@ -1,0 +1,18 @@
+ED2-04-H4 baseline counts
+==================================================
+organisations                       5
+schools                             7
+campuses                            7
+students                            0
+staff_members                       0
+guardians                           0
+enrolments                          0
+class_sections                      0
+class_placements                    0
+academic_years                      0
+academic_periods                    0
+subjects                            0
+subject_offerings                   0
+teaching_assignments                0
+memberships                        17
+invitations                         1

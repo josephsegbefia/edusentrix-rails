@@ -324,3 +324,11 @@
   .es-notification__icon { width: 2rem; height: 2rem; }
   .es-notification__actions { grid-column: 2; flex-direction: row; align-items: center; justify-content: space-between; }
 }
+
+/* Campus records borrow the map identity of the campus profile. */
+.es-campus-card { border-top: 3px solid var(--es-card-paint); }
+.es-campus-card .es-academic-card__header .es-icon-tile { border-radius: var(--es-radius-lg); }
+.es-campus-card .es-academic-card__facts dt { flex-shrink: 1; }
+.es-campus-card .es-academic-card__actions { justify-content: flex-end; }
+
+.es-campus-card[data-status="suspended"] .es-academic-card__header .es-badge { color: var(--es-color-fg-warning); background: var(--es-color-bg-warning-soft); }

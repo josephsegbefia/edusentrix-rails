@@ -27,19 +27,61 @@ module Authorization
         organisation: @org, school: @school, primary_campus: @campus_east,
         given_name: "Eve", family_name: "East", status: "active"
       )
+      @staff_main = StaffMember.create!(
+        organisation: @org, school: @school, campus: @campus_main,
+        display_name: "Staff Main", staff_category: "teacher", employment_status: "active"
+      )
+      @staff_east = StaffMember.create!(
+        organisation: @org, school: @school, campus: @campus_east,
+        display_name: "Staff East", staff_category: "teacher", employment_status: "active"
+      )
+      @year = AcademicYear.create!(
+        organisation: @org, school: @school, name: "2025/26", starts_on: Date.new(2025, 9, 1),
+        ends_on: Date.new(2026, 7, 31), status: "active"
+      )
+      @level = EducationLevel.create!(
+        organisation: @org, school: @school, country_code: "GH", name: "Primary 5", key: "p5",
+        band: "primary", status: "active", position: 1
+      )
+      @class_main = ClassSection.create!(
+        organisation: @org, school: @school, campus: @campus_main, academic_year: @year,
+        education_level: @level, name: "P5 Main", status: "active"
+      )
+      @class_east = ClassSection.create!(
+        organisation: @org, school: @school, campus: @campus_east, academic_year: @year,
+        education_level: @level, name: "P5 East", status: "active"
+      )
     end
 
-    test "campus membership cannot list sibling campus students" do
-      scope = Authorization::ResourceScope.new(
+    def campus_scope
+      Authorization::ResourceScope.new(
         membership: @membership,
         organisation: @org,
         school: @school
       )
+    end
+
+    test "campus membership cannot list sibling campus students" do
+      scope = campus_scope
       ids = scope.relation(Student).pluck(:id)
       assert_includes ids, @student_main.id
       refute_includes ids, @student_east.id
       assert scope.allows_record?(@student_main)
       refute scope.allows_record?(@student_east)
+    end
+
+    test "campus membership hides sibling staff classes and campuses" do
+      scope = campus_scope
+      staff_ids = scope.relation(StaffMember).pluck(:id)
+      assert_includes staff_ids, @staff_main.id
+      refute_includes staff_ids, @staff_east.id
+
+      class_ids = scope.relation(ClassSection).pluck(:id)
+      assert_includes class_ids, @class_main.id
+      refute_includes class_ids, @class_east.id
+
+      campus_ids = scope.relation(Campus).pluck(:id)
+      assert_equal [ @campus_main.id ], campus_ids
     end
 
     test "school membership is not restricted by invented campus" do

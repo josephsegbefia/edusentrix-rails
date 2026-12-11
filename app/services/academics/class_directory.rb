@@ -20,10 +20,11 @@ module Academics
 
     Stat = Data.define(:key, :label, :value, :hint, :icon, :accent)
 
-    def initialize(school:, organisation:, params: {})
+    def initialize(school:, organisation:, params: {}, relation: nil)
       @school = school
       @organisation = organisation
       @params = normalize_params(params)
+      @relation = relation
       @student_counts = nil
     end
 
@@ -134,7 +135,7 @@ module Academics
     private
 
     def base_scope
-      ClassSection.where(organisation_id: @organisation.id, school_id: @school.id)
+      @relation || ClassSection.where(organisation_id: @organisation.id, school_id: @school.id)
     end
 
     def filtered_scope

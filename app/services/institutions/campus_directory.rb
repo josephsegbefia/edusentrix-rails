@@ -35,7 +35,7 @@ module Institutions
     end
 
     def page
-      [ @params[:page].to_i, 1 ].max
+      @params[:page].to_i.clamp(1, total_pages)
     end
 
     def q
@@ -56,11 +56,11 @@ module Institutions
     end
 
     def total_count
-      filtered_scope.count
+      @total_count ||= filtered_scope.count
     end
 
     def total_pages
-      [ (total_count.to_f / PER_PAGE).ceil, 1 ].max
+      [ (total_count + PER_PAGE - 1) / PER_PAGE, 1 ].max
     end
 
     def rows
@@ -71,7 +71,7 @@ module Institutions
       chips = []
       chips << { label: "Search: #{q}", clear: { q: nil } } if q.present?
       if school_id.present?
-        name = School.find_by(id: school_id)&.display_name || "School"
+        name = @base.includes(:school).find_by(school_id: school_id)&.school&.display_name || "School"
         chips << { label: "School: #{name}", clear: { school_id: nil } }
       end
       chips
@@ -114,7 +114,7 @@ module Institutions
     end
 
     def page_scope
-      filtered_scope.includes(:school).order(:display_name).offset((page - 1) * PER_PAGE).limit(PER_PAGE)
+      filtered_scope.includes(:school).order(:display_name, :id).offset((page - 1) * PER_PAGE).limit(PER_PAGE)
     end
 
     def advanced_filters_active?

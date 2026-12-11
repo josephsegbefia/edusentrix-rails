@@ -37,7 +37,13 @@ class WorkspaceGuardiansBrowserTest < ActiveSupport::TestCase
       wait.until { driver.find_elements(css: ".es-pagination").any? }
       assert_equal 24, driver.find_elements(css: ".es-directory-table tbody tr").size
       driver.find_element(css: '.es-pagination a[rel="next"]').click
-      wait.until { driver.find_element(css: ".es-pagination__summary").text.include?("25–29 of 29") }
+      wait.until do
+        begin
+          driver.find_element(css: ".es-pagination__summary").text.include?("25–29 of 29")
+        rescue Selenium::WebDriver::Error::StaleElementReferenceError
+          false
+        end
+      end
       assert_includes driver.current_url, "q=Family"
       assert_includes driver.current_url, "view=table"
       assert_equal 5, driver.find_elements(css: ".es-directory-table tbody tr").size

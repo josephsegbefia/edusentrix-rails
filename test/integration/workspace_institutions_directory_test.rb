@@ -5,6 +5,7 @@ require "test_helper"
 class WorkspaceInstitutionsDirectoryTest < ActionDispatch::IntegrationTest
   setup do
     @graph = build_org_graph!
+    @graph[:org_a].update!(governance_mode: "educational_organisation")
     @owner = create_user!(name: "Owner Org", phone: "+233241000922", phone_verified_at: Time.current)
     @membership = create_membership!(
       user: @owner,

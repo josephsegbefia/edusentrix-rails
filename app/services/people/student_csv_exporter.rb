@@ -23,16 +23,14 @@ module People
     end
 
     def call
-      CSV.generate(headers: true) do |csv|
+      Exports::SafeCsv.generate do |csv|
         csv << HEADERS
         @directory.export_relation.find_each do |student|
-          enrolment = student.enrolments.select { |row| row.status == "active" }.max_by(&:enrolled_on) ||
-                      student.enrolments.max_by(&:enrolled_on)
-          placement = enrolment&.class_placements&.find { |row| row.status == "current" } ||
-                      enrolment&.class_placements&.max_by(&:placed_on)
+          placement = student.current_class_placement
           section = placement&.class_section
+          enrolment = student.current_enrolment
 
-          csv << [
+          csv << Exports::SafeCsv.row([
             student.student_identifier,
             student.given_name,
             student.family_name,
@@ -40,11 +38,11 @@ module People
             student.status,
             student.gender,
             student.date_of_birth&.iso8601,
-            student.primary_campus&.display_name || enrolment&.campus&.display_name,
+            student.primary_campus&.display_name,
             section&.name,
             section&.education_level&.name,
             enrolment&.enrolled_on&.iso8601
-          ]
+          ])
         end
       end
     end

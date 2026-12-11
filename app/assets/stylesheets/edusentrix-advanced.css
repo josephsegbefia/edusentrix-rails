@@ -938,6 +938,8 @@ button.es-calendar__day:hover:not(:disabled) {
   width: 7.25rem;
   max-width: 38%;
   position: relative;
+  display: flex;
+  align-items: stretch;
 }
 .es-phone__country::after {
   content: "";
@@ -950,17 +952,31 @@ button.es-calendar__day:hover:not(:disabled) {
 }
 .es-phone__country .es-select,
 .es-phone__country .es-select--compact {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   width: 100%;
   min-width: 0;
+  min-height: 100%;
   gap: 0;
 }
 .es-phone__country .es-select__trigger {
+  flex: 1 1 auto;
   border: 0 !important;
   border-radius: var(--es-comp-input-radius) 0 0 var(--es-comp-input-radius);
   background: transparent !important;
   box-shadow: none !important;
   outline: none !important;
+  align-items: center;
   min-height: calc(var(--es-control-height-md) - 2px);
+  height: 100%;
+  padding-block: 0;
+}
+.es-phone__country .es-select__main {
+  justify-content: center;
+}
+.es-phone__country .es-select__value {
+  line-height: 1;
 }
 .es-phone__country .es-select__trigger:hover,
 .es-phone__country .es-select__trigger[aria-expanded="true"],

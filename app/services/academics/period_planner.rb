@@ -81,6 +81,15 @@ module Academics
       rows
     end
 
+    def self.period_row_from(record)
+      {
+        "name" => record.name,
+        "starts_on" => record.starts_on.iso8601,
+        "ends_on" => record.ends_on.iso8601
+      }
+    end
+
+    # Validates a full period set for a year. Holiday gaps between periods are allowed.
     def self.validate_rows(rows, year_starts:, year_ends:)
       errors = []
       parsed = []

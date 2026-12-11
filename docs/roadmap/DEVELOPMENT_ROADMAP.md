@@ -1,7 +1,7 @@
 # EduSentrix V2 — Development roadmap
 
 **Authority:** `docs/specs/EDUSENTRIX_V2_MASTER_SPEC.md` §14
-**Updated:** 2026-12-09 (ED2-04-H3-R final refinement delivered for consolidated owner acceptance; ED2-04H still blocked)
+**Updated:** 2026-12-11 (ED2-06J commercial closure GO for local ED2-07A; prices unpublished; live payments NO-GO; ED2-08 blocked)
 
 **Rule:** Do not mark later phases complete without evidence. Discovery ≠ implementation.
 
@@ -58,12 +58,14 @@ From ED2-WEB-01 onward EduSentrix V2 proceeds as **feature-driven application de
 | **ED2-04-H2** | V1-informed premium academic + people UX | **IMPLEMENTED — owner review** | Guided/bulk workflows, design-system controls, app illustrations, no-fake-data. See `ED2-04-H2_COMPLETION_REPORT.md` |
 | **ED2-04-H3** | Shared domain integrity + solution-aware capability | **IMPLEMENTED — owner review** | ResourceScope, composite FKs, draft security, academic lifecycle, staff linking, capability matrix, import/export gates. See `ED2-04-H3_CONSOLIDATED_REPORT.md` |
 | **ED2-04-H3-R** | Final refinement + residual closure | **IMPLEMENTED — consolidated owner review** | Adaptive institutional nav, School Profile tabs, dashboard buckets, H3B-05/staff CSV/Selenium closure. See `ED2-04-H3-R_FINAL_REFINEMENT_REPORT.md` |
-| ED2-04 | Core school workspace | **H3-R delivered; stop for consolidated acceptance** | Do **not** begin ED2-04H / ED2-05 until H3 + H3-R accepted |
+| **ED2-04-H4** | Frontend–backend alignment (AUD-01…14) | **ACCEPTED (local development)** | Campus/scopes/DB, academic/people lifecycle, durable CSV, dashboard auth, realtime FE. See `ED2-04-H4_CONSOLIDATED_REPORT.md` + final verification |
+| **ED2-04H** | Formal Core closure | **CLOSED (local)** | Owner-authorized after H4 + manual institutional/academic setup. Not production release. See `ED2-04H_FORMAL_CLOSURE_REPORT.md` |
+| ED2-04 | Core school workspace | **CLOSED (local)** | Exhaustive manual / hosted / production gates remain tracked as debt |
 
-| ED2-05 | Communications | Not started | Inbound/outbound mail + SMS, routing, inbox |
-| ED2-06 | Commercial foundation | Not started | Entitlements, Solutions Centre, billing, trials, usage |
-| ED2-07 | Timetable | Not started | Standalone solution pilot gate |
-| ED2-08 | Finance | Not started | Collections, ledger reconciliation, payment country gate |
+| ED2-05 | Communications | **ACCEPTED (local)** | Owner accepted for local progression. Evidence: 450/4855, Brakeman 0. Live providers still NO-GO. See `ED2-05B-G_CONSOLIDATED_REPORT.md` |
+| ED2-06 | Commercial foundation | **CLOSED (local)** via ED2-06J | Working policies accepted; unpublished prices; live billing NO-GO. See `ED2-06J_FORMAL_COMMERCIAL_CLOSURE_REPORT.md` |
+| ED2-07 | Timetable | **07A foundation delivered — owner review** | Domain/constraints/readiness/offerings/generation decision. Not operational/purchasable. See `ED2-07A_TIMETABLE_FOUNDATION_REPORT.md` |
+| ED2-08 | Finance | Not started | School Finance — separate from Appsentrix SaaS billing |
 | ED2-09 | Attendance/admissions | Not started | Independently usable solutions |
 | ED2-10 | Academics | Not started | Grading, assessments, results, reports, progression |
 | ED2-11 | Mobile integration checkpoint | Not started | Konect + Learn contracts E2E (integration starts earlier) |

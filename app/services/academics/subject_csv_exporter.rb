@@ -21,11 +21,11 @@ module Academics
     end
 
     def call
-      CSV.generate(headers: true) do |csv|
+      Exports::SafeCsv.generate do |csv|
         csv << HEADERS
         @directory.export_relation.find_each do |subject|
           row = @directory.row_for(subject)
-          csv << [
+          csv << Exports::SafeCsv.row([
             subject.name,
             subject.code,
             subject.status,
@@ -35,7 +35,7 @@ module Academics
             row.class_count,
             row.teacher_count,
             row.offering_count
-          ]
+          ])
         end
       end
     end

@@ -1,0 +1,36 @@
+<%= render Ui::DialogComponent.new(title: "Edit staff profile", description: "Keep this team member’s details up to date.", icon: "pencil", appearance: :form, id: "edit-staff-dialog", size: :lg, open: @edit_staff_open || false) do %>
+  <%= render "workspace/staff_members/form", staff: @staff_form || @staff, campuses: @campuses, modal: true %>
+<% end %>
+<% if @can_assign || @assignment_open %>
+  <%= render Ui::DialogComponent.new(title: "Add teaching assignment", description: "Connect this teacher to a class, subject and academic year.", icon: "graduation-cap", appearance: :form, id: "staff-assign-dialog", size: :lg, open: @assignment_open || false) do %>
+    <%= form_with url: assign_workspace_staff_member_path(@staff), method: :post, class: "es-form-wizard es-academic-form", data: {turbo_frame: "_top"} do %>
+      <%= hidden_field_tag :modal, "1" %>
+      <div class="es-form-wizard__panels">
+        <% if @assignment_error %><div class="es-form-errors" role="alert"><p><%= @assignment_error %></p></div><% end %>
+        <div class="es-form-wizard__intro"><h3>Give their teaching a clear place</h3><p>Choose a year and at least one class or subject. Classes and subject offerings must match the selected year.</p></div>
+        <% if @years.empty? || (@classes.empty? && @subjects.empty?) %><p class="es-form-wizard__note">Create an academic year and a class or subject before adding an assignment.</p><% end %>
+        <div class="es-form-grid">
+          <%= render Ui::SelectComponent.new(name: "academic_year_id", id: "staff_assignment_year", label: "Academic year", value: params[:academic_year_id].presence || @years.find { |year| year.status == "active" }&.id || @years.first&.id, required: true, clearable: false, options: @years.map { |year| {value: year.id, label: year.name} }) %>
+          <%= render Ui::SelectComponent.new(name: "assignment_role", id: "staff_assignment_role", label: "Teaching role", value: params[:assignment_role].presence || "subject_teacher", clearable: false, options: TeachingAssignment::ROLES.map { |role| {value: role, label: role.humanize} }) %>
+          <%= render Ui::SelectComponent.new(name: "class_section_id", id: "staff_assignment_class", label: "Class (optional)", value: params[:class_section_id], clearable: true, searchable: true, options: @classes.map { |section| {value: section.id, label: section.name, description: section.academic_year.name} }) %>
+          <%= render Ui::SelectComponent.new(name: "subject_id", id: "staff_assignment_subject", label: "Subject (optional)", value: params[:subject_id], clearable: true, searchable: true, options: @subjects.map { |subject| {value: subject.id, label: subject.name} }) %>
+        </div>
+      </div>
+      <footer class="es-form-wizard__actions"><button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button><%= submit_tag "Save assignment", class: "es-btn es-btn--primary", disabled: !@can_assign || @years.empty? || (@classes.empty? && @subjects.empty?), data: {turbo_submits_with: "Saving…"} %></footer>
+    <% end %>
+  <% end %>
+<% end %>
+<% if @can_invite %>
+  <%= render Ui::DialogComponent.new(title: "Invite to EduSentrix", description: "Choose the access this team member needs.", icon: "send", appearance: :form, id: "staff-invite-dialog", size: :lg, open: @invite_open || false) do %>
+    <%= form_with url: invite_workspace_staff_member_path(@staff), method: :post, class: "es-form-wizard es-academic-form", data: {turbo_frame: "_top"} do %>
+      <%= hidden_field_tag :modal, "1" %><%= hidden_field_tag :phone, @staff.contact_phone_e164 %>
+      <div class="es-form-wizard__panels">
+        <% if @invite_error %><div class="es-form-errors" role="alert"><p><%= @invite_error %></p></div><% end %>
+        <div class="es-form-wizard__intro"><h3>Welcome them to your workspace</h3><p>The invitation goes to <strong><%= @staff.contact_phone_e164 %></strong>. They will use this number to accept.</p></div>
+        <%= render Ui::SelectComponent.new(name: "role_key", id: "staff_invitation_role", label: "Access role", value: params[:role_key].presence || (@staff.teacher? ? "teacher" : "general_staff"), required: true, clearable: false, options: @invite_roles.map { |role| {value: role, label: Authorization::RoleCatalogue.label_for(role), description: Authorization::RoleCatalogue.description_for(role)} }) %>
+        <p class="es-form-wizard__note"><%= render Ui::IconComponent.new(name: "shield-check", size: :sm) %> Staff records and login access are separate. Review the role before sending.</p>
+      </div>
+      <footer class="es-form-wizard__actions"><button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button><%= submit_tag "Send invitation", class: "es-btn es-btn--primary", data: {turbo_submits_with: "Preparing…"} %></footer>
+    <% end %>
+  <% end %>
+<% end %>

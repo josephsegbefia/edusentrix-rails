@@ -51,10 +51,14 @@ module Auth
 
       store_dev_inspection_code(challenge, code)
 
-      Communications::SmsGateway.deliver!(
+      Communications::Dispatch.sms!(
         destination: challenge.destination_e164,
         template_key: "otp.#{purpose}",
         body: otp_message_body(code),
+        category: Communications::Categories::PLATFORM_ESSENTIAL,
+        source: challenge,
+        correlation_id: challenge.correlation_id,
+        idempotency_key: "otp:#{challenge.id}:issue",
         metadata: {
           "masked_destination" => mask_destination(challenge.destination_e164),
           "challenge_id" => challenge.id,

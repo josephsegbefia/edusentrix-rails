@@ -1,0 +1,41 @@
+<% content_for :hide_page_header, "1" %>
+<section class="es-directory-page">
+  <%= render Ui::HeroCardComponent.new(
+        title: "Commercial administration",
+        eyebrow: "Appsentrix platform",
+        context: "Separated from school workspaces",
+        description: "Draft pricing and catalogue tools. Publication remains blocked until privileged step-up is approved."
+      ) do |hero| %>
+    <% hero.with_actions do %>
+      <%= link_to "Price books", platform_commercial_price_books_path, class: "es-btn es-btn--primary" %>
+    <% end %>
+  <% end %>
+
+  <p class="es-empty-copy"><%= @publish_blocked_reason %></p>
+
+  <div class="es-stat-grid">
+    <% @metrics.each do |metric| %>
+      <div class="es-stat-card">
+        <div class="es-stat-card__label"><%= metric.label %></div>
+        <div class="es-stat-card__value">
+          <% if metric.currency %>
+            <%= Commercial::Money.new(metric.value.to_i, currency: metric.currency).format %>
+          <% else %>
+            <%= metric.value %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <h2 class="es-section-title">Catalogue rows</h2>
+  <% if @products.empty? %>
+    <p class="es-empty-copy">No commercial product rows yet.</p>
+  <% else %>
+    <ul class="es-stack">
+      <% @products.each do |product| %>
+        <li><%= product.solution_key %> · <%= product.publication_status %> · <%= product.purchase_status %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

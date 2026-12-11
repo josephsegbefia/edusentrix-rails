@@ -28,6 +28,18 @@ module People
       end
     end
 
+    test "complete is idempotent for an already completed draft" do
+      draft = @registrar.find_or_start_draft!(idempotency_key: "idem-complete-1")
+      @registrar.save_step!(draft, step: "personal", attrs: {
+        given_name: "Idem", family_name: "Potent"
+      })
+      first_student = @registrar.complete!(draft.reload)
+      second_student = @registrar.complete!(draft.reload)
+
+      assert_equal first_student.id, second_student.id
+      assert_equal 1, Student.where(school_id: @school.id, family_name: "Potent").count
+    end
+
     test "complete without placement creates unplaced student" do
       draft = @registrar.find_or_start_draft!(idempotency_key: "unplaced-1")
       @registrar.save_step!(draft, step: "personal", attrs: {

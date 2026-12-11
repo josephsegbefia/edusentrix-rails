@@ -116,3 +116,26 @@ img.es-profile-mark { object-fit: contain; padding: var(--es-space-2); }
 @media (prefers-reduced-motion: reduce) {
   .es-tabs--workspace .es-tabs__tab { transition: none !important; }
 }
+
+/* Campus profiles reuse the school identity and contact-card family. */
+.es-campus-profile__details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--es-space-5); min-width: 0; }
+.es-campus-profile__mark { display: grid; place-items: center; width: 6rem; height: 6rem; border: 1px solid color-mix(in srgb, var(--es-color-fg-info) 20%, var(--es-color-border-default)); border-radius: var(--es-radius-2xl); color: var(--es-color-fg-info); background: var(--es-color-bg-surface); background-image: linear-gradient(color-mix(in srgb, var(--es-color-fg-info) 5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--es-color-fg-info) 5%, transparent) 1px, transparent 1px); background-size: 1rem 1rem; box-shadow: var(--es-shadow-xs); }
+.es-campus-profile__mark > .es-icon { width: 2.5rem; height: 2.5rem; }
+.es-campus-form-page { max-width: 52rem; }
+@media (max-width: 640px) { .es-campus-profile__details { grid-template-columns: minmax(0, 1fr); } }
+
+/* Staff profiles pair identity sheets with teaching and access records. */
+.es-staff-profile__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--es-space-5); min-width: 0; }
+.es-staff-profile__heading { margin: 0; font-family: var(--es-font-family-brand); font-size: var(--es-font-size-lg); font-weight: var(--es-font-weight-medium); }
+.es-staff-profile__lede { margin: var(--es-space-2) 0 0; color: var(--es-color-fg-muted); font-size: var(--es-font-size-xs); line-height: 1.6; }
+.es-staff-profile__text { white-space: pre-line; overflow-wrap: anywhere; font-size: var(--es-font-size-sm); line-height: 1.8; margin: 0; }
+.es-staff-profile__text.is-empty { color: var(--es-color-fg-muted); }
+.es-staff-profile__notes { border-top: 3px solid var(--es-color-border-default); }
+.es-staff-profile__access { overflow: hidden; border-top: 3px solid var(--es-card-paint); }
+.es-staff-profile__access > .es-card__body { padding-top: var(--es-space-5); }
+.es-staff-profile__access .es-card__header { background: color-mix(in srgb, var(--es-card-wash) 35%, var(--es-color-bg-surface)); }
+.es-staff-profile__access-copy { margin: var(--es-space-3) 0 var(--es-space-4); font-size: var(--es-font-size-sm); line-height: 1.7; color: var(--es-color-fg-muted); }
+.es-staff-profile__empty { display: flex; align-items: flex-start; gap: var(--es-space-4); }
+.es-staff-profile__empty h3 { font-size: var(--es-font-size-sm); margin: 0 0 var(--es-space-2); }
+.es-staff-profile__empty p { margin: 0; font-size: var(--es-font-size-xs); color: var(--es-color-fg-muted); line-height: 1.7; }
+@media (max-width: 640px) { .es-staff-profile__grid { grid-template-columns: minmax(0, 1fr); } }

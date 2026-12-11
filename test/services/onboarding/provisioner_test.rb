@@ -36,6 +36,24 @@ module Onboarding
       assert_equal 0, SolutionEntitlement.count
     end
 
+    test "multi_school provisioning grants organisation_owner at organisation scope" do
+      user = create_user!(name: "Org Owner", phone: "+233241111113", phone_verified_at: Time.current)
+      wizard = Wizard.new(user: user)
+      wizard.continue_step!("school_details", { school_name: "Group School", organisation_name: "Group Org" })
+      wizard.continue_step!("country_configuration", { country_code: "GH", timezone: "Africa/Accra" })
+      wizard.continue_step!("institutional_structure", { structure: "multi_school" })
+      wizard.continue_step!("main_campus", { campus_name: "Main" })
+      wizard.continue_step!("solution_interests", { interests: [] })
+      wizard.continue_step!("review", { confirmed: true })
+
+      membership = Provisioner.new(user: user, draft: wizard.draft).call!
+      assert_equal "organisation", membership.scope_type
+      assert_nil membership.school_id
+      assert_equal "organisation_owner", membership.role_assignments.first.role_key
+      assert_equal "educational_organisation", membership.organisation.governance_mode
+      assert_equal "Group School", membership.organisation.schools.first.display_name
+    end
+
     test "rejects provisioning without confirmation" do
       user = create_user!(name: "Unconfirmed", phone: "+233241111112", phone_verified_at: Time.current)
       wizard = Wizard.new(user: user)

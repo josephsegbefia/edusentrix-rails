@@ -1,0 +1,41 @@
+<% content_for :hide_page_header, "1" %>
+<section class="es-directory-page">
+  <%= render Ui::HeroCardComponent.new(
+        title: "Billing history",
+        eyebrow: "Appsentrix subscriptions",
+        context: "Invoices for EduSentrix solutions",
+        description: "These invoices are for platform subscriptions — not school fee billing."
+      ) do |hero| %>
+    <% hero.with_actions do %>
+      <%= link_to "Subscriptions", workspace_billing_subscriptions_path, class: "es-btn es-btn--secondary" %>
+      <%= link_to "Solutions", workspace_solutions_path, class: "es-btn es-btn--secondary" %>
+    <% end %>
+  <% end %>
+
+  <% if @invoices.empty? %>
+    <p class="es-empty-copy">No subscription invoices yet. Free EduSentrix Core does not create commercial invoices.</p>
+  <% else %>
+    <div class="es-table-wrap">
+      <table class="es-table">
+        <thead>
+          <tr>
+            <th>Invoice</th>
+            <th>Status</th>
+            <th>Total</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @invoices.each do |invoice| %>
+            <tr>
+              <td><%= link_to invoice.invoice_number, workspace_billing_invoice_path(invoice) %></td>
+              <td><%= invoice.status.humanize %></td>
+              <td><%= Commercial::Money.new(invoice.total_minor, currency: invoice.currency).format %></td>
+              <td><%= invoice.created_at.to_fs(:short) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

@@ -108,6 +108,13 @@ class WorkspaceAccessRefreshBrowserTest < ActiveSupport::TestCase
       assert_no_difference "SolutionEntitlement.count" do
         driver.find_element(css: 'form[action$="toggle_interest"] button').click
         wait.until { school.reload.solution_interests.include?("timetable") }
+        wait.until do
+          begin
+            driver.find_element(css: "main").text.include?("Remove interest")
+          rescue Selenium::WebDriver::Error::StaleElementReferenceError
+            false
+          end
+        end
       end
       assert driver.find_element(css: "main").text.include?("Remove interest")
       capture(driver, output.join("mobile-interest-saved.png"))

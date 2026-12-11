@@ -1,27 +1,29 @@
 # ED2 — Commercial and modular subscription architecture
 
-**Status:** Proposed · Prices/providers/trial durations **OPEN** (O-07) · **P-COMCL-001** pending
+**Status:** ED2-06A–I implemented for local development · Prices/providers/trial durations **OPEN** (O-07) · Live payments **NO-GO**
 
 ## Included Core
 
-Identity, tenancy, people basics, entitlements engine, audit, localization shell, Solutions Centre, invitation SMS capability (metering OPEN).
+Identity, tenancy, people basics, entitlements engine, audit, localization shell, Solutions Centre, invitation SMS capability (metering OPEN), customer billing self-service permissions.
 
 ## Independently adoptable solutions
 
-S-01…S-12 per product spec; activation checks dependencies; deactivation retains data with defined read/export (OPEN details).
+S-01…S-12 per product spec. Purchase requires implementation readiness **and** published purchasable commercial status. Konect is a delivery surface, not a SKU.
 
-## Lifecycle (design)
+## Lifecycle
 
-trial → active → past_due/grace → restricted/read-only → cancelled → retention/export. Upgrades/downgrades; bundles; multi-school plans; currency-aware price books.
+States: pending_activation → (trialing) → active → cancellation_scheduled / grace / expired / suspended / cancelled / pending_reconciliation.
+
+Upgrades after verified payment; downgrades at renewal; cancellation at period end. Institutional records retained.
 
 ## Enforcement
 
-Production entitlements **fail-closed** (R-31). Unknown feature keys rejected. No module activation bypasses authorization. Commercial entitlement ≠ RBAC permission — both required.
+Production entitlements **fail-closed**. Commercial entitlement ≠ RBAC permission — both required. Implementation availability still required for operations.
 
-## Solutions Centre
+## Solutions Centre / marketplace
 
-Plain-language value, prerequisites, pricing (when approved), trial CTA, usage meters, activate/deactivate.
+Truthful states only: Included with Core · Explore · Coming soon · Interest saved · Available to subscribe · Trial active · Active · Renewal due · Expired.
 
 ## Provider boundaries
 
-Billing provider adapters isolated from school Finance ledgers.
+Billing provider adapters isolated from school Finance ledgers (ED2-08). Recorded adapter for tests; Paystack stub only; live activation gated.

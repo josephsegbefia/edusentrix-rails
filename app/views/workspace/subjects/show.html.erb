@@ -72,7 +72,48 @@
 </section>
 
 <section class="es-panel" style="margin-top:1rem;">
-  <h2 style="margin-top:0;">Teacher assignments</h2>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+    <h2 style="margin:0;">Teacher assignments</h2>
+    <%= render Ui::DialogComponent.new(
+          title: "Assign teacher",
+          description: "Uses the canonical TeachingAssigner for this subject.",
+          id: "subject-assign-dialog",
+          size: :md,
+          open: false
+        ) do |dialog| %>
+      <% dialog.with_trigger do %>
+        <button type="button" class="es-btn es-btn--secondary es-btn--sm" data-action="click->dialog#open">Assign teacher</button>
+      <% end %>
+      <%= form_with url: assign_workspace_subject_path(@subject), method: :post, data: { turbo_frame: "_top" } do %>
+        <div class="es-form-grid">
+          <%= render Ui::SelectComponent.new(
+                name: "academic_year_id",
+                label: "Academic year",
+                options: @years.map { |y| { value: y.id, label: y.name } },
+                required: true
+              ) %>
+          <%= render Ui::SelectComponent.new(
+                name: "staff_member_id",
+                label: "Teacher",
+                searchable: true,
+                options: @teachers.map { |t| { value: t.id, label: t.display_name } },
+                required: true
+              ) %>
+          <%= render Ui::SelectComponent.new(
+                name: "class_section_id",
+                label: "Class (optional)",
+                clearable: true,
+                searchable: true,
+                options: @classes.map { |c| { value: c.id, label: c.name } }
+              ) %>
+        </div>
+        <div class="es-modal-wizard__actions" style="margin-top:0.85rem;">
+          <%= submit_tag "Save assignment", class: "es-btn es-btn--primary es-btn--sm" %>
+          <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="click->dialog#close">Cancel</button>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
   <% if @assignments.any? %>
     <ul class="es-record-list">
       <% @assignments.each do |assignment| %>

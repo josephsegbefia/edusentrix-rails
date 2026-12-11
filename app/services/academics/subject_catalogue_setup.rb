@@ -47,7 +47,11 @@ module Academics
       raise Error, "Select at least one subject" if subjects.empty?
 
       levels = @school.education_levels.where(id: education_level_ids)
-      classes = @school.class_sections.where(id: class_section_ids)
+      classes = class_sections_for_offerings(
+        year: year,
+        education_level_ids: education_level_ids,
+        class_section_ids: class_section_ids
+      )
       raise Error, "Choose at least one education level or class" if levels.empty? && classes.empty?
 
       created = []
@@ -86,6 +90,17 @@ module Academics
         end
       end
       { created: created, skipped_duplicates: skipped }
+    end
+
+    # Same year and education-level constraints as SubjectOfferingsSetup class linking.
+    def class_sections_for_offerings(year:, education_level_ids: [], class_section_ids: [])
+      level_ids = Array(education_level_ids).reject(&:blank?)
+      section_ids = Array(class_section_ids).reject(&:blank?)
+
+      scope = @school.class_sections.active.where(academic_year_id: year.id)
+      scope = scope.where(education_level_id: level_ids) if level_ids.any?
+      scope = scope.where(id: section_ids) if section_ids.any?
+      scope
     end
   end
 end

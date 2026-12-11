@@ -36,7 +36,8 @@ class WorkspaceEd204Test < ActionDispatch::IntegrationTest
     get workspace_solutions_path
     assert_response :success
     assert_match(/Timetable/, response.body)
-    assert_match(/Not available to purchase/, response.body)
+    assert_match(/Planned/, response.body)
+    assert_no_match(/Buy now|Subscribe|Free plan|\$\d/i, response.body)
   end
 
   test "sibling school access is rejected" do

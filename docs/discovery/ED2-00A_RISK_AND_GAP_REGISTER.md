@@ -29,14 +29,14 @@
 | R-21 | Product | Meetings, polls, fundraising, demo, proposals unclassified vs solution table | S2 | Feature rows V1-F-1601–1605 | Owner disposition in ED2-00-M |
 | R-22 | WhatsApp | Transport stub only | S3 | notifications/whatsapp stub | Optional expansion; not P0 |
 | R-23 | Evidence | No tests executed in 00A; cannot claim PASS on behaviour | S1 | Kickoff rules | ED2-00B extracts rules; later gates run tests in isolated env |
-| R-24 | Commercial | Pricing/trials/usage metering OPEN | S2 | O-07 | ED2-06 |
+| R-24 | Commercial | Pricing/trials/usage metering OPEN | S2 | O-07 | ED2-06 infrastructure delivered 2026-12-11; prices/trials still unpublished/unactivated |
 | R-25 | Infra | Deployment, queue sizing, backup targets OPEN — now scoped to Hetzner self-host + Coolify/Docker evaluation | S2 | O-10; ED2_HOSTING_AND_DEPLOYMENT_ARCHITECTURE.md | Validate Coolify vs Kamal; PITR/restore drills in ED2-02 |
 | R-26 | Timetable | School-wide “master timetable” API/docs exist; primary planner UX is class-embedded — no dedicated admin master page found | S2 | `api/admin/timetable/master`; `ClassScheduleTab`; `MASTER_TIMETABLE_REBOOT_SPEC.md` | Confirm UX gap in ED2-00B; TIM-01 school-wide publish path |
 | R-27 | Tasks UX | `/admin/tasks` is deferred-tasks markdown docs, not the durable Task Centre; real centre is `background-tasks` / platform background-work | S2 | Domain inventory of `admin/tasks` vs `BackgroundTaskCenter` | Avoid conflating in V2 nav; TASK-02 naming |
 | R-28 | Academics | Dual paths: assessment-engine vs legacy `Assessment` / compatibility shims | S2 | `lib/academics` legacy helpers; root assessment specs + tests | Consolidate in ED2-00B rule extraction; no silent dual ledgers |
 | R-29 | Quality | Admissions and commerce/store have thin automated test footprints relative to API/UI depth | S2 | Admissions/store domain inventory; few dedicated suites | Add regression cases in ED2-00B/09 |
 | R-30 | Real-time evidence | Architecture skim missed SSE; product still not full RT-01 (SSE slices + polling + LiveKit meetings) | S2 | `useFeesSSE.ts`; `sse-manager.ts`; LiveKit meetings | Treat SSE as partial precedent only |
-| R-31 | Commercial | Subscription enforcement flag defaults open (`SUBSCRIPTION_ENFORCEMENT_ENABLED!==true`) | S1 | `resolve-school-entitlements.ts:14-22` | V2 production fail-closed; ED2-06 |
+| R-31 | Commercial | Subscription enforcement flag defaults open (`SUBSCRIPTION_ENFORCEMENT_ENABLED!==true`) | S1 | `resolve-school-entitlements.ts:14-22` | V2 `Entitlements::Gate` fail-closed; ED2-06 sync in place |
 | R-32 | Finance | Refund/reversal first-class symmetry not confirmed | S1 | BR-FIN-0016 | Extract adjustments vs refunds before migration |
 | R-33 | IAM | Dev teacher login route present | S2 | `api/auth/dev-teacher-login` | Ensure absent/disabled in V2 prod |
 | R-34 | Academics | Dual path proposal P-ACA-001 pending owner approval | S2 | BR-ACA-0004 | Decide in ED2-00C/00-M |

@@ -84,11 +84,17 @@ module Workspace
       invitation = scoped_invitations.find(params[:id])
       raise Invitations::Issuer::IssueError, "only pending invitations can be resent" unless invitation.pending?
 
-      # Re-issue SMS delivery for the existing invitation without rotating token (fail-closed for privileged ops).
-      Communications::SmsGateway.deliver!(
+      # Reminder only — raw token is not stored, so the original link cannot be reconstructed.
+      Communications::Dispatch.sms!(
         destination: invitation.destination_e164,
         template_key: "invitation.resent",
-        body: "Your EduSentrix invitation is still waiting. Open your invitation link to continue.",
+        body: "Your EduSentrix invitation is still waiting. Open the original invitation link to continue.",
+        category: Communications::Categories::PLATFORM_ESSENTIAL,
+        organisation: invitation.organisation,
+        school: invitation.school,
+        source: invitation,
+        correlation_id: Current.request_id,
+        idempotency_key: "invitation:#{invitation.id}:resent:#{Time.current.to_i / 60}",
         metadata: {
           "invitation_id" => invitation.id,
           "masked_destination" => mask_destination(invitation.destination_e164)

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -60,7 +60,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_190000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
-    t.bigint "record_id", null: false
+    t.string "record_id", null: false
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
     t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
@@ -224,6 +224,208 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_190000) do
     t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'archived'::character varying::text])", name: "class_sections_status_allowed"
   end
 
+  create_table "commercial_allowance_policies", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "code", null: false
+    t.string "name", null: false
+    t.string "status", default: "draft", null: false
+    t.string "scope", default: "core_free", null: false
+    t.jsonb "limits", default: {}, null: false
+    t.boolean "unlimited", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_commercial_allowance_policies_on_code", unique: true
+  end
+
+  create_table "commercial_billing_accounts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id"
+    t.string "currency", limit: 3, default: "GHS", null: false
+    t.string "market_code", default: "GH", null: false
+    t.string "status", default: "active", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organisation_id", "school_id"], name: "index_commercial_billing_accounts_scope", unique: true
+  end
+
+  create_table "commercial_bundles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "code", null: false
+    t.string "name", null: false
+    t.string "status", default: "draft", null: false
+    t.string "market_code"
+    t.string "pricing_mode", default: "fixed", null: false
+    t.bigint "fixed_amount_minor"
+    t.string "currency", limit: 3
+    t.decimal "percent_discount", precision: 5, scale: 2
+    t.date "effective_from"
+    t.date "effective_to"
+    t.jsonb "solution_keys", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_commercial_bundles_on_code", unique: true
+  end
+
+  create_table "commercial_invoices", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "billing_account_id", null: false
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id"
+    t.uuid "subscription_id"
+    t.uuid "quote_id"
+    t.string "invoice_number", null: false
+    t.string "currency", limit: 3, null: false
+    t.bigint "subtotal_minor", null: false
+    t.bigint "discount_minor", default: 0, null: false
+    t.bigint "tax_minor", default: 0, null: false
+    t.bigint "total_minor", null: false
+    t.bigint "amount_paid_minor", default: 0, null: false
+    t.string "status", default: "draft", null: false
+    t.datetime "finalized_at"
+    t.datetime "due_at"
+    t.jsonb "line_items", default: [], null: false
+    t.jsonb "price_snapshots", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invoice_number"], name: "index_commercial_invoices_on_invoice_number", unique: true
+  end
+
+  create_table "commercial_payments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "invoice_id", null: false
+    t.uuid "organisation_id", null: false
+    t.string "provider", null: false
+    t.string "provider_reference"
+    t.string "status", default: "initiated", null: false
+    t.string "currency", limit: 3, null: false
+    t.bigint "amount_minor", null: false
+    t.string "environment", default: "test", null: false
+    t.string "idempotency_key", null: false
+    t.datetime "verified_at"
+    t.jsonb "provider_payload", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["idempotency_key"], name: "index_commercial_payments_on_idempotency_key", unique: true
+    t.index ["provider", "provider_reference"], name: "index_commercial_payments_on_provider_and_provider_reference", unique: true, where: "(provider_reference IS NOT NULL)"
+  end
+
+  create_table "commercial_price_books", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "code", null: false
+    t.string "name", null: false
+    t.string "market_code", null: false
+    t.string "currency", limit: 3, null: false
+    t.integer "version", default: 1, null: false
+    t.string "status", default: "draft", null: false
+    t.date "effective_from"
+    t.date "effective_to"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code", "version"], name: "index_commercial_price_books_on_code_and_version", unique: true
+    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying::text, 'published'::character varying::text, 'retired'::character varying::text])", name: "commercial_price_books_status"
+  end
+
+  create_table "commercial_prices", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "price_book_id", null: false
+    t.string "solution_key", null: false
+    t.string "size_band", default: "up_to_200", null: false
+    t.string "billing_interval", null: false
+    t.integer "interval_count", default: 1, null: false
+    t.bigint "unit_amount_minor", null: false
+    t.string "pricing_model", default: "flat", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["price_book_id", "solution_key", "size_band", "billing_interval", "interval_count"], name: "index_commercial_prices_identity", unique: true
+  end
+
+  create_table "commercial_products", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "solution_key", null: false
+    t.string "publication_status", default: "draft", null: false
+    t.string "purchase_status", default: "unavailable", null: false
+    t.string "regional_availability", default: "global", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["solution_key"], name: "index_commercial_products_on_solution_key", unique: true
+    t.check_constraint "publication_status::text = ANY (ARRAY['draft'::character varying::text, 'published'::character varying::text, 'retired'::character varying::text])", name: "commercial_products_publication_status"
+    t.check_constraint "purchase_status::text = ANY (ARRAY['unavailable'::character varying::text, 'discovery'::character varying::text, 'purchasable'::character varying::text])", name: "commercial_products_purchase_status"
+  end
+
+  create_table "commercial_promotions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "code", null: false
+    t.string "name", null: false
+    t.string "status", default: "draft", null: false
+    t.string "promotion_type", null: false
+    t.decimal "percent_off", precision: 5, scale: 2
+    t.bigint "amount_off_minor"
+    t.string "currency", limit: 3
+    t.integer "redemption_limit"
+    t.integer "redemption_count", default: 0, null: false
+    t.datetime "starts_at"
+    t.datetime "ends_at"
+    t.jsonb "eligibility", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_commercial_promotions_on_code", unique: true
+  end
+
+  create_table "commercial_quotes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "billing_account_id", null: false
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id"
+    t.uuid "actor_id"
+    t.uuid "price_book_id", null: false
+    t.string "currency", limit: 3, null: false
+    t.string "size_basis", null: false
+    t.string "size_band", null: false
+    t.integer "declared_size"
+    t.integer "measured_size"
+    t.integer "billable_size"
+    t.string "billing_interval", null: false
+    t.integer "interval_count", default: 1, null: false
+    t.jsonb "line_items", default: [], null: false
+    t.bigint "subtotal_minor", null: false
+    t.bigint "discount_minor", default: 0, null: false
+    t.bigint "tax_minor", default: 0, null: false
+    t.bigint "total_minor", null: false
+    t.string "status", default: "open", null: false
+    t.datetime "expires_at", null: false
+    t.string "idempotency_key"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["idempotency_key"], name: "index_commercial_quotes_on_idempotency_key", unique: true, where: "(idempotency_key IS NOT NULL)"
+  end
+
+  create_table "commercial_subscription_items", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "subscription_id", null: false
+    t.string "solution_key", null: false
+    t.bigint "unit_amount_minor", null: false
+    t.string "currency", limit: 3, null: false
+    t.string "billing_interval", null: false
+    t.integer "quantity", default: 1, null: false
+    t.uuid "price_id"
+    t.jsonb "price_snapshot", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["subscription_id", "solution_key"], name: "index_commercial_subscription_items_unique", unique: true
+  end
+
+  create_table "commercial_subscriptions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "billing_account_id", null: false
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id"
+    t.string "status", default: "pending_activation", null: false
+    t.string "scope_type", default: "school", null: false
+    t.datetime "current_period_start"
+    t.datetime "current_period_end"
+    t.datetime "cancel_at"
+    t.datetime "canceled_at"
+    t.datetime "trial_ends_at"
+    t.uuid "source_quote_id"
+    t.string "idempotency_key"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["idempotency_key"], name: "index_commercial_subscriptions_on_idempotency_key", unique: true, where: "(idempotency_key IS NOT NULL)"
+  end
+
   create_table "communication_deliveries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "channel", default: "sms", null: false
     t.string "destination", null: false
@@ -232,11 +434,137 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_190000) do
     t.jsonb "metadata", default: {}, null: false
     t.text "secure_payload"
     t.datetime "created_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.uuid "organisation_id"
+    t.uuid "school_id"
+    t.string "category", default: "platform_essential", null: false
+    t.string "source_type"
+    t.uuid "source_id"
+    t.string "correlation_id"
+    t.string "idempotency_key"
+    t.string "provider"
+    t.string "provider_message_id"
+    t.string "failure_class"
+    t.string "operation_key"
+    t.string "source_solution"
+    t.integer "attempt_count", default: 0, null: false
+    t.integer "max_attempts", default: 8, null: false
+    t.datetime "available_at"
+    t.datetime "scheduled_for"
+    t.datetime "processing_at"
+    t.datetime "terminal_at"
+    t.datetime "cancelled_at"
+    t.text "body_ciphertext"
+    t.string "template_version"
+    t.uuid "campus_id"
+    t.uuid "actor_id"
+    t.string "last_error"
+    t.index ["available_at"], name: "index_communication_deliveries_on_available_at"
+    t.index ["campus_id"], name: "index_communication_deliveries_on_campus_id"
+    t.index ["category"], name: "index_communication_deliveries_on_category"
+    t.index ["correlation_id"], name: "index_communication_deliveries_on_correlation_id"
     t.index ["created_at"], name: "index_communication_deliveries_on_created_at"
     t.index ["destination", "created_at"], name: "index_communication_deliveries_destination_created"
+    t.index ["idempotency_key"], name: "index_communication_deliveries_on_idempotency_key", unique: true, where: "(idempotency_key IS NOT NULL)"
+    t.index ["operation_key"], name: "index_communication_deliveries_on_operation_key"
+    t.index ["organisation_id"], name: "index_communication_deliveries_on_organisation_id"
+    t.index ["provider_message_id"], name: "index_communication_deliveries_on_provider_message_id"
+    t.index ["school_id"], name: "index_communication_deliveries_on_school_id"
+    t.index ["source_type", "source_id"], name: "index_communication_deliveries_on_source"
+    t.index ["status"], name: "index_communication_deliveries_on_status"
     t.index ["template_key"], name: "index_communication_deliveries_on_template_key"
-    t.check_constraint "channel::text = 'sms'::text", name: "communication_deliveries_channel_sms"
-    t.check_constraint "status::text = ANY (ARRAY['simulated'::character varying::text, 'suppressed'::character varying::text, 'sandbox_accepted'::character varying::text, 'accepted'::character varying::text, 'failed'::character varying::text])", name: "communication_deliveries_status_allowed"
+    t.check_constraint "category::text = ANY (ARRAY['platform_essential'::character varying::text, 'transactional_institutional'::character varying::text, 'commercial_optional'::character varying::text])", name: "communication_deliveries_category_allowed"
+    t.check_constraint "channel::text = ANY (ARRAY['sms'::character varying::text, 'email'::character varying::text, 'in_app'::character varying::text])", name: "communication_deliveries_channel_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'scheduled'::character varying::text, 'queued'::character varying::text, 'processing'::character varying::text, 'simulated'::character varying::text, 'suppressed'::character varying::text, 'cancelled'::character varying::text, 'sandbox_accepted'::character varying::text, 'accepted'::character varying::text, 'delivered'::character varying::text, 'failed'::character varying::text, 'undeliverable'::character varying::text, 'unknown'::character varying::text])", name: "communication_deliveries_status_allowed"
+  end
+
+  create_table "communication_delivery_receipts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "communication_delivery_id", null: false
+    t.string "event_type", null: false
+    t.string "provider", null: false
+    t.string "provider_event_id"
+    t.string "provider_message_id"
+    t.datetime "occurred_at", null: false
+    t.jsonb "payload", default: {}, null: false
+    t.string "verification_status", default: "unverified", null: false
+    t.datetime "created_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.index ["communication_delivery_id"], name: "idx_on_communication_delivery_id_088f3aee03"
+    t.index ["provider", "provider_event_id"], name: "index_communication_delivery_receipts_provider_event", unique: true, where: "(provider_event_id IS NOT NULL)"
+  end
+
+  create_table "communication_preferences", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id"
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id"
+    t.string "destination"
+    t.string "channel", null: false
+    t.string "category", null: false
+    t.boolean "opted_in", default: true, null: false
+    t.datetime "changed_at", null: false
+    t.string "change_source", default: "system", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organisation_id", "school_id", "user_id", "destination", "channel", "category"], name: "index_communication_preferences_identity", unique: true
+  end
+
+  create_table "communication_suppressions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "channel", null: false
+    t.string "destination", null: false
+    t.uuid "organisation_id"
+    t.string "reason", null: false
+    t.string "provider"
+    t.string "provider_event_id"
+    t.datetime "suppressed_at", null: false
+    t.datetime "released_at"
+    t.uuid "released_by_id"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["channel", "destination", "organisation_id"], name: "index_communication_suppressions_lookup"
+    t.index ["provider_event_id"], name: "index_communication_suppressions_on_provider_event_id", unique: true, where: "(provider_event_id IS NOT NULL)"
+  end
+
+  create_table "communication_templates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "key", null: false
+    t.integer "version", default: 1, null: false
+    t.string "channel", null: false
+    t.string "category", null: false
+    t.string "protection", default: "platform", null: false
+    t.string "locale", default: "en", null: false
+    t.string "subject_template"
+    t.text "body_template", null: false
+    t.jsonb "variable_allowlist", default: [], null: false
+    t.boolean "active", default: true, null: false
+    t.uuid "organisation_id"
+    t.uuid "school_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key", "version", "channel", "locale"], name: "index_communication_templates_identity", unique: true
+    t.check_constraint "category::text = ANY (ARRAY['platform_essential'::character varying::text, 'transactional_institutional'::character varying::text, 'commercial_optional'::character varying::text])", name: "communication_templates_category_allowed"
+    t.check_constraint "protection::text = ANY (ARRAY['platform'::character varying::text, 'authentication'::character varying::text, 'institutional'::character varying::text, 'school_custom'::character varying::text, 'commercial'::character varying::text])", name: "communication_templates_protection_allowed"
+  end
+
+  create_table "communication_usage_records", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id"
+    t.uuid "communication_delivery_id"
+    t.string "source_solution", default: "core", null: false
+    t.string "channel", null: false
+    t.string "provider"
+    t.string "category", null: false
+    t.string "measurement_class", default: "estimated", null: false
+    t.decimal "units", precision: 12, scale: 4, default: "1.0", null: false
+    t.decimal "provider_cost", precision: 12, scale: 4
+    t.string "currency"
+    t.boolean "billing_eligible", default: false, null: false
+    t.string "correlation_id"
+    t.string "idempotency_key"
+    t.datetime "recorded_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["communication_delivery_id"], name: "index_communication_usage_records_on_communication_delivery_id"
+    t.index ["idempotency_key"], name: "index_communication_usage_records_on_idempotency_key", unique: true, where: "(idempotency_key IS NOT NULL)"
+    t.index ["organisation_id"], name: "index_communication_usage_records_on_organisation_id"
+    t.check_constraint "measurement_class::text = ANY (ARRAY['estimated'::character varying::text, 'measured'::character varying::text, 'provider_confirmed_usage'::character varying::text, 'provider_confirmed_cost'::character varying::text, 'unknown_cost'::character varying::text])", name: "communication_usage_measurement_class_allowed"
   end
 
   create_table "country_configurations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -350,6 +678,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_190000) do
     t.index ["school_id"], name: "index_guardians_on_school_id"
     t.index ["user_id"], name: "index_guardians_on_user_id"
     t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'archived'::character varying::text])", name: "guardians_status_allowed"
+  end
+
+  create_table "import_reviews", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "actor_id", null: false
+    t.uuid "membership_id", null: false
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id", null: false
+    t.uuid "background_task_id"
+    t.string "import_type", null: false
+    t.string "file_digest", null: false
+    t.string "status", default: "staged", null: false
+    t.integer "revision", default: 0, null: false
+    t.jsonb "mapping", default: {}, null: false
+    t.jsonb "row_summary", default: {}, null: false
+    t.jsonb "error_messages", default: [], null: false
+    t.jsonb "sample_rows", default: [], null: false
+    t.jsonb "unsupported_columns", default: [], null: false
+    t.datetime "expires_at", null: false
+    t.datetime "confirmed_at"
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["actor_id"], name: "index_import_reviews_on_actor_id"
+    t.index ["background_task_id"], name: "index_import_reviews_on_background_task_id"
+    t.index ["expires_at"], name: "index_import_reviews_on_expires_at"
+    t.index ["membership_id"], name: "index_import_reviews_on_membership_id"
+    t.index ["organisation_id"], name: "index_import_reviews_on_organisation_id"
+    t.index ["school_id"], name: "index_import_reviews_on_school_id"
+    t.index ["status"], name: "index_import_reviews_on_status"
+    t.check_constraint "import_type::text = ANY (ARRAY['students'::character varying::text, 'staff'::character varying::text])", name: "import_reviews_import_type_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['staged'::character varying::text, 'confirmed'::character varying::text, 'processing'::character varying::text, 'completed'::character varying::text, 'failed'::character varying::text, 'expired'::character varying::text, 'cancelled'::character varying::text])", name: "import_reviews_status_allowed"
   end
 
   create_table "institutional_files", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -785,10 +1144,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_190000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "demo_key"
+    t.uuid "subscription_id"
+    t.string "source", default: "manual"
+    t.datetime "starts_at"
+    t.datetime "ends_at"
+    t.string "access_mode", default: "full"
     t.index ["demo_key"], name: "index_solution_entitlements_on_demo_key", unique: true, where: "(demo_key IS NOT NULL)"
     t.index ["organisation_id", "solution_key"], name: "index_solution_entitlements_unique_org_scope", unique: true, where: "(school_id IS NULL)"
     t.index ["school_id", "solution_key"], name: "index_solution_entitlements_unique_school_scope", unique: true, where: "(school_id IS NOT NULL)"
     t.index ["status"], name: "index_solution_entitlements_on_status"
+    t.index ["subscription_id"], name: "index_solution_entitlements_on_subscription_id"
     t.check_constraint "solution_key::text = ANY (ARRAY['timetable'::character varying::text, 'finance'::character varying::text, 'academics'::character varying::text, 'connect'::character varying::text, 'admissions'::character varying::text, 'attendance'::character varying::text, 'teaching'::character varying::text, 'workforce'::character varying::text, 'library'::character varying::text, 'commerce'::character varying::text, 'learn'::character varying::text, 'intelligence'::character varying::text, 'commercial'::character varying::text])", name: "solution_entitlements_solution_key_allowed"
     t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'suspended'::character varying::text, 'expired'::character varying::text])", name: "solution_entitlements_status_allowed"
   end
@@ -833,6 +1198,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_190000) do
     t.datetime "updated_at", null: false
     t.jsonb "completed_steps", default: [], null: false
     t.datetime "expires_at"
+    t.integer "revision", default: 0, null: false
     t.index ["expires_at"], name: "index_student_reg_drafts_on_expires_at"
     t.index ["idempotency_key"], name: "index_student_registration_drafts_on_idempotency_key", unique: true
     t.index ["organisation_id"], name: "index_student_registration_drafts_on_organisation_id"
@@ -915,6 +1281,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_190000) do
     t.datetime "updated_at", null: false
     t.index ["academic_year_id"], name: "index_teaching_assignments_on_academic_year_id"
     t.index ["class_section_id"], name: "index_teaching_assignments_on_class_section_id"
+    t.index ["class_section_id"], name: "index_teaching_assignments_one_active_class_teacher", unique: true, where: "(((assignment_role)::text = 'class_teacher'::text) AND ((status)::text = 'active'::text) AND (class_section_id IS NOT NULL))"
     t.index ["organisation_id"], name: "index_teaching_assignments_on_organisation_id"
     t.index ["school_id"], name: "index_teaching_assignments_on_school_id"
     t.index ["staff_member_id"], name: "index_teaching_assignments_on_staff_member_id"
@@ -922,6 +1289,157 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_190000) do
     t.check_constraint "assignment_role::text = ANY (ARRAY['class_teacher'::character varying::text, 'subject_teacher'::character varying::text, 'both'::character varying::text])", name: "teaching_assignments_role_allowed"
     t.check_constraint "class_section_id IS NOT NULL OR subject_id IS NOT NULL", name: "teaching_assignments_target_present"
     t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'archived'::character varying::text])", name: "teaching_assignments_status_allowed"
+  end
+
+  create_table "timetable_allocations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "version_id", null: false
+    t.uuid "time_slot_id", null: false
+    t.integer "day_of_week", null: false
+    t.uuid "class_section_id", null: false
+    t.uuid "subject_id", null: false
+    t.uuid "staff_member_id"
+    t.uuid "room_id"
+    t.string "source", default: "manual", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["version_id", "day_of_week", "time_slot_id", "class_section_id"], name: "index_timetable_allocations_class_slot", unique: true
+  end
+
+  create_table "timetable_calendars", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id", null: false
+    t.uuid "campus_id"
+    t.uuid "academic_year_id", null: false
+    t.uuid "academic_period_id"
+    t.string "name", null: false
+    t.string "status", default: "draft", null: false
+    t.jsonb "teaching_days", default: [], null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["school_id", "academic_year_id", "name"], name: "index_timetable_calendars_identity", unique: true
+    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying, 'active'::character varying, 'archived'::character varying]::text[])", name: "timetable_calendars_status"
+  end
+
+  create_table "timetable_conflicts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "version_id", null: false
+    t.string "code", null: false
+    t.string "severity", null: false
+    t.string "status", default: "open", null: false
+    t.string "message", null: false
+    t.jsonb "allocation_ids", default: [], null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["version_id", "code", "status"], name: "index_timetable_conflicts_on_version_id_and_code_and_status"
+    t.check_constraint "severity::text = ANY (ARRAY['hard'::character varying, 'soft'::character varying]::text[])", name: "timetable_conflicts_severity"
+  end
+
+  create_table "timetable_constraint_rules", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id", null: false
+    t.uuid "calendar_id"
+    t.string "code", null: false
+    t.string "severity", null: false
+    t.string "status", default: "active", null: false
+    t.jsonb "parameters", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["school_id", "calendar_id", "code"], name: "index_timetable_constraint_rules_unique", unique: true
+    t.check_constraint "severity::text = ANY (ARRAY['hard'::character varying, 'soft'::character varying]::text[])", name: "timetable_constraint_rules_severity"
+  end
+
+  create_table "timetable_generation_requests", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "calendar_id", null: false
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id", null: false
+    t.uuid "actor_id"
+    t.string "status", default: "queued", null: false
+    t.string "engine", default: "undecided", null: false
+    t.jsonb "input_snapshot", default: {}, null: false
+    t.jsonb "progress", default: {}, null: false
+    t.jsonb "result_summary", default: {}, null: false
+    t.text "failure_reason"
+    t.datetime "started_at"
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["calendar_id"], name: "index_timetable_generation_requests_on_calendar_id"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'preparing'::character varying, 'processing'::character varying, 'finalizing'::character varying, 'completed'::character varying, 'failed'::character varying, 'cancelled'::character varying]::text[])", name: "timetable_generation_requests_status"
+  end
+
+  create_table "timetable_lesson_requirements", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "calendar_id", null: false
+    t.uuid "class_section_id", null: false
+    t.uuid "subject_id", null: false
+    t.integer "lessons_per_week", null: false
+    t.integer "lesson_duration_minutes"
+    t.uuid "preferred_staff_member_id"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["calendar_id", "class_section_id", "subject_id"], name: "index_timetable_lesson_requirements_unique", unique: true
+  end
+
+  create_table "timetable_rooms", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id", null: false
+    t.uuid "campus_id"
+    t.string "code", null: false
+    t.string "name", null: false
+    t.integer "capacity"
+    t.string "status", default: "active", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["school_id", "code"], name: "index_timetable_rooms_on_school_id_and_code", unique: true
+  end
+
+  create_table "timetable_teacher_availabilities", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "calendar_id", null: false
+    t.uuid "staff_member_id", null: false
+    t.integer "day_of_week", null: false
+    t.string "starts_at_local", null: false
+    t.string "ends_at_local", null: false
+    t.boolean "available", default: true, null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["calendar_id", "staff_member_id", "day_of_week", "starts_at_local"], name: "index_timetable_teacher_availabilities_unique", unique: true
+  end
+
+  create_table "timetable_time_slots", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "calendar_id", null: false
+    t.string "code", null: false
+    t.string "label", null: false
+    t.string "slot_kind", default: "teaching", null: false
+    t.integer "position", default: 0, null: false
+    t.string "starts_at_local", null: false
+    t.string "ends_at_local", null: false
+    t.integer "duration_minutes", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["calendar_id", "code"], name: "index_timetable_time_slots_on_calendar_id_and_code", unique: true
+    t.check_constraint "slot_kind::text = ANY (ARRAY['teaching'::character varying, 'break'::character varying, 'assembly'::character varying, 'other'::character varying]::text[])", name: "timetable_time_slots_kind"
+  end
+
+  create_table "timetable_versions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "calendar_id", null: false
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id", null: false
+    t.integer "version_number", null: false
+    t.string "status", default: "draft", null: false
+    t.string "source", default: "manual", null: false
+    t.uuid "generated_from_request_id"
+    t.datetime "published_at"
+    t.uuid "published_by_id"
+    t.jsonb "input_snapshot", default: {}, null: false
+    t.jsonb "quality_scores", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["calendar_id", "version_number"], name: "index_timetable_versions_on_calendar_id_and_version_number", unique: true
+    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying, 'validated'::character varying, 'published'::character varying, 'archived'::character varying, 'superseded'::character varying]::text[])", name: "timetable_versions_status"
   end
 
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -947,6 +1465,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_190000) do
   end
 
   add_foreign_key "academic_periods", "academic_years"
+  add_foreign_key "academic_periods", "academic_years", column: ["academic_year_id", "school_id"], primary_key: ["id", "school_id"], name: "fk_academic_periods_year_school_ancestry"
   add_foreign_key "academic_periods", "organisations"
   add_foreign_key "academic_periods", "schools"
   add_foreign_key "academic_years", "organisations"
@@ -979,6 +1498,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_190000) do
   add_foreign_key "class_sections", "schools"
   add_foreign_key "class_sections", "schools", column: ["school_id", "organisation_id"], primary_key: ["id", "organisation_id"], name: "fk_class_sections_school_organisation_ancestry"
   add_foreign_key "class_sections", "staff_members", column: "class_teacher_staff_member_id", on_delete: :nullify
+  add_foreign_key "commercial_invoices", "commercial_billing_accounts", column: "billing_account_id"
+  add_foreign_key "commercial_payments", "commercial_invoices", column: "invoice_id"
+  add_foreign_key "commercial_prices", "commercial_price_books", column: "price_book_id"
+  add_foreign_key "commercial_quotes", "commercial_billing_accounts", column: "billing_account_id"
+  add_foreign_key "commercial_quotes", "commercial_price_books", column: "price_book_id"
+  add_foreign_key "commercial_subscription_items", "commercial_subscriptions", column: "subscription_id"
+  add_foreign_key "commercial_subscriptions", "commercial_billing_accounts", column: "billing_account_id"
+  add_foreign_key "communication_delivery_receipts", "communication_deliveries"
   add_foreign_key "education_levels", "organisations"
   add_foreign_key "education_levels", "schools"
   add_foreign_key "enrolments", "academic_years"
@@ -999,6 +1526,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_190000) do
   add_foreign_key "guardians", "organisations"
   add_foreign_key "guardians", "schools"
   add_foreign_key "guardians", "users"
+  add_foreign_key "import_reviews", "background_tasks"
+  add_foreign_key "import_reviews", "memberships"
+  add_foreign_key "import_reviews", "organisations"
+  add_foreign_key "import_reviews", "schools"
+  add_foreign_key "import_reviews", "users", column: "actor_id"
   add_foreign_key "institutional_files", "organisations"
   add_foreign_key "institutional_files", "schools"
   add_foreign_key "institutional_files", "users", column: "uploaded_by_id"
@@ -1071,4 +1603,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_190000) do
   add_foreign_key "teaching_assignments", "schools"
   add_foreign_key "teaching_assignments", "staff_members"
   add_foreign_key "teaching_assignments", "subjects"
+  add_foreign_key "timetable_allocations", "timetable_time_slots", column: "time_slot_id"
+  add_foreign_key "timetable_allocations", "timetable_versions", column: "version_id"
+  add_foreign_key "timetable_conflicts", "timetable_versions", column: "version_id"
+  add_foreign_key "timetable_generation_requests", "timetable_calendars", column: "calendar_id"
+  add_foreign_key "timetable_lesson_requirements", "timetable_calendars", column: "calendar_id"
+  add_foreign_key "timetable_teacher_availabilities", "timetable_calendars", column: "calendar_id"
+  add_foreign_key "timetable_time_slots", "timetable_calendars", column: "calendar_id"
+  add_foreign_key "timetable_versions", "timetable_calendars", column: "calendar_id"
 end

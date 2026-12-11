@@ -96,7 +96,12 @@ module Solutions
       end
 
       def available_for_purchase?(key)
-        implemented?(key)
+        # Purchase requires implementation readiness AND commercial publication.
+        # Commercial::ProductCatalogue is authoritative for marketplace purchase controls.
+        return false unless Commercial::ImplementationAvailability.implemented?(key)
+
+        product = Commercial::Product.find_by(solution_key: key.to_s)
+        product&.purchasable? == true
       end
     end
   end

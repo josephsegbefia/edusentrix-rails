@@ -13,7 +13,9 @@ module Authorization
           people.students.manage people.staff.manage people.guardians.manage
           people.memberships.read people.memberships.manage people.roles.assign
           invitations.sms.manage imports.run exports.run audit.read files.read files.upload tasks.read notifications.read
-          finance.reports.read billing.subscription.read billing.entitlements.manage timetable.read
+          communications.history.read communications.preferences.manage
+          finance.reports.read billing.subscription.read billing.subscription.manage billing.invoices.read billing.entitlements.manage
+          timetable.configure timetable.draft.manage timetable.generate timetable.publish timetable.export timetable.read
           attendance.read admissions.review connect.inbox.manage
         ]
       ),
@@ -25,8 +27,10 @@ module Authorization
           people.students.manage people.staff.manage people.guardians.manage
           people.memberships.read people.memberships.manage people.roles.assign
           invitations.sms.manage imports.run exports.run audit.read files.read files.upload tasks.read notifications.read
-          finance.invoices.manage finance.reports.read academics.reports.release timetable.publish timetable.read
-          attendance.read admissions.offer connect.inbox.manage billing.subscription.read billing.entitlements.manage
+          communications.history.read communications.preferences.manage
+          finance.invoices.manage finance.reports.read academics.reports.release
+          timetable.configure timetable.draft.manage timetable.generate timetable.publish timetable.export timetable.read
+          attendance.read admissions.offer connect.inbox.manage billing.subscription.read billing.subscription.manage billing.invoices.read billing.entitlements.manage
         ]
       ),
       Role.new(
@@ -37,16 +41,18 @@ module Authorization
           people.students.manage people.staff.manage people.guardians.manage
           people.memberships.read people.memberships.manage
           invitations.sms.manage imports.run exports.run audit.read files.read files.upload tasks.read notifications.read
+          communications.history.read communications.preferences.manage
           finance.invoices.manage finance.payments.collect finance.reports.read academics.reports.release
-          timetable.draft.manage timetable.publish timetable.read attendance.mark attendance.read
-          admissions.review admissions.offer connect.inbox.manage connect.send billing.subscription.read
+          timetable.configure timetable.draft.manage timetable.generate timetable.publish timetable.export timetable.read
+          attendance.mark attendance.read
+          admissions.review admissions.offer connect.inbox.manage connect.send billing.subscription.read billing.invoices.read
         ]
       ),
 
       Role.new(
         "bursar", "Bursar / accountant", "Financial operations",
         %w[school campus],
-        %w[finance.invoices.manage finance.payments.collect finance.reports.read billing.subscription.read people.students.manage]
+        %w[finance.invoices.manage finance.payments.collect finance.reports.read billing.subscription.read billing.subscription.manage billing.invoices.read people.students.manage]
       ),
       Role.new(
         "teacher", "Teacher", "Teaching and class-scoped academic work",
@@ -87,7 +93,13 @@ module Authorization
 
     INDEX = ROLES.index_by(&:key).freeze
 
-    PLATFORM_PERMISSIONS = %w[platform.support.access platform.institutions.manage].freeze
+    PLATFORM_PERMISSIONS = %w[
+      platform.support.access
+      platform.institutions.manage
+      platform.commercial.read
+      platform.commercial.manage
+      platform.commercial.publish
+    ].freeze
 
     module_function
 

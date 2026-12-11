@@ -5,7 +5,7 @@
     ) do %>
   <%= turbo_frame_tag "student_register_wizard", class: "es-registration-frame", src: (@registration_error.blank? ? register_workspace_students_path(modal: 1) : nil), loading: (@registration_error.present? ? :eager : :lazy) do %>
     <% if @registration_error.present? %>
-      <%= render "workspace/students/register_wizard", step: @step, draft: @draft, campuses: @campuses, years: @years, classes: @classes, existing_guardians: @existing_guardians, modal: true %>
+      <%= render "workspace/students/register_wizard", step: @step, draft: @draft, campuses: @campuses, years: @years, classes: @classes, existing_guardians: @existing_guardians, guardian_search_path: @guardian_search_path, modal: true %>
     <% else %>
       <div class="es-registration-loading" role="status"><%= render Ui::IconComponent.new(name: "loader", size: :md) %><strong>Opening registration</strong><span>Preparing your student details…</span></div>
     <% end %>

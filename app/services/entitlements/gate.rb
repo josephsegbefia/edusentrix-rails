@@ -2,7 +2,7 @@
 
 module Entitlements
   # Fail-closed commercial entitlement boundary (ED2-02C foundation).
-  # Full subscription lifecycle remains ED2-06.
+  # Subscription lifecycle and sync: Commercial::EntitlementSynchronizer (ED2-06).
   class Gate
     DOMAIN_TO_SOLUTION = {
       "finance" => "finance",
@@ -48,9 +48,8 @@ module Entitlements
       return false unless SolutionEntitlement::SOLUTION_KEYS.include?(solution_key)
 
       scope = SolutionEntitlement.active.where(organisation_id: organisation.id, solution_key: solution_key)
-      return scope.exists? if school.blank?
-
-      scope.where(school_id: [ nil, school.id ]).exists?
+      scope = scope.where(school_id: [ nil, school.id ]) if school.present?
+      scope.merge(SolutionEntitlement.where(access_mode: [ nil, "full" ])).exists?
     end
   end
 end

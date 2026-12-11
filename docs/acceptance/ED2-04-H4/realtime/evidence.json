@@ -1,0 +1,14 @@
+{
+  "delivered_event_ids": [
+    "809360c4-3699-4e77-b17d-920dfbabf29f"
+  ],
+  "student_id": "9252c0db-19a8-4672-ab76-bd2cb6917b1c",
+  "campus_east_id": "466fed47-b070-4bb9-a4e3-5b1cedf48341",
+  "campus_main_id": "6c8226bf-1f8d-454f-b667-8ca99d076ceb",
+  "screenshots": [
+    "campus-viewer-no-sibling-banner.png",
+    "revoked-membership-blocked.png",
+    "viewer-directory-after-refresh.png",
+    "viewer-dirty-form-banner.png"
+  ]
+}

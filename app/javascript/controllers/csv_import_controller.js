@@ -1,18 +1,20 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Keep the selected file in the form while the server renders a real preview.
-// A different file always requires a new preview before confirmation.
+// Keeps the reviewed import on the server. Confirmation references import_review_id.
 export default class extends Controller {
   static values = { frame: { type: String, default: "student_import_preview" }, item: { type: String, default: "student" } }
 
-  static targets = ["file", "confirm", "preview", "submit", "uploadStep", "reviewStep", "error"]
+  static targets = ["file", "confirm", "preview", "submit", "uploadStep", "reviewStep", "error", "reviewId"]
 
   connect() {
     this.ready = 0
+    this.reviewId = ""
   }
 
   reset() {
     this.ready = 0
+    this.reviewId = ""
+    this.reviewIdTarget.value = ""
     this.previewTarget.replaceChildren()
     this.errorTarget.hidden = true
     this.sync()
@@ -30,7 +32,10 @@ export default class extends Controller {
       return
     }
     const result = this.previewTarget.querySelector("[data-import-result]")
-    this.ready = Number(result?.dataset.importValidRows || 0)
+    this.reviewId = result?.dataset.importReviewId || ""
+    this.reviewIdTarget.value = this.reviewId
+    const canImport = result?.dataset.importReady === "1"
+    this.ready = canImport ? Number(result?.dataset.importValidRows || 0) : 0
     this.sync()
     result?.focus()
     result?.scrollIntoView({ block: "nearest" })
@@ -40,13 +45,15 @@ export default class extends Controller {
     this.element.removeAttribute("aria-busy")
     if (!event.detail.fetchResponse) {
       this.ready = 0
+      this.reviewId = ""
+      this.reviewIdTarget.value = ""
       this.errorTarget.hidden = false
     }
     this.sync()
   }
 
   sync() {
-    const ready = this.ready > 0
+    const ready = this.ready > 0 && this.reviewId
     this.confirmTarget.value = ready ? "1" : "0"
     this.element.dataset.turboFrame = ready ? "_top" : this.frameValue
     this.submitTarget.textContent = ready ? `Import ${this.ready} ${this.itemValue}${this.ready === 1 ? "" : "s"}` : "Preview file"

@@ -1,0 +1,34 @@
+<% content_for :hide_page_header, "1" %>
+<section class="es-directory-page">
+  <%= render Ui::HeroCardComponent.new(
+        title: "Subscription",
+        eyebrow: @subscription.status.humanize,
+        context: @subscription.solution_keys.map { |key| Solutions::Catalogue.fetch(key).name }.to_sentence,
+        description: "Institutional records are retained after expiry or cancellation."
+      ) do |hero| %>
+    <% hero.with_actions do %>
+      <%= link_to "All subscriptions", workspace_billing_subscriptions_path, class: "es-btn es-btn--secondary" %>
+      <% if @can_manage && @subscription.status == "active" %>
+        <%= button_to "Schedule cancellation",
+              schedule_cancellation_workspace_billing_subscription_path(@subscription),
+              method: :post,
+              class: "es-btn es-btn--secondary",
+              form: { data: { turbo_confirm: "Cancel at the end of the paid period?" } } %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= render Ui::DetailsCardComponent.new(
+        title: "Details",
+        icon: "shield-check",
+        tone: :teal,
+        appearance: :profile,
+        items: [
+          { label: "Status", value: @subscription.status.humanize },
+          { label: "Period start", value: @subscription.current_period_start&.to_fs(:long) || "—" },
+          { label: "Period end", value: @subscription.current_period_end&.to_fs(:long) || "—" },
+          { label: "Cancel at", value: @subscription.cancel_at&.to_fs(:long) || "—" },
+          { label: "Solutions", value: @subscription.solution_keys.join(", "), full: true }
+        ]
+      ) %>
+</section>

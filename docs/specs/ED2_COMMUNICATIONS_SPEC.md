@@ -1,6 +1,9 @@
 # ED2 — Communications architecture specification
 
-**Status:** Proposed · D-005 · Addresses R-08 inbound tenant hypotheses
+**Status:** Shared engine delivered for owner review (ED2-05B–G local) · D-005 · Addresses R-08 inbound tenant hypotheses  
+**Latest checkpoint:** `docs/reports/ED2-05B-G_CONSOLIDATED_REPORT.md`  
+**Implemented locally:** Operations contracts · Dispatch · async lifecycle · SMS/email/in-app ports · templates · recipient resolution · preferences/suppressions · receipts/usage · management UI  
+**Still deferred:** Live providers · Action Mailbox inbound/shared inbox · WhatsApp/push · Connect product surfaces · ED2-06 pricing (O-05/O-07).
 
 ## First-class capabilities
 

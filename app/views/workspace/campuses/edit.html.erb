@@ -1,1 +1,5 @@
-<%= render "form", campus: @campus %>
+<% content_for :hide_page_header, "1" %>
+<section class="es-school-profile">
+  <%= render Ui::HeroCardComponent.new(title: "Edit campus", eyebrow: "Campus profile", context: @campus.school.display_name, description: "Keep the details for this campus up to date.") %>
+  <%= render Ui::CardComponent.new(padding: false, class: "es-campus-form-page") do %><%= render "form", campus: @campus %><% end %>
+</section>

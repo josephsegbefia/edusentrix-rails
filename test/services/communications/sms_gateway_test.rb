@@ -66,6 +66,36 @@ module Communications
       assert_equal false, delivery.metadata["external_dispatch"]
       assert_nil delivery.metadata["inspection_code"]
       assert_equal "654321", delivery.decrypt_secure_payload
+      assert_equal Communications::Categories::PLATFORM_ESSENTIAL, delivery.category
+    end
+
+    test "recorded adapter persists ledger attributes from metadata" do
+      ENV["COMMUNICATIONS_SMS_ADAPTER"] = "recorded"
+      ENV.delete("EDUSENTRIX_EXTERNAL_DISPATCH")
+      SmsGateway.reset_adapter!
+      org_id = SecureRandom.uuid
+      school_id = SecureRandom.uuid
+
+      delivery = SmsGateway.deliver!(
+        destination: "+233241000112",
+        template_key: "invitation.issued",
+        body: "hidden",
+        metadata: {
+          inspection_token: "secret-token",
+          category: Communications::Categories::PLATFORM_ESSENTIAL,
+          organisation_id: org_id,
+          school_id: school_id,
+          correlation_id: "c-9",
+          idempotency_key: "sms-ledger-1"
+        }
+      )
+
+      assert_equal org_id, delivery.organisation_id
+      assert_equal school_id, delivery.school_id
+      assert_equal "c-9", delivery.correlation_id
+      assert_equal "sms-ledger-1", delivery.idempotency_key
+      assert_nil delivery.metadata["inspection_token"]
+      assert_nil delivery.metadata["organisation_id"]
     end
   end
 end

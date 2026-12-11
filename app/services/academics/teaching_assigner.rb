@@ -21,6 +21,10 @@ module Academics
         raise Error, "Class does not belong to the selected academic year"
       end
 
+      assert_staff_eligible!(staff)
+      assert_campus_compatible!(staff, klass)
+      assert_subject_offering!(year: year, klass: klass, subject: subj) if subj.present?
+
       existing = TeachingAssignment.find_by(
         staff_member_id: staff.id,
         academic_year_id: year.id,
@@ -119,6 +123,36 @@ module Academics
     end
 
     private
+
+    def assert_staff_eligible!(staff)
+      raise Error, "Staff member must have active employment status" unless staff.employment_status == "active"
+      raise Error, "Only teaching staff can be assigned to classes or subjects" unless staff.teacher?
+    end
+
+    def assert_campus_compatible!(staff, klass)
+      return if klass.blank? || staff.campus_id.blank?
+
+      return if staff.campus_id == klass.campus_id
+      raise Error, "Staff member is not assigned to this class campus"
+    end
+
+    def assert_subject_offering!(year:, klass:, subject:)
+      scope = SubjectOffering.active.where(
+        school_id: @school.id,
+        subject_id: subject.id,
+        academic_year_id: year.id
+      )
+      if klass
+        level_id = klass.education_level_id
+        offered = scope.where(class_section_id: klass.id).exists? ||
+                  scope.where(class_section_id: nil, education_level_id: level_id).exists?
+        raise Error, "Subject is not offered for this class or grade in the selected year" unless offered
+      elsif scope.where(class_section_id: nil).exists?
+        return
+      else
+        raise Error, "Subject is not offered for the selected year"
+      end
+    end
 
     def archive_class_teacher_assignments!(section, except_staff_id:)
       scope = TeachingAssignment.where(

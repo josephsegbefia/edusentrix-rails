@@ -1,0 +1,27 @@
+ED2-04-H4 integrity preflight (read-only)
+============================================================
+students.school/org mismatch                              0
+enrolments.school/org mismatch                            0
+enrolments.student school mismatch                        0
+enrolments.year school mismatch                           0
+enrolments.campus school mismatch                         0
+class_sections.year school mismatch                       0
+class_sections.campus school mismatch                     0
+class_placements.enrolment school mismatch                0
+class_placements.class school mismatch                    0
+subject_offerings.year school mismatch                    0
+teaching_assignments.year school mismatch                 0
+guardian_relationships.student school mismatch            0
+guardian_relationships.guardian school mismatch           0
+academic_periods.year school mismatch                     0
+class_sections.level school mismatch                      0
+subject_offerings.subject school mismatch                 0
+subject_offerings.class school mismatch (non-null)        0
+teaching_assignments.staff school mismatch                0
+teaching_assignments.class school mismatch (non-null)      0
+placement campus vs enrolment campus                      0
+placement year vs enrolment year                          0
+duplicate active class_teacher assignments                0
+============================================================
+Conflicting rows / groups: 0
+SAFE for additive constraint migrations where columns exist.

@@ -24,11 +24,12 @@ module Academics
       validate_dates!(year)
 
       ActiveRecord::Base.transaction do
+        AcademicYear.where(school_id: @school.id).lock.load
+        year.reload
+        active_others = AcademicYear.where(school_id: @school.id, status: "active").where.not(id: year.id)
         if archive_others
-          AcademicYear.where(school_id: @school.id, status: "active").where.not(id: year.id).find_each do |other|
-            other.update!(status: "archived")
-          end
-        elsif AcademicYear.where(school_id: @school.id, status: "active").where.not(id: year.id).exists?
+          active_others.find_each { |other| other.update!(status: "archived") }
+        elsif active_others.exists?
           raise Error, "Another academic year is already active. Archive it first or confirm replacement."
         end
         year.update!(status: "active")
@@ -60,6 +61,12 @@ module Academics
       starts_on = safe[:starts_on].present? ? Date.parse(safe[:starts_on].to_s) : year.starts_on
       ends_on = safe[:ends_on].present? ? Date.parse(safe[:ends_on].to_s) : year.ends_on
       raise Error, "End date must be on or after start date" if ends_on < starts_on
+
+      if (starts_on != year.starts_on || ends_on != year.ends_on) && year.academic_periods.exists?
+        rows = year.academic_periods.order(:position, :starts_on).map { |period| PeriodPlanner.period_row_from(period) }
+        period_errors = PeriodPlanner.validate_rows(rows, year_starts: starts_on, year_ends: ends_on)
+        raise Error, period_errors.to_sentence if period_errors.any?
+      end
 
       year.update!(safe.merge(starts_on: starts_on, ends_on: ends_on))
       year

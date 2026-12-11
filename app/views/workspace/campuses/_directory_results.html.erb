@@ -2,13 +2,14 @@
 <% if directory.view == "table" %>
   <div class="es-panel es-directory-table-wrap">
     <table class="es-directory-table">
+      <caption class="es-sr-only">Campus directory</caption>
       <thead>
         <tr>
           <th>Campus</th>
           <th>School</th>
           <th>Location</th>
           <th>Status</th>
-          <th></th>
+          <th><span class="es-sr-only">Actions</span></th>
         </tr>
       </thead>
       <tbody>
@@ -21,7 +22,7 @@
                   <%= render Ui::IconComponent.new(name: "map-pin", size: :sm) %>
                 </div>
                 <div>
-                  <div class="es-directory-table__name"><%= campus.display_name %></div>
+                  <div class="es-directory-table__name"><%= link_to campus.display_name, workspace_campus_path(campus) %></div>
                   <div class="es-directory-table__meta"><%= campus.contact_email.presence || campus.contact_phone_e164.presence || "No contact" %></div>
                 </div>
               </div>
@@ -42,43 +43,5 @@
     </table>
   </div>
 <% else %>
-  <div class="es-staff-card-grid">
-    <% rows.each do |row| %>
-      <% campus = row.campus %>
-      <article class="es-staff-card">
-        <div class="es-staff-card__top">
-          <div class="es-staff-card__identity">
-            <div class="es-org-avatar es-org-avatar--lg" aria-hidden="true">
-              <%= render Ui::IconComponent.new(name: "map-pin", size: :md) %>
-            </div>
-            <div>
-              <h3 class="es-staff-card__name">
-                <%= link_to campus.display_name, workspace_campus_path(campus) %>
-              </h3>
-              <p class="es-staff-card__contact"><%= campus.school.display_name %></p>
-            </div>
-          </div>
-          <%= link_to workspace_campus_path(campus), class: "es-student-card__menu", aria: { label: "Open #{campus.display_name}" } do %>
-            <%= render Ui::IconComponent.new(name: "more-horizontal", size: :sm) %>
-          <% end %>
-        </div>
-        <div class="es-student-card__badges">
-          <span class="es-badge <%= campus.active? ? 'es-badge--ok' : (campus.suspended? ? 'es-badge--warning' : 'es-badge--muted') %>">
-            <%= campus.status.humanize %>
-          </span>
-          <% if campus.location_label.present? %>
-            <span class="es-badge es-badge--muted"><%= campus.location_label %></span>
-          <% end %>
-        </div>
-        <div class="es-staff-card__subjects">
-          <span class="es-staff-card__subjects-label">Address</span>
-          <span class="es-staff-card__subjects-empty"><%= campus.address_line.presence || campus.location_label.presence || "No address on file" %></span>
-        </div>
-        <div class="es-staff-card__footer">
-          <span><%= campus.contact_email.presence || campus.contact_phone_e164.presence || "No contact" %></span>
-          <span><%= campus.school.display_name %></span>
-        </div>
-      </article>
-    <% end %>
-  </div>
+  <div class="es-academic-grid es-campus-card-grid"><% rows.each do |row| %><%= render "workspace/campuses/campus_card", campus: row.campus %><% end %></div>
 <% end %>

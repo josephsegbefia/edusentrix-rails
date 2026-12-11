@@ -53,4 +53,11 @@ class WorkspaceSubjectsDirectoryTest < ActionDispatch::IntegrationTest
     assert_equal "text/csv", response.media_type
     assert_includes response.body, "Creative Arts"
   end
+
+  test "export requires exports.run" do
+    PermissionOverride.create!(membership: @membership, permission_key: "exports.run", effect: "revoke")
+
+    get export_workspace_subjects_path
+    assert_redirected_to workspace_path
+  end
 end

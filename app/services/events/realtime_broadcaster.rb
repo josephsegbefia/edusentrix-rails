@@ -4,7 +4,7 @@ module Events
   # Minimal payload broadcast. Recipients re-fetch authorized resources.
   class RealtimeBroadcaster
     def envelope_for(event)
-      {
+      envelope = {
         event_id: event.event_id,
         event_type: event.event_type,
         schema_version: event.schema_version,
@@ -16,6 +16,8 @@ module Events
         stream_seq: event.stream_seq,
         occurred_at: event.occurred_at.iso8601(3)
       }
+      envelope[:campus_id] = event.campus_id if event.respond_to?(:campus_id) && event.campus_id.present?
+      envelope
     end
 
     def broadcast(event)

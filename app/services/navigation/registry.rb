@@ -82,6 +82,11 @@ module Navigation
                           "campuses.manage", nil, false, nil)
       end
 
+      if @school.present?
+        items << Item.new("communications", "Communications", @helpers.workspace_communications_path, "messages-square", "institution",
+                          "communications.history.read", nil, false, nil)
+      end
+
       items.concat([
         Item.new("academic_years", "Academic years", @helpers.workspace_academic_years_path, "calendar-range", "academic",
                  "academics.structure.manage", nil, false, nil),
@@ -107,6 +112,8 @@ module Navigation
         # operate capabilities stay on Capabilities::Matrix / Entitlements::Gate.
         Item.new("solutions", "Solutions", @helpers.workspace_solutions_path, "layout-grid", "solutions",
                  "billing.subscription.read", nil, false, nil),
+        Item.new("billing", "Billing", @helpers.workspace_billing_invoices_path, "wallet", "solutions",
+                 "billing.invoices.read", nil, false, nil),
         Item.new("notifications", "Notifications", @helpers.workspace_notifications_path, "bell", "ops",
                  "notifications.read", nil, false, nil),
         Item.new("tasks", "Task centre", @helpers.workspace_tasks_path, "list-checks", "ops",
@@ -120,7 +127,7 @@ module Navigation
       return false if item.permission.present? && !@gate.allow?(item.permission)
 
       # Academic/people structure needs a school context.
-      if %w[academic_years education_levels classes subjects students guardians staff].include?(item.key) && @school.blank?
+      if %w[academic_years education_levels classes subjects students guardians staff communications].include?(item.key) && @school.blank?
         return false
       end
 

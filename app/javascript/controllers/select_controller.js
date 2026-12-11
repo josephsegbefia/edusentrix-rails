@@ -190,6 +190,7 @@ export default class extends Controller {
       case "Escape":
         if (this.opened) {
           event.preventDefault()
+          event.stopPropagation()
           this.close()
         }
         break
@@ -229,6 +230,7 @@ export default class extends Controller {
         break
       case "Escape":
         event.preventDefault()
+        event.stopPropagation()
         this.close()
         break
       case "Tab":
@@ -250,6 +252,7 @@ export default class extends Controller {
       this.panelTarget.focus()
     } else if (event.key === "Escape") {
       event.preventDefault()
+      event.stopPropagation()
       this.close()
     }
   }

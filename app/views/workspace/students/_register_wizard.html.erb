@@ -15,6 +15,7 @@
    existing_entry = guardian_entries.find { |entry| entry["guardian_id"].present? } || {}
    new_entry = guardian_entries.find { |entry| entry["guardian_id"].blank? } || {}
    review = step.to_s == "review"
+   guardian_search_path = local_assigns[:guardian_search_path]
    form_data = modal ? { turbo_frame: review ? "_top" : "student_register_wizard" } : {}
    previous_step = StudentRegistrationDraft::STEPS[[current_index - 1, 0].max]
 %>
@@ -62,10 +63,10 @@
         </div>
         <% if years.empty? || classes.empty? %><p class="es-form-wizard__note"><%= render Ui::IconComponent.new(name: "info", size: :sm) %> You can register this student now and add their academic placement after your school’s academic setup.</p><% end %>
       <% when "guardians" %>
-        <% if existing_guardians.any? %>
+        <% if guardian_search_path.present? || existing_guardians.any? %>
           <section class="es-registration-section" aria-labelledby="existing-guardian-heading"><h4 id="existing-guardian-heading">Link an existing guardian</h4><p>Useful for siblings who share the same contact.</p>
             <div class="es-form-grid">
-              <%= render Ui::SelectComponent.new(id: "student_existing_guardian", name: "guardians[entries][][guardian_id]", label: "Existing guardian", value: existing_entry["guardian_id"], clearable: true, searchable: true, options: existing_guardians.map { |g| { value: g.id, label: g.display_name } }) %>
+              <%= render Ui::SelectComponent.new(id: "student_existing_guardian", name: "guardians[entries][][guardian_id]", label: "Existing guardian", value: existing_entry["guardian_id"], clearable: true, searchable: true, async_url: guardian_search_path, options: existing_guardians.map { |g| { value: g.id, label: g.display_name } }) %>
               <%= render Ui::SelectComponent.new(id: "student_existing_relationship", name: "guardians[entries][][relationship_type]", label: "Relationship", value: existing_entry["relationship_type"].presence || "parent", options: %w[parent guardian other].map { |r| { value: r, label: r.humanize } }) %>
             </div>
             <label class="es-registration-checkbox"><%= check_box_tag "guardians[entries][][legal_guardian]", "1", existing_entry.empty? || ActiveModel::Type::Boolean.new.cast(existing_entry["legal_guardian"]), id: "student_existing_legal_guardian" %><span>Legal guardian</span></label>

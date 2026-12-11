@@ -51,6 +51,13 @@ module Authorization
         record.id == campus_boundary_id
       when Guardian
         GuardianRelationship.active.where(guardian_id: record.id, student_id: relation(Student).select(:id)).exists?
+      when TeachingAssignment
+        record.class_section_id.present? && record.class_section.campus_id == campus_boundary_id
+      when ClassPlacement
+        record.class_section.campus_id == campus_boundary_id ||
+          record.enrolment.campus_id == campus_boundary_id
+      when CommunicationDelivery
+        record.campus_id.blank? || record.campus_id == campus_boundary_id
       else
         true
       end
@@ -83,6 +90,21 @@ module Authorization
         scope.where(id: campus_boundary_id)
       when "ClassSection", "Enrolment"
         scope.where(campus_id: campus_boundary_id)
+      when "CommunicationDelivery"
+        scope.where(campus_id: [ campus_boundary_id, nil ])
+      when "TeachingAssignment"
+        scope.where(
+          class_section_id: ClassSection.where(
+            organisation_id: @organisation.id,
+            school_id: effective_school_id,
+            campus_id: campus_boundary_id
+          ).select(:id)
+        )
+      when "ClassPlacement"
+        scope.left_joins(:class_section, :enrolment).where(
+          "class_sections.campus_id = :campus_id OR enrolments.campus_id = :campus_id",
+          campus_id: campus_boundary_id
+        )
       else
         # School-wide definitions (years, levels, subjects, offerings, assignments, drafts)
         # remain visible; resource mutations still re-check relationships.

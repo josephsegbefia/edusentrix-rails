@@ -97,6 +97,28 @@ class MembershipAuthorizationTest < ActiveSupport::TestCase
     end
   end
 
+  test "campus membership cannot use school scoped campuses manage permission" do
+    campus_admin = create_user!(name: "Campus Admin", phone: "+233241000941", phone_verified_at: Time.current)
+    campus_membership = create_membership!(
+      user: campus_admin,
+      organisation: @graph[:org_a],
+      scope_type: "campus",
+      school: @graph[:school_a1],
+      campus: @graph[:campus_a1_main],
+      roles: %w[school_administrator]
+    )
+    gate = Authorization::Gate.new(
+      actor: campus_admin,
+      membership: campus_membership,
+      organisation: @graph[:org_a],
+      school: @graph[:school_a1],
+      campus: @graph[:campus_a1_main]
+    )
+    assert gate.allow?("people.students.manage")
+    assert_not gate.allow?("campuses.manage")
+    assert_equal "permission not applicable to membership scope", gate.decide("campuses.manage").reason
+  end
+
   test "administrator is allowed core manage permission" do
     Current.establish!(
       actor: @admin_a,

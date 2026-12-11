@@ -56,10 +56,16 @@ module Invitations
         target_staff_member: target_staff_member
       )
 
-      Communications::SmsGateway.deliver!(
+      Communications::Dispatch.sms!(
         destination: invitation.destination_e164,
         template_key: "invitation.issued",
-        body: "You have been invited to join a school on EduSentrix. Open the invitation link to continue.",
+        body: invitation_message_body(raw_token),
+        category: Communications::Categories::PLATFORM_ESSENTIAL,
+        organisation: organisation,
+        school: school,
+        source: invitation,
+        correlation_id: Current.request_id,
+        idempotency_key: "invitation:#{invitation.id}:issued",
         metadata: {
           "invitation_id" => invitation.id,
           "masked_destination" => mask(invitation.destination_e164),
@@ -106,6 +112,14 @@ module Invitations
 
     private
 
+    def invitation_message_body(raw_token)
+      url = Rails.application.routes.url_helpers.invitation_url(
+        raw_token,
+        **Rails.application.config.action_mailer.default_url_options
+      )
+      "You have been invited to join a school on EduSentrix. Open #{url} to continue."
+    end
+
     def mask(e164)
       return e164 if e164.length < 8
 
@@ -113,3 +127,4 @@ module Invitations
     end
   end
 end
+

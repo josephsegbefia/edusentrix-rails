@@ -60,4 +60,11 @@ class WorkspaceClassesDirectoryTest < ActionDispatch::IntegrationTest
     assert_equal "text/csv", response.media_type
     assert_includes response.body, "JHS 1A"
   end
+
+  test "export requires exports.run" do
+    PermissionOverride.create!(membership: @membership, permission_key: "exports.run", effect: "revoke")
+
+    get export_workspace_class_sections_path(view: "cards")
+    assert_redirected_to workspace_path
+  end
 end

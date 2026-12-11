@@ -1,0 +1,63 @@
+<% content_for :hide_page_header, "1" %>
+<section class="es-directory-page">
+  <%= render Ui::HeroCardComponent.new(
+        title: "Subscription quote",
+        eyebrow: "EduSentrix billing",
+        context: @quote.usable? ? "Ready for review" : "Expired or accepted",
+        description: "Server-calculated pricing. Client totals are never trusted."
+      ) do |hero| %>
+    <% hero.with_actions do %>
+      <%= link_to "Back to solutions", workspace_solutions_path, class: "es-btn es-btn--secondary" %>
+      <% if @can_checkout %>
+        <%= button_to workspace_billing_checkouts_path,
+              method: :post,
+              class: "es-btn es-btn--primary",
+              form: { data: { turbo: false } },
+              params: {
+                quote_id: @quote.id,
+                client_total_minor: @quote.total_minor,
+                simulate_recorded_payment: (Rails.env.local? ? "1" : nil)
+              }.compact do %>
+          Continue to payment
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <div class="es-solution-detail-grid">
+    <%= render Ui::DetailsCardComponent.new(
+          title: "Quote summary",
+          icon: "wallet",
+          tone: :violet,
+          appearance: :profile,
+          items: [
+            { label: "Currency", value: @quote.currency },
+            { label: "Size basis", value: @quote.size_basis.humanize },
+            { label: "Size band", value: @quote.size_band.humanize },
+            { label: "Billable size", value: @quote.billable_size },
+            { label: "Interval", value: "#{@quote.billing_interval} × #{@quote.interval_count}" },
+            { label: "Status", value: @quote.status.humanize },
+            { label: "Expires", value: @quote.expires_at.to_fs(:long) },
+            { label: "Total", value: Commercial::Money.new(@quote.total_minor, currency: @quote.currency).format, full: true }
+          ]
+        ) %>
+
+    <%= render Ui::DetailsCardComponent.new(
+          title: "Line items",
+          icon: "list",
+          tone: :blue,
+          appearance: :profile,
+          items: @quote.line_items.map { |line|
+            {
+              label: line["label"] || line["solution_key"],
+              value: Commercial::Money.new(line["amount_minor"].to_i, currency: @quote.currency).format,
+              full: true
+            }
+          }
+        ) do |card| %>
+      <% card.with_footer do %>
+        Tax treatment remains unconfigured until jurisdiction policy is approved.
+      <% end %>
+    <% end %>
+  </div>
+</section>

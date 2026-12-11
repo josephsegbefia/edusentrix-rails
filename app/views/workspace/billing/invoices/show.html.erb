@@ -1,0 +1,42 @@
+<% content_for :hide_page_header, "1" %>
+<section class="es-directory-page">
+  <%= render Ui::HeroCardComponent.new(
+        title: @invoice.invoice_number,
+        eyebrow: "Subscription invoice",
+        context: @invoice.status.humanize,
+        description: "Immutable price snapshot after finalization."
+      ) do |hero| %>
+    <% hero.with_actions do %>
+      <%= link_to "Billing history", workspace_billing_invoices_path, class: "es-btn es-btn--secondary" %>
+    <% end %>
+  <% end %>
+
+  <%= render Ui::DetailsCardComponent.new(
+        title: "Invoice",
+        icon: "file-text",
+        tone: :violet,
+        appearance: :profile,
+        items: [
+          { label: "Currency", value: @invoice.currency },
+          { label: "Subtotal", value: Commercial::Money.new(@invoice.subtotal_minor, currency: @invoice.currency).format },
+          { label: "Discount", value: Commercial::Money.new(@invoice.discount_minor, currency: @invoice.currency).format },
+          { label: "Tax", value: Commercial::Money.new(@invoice.tax_minor, currency: @invoice.currency).format },
+          { label: "Total", value: Commercial::Money.new(@invoice.total_minor, currency: @invoice.currency).format },
+          { label: "Paid", value: Commercial::Money.new(@invoice.amount_paid_minor, currency: @invoice.currency).format },
+          { label: "Outstanding", value: Commercial::Money.new(@invoice.outstanding_minor, currency: @invoice.currency).format, full: true }
+        ]
+      ) %>
+
+  <% if @payments.any? %>
+    <h2 class="es-section-title">Payments</h2>
+    <ul class="es-stack">
+      <% @payments.each do |payment| %>
+        <li>
+          <%= payment.status.humanize %> ·
+          <%= Commercial::Money.new(payment.amount_minor, currency: payment.currency).format %> ·
+          <%= payment.provider %> (<%= payment.environment %>)
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

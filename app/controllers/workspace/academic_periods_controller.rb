@@ -34,7 +34,11 @@ module Workspace
         school: current_school,
         status: "planned"
       ))
-      if @period.save
+      if (period_errors = validate_period_in_year!(@period)).any?
+        @period.errors.add(:base, period_errors.to_sentence)
+        flash.now[:alert] = @period.errors.full_messages.to_sentence
+        render :new, status: :unprocessable_entity
+      elsif @period.save
         audit!("academic_periods.create", @period)
         redirect_to workspace_academic_year_path(@year), notice: "Period created."
       else
@@ -56,7 +60,12 @@ module Workspace
     def update
       return unless authorize_workspace!("academics.structure.manage")
 
-      if @period.update(period_params)
+      @period.assign_attributes(period_params)
+      if (period_errors = validate_period_in_year!(@period)).any?
+        @period.errors.add(:base, period_errors.to_sentence)
+        flash.now[:alert] = @period.errors.full_messages.to_sentence
+        render :edit, status: :unprocessable_entity
+      elsif @period.save
         audit!("academic_periods.update", @period)
         redirect_to workspace_academic_year_path(@period.academic_year), notice: "Period updated."
       else
@@ -106,6 +115,16 @@ module Workspace
 
     def period_params
       params.require(:academic_period).permit(:name, :period_kind, :position, :starts_on, :ends_on)
+    end
+
+    def validate_period_in_year!(period)
+      year = period.academic_year
+      return [] if period.starts_on.blank? || period.ends_on.blank?
+
+      siblings = year.academic_periods.where.not(id: period.id).order(:position, :starts_on)
+      rows = siblings.map { |row| Academics::PeriodPlanner.period_row_from(row) }
+      rows << Academics::PeriodPlanner.period_row_from(period)
+      Academics::PeriodPlanner.validate_rows(rows, year_starts: year.starts_on, year_ends: year.ends_on)
     end
 
     def suggest_from_previous!(period)

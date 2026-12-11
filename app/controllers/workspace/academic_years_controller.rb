@@ -4,6 +4,7 @@ module Workspace
   class AcademicYearsController < BaseController
     include Workspace::SchoolScoped
     include Workspace::ModalRespondable
+    include Workspace::BoundSessionDraftContext
 
     before_action -> { require_current_school! }
     before_action :set_year, only: %i[show edit update activate]
@@ -75,8 +76,16 @@ module Workspace
       return unless authorize_workspace!("academics.structure.manage")
 
       @step = params.require(:step)
-      @draft = year_draft_from_session.merge(step_attrs(@step))
-      session[:academic_year_draft] = @draft
+      draft_context = bound_session_draft_context(workflow: "academic_year")
+      @draft = if @step == "review"
+        Workspace::BoundSessionDraft.fetch_for_completion!(session, :academic_year_draft, context: draft_context)
+      else
+        year_draft_from_session.merge(step_attrs(@step))
+      end
+
+      unless @step == "review"
+        Workspace::BoundSessionDraft.store!(session, :academic_year_draft, @draft, context: draft_context)
+      end
 
       case @step
       when "details"
@@ -85,9 +94,9 @@ module Workspace
           return render_wizard_step!("details", status: :unprocessable_entity)
         end
         @draft["periods"] = []
-        session[:academic_year_draft] = @draft
+        Workspace::BoundSessionDraft.store!(session, :academic_year_draft, @draft, context: draft_context)
         prepare_structure_suggestions!
-        session[:academic_year_draft] = @draft
+        Workspace::BoundSessionDraft.store!(session, :academic_year_draft, @draft, context: draft_context)
         render_wizard_step!("structure")
       when "structure"
         kind = params[:period_kind].presence || @draft["period_kind"]
@@ -105,7 +114,7 @@ module Workspace
         else
           @draft["periods"] = Array(params[:periods]).map { |row| row.permit(:name, :period_kind, :position, :starts_on, :ends_on).to_h }
         end
-        session[:academic_year_draft] = @draft
+        Workspace::BoundSessionDraft.store!(session, :academic_year_draft, @draft, context: draft_context)
         prepare_wizard!(step: "review")
         render_wizard_step!("review")
       when "review"
@@ -120,11 +129,14 @@ module Workspace
           mark_active: ActiveModel::Type::Boolean.new.cast(params[:mark_active])
         )
         audit!("academic_years.create", year, metadata: { "periods" => year.academic_periods.count })
-        session.delete(:academic_year_draft)
+        Workspace::BoundSessionDraft.clear!(session, :academic_year_draft)
         redirect_to workspace_academic_year_path(year), notice: "Academic year created."
       else
         redirect_to new_workspace_academic_year_path(step: "details", modal: (modal_flow? ? 1 : nil))
       end
+    rescue Workspace::BoundSessionDraft::Stale => error
+      Workspace::BoundSessionDraft.clear!(session, :academic_year_draft)
+      redirect_to new_workspace_academic_year_path(step: "details", modal: (modal_flow? ? 1 : nil)), alert: error.message
     rescue Academics::YearCreator::Error, ArgumentError => error
       flash.now[:alert] = error.message
       prepare_wizard!(step: "review")
@@ -190,7 +202,11 @@ module Workspace
 
 
     def year_draft_from_session
-      (session[:academic_year_draft] || {}).deep_stringify_keys
+      Workspace::BoundSessionDraft.load!(
+        session,
+        :academic_year_draft,
+        context: bound_session_draft_context(workflow: "academic_year")
+      )
     end
 
     def step_attrs(step)

@@ -1,67 +1,47 @@
 <% content_for :hide_page_header, "1" %>
-<section class="es-campuses-page">
-  <header class="es-students-hero">
-    <div class="es-students-hero__copy">
-      <p class="es-students-hero__eyebrow">Campus profile</p>
-      <h1 class="es-students-hero__title"><%= @campus.display_name %></h1>
-      <p class="es-students-hero__lede">
-        Site details for <%= @campus.school.display_name %>.
-      </p>
-      <div class="es-students-hero__shortcuts">
-        <span class="es-badge <%= @campus.active? ? 'es-badge--ok' : (@campus.suspended? ? 'es-badge--warning' : 'es-badge--muted') %>">
-          <%= @campus.status.humanize %>
-        </span>
-        <% if @campus.location_label.present? %>
-          <span class="es-badge es-badge--muted"><%= @campus.location_label %></span>
-        <% end %>
-      </div>
-    </div>
-    <div class="es-students-hero__actions">
-      <%= link_to workspace_campuses_path, class: "es-btn es-btn--secondary es-btn--sm" do %>
-        <%= render Ui::IconComponent.new(name: "map-pin", size: :sm) %>
-        All campuses
-      <% end %>
-      <%= link_to workspace_school_path(@campus.school), class: "es-btn es-btn--secondary es-btn--sm" do %>
-        <%= render Ui::IconComponent.new(name: "building-2", size: :sm) %>
-        School
-      <% end %>
-      <%= link_to edit_workspace_campus_path(@campus), class: "es-btn es-btn--primary es-btn--sm" do %>
-        <%= render Ui::IconComponent.new(name: "pencil", size: :sm) %>
-        Edit campus
-      <% end %>
-    </div>
-  </header>
+<section class="es-school-profile es-campus-profile">
+  <%= render Ui::HeroCardComponent.new(
+        title: @campus.display_name,
+        eyebrow: "Campus profile",
+        context: @campus.school.display_name,
+        description: "A clear view of this campus, where to find it and how to get in touch.",
+        class: "es-school-profile__hero"
+      ) do |hero| %>
+    <% hero.with_meta do %>
+      <%= render Ui::BadgeComponent.new(text: @campus.status.humanize, tone: @campus.active? ? :success : (@campus.suspended? ? :warning : :neutral)) %>
+      <% if @campus.location_label.present? %><span class="es-profile-meta"><%= render Ui::IconComponent.new(name: "map-pin", size: :sm) %> <%= @campus.location_label %></span><% end %>
+    <% end %>
+    <% hero.with_visual do %>
+      <div class="es-campus-profile__mark" aria-hidden="true"><%= render Ui::IconComponent.new(name: "map-pinned", size: :lg) %></div>
+      <span class="es-profile-mark__caption">A place to learn</span>
+    <% end %>
+    <% hero.with_actions do %>
+      <%= render "workspace/shared/dialog_trigger", id: "edit-campus-dialog", label: "Edit campus", icon: "pencil" %>
+      <%= link_to workspace_school_path(@campus.school), class: "es-btn es-btn--secondary es-btn--sm" do %><%= render Ui::IconComponent.new(name: "building-2", size: :sm) %> School profile<% end %>
+      <%= link_to workspace_campuses_path, class: "es-btn es-btn--ghost es-btn--sm" do %><%= render Ui::IconComponent.new(name: "map-pin", size: :sm) %> All campuses<% end %>
+    <% end %>
+  <% end %>
 
-  <section class="es-panel">
-    <div class="es-detail-grid">
-      <div class="es-detail-item">
-        <span class="es-detail-item__label">School</span>
-        <div class="es-detail-item__value"><%= @campus.school.display_name %></div>
-      </div>
-      <div class="es-detail-item">
-        <span class="es-detail-item__label">Status</span>
-        <div class="es-detail-item__value">
-          <span class="es-badge <%= @campus.active? ? 'es-badge--ok' : (@campus.suspended? ? 'es-badge--warning' : 'es-badge--muted') %>">
-            <%= @campus.status.humanize %>
-          </span>
-        </div>
-      </div>
-      <div class="es-detail-item">
-        <span class="es-detail-item__label">Location</span>
-        <div class="es-detail-item__value"><%= @campus.location_label.presence || "—" %></div>
-      </div>
-      <div class="es-detail-item">
-        <span class="es-detail-item__label">Address</span>
-        <div class="es-detail-item__value"><%= @campus.address_line.presence || "—" %></div>
-      </div>
-      <div class="es-detail-item">
-        <span class="es-detail-item__label">Contact email</span>
-        <div class="es-detail-item__value"><%= @campus.contact_email.presence || "—" %></div>
-      </div>
-      <div class="es-detail-item">
-        <span class="es-detail-item__label">Contact phone</span>
-        <div class="es-detail-item__value"><%= @campus.contact_phone_e164.presence || "—" %></div>
-      </div>
-    </div>
-  </section>
+  <div class="es-campus-profile__details">
+    <%= render Ui::DetailsCardComponent.new(
+          title: "Location & address", description: "Find your way to this campus", icon: "map-pinned", appearance: :profile, tone: :blue,
+          items: [
+            {label: "Location", value: @campus.location_label.presence || "Location not added", empty: @campus.location_label.blank?, full: true},
+            {label: "Street address", value: @campus.address_line.presence || "Address not added", empty: @campus.address_line.blank?, full: true}
+          ]
+        ) %>
+    <%= render Ui::DetailsCardComponent.new(
+          title: "Contact details", description: "Reach the team at this campus", icon: "contact-round", appearance: :profile, tone: :cyan,
+          items: [
+            {label: "Email address", value: @campus.contact_email.presence || "Email not added", empty: @campus.contact_email.blank?, full: true},
+            {label: "Phone number", value: @campus.contact_phone_e164.presence || "Phone not added", empty: @campus.contact_phone_e164.blank?, full: true}
+          ]
+        ) %>
+  </div>
 </section>
+
+<% content_for :modals do %>
+  <%= render Ui::DialogComponent.new(title: "Edit campus", description: "Keep this campus easy to find and reach.", icon: "pencil", appearance: :form, id: "edit-campus-dialog", size: :lg, open: @campus_modal_open || false) do %>
+    <%= render "workspace/campuses/form", campus: @campus_form || @campus, modal: true %>
+  <% end %>
+<% end %>

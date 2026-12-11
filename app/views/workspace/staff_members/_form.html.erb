@@ -13,7 +13,7 @@
     <div class="es-form-wizard__panels">
       <% if staff.errors.any? %><div class="es-form-errors" role="alert"><%= render Ui::IconComponent.new(name: "alert-circle", size: :sm) %><div><strong>Check the staff details</strong><p><%= staff.errors.full_messages.to_sentence %></p></div></div><% end %>
       <section id="staff-step-0" data-wizard-steps-target="panel" <%= 'hidden' unless initial_step == 0 %>>
-        <div class="es-form-wizard__intro"><h3 tabindex="-1" data-wizard-steps-heading>Meet your next team member</h3><p>Add their name, role and place in your school.</p></div>
+        <div class="es-form-wizard__intro"><h3 tabindex="-1" data-wizard-steps-heading><%= staff.persisted? ? "Staff profile details" : "Meet your next team member" %></h3><p><%= staff.persisted? ? "Review their name, role and place in your school." : "Add their name, role and place in your school." %></p></div>
         <div class="es-form-grid">
           <div class="es-span-2"><%= render Ui::TextFieldComponent.new(name: "staff_member[display_name]", label: "Display name", value: staff.display_name, required: true, error: staff.errors[:display_name].to_sentence.presence, autocomplete: "name") %></div>
           <%= render Ui::TextFieldComponent.new(name: "staff_member[given_name]", label: "Given name", value: staff.given_name, autocomplete: "given-name") %>
@@ -35,7 +35,7 @@
       <section id="staff-step-2" data-wizard-steps-target="panel" hidden>
         <div class="es-form-wizard__intro"><h3 tabindex="-1" data-wizard-steps-heading>Helpful context for your team</h3><p>Add useful notes for your authorised school team, or save the profile as it is.</p></div>
         <%= render Ui::TextareaComponent.new(name: "staff_member[notes]", id: "staff_notes", label: "Notes", value: staff.notes, rows: 4, hint: "Optional. Add only information your school needs.") %>
-        <p class="es-form-wizard__note"><%= render Ui::IconComponent.new(name: "check", size: :sm) %> Save adds a staff record. Teaching assignments and login invitations are managed separately.</p>
+        <p class="es-form-wizard__note"><%= render Ui::IconComponent.new(name: "check", size: :sm) %> <%= staff.persisted? ? "Saving updates this staff record." : "Saving adds a staff record." %> Teaching assignments and login invitations are managed separately.</p>
       </section>
     </div>
     <footer class="es-form-wizard__actions">

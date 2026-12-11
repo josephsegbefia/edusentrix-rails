@@ -1,6 +1,33 @@
 <div class="es-toolbar">
   <p class="es-toolbar__copy"><%= @student.student_identifier.presence || "No institutional ID" %></p>
-  <%= link_to "Edit", edit_workspace_student_path(@student), class: "es-btn es-btn--primary es-btn--sm" %>
+  <div class="es-entity-hero__actions">
+    <%= link_to "Edit", edit_workspace_student_path(@student), class: "es-btn es-btn--secondary es-btn--sm" %>
+    <% if workspace_gate.allow?("people.students.manage") %>
+      <%= render Ui::DialogComponent.new(
+            title: "Enrol student",
+            description: "Adds an active enrolment for a campus and academic year. Each year allows one active enrolment.",
+            id: "student-enrol-dialog",
+            size: :md,
+            open: false
+          ) do |dialog| %>
+        <% dialog.with_trigger do %>
+          <button type="button" class="es-btn es-btn--primary es-btn--sm" data-action="click->dialog#open">Enrol</button>
+        <% end %>
+        <%= form_with url: enrol_workspace_student_path(@student), method: :post, data: { turbo_frame: "_top" } do %>
+          <div class="es-form-grid">
+            <%= render Ui::SelectComponent.new(name: "campus_id", label: "Campus", required: true, clearable: false, options: @campuses.map { |c| { value: c.id, label: c.display_name } }, value: @student.primary_campus_id) %>
+            <%= render Ui::SelectComponent.new(name: "academic_year_id", label: "Academic year", required: true, clearable: false, options: @years.map { |y| { value: y.id, label: y.name } }) %>
+            <%= render Ui::SelectComponent.new(name: "class_section_id", label: "Class (optional)", clearable: true, searchable: true, options: @classes.map { |c| { value: c.id, label: c.name } }) %>
+            <%= render Ui::DatePickerComponent.new(name: "enrolled_on", label: "Enrolled on", value: Date.current.iso8601) %>
+          </div>
+          <div class="es-modal-wizard__actions">
+            <%= submit_tag "Save enrolment", class: "es-btn es-btn--primary" %>
+            <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
 </div>
 <section class="es-panel" style="margin-bottom:1rem;">
   <div class="es-detail-grid">
@@ -11,30 +38,98 @@
   </div>
 </section>
 <section class="es-panel" style="margin-bottom:1rem;">
-  <h2>Enrolment history</h2>
+  <div class="es-panel__header" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+    <h2 style="margin:0;">Enrolment history</h2>
+    <% active_enrolment = @student.current_enrolment %>
+    <% if workspace_gate.allow?("people.students.manage") && active_enrolment %>
+      <%= render Ui::DialogComponent.new(title: "Transfer campus", description: "Closes the current enrolment as transferred and opens a new active enrolment at the destination campus.", id: "student-transfer-dialog", size: :md, open: false) do |dialog| %>
+        <% dialog.with_trigger do %>
+          <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="click->dialog#open">Transfer campus</button>
+        <% end %>
+        <%= form_with url: transfer_campus_workspace_student_path(@student), method: :post, data: { turbo_frame: "_top" } do %>
+          <%= hidden_field_tag :enrolment_id, active_enrolment.id %>
+          <div class="es-form-grid">
+            <%= render Ui::SelectComponent.new(name: "campus_id", label: "New campus", required: true, clearable: false, options: @campuses.reject { |c| c.id == active_enrolment.campus_id }.map { |c| { value: c.id, label: c.display_name } }) %>
+            <%= render Ui::SelectComponent.new(name: "class_section_id", label: "Class at new campus (optional)", clearable: true, searchable: true, options: @classes.select { |c| c.academic_year_id == active_enrolment.academic_year_id }.map { |c| { value: c.id, label: c.name } }) %>
+            <%= render Ui::DatePickerComponent.new(name: "transferred_on", label: "Transfer date", value: Date.current.iso8601) %>
+          </div>
+          <div class="es-modal-wizard__actions">
+            <%= submit_tag "Record transfer", class: "es-btn es-btn--primary" %>
+            <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
   <% if @enrolments.any? %>
     <ul class="es-record-list">
       <% @enrolments.each do |enrolment| %>
+        <% placement = enrolment.class_placements.find { |p| p.status == "current" } %>
         <li>
           <div class="es-record-row">
             <span>
               <span class="es-record-row__title"><%= enrolment.academic_year.name %></span>
               <div class="es-record-row__meta">
                 <%= enrolment.campus.display_name %> · enrolled <%= enrolment.enrolled_on.strftime("%d %b %Y") %>
-                <% if enrolment.current_placement %> · <%= enrolment.current_placement.class_section.name %><% end %>
+                <% if placement %> · <%= placement.class_section.name %><% elsif enrolment.status == "active" %> · Unassigned class<% end %>
               </div>
             </span>
             <span class="es-badge es-badge--muted"><%= enrolment.status %></span>
           </div>
+          <% if workspace_gate.allow?("people.students.manage") && enrolment.status == "active" %>
+            <div class="es-record-row__actions" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;">
+              <%= render Ui::DialogComponent.new(title: "Change class", description: "Previous placements are kept as history.", id: "student-change-class-#{enrolment.id}", size: :md, open: false) do |dialog| %>
+                <% dialog.with_trigger do %>
+                  <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="click->dialog#open">Change class</button>
+                <% end %>
+                <%= form_with url: change_class_workspace_student_path(@student), method: :post, data: { turbo_frame: "_top" } do %>
+                  <%= hidden_field_tag :enrolment_id, enrolment.id %>
+                  <div class="es-form-grid">
+                    <%= render Ui::SelectComponent.new(name: "class_section_id", label: "Class", required: true, clearable: false, searchable: true, options: @classes.select { |c| c.campus_id == enrolment.campus_id && c.academic_year_id == enrolment.academic_year_id }.map { |c| { value: c.id, label: c.name } }) %>
+                    <%= render Ui::DatePickerComponent.new(name: "placed_on", label: "Placed on", value: Date.current.iso8601) %>
+                  </div>
+                  <div class="es-modal-wizard__actions">
+                    <%= submit_tag "Update class", class: "es-btn es-btn--primary" %>
+                    <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
+                  </div>
+                <% end %>
+              <% end %>
+              <%= button_to "Withdraw", withdraw_enrolment_workspace_student_path(@student, enrolment_id: enrolment.id), method: :post, class: "es-btn es-btn--ghost es-btn--sm", form: { data: { turbo_confirm: "Mark this enrolment as withdrawn?" } } %>
+              <%= button_to "Complete", complete_enrolment_workspace_student_path(@student, enrolment_id: enrolment.id), method: :post, class: "es-btn es-btn--ghost es-btn--sm", form: { data: { turbo_confirm: "Mark this enrolment as completed?" } } %>
+            </div>
+          <% end %>
         </li>
       <% end %>
     </ul>
   <% else %>
     <p class="es-empty-inline">No enrolments recorded.</p>
+    <% if workspace_gate.allow?("people.students.manage") %>
+      <p class="es-panel__hint">Use <strong>Enrol</strong> above to add this student to a campus and academic year.</p>
+    <% end %>
   <% end %>
 </section>
 <section class="es-panel">
-  <h2>Guardians</h2>
+  <div class="es-panel__header" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+    <h2 style="margin:0;">Guardians</h2>
+    <% if workspace_gate.allow?("people.students.manage") %>
+      <%= render Ui::DialogComponent.new(title: "Link guardian", description: "Search your school’s guardian directory. Portal access is authorised separately.", id: "student-link-guardian-dialog", size: :md, open: false) do |dialog| %>
+        <% dialog.with_trigger do %>
+          <button type="button" class="es-btn es-btn--primary es-btn--sm" data-action="click->dialog#open">Link guardian</button>
+        <% end %>
+        <%= form_with url: link_guardian_workspace_student_path(@student), method: :post, data: { turbo_frame: "_top" } do %>
+          <div class="es-form-grid">
+            <%= render Ui::SelectComponent.new(name: "guardian_id", label: "Guardian", required: true, clearable: false, searchable: true, async_url: @guardian_search_path, options: @existing_guardians.map { |g| { value: g.id, label: g.display_name } }) %>
+            <%= render Ui::SelectComponent.new(name: "relationship_type", label: "Relationship", value: "parent", options: GuardianRelationship::TYPES.map { |r| { value: r, label: r.humanize } }) %>
+          </div>
+          <label class="es-registration-checkbox"><%= check_box_tag "legal_guardian", "1", true %> <span>Legal guardian</span></label>
+          <div class="es-modal-wizard__actions">
+            <%= submit_tag "Link guardian", class: "es-btn es-btn--primary" %>
+            <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
   <% if @relationships.any? %>
     <ul class="es-record-list">
       <% @relationships.each do |rel| %>
@@ -46,10 +141,18 @@
             </span>
             <span class="es-badge es-badge--muted"><%= rel.portal_access_authorized? ? "Portal authorized" : "No portal access" %></span>
           <% end %>
+          <% if workspace_gate.allow?("people.students.manage") %>
+            <div class="es-record-row__actions" style="margin-top:0.35rem;">
+              <%= button_to "Archive link", archive_guardian_relationship_workspace_student_path(@student, relationship_id: rel.id), method: :post, class: "es-btn es-btn--ghost es-btn--sm", form: { data: { turbo_confirm: "Archive this guardian link?" } } %>
+            </div>
+          <% end %>
         </li>
       <% end %>
     </ul>
   <% else %>
     <p class="es-empty-inline">No guardian links.</p>
+    <% if workspace_gate.allow?("people.students.manage") %>
+      <p class="es-panel__hint">Use <strong>Link guardian</strong> to connect a family contact to this student.</p>
+    <% end %>
   <% end %>
 </section>

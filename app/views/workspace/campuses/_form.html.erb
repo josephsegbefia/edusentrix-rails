@@ -1,29 +1,40 @@
-<%= form_with model: campus, url: (campus.persisted? ? workspace_campus_path(campus) : workspace_campuses_path), method: (campus.persisted? ? :patch : :post), class: "es-panel", local: true do |f| %>
-  <div style="display:grid;gap:0.85rem;">
+<% modal = local_assigns.fetch(:modal, false) %>
+<%
+  form_school = campus.persisted? ? campus.school : @schools.find { |school| school.id == campus.school_id }
+  phone_default_country = params[:country_code].presence || form_school&.country_code.presence || current_school&.country_code.presence || Auth::PhoneNormalizer.default_country_code
+  phone_normalized = Auth::PhoneNormalizer.normalize(campus.contact_phone_e164, country_code: phone_default_country)
+  phone_country = phone_normalized&.country_code || phone_default_country
+  phone_pack = Auth::PhoneNormalizer::PACKS.find { |pack| pack.iso2 == phone_country }
+  phone_national = params[:phone_national].presence || (phone_normalized.e164.delete_prefix("+#{phone_pack.dial}") if phone_normalized && phone_pack)
+%>
+<%= form_with model: campus, url: campus.persisted? ? workspace_campus_path(campus) : workspace_campuses_path,
+      method: campus.persisted? ? :patch : :post, class: "es-form-wizard es-academic-form", data: {turbo_frame: "_top"} do |form| %>
+  <%= hidden_field_tag :modal, "1" if modal %>
+  <div class="es-form-wizard__panels">
+    <% if campus.errors.any? || @campus_error.present? %>
+      <div class="es-form-errors" role="alert"><p><%= campus.errors.full_messages.to_sentence.presence || @campus_error %></p></div>
+    <% end %>
+    <div class="es-form-wizard__intro"><h3>Make your campus recognisable</h3><p>Add a clear name, location and contact details for the people who need them.</p></div>
     <% if campus.new_record? %>
       <% if @schools.size > 1 %>
-        <%= f.label :school_id, "School" %>
-        <%= f.collection_select :school_id, @schools, :id, :display_name, { selected: campus.school_id || current_school&.id }, class: "es-input" %>
-      <% else %>
-        <%= f.hidden_field :school_id, value: (campus.school_id || current_school&.id || @schools.first&.id) %>
-      <% end %>
+        <%= render Ui::SelectComponent.new(name: "campus[school_id]", label: "School", value: campus.school_id || current_school&.id, required: true, clearable: false, options: @schools.map { |school| {value: school.id, label: school.display_name} }) %>
+      <% else %><%= form.hidden_field :school_id, value: campus.school_id || current_school&.id || @schools.first&.id %><% end %>
     <% end %>
-
-    <%= f.label :display_name, "Campus name" %>
-    <%= f.text_field :display_name, class: "es-input", required: true %>
-
-    <%= f.label :location_label, "Location label" %>
-    <%= f.text_field :location_label, class: "es-input", placeholder: "e.g. Main site · Accra" %>
-
-    <%= f.label :address_line, "Address" %>
-    <%= f.text_field :address_line, class: "es-input" %>
-
-    <%= f.label :contact_email, "Contact email" %>
-    <%= f.email_field :contact_email, class: "es-input" %>
-
-    <%= f.label :contact_phone_e164, "Contact phone (E.164)" %>
-    <%= f.telephone_field :contact_phone_e164, class: "es-input" %>
-
-    <%= f.submit campus.persisted? ? "Save campus" : "Create campus", class: "es-btn es-btn--primary" %>
+    <div class="es-form-grid">
+      <%= render Ui::TextFieldComponent.new(name: "campus[display_name]", label: "Campus name", value: campus.display_name, required: true, error: campus.errors[:display_name].to_sentence.presence, autocomplete: "organization", placeholder: "e.g. Main campus") %>
+      <%= render Ui::TextFieldComponent.new(name: "campus[location_label]", label: "Location label", value: campus.location_label, error: campus.errors[:location_label].to_sentence.presence, placeholder: "e.g. East Legon, Accra", hint: "A short location people recognise.") %>
+      <div class="es-span-2"><%= render Ui::TextareaComponent.new(name: "campus[address_line]", label: "Street address", value: campus.address_line, rows: 3, autocomplete: "street-address", error: campus.errors[:address_line].to_sentence.presence) %></div>
+      <%= render Ui::TextFieldComponent.new(name: "campus[contact_email]", label: "Contact email", value: campus.contact_email, type: "email", autocomplete: "email", error: campus.errors[:contact_email].to_sentence.presence, placeholder: "office@school.edu") %>
+      <% if campus.contact_phone_e164.present? && phone_normalized.nil? %>
+        <%= render Ui::TextFieldComponent.new(name: "campus[contact_phone_e164]", label: "Contact phone", value: campus.contact_phone_e164, type: "tel", hint: "Include the country code when updating this number.", error: campus.errors[:contact_phone_e164].to_sentence.presence) %>
+      <% else %>
+        <%= render Ui::PhoneInputComponent.new(name: "campus[contact_phone_e164]", label: "Contact phone", country: phone_country, national: phone_national, value: campus.contact_phone_e164, error: campus.errors[:contact_phone_e164].to_sentence.presence) %>
+      <% end %>
+    </div>
+    <p class="es-form-wizard__note"><%= render Ui::IconComponent.new(name: "info", size: :sm) %> Location and contact details are optional. The campus stays linked to its school.</p>
   </div>
+  <footer class="es-form-wizard__actions">
+    <% if modal %><button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button><% else %><%= link_to "Cancel", campus.persisted? ? workspace_campus_path(campus) : workspace_campuses_path, class: "es-btn es-btn--ghost" %><% end %>
+    <%= form.submit campus.persisted? ? "Save campus" : "Create campus", class: "es-btn es-btn--primary", data: {turbo_submits_with: "Saving…"} %>
+  </footer>
 <% end %>

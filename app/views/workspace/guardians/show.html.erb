@@ -1,6 +1,26 @@
 <div class="es-toolbar">
   <p class="es-toolbar__copy"><%= @guardian.contact_phone_e164.presence || "No phone" %></p>
-  <%= link_to "Edit", edit_workspace_guardian_path(@guardian), class: "es-btn es-btn--primary es-btn--sm" %>
+  <div class="es-entity-hero__actions">
+    <%= link_to "Edit", edit_workspace_guardian_path(@guardian), class: "es-btn es-btn--primary es-btn--sm" %>
+    <% if workspace_gate.allow?("people.guardians.manage") %>
+      <%= render Ui::DialogComponent.new(title: "Link student", description: "Records the relationship only. Portal access is authorised separately.", id: "guardian-link-student-dialog", size: :md, open: false) do |dialog| %>
+        <% dialog.with_trigger do %>
+          <button type="button" class="es-btn es-btn--secondary es-btn--sm" data-action="click->dialog#open">Link student</button>
+        <% end %>
+        <%= form_with url: link_student_workspace_guardian_path(@guardian), method: :post, data: { turbo_frame: "_top" } do %>
+          <div class="es-form-grid">
+            <%= render Ui::SelectComponent.new(name: "student_id", label: "Student", required: true, clearable: false, searchable: true, options: @students.map { |s| { value: s.id, label: s.display_name, description: s.student_identifier } }) %>
+            <%= render Ui::SelectComponent.new(name: "relationship_type", label: "Relationship", value: "parent", options: GuardianRelationship::TYPES.map { |r| { value: r, label: r.humanize } }) %>
+          </div>
+          <label class="es-registration-checkbox"><%= check_box_tag "legal_guardian", "1", true %> <span>Legal guardian</span></label>
+          <div class="es-modal-wizard__actions">
+            <%= submit_tag "Link student", class: "es-btn es-btn--primary" %>
+            <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
 </div>
 <section class="es-panel" style="margin-bottom:1rem;">
   <div class="es-detail-grid">
@@ -15,13 +35,24 @@
       <% @relationships.each do |rel| %>
         <li>
           <%= link_to workspace_student_path(rel.student), class: "es-record-row" do %>
-            <span class="es-record-row__title"><%= rel.student.display_name %></span>
-            <span class="es-badge es-badge--muted"><%= rel.relationship_type.humanize %></span>
+            <span>
+              <span class="es-record-row__title"><%= rel.student.display_name %></span>
+              <div class="es-record-row__meta"><%= rel.relationship_type.humanize %><%= " · Legal guardian" if rel.legal_guardian %></div>
+            </span>
+            <span class="es-badge es-badge--muted"><%= rel.portal_access_authorized? ? "Portal authorized" : "No portal access" %></span>
+          <% end %>
+          <% if workspace_gate.allow?("people.guardians.manage") %>
+            <div class="es-record-row__actions" style="margin-top:0.35rem;">
+              <%= button_to "Archive link", archive_student_relationship_workspace_guardian_path(@guardian, relationship_id: rel.id), method: :post, class: "es-btn es-btn--ghost es-btn--sm", form: { data: { turbo_confirm: "Archive this student link?" } } %>
+            </div>
           <% end %>
         </li>
       <% end %>
     </ul>
   <% else %>
     <p class="es-empty-inline">No linked students.</p>
+    <% if workspace_gate.allow?("people.guardians.manage") %>
+      <p class="es-panel__hint">Use <strong>Link student</strong> to connect this guardian to a learner.</p>
+    <% end %>
   <% end %>
 </section>

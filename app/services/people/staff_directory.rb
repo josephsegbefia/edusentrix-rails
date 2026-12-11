@@ -27,10 +27,11 @@ module People
 
     Stat = Data.define(:key, :label, :value, :hint, :icon, :accent)
 
-    def initialize(school:, organisation:, params: {})
+    def initialize(school:, organisation:, params: {}, relation: nil)
       @school = school
       @organisation = organisation
       @params = normalize_params(params)
+      @relation = relation
       @subject_map = nil
       @homeroom_map = nil
       @pending_phones = nil
@@ -126,7 +127,7 @@ module People
     private
 
     def base_scope
-      StaffMember.where(organisation_id: @organisation.id, school_id: @school.id)
+      @relation || StaffMember.where(organisation_id: @organisation.id, school_id: @school.id)
     end
 
     def filtered_scope

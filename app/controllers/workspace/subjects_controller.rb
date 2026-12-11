@@ -6,7 +6,7 @@ module Workspace
     include Workspace::ModalRespondable
 
     before_action -> { require_current_school! }
-    before_action :set_subject, only: %i[show edit update offer]
+    before_action :set_subject, only: %i[show edit update offer assign]
 
     def index
       return unless authorize_workspace!("academics.structure.manage")
@@ -20,7 +20,7 @@ module Workspace
     end
 
     def export
-      return unless authorize_workspace!("academics.structure.manage")
+      return unless authorize_workspace!("exports.run")
 
       load_directory!
       csv = Academics::SubjectCsvExporter.new(directory: @directory).call
@@ -40,6 +40,7 @@ module Workspace
       @years = scoped_relation(AcademicYear).order(starts_on: :desc)
       @levels = scoped_relation(EducationLevel).active.ordered
       @classes = scoped_relation(ClassSection).active.order(:name)
+      @teachers = scoped_relation(StaffMember).active.teachers.order(:display_name)
       @assignments = TeachingAssignment.where(school_id: current_school.id, subject_id: @subject.id).includes(:staff_member, :class_section, :academic_year)
     end
 
@@ -149,6 +150,24 @@ module Workspace
       redirect_to workspace_subject_path(@subject),
                   notice: "Added #{result[:created].size} offering(s); skipped #{result[:skipped_duplicates]} duplicate(s)."
     rescue Academics::SubjectCatalogueSetup::Error, ActiveRecord::RecordNotFound => error
+      redirect_to workspace_subject_path(@subject), alert: error.message
+    end
+
+    def assign
+      return unless authorize_workspace!("academics.structure.manage")
+
+      year = scoped_relation(AcademicYear).find(params.require(:academic_year_id))
+      staff = scoped_relation(StaffMember).find(params.require(:staff_member_id))
+      assignment = Academics::TeachingAssigner.new(organisation: current_organisation, school: current_school).assign!(
+        staff_member: staff,
+        academic_year: year,
+        class_section: params[:class_section_id].present? ? scoped_relation(ClassSection).find(params[:class_section_id]) : nil,
+        subject: @subject,
+        assignment_role: params[:assignment_role].presence || "subject_teacher"
+      )
+      audit!("teaching_assignments.create", assignment)
+      redirect_to workspace_subject_path(@subject), notice: "Teacher assignment saved."
+    rescue Academics::TeachingAssigner::Error, ActiveRecord::RecordNotFound => error
       redirect_to workspace_subject_path(@subject), alert: error.message
     end
 

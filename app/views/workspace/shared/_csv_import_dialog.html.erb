@@ -4,7 +4,7 @@
 %>
 <%= render Ui::DialogComponent.new(title: title, description: description, icon: "file-spreadsheet", appearance: :form, id: dialog_id, size: :lg) do %>
   <%= form_with url: url, method: :post, multipart: true, class: "es-form-wizard es-csv-import #{local_assigns[:form_class]}", data: { controller: controller_name, turbo_frame: frame_id, "#{prefix}_frame_value" => frame_id, "#{prefix}_item_value" => item_label, action: "turbo:frame-load->#{controller_name}#review turbo:submit-start->#{controller_name}#submitting turbo:submit-end->#{controller_name}#submitted" } do %>
-    <%= hidden_field_tag :modal, "1" %><%= hidden_field_tag :confirm, "0", data: target.call("confirm") %>
+    <%= hidden_field_tag :modal, "1" %><%= hidden_field_tag :confirm, "0", data: target.call("confirm") %><%= hidden_field_tag :import_review_id, "", data: target.call("reviewId") %>
     <ol class="es-form-wizard__steps es-import-steps" aria-label="CSV import progress">
       <li class="es-form-wizard__step is-active" <%= tag.attributes(data: target.call("uploadStep")) %> aria-current="step"><span class="es-form-wizard__number">1</span><span class="es-form-wizard__step-copy"><strong>Choose file</strong><small>Your existing records</small></span></li>
       <li class="es-form-wizard__step" <%= tag.attributes(data: target.call("reviewStep")) %>><span class="es-form-wizard__number">2</span><span class="es-form-wizard__step-copy"><strong>Review & import</strong><small>Check before adding</small></span></li>

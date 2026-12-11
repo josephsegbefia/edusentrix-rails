@@ -1,0 +1,5 @@
+ED2-04-H4 governance misclassification report (read-only)
+============================================================
+org_id=e93bfba5-766c-4e0a-a6af-1b4073a13cbd schools=2 mode="independent_school" org_owners=0 school_owners=0 flags=multi_school_without_edu_mode
+============================================================
+No silent elevation performed.

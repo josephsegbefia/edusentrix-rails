@@ -1,0 +1,32 @@
+<% content_for :hide_page_header, "1" %>
+<section class="es-directory-page">
+  <%= render Ui::HeroCardComponent.new(
+        title: @delivery.template_key,
+        eyebrow: "Delivery detail",
+        context: current_school.display_name,
+        description: "Authorized delivery record. Secrets, OTP codes and invitation tokens are never shown.",
+        class: "es-directory-page__hero"
+      ) do |hero| %>
+    <% hero.with_actions do %>
+      <%= link_to "Back to history", workspace_communications_path, class: "es-btn es-btn--secondary es-btn--sm" %>
+    <% end %>
+  <% end %>
+
+  <section class="es-card es-card--default">
+    <div class="es-card__body">
+      <dl class="es-card-details">
+        <div class="es-card-details__item"><dt class="es-card-details__label">Status</dt><dd class="es-card-details__value"><%= @delivery.status.humanize %><% if @delivery.recorded_simulation? %> · recorded only<% end %></dd></div>
+        <div class="es-card-details__item"><dt class="es-card-details__label">Operation</dt><dd class="es-card-details__value"><%= @delivery.operation_key.presence || "—" %></dd></div>
+        <div class="es-card-details__item"><dt class="es-card-details__label">Category</dt><dd class="es-card-details__value"><%= @delivery.category.tr("_", " ").humanize %></dd></div>
+        <div class="es-card-details__item"><dt class="es-card-details__label">Channel</dt><dd class="es-card-details__value"><%= @delivery.channel %></dd></div>
+        <div class="es-card-details__item"><dt class="es-card-details__label">Destination</dt><dd class="es-card-details__value"><%= mask_destination(@delivery.destination) %></dd></div>
+        <div class="es-card-details__item"><dt class="es-card-details__label">Provider</dt><dd class="es-card-details__value"><%= @delivery.provider.presence || "—" %></dd></div>
+        <div class="es-card-details__item"><dt class="es-card-details__label">Source solution</dt><dd class="es-card-details__value"><%= @delivery.source_solution.presence || "—" %></dd></div>
+        <div class="es-card-details__item"><dt class="es-card-details__label">Correlation</dt><dd class="es-card-details__value"><%= @delivery.correlation_id.presence || "—" %></dd></div>
+        <div class="es-card-details__item"><dt class="es-card-details__label">Attempts</dt><dd class="es-card-details__value"><%= @delivery.attempt_count %></dd></div>
+        <div class="es-card-details__item"><dt class="es-card-details__label">Failure class</dt><dd class="es-card-details__value"><%= @delivery.failure_class.presence || "—" %></dd></div>
+        <div class="es-card-details__item"><dt class="es-card-details__label">Created</dt><dd class="es-card-details__value"><%= l(@delivery.created_at.in_time_zone, format: :long) %></dd></div>
+      </dl>
+    </div>
+  </section>
+</section>

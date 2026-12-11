@@ -23,11 +23,11 @@ module People
     end
 
     def call
-      CSV.generate(headers: true) do |csv|
+      Exports::SafeCsv.generate do |csv|
         csv << HEADERS
         @directory.export_relation.find_each do |staff|
           row = @directory.row_for(staff)
-          csv << [
+          csv << Exports::SafeCsv.row([
             staff.display_name,
             staff.given_name,
             staff.family_name,
@@ -39,7 +39,7 @@ module People
             staff.campus&.display_name,
             row.subject_names.join("; "),
             row.homeroom_names.join("; ")
-          ]
+          ])
         end
       end
     end

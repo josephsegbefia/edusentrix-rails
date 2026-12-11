@@ -4,6 +4,7 @@ module Workspace
   class ClassSectionsController < BaseController
     include Workspace::SchoolScoped
     include Workspace::ModalRespondable
+    include Workspace::BoundSessionDraftContext
 
     before_action -> { require_current_school! }
     before_action :set_section, only: %i[show edit update assign_wizard assign_wizard_confirm]
@@ -17,12 +18,12 @@ module Workspace
       load_directory!
       load_form_collections
       @bulk_step = "basics"
-      @bulk_draft = (session[:bulk_class_draft] || {}).deep_stringify_keys
+      @bulk_draft = bulk_class_draft_from_session
       @section = build_default_section
     end
 
     def export
-      return unless authorize_workspace!("academics.structure.manage")
+      return unless authorize_workspace!("exports.run")
 
       load_directory!
       csv = Academics::ClassCsvExporter.new(directory: @directory).call
@@ -109,7 +110,7 @@ module Workspace
     def assign_wizard_confirm
       return unless authorize_workspace!("academics.structure.manage")
 
-      draft = assign_draft_for_section!(@section)
+      draft = assign_draft_for_section!(@section, completion: true)
       if draft["class_section_id"].present? && draft["class_section_id"].to_s != @section.id.to_s
         raise Academics::TeachingAssigner::Error, "Assignment draft belongs to another class. Restart the wizard."
       end
@@ -133,6 +134,8 @@ module Workspace
       end
       clear_assign_draft!(@section)
       redirect_to workspace_class_section_path(@section), notice: "Saved #{created} teacher assignment(s)."
+    rescue Workspace::BoundSessionDraft::Stale => error
+      redirect_to workspace_class_section_path(@section), alert: error.message
     rescue Academics::TeachingAssigner::Error, ActiveRecord::RecordNotFound => error
       redirect_to workspace_class_section_path(@section), alert: error.message
     end
@@ -170,6 +173,7 @@ module Workspace
       return unless authorize_workspace!("academics.structure.manage")
 
       @section = ClassSection.new(section_params.merge(organisation: current_organisation, school: current_school))
+      authorize_scoped_record!(@section)
       if @section.save
         sync_class_teacher_assignment!(@section)
         audit!("class_sections.create", @section)
@@ -193,7 +197,7 @@ module Workspace
 
       load_form_collections
       @step = params[:step].presence || "basics"
-      @draft = (session[:bulk_class_draft] || {}).deep_stringify_keys
+      @draft = bulk_class_draft_from_session
       load_bulk_proposals! if @step == "review"
 
       if modal_flow?
@@ -222,12 +226,17 @@ module Workspace
       return unless authorize_workspace!("academics.structure.manage")
 
       step = params.require(:step)
-      draft = (session[:bulk_class_draft] || {}).deep_stringify_keys
+      draft_context = bound_session_draft_context(workflow: "bulk_class")
+      draft = if step == "review"
+        Workspace::BoundSessionDraft.fetch_for_completion!(session, :bulk_class_draft, context: draft_context)
+      else
+        bulk_class_draft_from_session
+      end
 
       case step
       when "basics"
         draft.merge!(params.permit(:academic_year_id, :campus_id, :naming, :capacity).to_h)
-        session[:bulk_class_draft] = draft
+        Workspace::BoundSessionDraft.store!(session, :bulk_class_draft, draft, context: draft_context)
         respond_bulk_step!("levels", draft)
       when "levels"
         configs = Array(params[:levels]).filter_map do |row|
@@ -240,11 +249,11 @@ module Workspace
           }
         end
         draft["level_configs"] = configs
-        session[:bulk_class_draft] = draft
+        Workspace::BoundSessionDraft.store!(session, :bulk_class_draft, draft, context: draft_context)
         respond_bulk_step!("review", draft)
       when "review"
         year = scoped_relation(AcademicYear).find(draft.fetch("academic_year_id"))
-        campus = current_school.campuses.find(draft.fetch("campus_id"))
+        campus = scoped_relation(Campus).find(draft.fetch("campus_id"))
         result = Academics::BulkClassCreator.new(organisation: current_organisation, school: current_school).create!(
           academic_year: year,
           campus: campus,
@@ -257,13 +266,16 @@ module Workspace
           sync_class_teacher_assignment!(section)
           audit!("class_sections.create", section, metadata: { "bulk" => true })
         end
-        session.delete(:bulk_class_draft)
+        Workspace::BoundSessionDraft.clear!(session, :bulk_class_draft)
 
         redirect_to workspace_class_sections_path,
                     notice: "Created #{result[:created].size} class(es); skipped #{result[:skipped_duplicates]} duplicate name(s)."
       else
         redirect_to bulk_workspace_class_sections_path(modal: (modal_flow? ? 1 : nil))
       end
+    rescue Workspace::BoundSessionDraft::Stale => error
+      Workspace::BoundSessionDraft.clear!(session, :bulk_class_draft)
+      redirect_to bulk_workspace_class_sections_path(step: "basics", modal: (modal_flow? ? 1 : nil)), alert: error.message
     rescue Academics::BulkClassCreator::Error, ActiveRecord::RecordNotFound, KeyError => error
       redirect_to bulk_workspace_class_sections_path(step: "basics", modal: (modal_flow? ? 1 : nil)), alert: error.message
     end
@@ -297,6 +309,7 @@ module Workspace
 
     def set_section
       @section = scoped_relation(ClassSection).find(params[:id])
+      authorize_scoped_record!(@section)
     rescue ActiveRecord::RecordNotFound
       redirect_to workspace_class_sections_path, alert: "Class not found."
     end
@@ -305,7 +318,8 @@ module Workspace
       @directory = Academics::ClassDirectory.new(
         school: current_school,
         organisation: current_organisation,
-        params: params
+        params: params,
+        relation: scoped_relation(ClassSection)
       )
     end
 
@@ -314,7 +328,7 @@ module Workspace
     end
 
     def load_form_collections
-      @campuses = current_school.campuses.active.order(:display_name)
+      @campuses = scoped_relation(Campus).active.order(:display_name)
       @years = scoped_relation(AcademicYear).order(starts_on: :desc)
       @levels = scoped_relation(EducationLevel).active.ordered
       @teachers = scoped_relation(StaffMember).active.teachers.order(:display_name)
@@ -334,7 +348,7 @@ module Workspace
 
     def load_bulk_proposals!
       year = scoped_relation(AcademicYear).find(@draft.fetch("academic_year_id"))
-      campus = current_school.campuses.find(@draft.fetch("campus_id"))
+      campus = scoped_relation(Campus).find(@draft.fetch("campus_id"))
       @proposals = Academics::BulkClassCreator.new(organisation: current_organisation, school: current_school).preview(
         academic_year: year,
         campus: campus,
@@ -351,28 +365,55 @@ module Workspace
       @teachers = scoped_relation(StaffMember).active.teachers.order(:display_name)
     end
 
-    def assign_draft_bucket
-      session[:teaching_assign_drafts] ||= {}
+    def bulk_class_draft_from_session
+      Workspace::BoundSessionDraft.load!(
+        session,
+        :bulk_class_draft,
+        context: bound_session_draft_context(workflow: "bulk_class")
+      )
     end
 
-    def assign_draft_for_section!(section)
-      draft = (assign_draft_bucket[section.id.to_s] || {}).deep_stringify_keys
+    def teaching_assign_draft_context
+      bound_session_draft_context(workflow: "teaching_assign")
+    end
+
+    def assign_draft_for_section!(section, completion: false)
+      loader = if completion
+        Workspace::BoundSessionDraft.method(:fetch_bucket_for_completion!)
+      else
+        Workspace::BoundSessionDraft.method(:load_bucket!)
+      end
+
+      draft = loader.call(
+        session,
+        :teaching_assign_drafts,
+        section.id.to_s,
+        context: teaching_assign_draft_context
+      )
       if draft["class_section_id"].present? && draft["class_section_id"].to_s != section.id.to_s
+        clear_assign_draft!(section)
         draft = {}
       end
       draft["class_section_id"] ||= section.id
       draft
+    rescue Workspace::BoundSessionDraft::Stale
+      clear_assign_draft!(section)
+      raise
     end
 
     def store_assign_draft!(draft)
       section_id = draft["class_section_id"].to_s
-      assign_draft_bucket[section_id] = draft
-      session[:teaching_assign_drafts] = assign_draft_bucket
+      Workspace::BoundSessionDraft.store_bucket!(
+        session,
+        :teaching_assign_drafts,
+        section_id,
+        draft,
+        context: teaching_assign_draft_context
+      )
     end
 
     def clear_assign_draft!(section)
-      assign_draft_bucket.delete(section.id.to_s)
-      session[:teaching_assign_drafts] = assign_draft_bucket
+      Workspace::BoundSessionDraft.clear_bucket!(session, :teaching_assign_drafts, section.id.to_s)
     end
 
 

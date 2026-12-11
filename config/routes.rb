@@ -34,6 +34,25 @@ Rails.application.routes.draw do
   get "invitations/:token", to: "invitations#show", as: :invitation
   post "invitations/:token/start", to: "invitations#start", as: :start_invitation
 
+  namespace :webhooks do
+    post "communications/arkesel", to: "communications#arkesel"
+    post "commercial/payments", to: "commercial_payments#create"
+  end
+
+  namespace :platform do
+    namespace :commercial do
+      root to: "dashboard#show"
+      resources :price_books, only: %i[index show] do
+        collection do
+          post :load_ghana_draft
+        end
+        member do
+          post :publish
+        end
+      end
+    end
+  end
+
   namespace :workspace do
     resource :organisation, only: %i[show update]
     resources :schools, only: %i[index show new create edit update] do
@@ -60,7 +79,16 @@ Rails.application.routes.draw do
     resources :solutions, only: %i[index show] do
       member do
         post :toggle_interest
+        post :quote
       end
+    end
+    namespace :billing do
+      resources :subscriptions, only: %i[index show] do
+        member { post :schedule_cancellation }
+      end
+      resources :quotes, only: %i[show create]
+      resources :checkouts, only: %i[create]
+      resources :invoices, only: %i[index show]
     end
     resources :notifications, only: %i[index] do
       collection do
@@ -70,6 +98,7 @@ Rails.application.routes.draw do
         post :mark_read
       end
     end
+    resources :communications, only: %i[index show]
     resources :tasks, only: %i[index show]
 
     # ED2-04F–G / H2 shared institutional records
@@ -108,7 +137,10 @@ Rails.application.routes.draw do
         post :curriculum_create
         get :export
       end
-      member { post :offer }
+      member do
+        post :offer
+        post :assign
+      end
     end
     resources :students do
       collection do
@@ -118,8 +150,24 @@ Rails.application.routes.draw do
         post :import
         get :guardian_search
       end
+      member do
+        post :enrol
+        post :change_class
+        post :transfer_campus
+        post :withdraw_enrolment
+        post :complete_enrolment
+        post :link_guardian
+        patch :guardian_relationship
+        post :archive_guardian_relationship
+      end
     end
-    resources :guardians, only: %i[index show new create edit update]
+    resources :guardians, only: %i[index show new create edit update] do
+      member do
+        post :link_student
+        patch :student_relationship
+        post :archive_student_relationship
+      end
+    end
     resources :staff_members do
       collection do
         get :export

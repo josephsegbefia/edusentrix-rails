@@ -1,11 +1,12 @@
 <% if error.present? %>
   <div class="es-form-errors" role="alert" tabindex="-1" data-import-result="error"><%= render Ui::IconComponent.new(name: "alert-circle", size: :sm) %><div><strong>Check your CSV file</strong><p><%= error %></p></div></div>
 <% else %>
-  <section class="es-import-review" aria-labelledby="<%= heading_id %>" tabindex="-1" data-import-valid-rows="<%= preview.valid_rows %>" data-import-result="review">
+  <section class="es-import-review" aria-labelledby="<%= heading_id %>" tabindex="-1" data-import-valid-rows="<%= preview.valid_rows %>" data-import-invalid-rows="<%= preview.invalid_rows %>" data-import-review-id="<%= preview.import_review_id %>" data-import-ready="<%= preview.invalid_rows.zero? && preview.valid_rows.positive? ? 1 : 0 %>" data-import-result="review">
     <div class="es-form-wizard__intro"><h3 id="<%= heading_id %>">Your file, at a glance</h3><p><%= preview.valid_rows.positive? ? "Review the results below before adding these records." : "No rows are ready to import. Update your file and preview it again." %></p></div>
-    <dl class="es-import-review__counts"><div><dt>Ready to add</dt><dd><%= preview.valid_rows %></dd></div><div><dt>Rows to skip</dt><dd><%= preview.invalid_rows %></dd></div><div><dt>Existing IDs</dt><dd><%= preview.duplicates %></dd></div></dl>
+    <dl class="es-import-review__counts"><div><dt>Ready to add</dt><dd><%= preview.valid_rows %></dd></div><div><dt>Rejected rows</dt><dd><%= preview.invalid_rows %></dd></div><div><dt>Existing IDs</dt><dd><%= preview.duplicates %></dd></div></dl>
     <% if rows.any? %><h4><%= resource_label.capitalize %> preview <span>First <%= rows.size %> valid rows</span></h4><ul class="es-import-review__sample"><% rows.each do |row| %><li><span><%= row[:name] %></span><small><%= row[:identifier] %></small></li><% end %></ul><% end %>
-    <% if preview.errors.any? %><details class="es-import-review__issues" open><summary><%= render Ui::IconComponent.new(name: "alert-triangle", size: :sm) %> Review skipped rows</summary><p>Rows with issues will be skipped. Existing records will stay as they are.</p><ul><% preview.errors.each do |message| %><li><%= message %></li><% end %></ul></details><% end %>
+    <% if preview.respond_to?(:ignored_columns) && preview.ignored_columns.any? %><p class="es-form-wizard__note"><%= render Ui::IconComponent.new(name: "info", size: :sm) %>Unsupported assignment columns in CSV: <%= preview.ignored_columns.join(', ') %>. Remove assignment values or manage assignments on staff profiles.</p><% end %>
+    <% if preview.errors.any? %><details class="es-import-review__issues" open><summary><%= render Ui::IconComponent.new(name: "alert-triangle", size: :sm) %> Review rejected rows</summary><p>Imports run all-or-nothing. Resolve every rejected row before confirming.</p><ul><% preview.errors.each do |message| %><li><%= message %></li><% end %></ul></details><% end %>
     <% if local_assigns[:note].present? %><p class="es-form-wizard__note"><%= render Ui::IconComponent.new(name: "info", size: :sm) %><%= note %></p><% end %>
   </section>
 <% end %>

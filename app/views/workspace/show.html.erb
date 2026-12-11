@@ -44,7 +44,7 @@
     </div>
   </section>
 
-  <% if (year = @dashboard.current_academic_year) %>
+  <% if workspace_gate.allow?("academics.structure.manage") && (year = @dashboard.current_academic_year) %>
     <%= render Ui::DetailsCardComponent.new(
           title: "Academic calendar", icon: "calendar-range", appearance: :calendar,
           items: [
@@ -131,9 +131,11 @@
       <% end %>
     <% end %>
 
-    <%= render Ui::ActivityCardComponent.new(
-          title: "Recent activity", description: "The latest updates in your workspace.", class: "es-home__activity",
-          items: @dashboard.recent_activity.map { |item| { title: item.title, description: item.meta, icon: item.icon } }
-        ) %>
+    <% if workspace_gate.allow?("audit.read") %>
+      <%= render Ui::ActivityCardComponent.new(
+            title: "Recent activity", description: "The latest updates in your workspace.", class: "es-home__activity",
+            items: @dashboard.recent_activity.map { |item| { title: item.title, description: item.meta, icon: item.icon } }
+          ) %>
+    <% end %>
   </div>
 </div>

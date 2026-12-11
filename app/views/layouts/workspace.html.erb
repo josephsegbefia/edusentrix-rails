@@ -18,9 +18,21 @@
     <link rel="icon" href="/icon.png?v=o09-illustrated" type="image/png" sizes="512x512">
     <link rel="apple-touch-icon" href="/icon.png?v=o09-illustrated">
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= action_cable_meta_tag %>
     <%= javascript_importmap_tags %>
   </head>
-  <body class="es-app" data-controller="workspace-shell" data-workspace-shell-collapsed-class="is-collapsed" data-workspace-shell-open-class="is-open">
+  <body
+    class="es-app"
+    data-controller="workspace-shell institution-sync"
+    data-workspace-shell-collapsed-class="is-collapsed"
+    data-workspace-shell-open-class="is-open"
+    <% if current_school %>
+      data-institution-sync-school-id-value="<%= current_school.id %>"
+      <% if current_membership&.scope_type == "campus" && current_membership.campus_id.present? %>
+        data-institution-sync-campus-boundary-id-value="<%= current_membership.campus_id %>"
+      <% end %>
+    <% end %>
+  >
     <a class="es-mkt-skip" href="#main">Skip to content</a>
 
     <div class="es-app-shell" data-workspace-shell-target="sidebar">
@@ -87,6 +99,11 @@
           <% if flash[:alert].present? %>
             <div class="es-auth-flash es-auth-flash--alert" role="alert"><%= flash[:alert] %></div>
           <% end %>
+
+          <div class="es-auth-flash es-auth-flash--notice" data-institution-sync-target="banner" hidden>
+            <span>Newer information is available.</span>
+            <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-institution-sync-target="refreshButton" data-action="institution-sync#refresh">Refresh now</button>
+          </div>
 
           <%= yield %>
         </main>

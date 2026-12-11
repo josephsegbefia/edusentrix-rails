@@ -148,6 +148,8 @@ module Workspace
     end
 
     def active_entitlements
+      return SolutionEntitlement.none unless @gate.allow?("billing.subscription.read")
+
       scope = SolutionEntitlement.active.where(organisation_id: @organisation.id)
       scope = scope.where(school_id: [ nil, @school.id ]) if @school
       scope.where.not(solution_key: "commercial").order(:solution_key)
@@ -158,9 +160,13 @@ module Workspace
     end
 
     def campus_count
-      return 0 if @school.blank?
+      return 0 if @school.blank? || !@gate.allow?("campuses.manage")
 
-      @school.campuses.where(status: "active").count
+      if resource_scope.restrict_campus?
+        resource_scope.relation(Campus).where(status: "active").count
+      else
+        @school.campuses.where(status: "active").count
+      end
     end
 
     def active_team_count
@@ -187,6 +193,8 @@ module Workspace
     end
 
     def recommended_solutions
+      return [] unless @gate.allow?("billing.subscription.read")
+
       solution_interests.filter_map do |key|
         next unless Solutions::Catalogue.known?(key)
 
@@ -196,70 +204,28 @@ module Workspace
 
     def stats
       if @school.present?
-        [
-          StatItem.new(
-            "Students",
-            student_count,
-            student_count.positive? ? "Active directory records" : "Register your first student",
-            "graduation-cap",
-            "violet",
-            @gate.allow?("people.students.manage") ? @helpers.workspace_students_path : nil
-          ),
-          StatItem.new(
-            "Teachers & staff",
-            staff_count,
-            staff_count.positive? ? "Institutional staff records" : "Add teachers or staff",
-            "users-round",
-            "blue",
-            @gate.allow?("people.staff.manage") ? @helpers.workspace_staff_members_path : nil
-          ),
-          StatItem.new(
-            "Classes",
-            class_count,
-            current_academic_year ? "In #{current_academic_year.name}" : "Create an academic year first",
-            "presentation",
-            "teal",
-            @gate.allow?("academics.structure.manage") ? @helpers.workspace_class_sections_path : nil
-          ),
-          StatItem.new(
-            "Campuses",
-            campus_count,
-            campus_count.positive? ? "Active sites" : "Add your first campus",
-            "map-pinned",
-            "amber",
-            @gate.allow?("campuses.manage") ? @helpers.workspace_campuses_path : nil
-          )
-        ]
+        school_stats
       else
-        [
-          StatItem.new("Schools", school_count, "Active in your organisation", "school", "violet",
-                       @gate.allow?("school.settings.manage") ? @helpers.workspace_schools_path : nil),
-          StatItem.new("Team members", active_team_count, "Active people", "users-round", "blue",
-                       @gate.allow?("people.memberships.read") ? @helpers.workspace_team_path : nil),
-          StatItem.new("Active solutions", active_solution_count, "Entitled modules", "layout-grid", "amber",
-                       @gate.allow?("billing.subscription.read") ? @helpers.workspace_solutions_path : nil),
-          StatItem.new("Pending invitations", pending_invitation_count, "Open invitations", "send", "teal",
-                       @gate.allow?("invitations.sms.manage") ? @helpers.workspace_invitations_path : nil)
-        ]
+        organisation_stats
       end
     end
 
     def student_count
-      return 0 if @school.blank?
+      return 0 if @school.blank? || !@gate.allow?("people.students.manage")
 
-      Student.active.where(school_id: @school.id).count
+      scoped_active_students.count
     end
 
     def staff_count
-      return 0 if @school.blank?
+      return 0 if @school.blank? || !@gate.allow?("people.staff.manage")
 
-      StaffMember.active.where(school_id: @school.id).count
+      resource_scope.relation(StaffMember).where(employment_status: "active").count
     end
 
     def class_count
-      return 0 if @school.blank?
+      return 0 if @school.blank? || !@gate.allow?("academics.structure.manage")
 
-      scope = ClassSection.active.where(school_id: @school.id)
+      scope = resource_scope.relation(ClassSection).where(status: "active")
       scope = scope.where(academic_year_id: current_academic_year.id) if current_academic_year
       scope.count
     end
@@ -352,6 +318,8 @@ module Workspace
     end
 
     def recent_activity
+      return [] unless @gate.allow?("audit.read")
+
       scope = AuditEvent.includes(:actor).where(organisation_id: @organisation.id)
       scope = scope.where(school_id: [ nil, @school.id ]) if @school
       scope.order(occurred_at: :desc).limit(8).map { |event| present_activity(event) }
@@ -437,7 +405,96 @@ module Workspace
     end
 
     def student_like_maturity_signals
-      [ student_count, staff_count, class_count, active_team_count - 1, pending_invitation_count ].sum
+      signals = []
+      signals << student_count if @gate.allow?("people.students.manage")
+      signals << staff_count if @gate.allow?("people.staff.manage")
+      signals << class_count if @gate.allow?("academics.structure.manage")
+      signals << (active_team_count - 1) if @gate.allow?("people.memberships.read")
+      signals << pending_invitation_count if @gate.allow?("invitations.sms.manage")
+      signals.sum
+    end
+
+    def school_stats
+      items = []
+      if @gate.allow?("people.students.manage")
+        count = scoped_active_students.count
+        items << StatItem.new(
+          "Students",
+          count,
+          count.positive? ? "Active directory records" : "Register your first student",
+          "graduation-cap",
+          "violet",
+          @helpers.workspace_students_path
+        )
+      end
+      if @gate.allow?("people.staff.manage")
+        count = resource_scope.relation(StaffMember).where(employment_status: "active").count
+        items << StatItem.new(
+          "Teachers & staff",
+          count,
+          count.positive? ? "Institutional staff records" : "Add teachers or staff",
+          "users-round",
+          "blue",
+          @helpers.workspace_staff_members_path
+        )
+      end
+      if @gate.allow?("academics.structure.manage")
+        count = class_count
+        items << StatItem.new(
+          "Classes",
+          count,
+          current_academic_year ? "In #{current_academic_year.name}" : "Create an academic year first",
+          "presentation",
+          "teal",
+          @helpers.workspace_class_sections_path
+        )
+      end
+      if @gate.allow?("campuses.manage")
+        count = campus_count
+        items << StatItem.new(
+          "Campuses",
+          count,
+          count.positive? ? "Active sites" : "Add your first campus",
+          "map-pinned",
+          "amber",
+          @helpers.workspace_campuses_path
+        )
+      end
+      items
+    end
+
+    def organisation_stats
+      items = []
+      if @gate.allow?("school.settings.manage")
+        count = visible_schools.count
+        items << StatItem.new("Schools", count, "Active in your organisation", "school", "violet", @helpers.workspace_schools_path)
+      end
+      if @gate.allow?("people.memberships.read")
+        count = active_team_count
+        items << StatItem.new("Team members", count, "Active people", "users-round", "blue", @helpers.workspace_team_path)
+      end
+      if @gate.allow?("billing.subscription.read")
+        count = active_solution_count
+        items << StatItem.new("Active solutions", count, "Entitled modules", "layout-grid", "amber", @helpers.workspace_solutions_path)
+      end
+      if @gate.allow?("invitations.sms.manage")
+        count = pending_invitation_count
+        items << StatItem.new("Pending invitations", count, "Open invitations", "send", "teal", @helpers.workspace_invitations_path)
+      end
+      items
+    end
+
+    def resource_scope
+      @resource_scope ||= Authorization::ResourceScope.new(
+        membership: @membership,
+        organisation: @organisation,
+        school: @school,
+        campus: @campus
+      )
+    end
+
+    def scoped_active_students
+      resource_scope.relation(Student).where(status: "active")
     end
   end
 end

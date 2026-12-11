@@ -23,11 +23,11 @@ module Academics
     end
 
     def call
-      CSV.generate(headers: true) do |csv|
+      Exports::SafeCsv.generate do |csv|
         csv << HEADERS
         @directory.export_relation.find_each do |section|
           level = section.education_level
-          csv << [
+          csv << Exports::SafeCsv.row([
             section.name,
             section.section_label,
             section.status,
@@ -39,7 +39,7 @@ module Academics
             section.class_teacher&.display_name,
             section.capacity,
             @directory.student_count_for(section.id)
-          ]
+          ])
         end
       end
     end

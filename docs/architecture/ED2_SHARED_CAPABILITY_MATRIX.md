@@ -1,8 +1,8 @@
 # ED2 — Shared capability matrix
 
-**Status:** ED2-04-H3-R  
+**Status:** ED2-05B–G (communications history is Core; Connect operate remains solution-gated)  
 **Code:** `Capabilities::Matrix`, `Capabilities::Resolver`  
-**Extends:** `Authorization::Gate`, `Entitlements::Gate`, `Solutions::Catalogue`, `Navigation::Registry`, `Institutions::Experience`
+**Extends:** `Authorization::Gate`, `Entitlements::Gate`, `Solutions::Catalogue`, `Navigation::Registry`, `Institutions::Experience`, `Communications::Operations`
 
 Navigation items remain Core unless a future solution-specific sidebar entry sets `solution_key`. Solution **operate** capabilities continue to live in this matrix / Resolver — not a competing registry. Adaptive institution chrome (Organisation / Schools / School profile / Campuses) is presentation-only via `Institutions::Experience` and never replaces Gate checks.
 
@@ -20,6 +20,21 @@ Navigation items remain Core unless a future solution-specific sidebar entry set
 
 Missing setup must guide the user toward configuration — not claim a missing subscription. Entitlement must not override missing permission or unimplemented functionality.
 
+### Resolver outputs (`Capabilities::Resolver::Decision`)
+
+H4-D keeps these axes explicit (none are interchangeable):
+
+| Field | Meaning |
+|---|---|
+| `implemented` | Solution module shipped in this release (`Solutions::Catalogue`) |
+| `entitled` | Institution has active entitlement (`Entitlements::Gate`) |
+| `authorized` / `permitted` | Actor has the matrix permission (`Authorization::Gate`) |
+| `prerequisites_met` / `ready` | Institutional records required for this capability exist |
+| `prerequisites` | Planned prerequisite labels from the catalogue when setup is incomplete (stubs — not fabricated “ready”) |
+| `operation_available` / `allowed` | All of the above are true; UI may offer the operation |
+
+`operation_available` must be **false** when a solution is planned (`implemented: false`) even if interests were saved. Core-only schools are **not** forced through unrelated academic structure for solutions that only need students (Finance) or contacts (Connect). Pricing, quotas and marketplace purchase UX are delivered in **ED2-06** as draft/unpublished infrastructure — purchasable checkout requires implementation readiness **and** published commercial status.
+
 ## Matrix summary
 
 | Capability key | Domain | Solution | Permission | Readiness |
@@ -32,12 +47,16 @@ Missing setup must guide the user toward configuration — not claim a missing s
 | `core.academic_structure.manage` | core | — | `academics.structure.manage` | active academic year |
 | `core.classes.ready` | core | — | `academics.structure.manage` | current-year classes |
 | `core.offerings.ready` | core | — | `academics.structure.manage` | current-year offerings |
+| `core.communications.history` | core | — | `communications.history.read` | school context |
+| `core.communications.preferences` | core | — | `communications.preferences.manage` | school context |
 | `timetable.operate` | timetable | timetable | `timetable.draft.manage` | current-year classes |
+| `timetable.configure` | timetable | timetable | `timetable.configure` | academic year + classes (students not required) |
+| `timetable.generate` | timetable | timetable | `timetable.generate` | readiness + future engine (07A: not operational) |
 | `finance.operate` | finance | finance | `finance.invoices.manage` | active students |
 | `academics.operate` | academics | academics | `academics.marks.enter` | current-year offerings |
-| `connect.operate` | connect | connect | `connect.send` | — |
+| `connect.operate` | connect | connect | `connect.send` | staff + guardian contacts |
 | `admissions.operate` | admissions | admissions | `admissions.review` | — |
-| `attendance.operate` | attendance | attendance | `attendance.mark` | current-year classes |
+| `attendance.operate` | attendance | attendance | `attendance.mark` | students + staff + current-year classes |
 | `teaching.operate` | teaching | teaching | `academics.structure.manage` | current-year offerings |
 | `workforce.operate` | workforce | workforce | `people.staff.manage` | active staff |
 | `library.operate` | library | library | `people.students.manage` | active students |
@@ -55,4 +74,4 @@ Country-aware financial accounts (bank, mobile money, cash), settlement destinat
 
 ## Commercial packaging
 
-Pricing, free-plan quotas, and marketplace purchase UX remain **ED2-06**. This matrix does not invent them.
+Pricing, free-plan quotas, and marketplace purchase UX: **ED2-06 infrastructure present**; free-plan quotas and Ghana list prices remain **PROPOSED / unpublished**. This matrix does not activate them.

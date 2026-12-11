@@ -4,19 +4,20 @@ require "csv"
 
 module People
   # Imports staff identity rows only. Login invites stay on the staff show page.
-  # subjects/homerooms columns from exports are ignored (assignment is a separate workflow).
+  # subjects/homerooms columns from exports are unsupported for import (reported explicitly).
   # preview does not mutate operational records.
   class StaffCsvImporter
     class Error < StandardError; end
 
     Result = Data.define(:created, :skipped, :errors)
-    Preview = Data.define(:valid_rows, :invalid_rows, :duplicates, :ignored_columns, :errors, :sample)
+    Preview = Data.define(:valid_rows, :invalid_rows, :duplicates, :ignored_columns, :errors, :sample, :import_review_id)
 
     IDENTITY_HEADERS = %i[
       display_name given_name family_name employee_code staff_category
       employment_status campus contact_email contact_phone_e164 notes
     ].freeze
-    IGNORED_EXPORT_HEADERS = %i[subjects homerooms].freeze
+    UNSUPPORTED_ASSIGNMENT_HEADERS = %i[subjects homerooms].freeze
+    KNOWN_HEADERS = (IDENTITY_HEADERS + UNSUPPORTED_ASSIGNMENT_HEADERS).freeze
 
     def initialize(organisation:, school:, io:)
       @organisation = organisation
@@ -31,10 +32,11 @@ module People
       duplicates = 0
       errors = []
       sample = []
+      duplicate_lines = within_file_duplicate_lines(rows)
 
       rows.each_with_index do |row, index|
         line = index + 2
-        outcome = validate_row(row, line)
+        outcome = validate_row(row, line, within_file_duplicate_lines: duplicate_lines)
         case outcome[:status]
         when :valid
           valid += 1
@@ -49,28 +51,48 @@ module People
         end
       end
 
-      Preview.new(valid, invalid, duplicates, IGNORED_EXPORT_HEADERS.map(&:to_s), errors.first(20), sample)
+      Preview.new(
+        valid,
+        invalid,
+        duplicates,
+        UNSUPPORTED_ASSIGNMENT_HEADERS.map(&:to_s),
+        errors.first(20),
+        sample,
+        nil
+      )
     end
 
-    def call
+    def call(all_or_nothing: false)
+      rows = parse_rows
+      outcomes = rows.each_with_index.map { |row, index| validate_row(row, index + 2) }
+      invalid = outcomes.reject { |outcome| outcome[:status] == :valid }
+
+      if all_or_nothing && invalid.any?
+        raise Error, "Import rejected: #{invalid.size} row(s) failed validation"
+      end
+
       created = 0
       skipped = 0
       errors = []
 
-      parse_rows.each_with_index do |row, index|
-        line = index + 2
-        outcome = validate_row(row, line)
-        if outcome[:status] != :valid
-          errors << outcome[:error]
+      ActiveRecord::Base.transaction do
+        outcomes.each_with_index do |outcome, index|
+          line = index + 2
+          if outcome[:status] != :valid
+            errors << outcome[:error]
+            skipped += 1
+            next
+          end
+
+          StaffMember.create!(outcome[:attrs])
+          created += 1
+        rescue ActiveRecord::RecordInvalid => error
+          errors << "Line #{line}: #{error.record.errors.full_messages.to_sentence}"
           skipped += 1
-          next
+          raise if all_or_nothing
         end
 
-        StaffMember.create!(outcome[:attrs])
-        created += 1
-      rescue ActiveRecord::RecordInvalid => error
-        errors << "Line #{line}: #{error.record.errors.full_messages.to_sentence}"
-        skipped += 1
+        raise Error, "Import rejected: no rows were created" if all_or_nothing && created.zero?
       end
 
       Result.new(created, skipped, errors.first(20))
@@ -79,15 +101,33 @@ module People
     private
 
     def parse_rows
-      raw = @io.respond_to?(:read) ? @io.read : @io.to_s
-      @io.rewind if @io.respond_to?(:rewind)
-      table = CSV.parse(raw, headers: true, header_converters: :symbol)
-      raise Error, "CSV has no rows" if table.blank?
-
-      table
+      Imports::CsvSupport.read_table(@io)
     end
 
-    def validate_row(row, line)
+    def within_file_duplicate_lines(rows)
+      Imports::CsvSupport.duplicate_keys_within_file(rows, :employee_code).to_h do |entry|
+        [ entry[:line], entry[:first_line] ]
+      end
+    end
+
+    def validate_row(row, line, within_file_duplicate_lines: {})
+      unsupported_assignment = UNSUPPORTED_ASSIGNMENT_HEADERS.find { |header| row[header].to_s.strip.present? }
+      if unsupported_assignment
+        return {
+          status: :invalid,
+          error: "Line #{line}: #{unsupported_assignment} assignment is not supported in CSV import"
+        }
+      end
+
+      if within_file_duplicate_lines.key?(line)
+        code = row[:employee_code].to_s.strip
+        first_line = within_file_duplicate_lines[line]
+        return {
+          status: :invalid,
+          error: "Line #{line}: employee_code #{code} duplicates line #{first_line}"
+        }
+      end
+
       name = row[:display_name].to_s.strip.presence ||
              [ row[:given_name], row[:family_name] ].map { |part| part.to_s.strip }.reject(&:blank?).join(" ").presence
       if name.blank?
@@ -99,11 +139,30 @@ module People
         return { status: :duplicate, error: "Line #{line}: employee_code #{code} already exists" }
       end
 
-      category = row[:staff_category].to_s.strip.presence || "teacher"
-      category = "teacher" unless StaffMember::CATEGORIES.include?(category)
-      status = row[:employment_status].to_s.strip.presence || "active"
-      status = "active" unless StaffMember::STATUSES.include?(status)
-      campus = resolve_campus(row[:campus].to_s.strip.presence)
+      category = row[:staff_category].to_s.strip
+      if category.blank?
+        category = "teacher"
+      elsif !StaffMember::CATEGORIES.include?(category)
+        return { status: :invalid, error: "Line #{line}: staff_category '#{category}' is not supported" }
+      end
+
+      status = row[:employment_status].to_s.strip
+      if status.blank?
+        status = "active"
+      elsif !StaffMember::STATUSES.include?(status)
+        return { status: :invalid, error: "Line #{line}: employment_status '#{status}' is not supported" }
+      end
+
+      campus_name = row[:campus].to_s.strip
+      campus = resolve_campus(campus_name.presence)
+      if campus_name.present? && campus.blank?
+        return { status: :invalid, error: "Line #{line}: campus '#{campus_name}' was not recognized" }
+      end
+
+      email = row[:contact_email].to_s.strip
+      if email.present? && email !~ URI::MailTo::EMAIL_REGEXP
+        return { status: :invalid, error: "Line #{line}: contact_email is not valid" }
+      end
 
       {
         status: :valid,
@@ -118,7 +177,7 @@ module People
           employee_code: code,
           staff_category: category,
           employment_status: status,
-          contact_email: row[:contact_email].to_s.strip.presence,
+          contact_email: email.presence,
           contact_phone_e164: row[:contact_phone_e164].to_s.strip.presence,
           notes: row[:notes].to_s.strip.presence
         }

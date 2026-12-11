@@ -3,6 +3,7 @@
 require "test_helper"
 
 class WorkspaceStudentsDirectoryTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
   setup do
     @graph = build_org_graph!
     @owner = create_user!(name: "Owner Students", phone: "+233241000701", phone_verified_at: Time.current)
@@ -117,14 +118,12 @@ class WorkspaceStudentsDirectoryTest < ActionDispatch::IntegrationTest
       }
     end
     assert_redirected_to workspace_students_path(import_preview: 1)
+    review = ImportReview.find_by!(school_id: @school.id, import_type: "students", actor_id: @owner.id, status: "staged")
 
-    file.rewind
     assert_difference -> { Student.where(school_id: @school.id).count }, 1 do
-      post import_workspace_students_path, params: {
-        csv_file: Rack::Test::UploadedFile.new(file.path, "text/csv"),
-        confirm: "1"
-      }
+      post import_workspace_students_path, params: { confirm: "1", import_review_id: review.id }
     end
+
     file.close!
 
     assert_redirected_to workspace_students_path

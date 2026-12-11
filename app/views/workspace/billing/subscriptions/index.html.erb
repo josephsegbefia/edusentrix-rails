@@ -1,0 +1,42 @@
+<% content_for :hide_page_header, "1" %>
+<section class="es-directory-page">
+  <%= render Ui::HeroCardComponent.new(
+        title: "Subscriptions",
+        eyebrow: "EduSentrix solutions",
+        context: "Active and historical commercial access",
+        description: "Subscription state is separate from invoice and payment status."
+      ) do |hero| %>
+    <% hero.with_actions do %>
+      <%= link_to "Billing history", workspace_billing_invoices_path, class: "es-btn es-btn--secondary" %>
+      <%= link_to "Solutions", workspace_solutions_path, class: "es-btn es-btn--primary" %>
+    <% end %>
+  <% end %>
+
+  <% if @subscriptions.empty? %>
+    <p class="es-empty-copy">No commercial subscriptions. Free Core remains available.</p>
+  <% else %>
+    <div class="es-table-wrap">
+      <table class="es-table">
+        <thead>
+          <tr><th>Status</th><th>Solutions</th><th>Period</th><th></th></tr>
+        </thead>
+        <tbody>
+          <% @subscriptions.each do |subscription| %>
+            <tr>
+              <td><%= subscription.status.humanize %></td>
+              <td><%= subscription.solution_keys.map { |key| Solutions::Catalogue.fetch(key).name }.join(", ") %></td>
+              <td>
+                <% if subscription.current_period_end %>
+                  Until <%= subscription.current_period_end.to_fs(:short) %>
+                <% else %>
+                  —
+                <% end %>
+              </td>
+              <td><%= link_to "View", workspace_billing_subscription_path(subscription) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

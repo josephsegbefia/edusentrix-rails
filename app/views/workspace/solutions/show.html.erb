@@ -1,11 +1,50 @@
 <% content_for :hide_page_header, "1" %>
+<% marketplace_label = {
+  "included_with_core" => "Included with Core",
+  "explore" => "Explore",
+  "coming_soon" => "Coming soon",
+  "interest_saved" => "Interest saved",
+  "available_to_subscribe" => "Available to subscribe",
+  "trial_active" => "Trial active",
+  "active" => "Active",
+  "renewal_due" => "Renewal due",
+  "expired" => "Expired"
+}[@commercial.marketplace_state] || @commercial.marketplace_state.humanize %>
 <section class="es-directory-page">
   <%= render Ui::HeroCardComponent.new(title: @entry.name, eyebrow: "EduSentrix solutions", context: @entry.tagline, description: @entry.description) do |hero| %>
-    <% hero.with_meta do %><%= render Ui::IconBadgeComponent.new(icon: @entry.icon) %><span class="es-badge <%= @implemented ? 'es-badge--ok' : 'es-badge--muted' %>"><%= @implemented ? "Available" : "Planned" %></span><% if @interested %><span class="es-badge es-badge--info">Saved interest</span><% end %><% end %>
-    <% hero.with_actions do %><% if @can_toggle_interest %><%= button_to toggle_interest_workspace_solution_path(@entry.key), method: :post, class: "es-btn es-btn--primary", data: {turbo_submits_with: "Updating…"} do %><%= render Ui::IconComponent.new(name: "heart", size: :sm) %> <%= @interested ? "Remove interest" : "Save interest" %><% end %><% end %><%= link_to "All solutions", workspace_solutions_path, class: "es-btn es-btn--secondary" %><% end %>
+    <% hero.with_meta do %>
+      <%= render Ui::IconBadgeComponent.new(icon: @entry.icon) %>
+      <span class="es-badge <%= @commercial.purchasable ? 'es-badge--ok' : 'es-badge--muted' %>"><%= marketplace_label %></span>
+      <% if @interested %><span class="es-badge es-badge--info">Saved interest</span><% end %>
+    <% end %>
+    <% hero.with_actions do %>
+      <% if @can_toggle_interest %>
+        <%= button_to toggle_interest_workspace_solution_path(@entry.key), method: :post, class: "es-btn es-btn--secondary", data: {turbo_submits_with: "Updating…"} do %>
+          <%= render Ui::IconComponent.new(name: "heart", size: :sm) %>
+          <%= @interested ? "Remove interest" : "Save interest" %>
+        <% end %>
+      <% end %>
+      <% if @commercial.purchasable && @can_manage_billing %>
+        <%= form_with url: quote_workspace_solution_path(@entry.key), method: :post, local: true, class: "es-inline-form es-quote-form" do |form| %>
+          <%= form.hidden_field :billing_interval, value: "term" %>
+          <%= form.hidden_field :size_basis, value: "declared" %>
+          <%= form.number_field :size_value, value: 200, min: 1, class: "es-input", aria: { label: "Declared school size" } %>
+          <%= form.button "Get quote", type: :submit, class: "es-btn es-btn--primary" %>
+        <% end %>
+      <% end %>
+      <%= link_to "All solutions", workspace_solutions_path, class: "es-btn es-btn--secondary" %>
+      <%= link_to "Billing", workspace_billing_invoices_path, class: "es-btn es-btn--secondary" %>
+    <% end %>
   <% end %>
   <div class="es-solution-detail-grid">
     <%= render Ui::DetailsCardComponent.new(title: "How it fits your school", icon: @entry.icon, tone: :blue, appearance: :profile, items: [{label: "Purpose", value: @entry.description, full: true}, {label: "School records used", value: @entry.mandatory_shared_records.map { |record| record.humanize }.to_sentence.presence || "Your existing school workspace", full: true}]) do |card| %><% card.with_footer do %>Shared school records keep people, classes and subjects connected across your workspace.<% end %><% end %>
-    <%= render Ui::DetailsCardComponent.new(title: "Your school’s interest", icon: "heart", tone: :amber, appearance: :profile, items: [{label: "Saved preference", value: @interested ? "Interest saved" : "Not saved"}, {label: "Access", value: @entitled ? "Active entitlement" : "No active entitlement"}, {label: "Availability", value: @implemented ? "Available" : "On the roadmap", full: true}]) do |card| %><% card.with_footer do %>Saving an interest does not create a subscription or entitlement.<% end %><% end %>
+    <%= render Ui::DetailsCardComponent.new(title: "Commercial status", icon: "shield-check", tone: :amber, appearance: :profile, items: [
+      {label: "Marketplace state", value: marketplace_label},
+      {label: "Implementation", value: @implemented ? "Implementation available" : "Not yet implemented"},
+      {label: "Purchase availability", value: @commercial.purchasable ? "Purchasable" : "Not purchasable"},
+      {label: "Saved preference", value: @interested ? "Interest saved" : "Not saved"},
+      {label: "Entitlement", value: @entitled ? "Active entitlement" : "No active entitlement", full: true},
+      {label: "Published price", value: (@published_price ? Commercial::Money.new(@published_price.unit_amount_minor, currency: @published_price.price_book.currency).format + " / term (≤200)" : "No published price"), full: true}
+    ]) do |card| %><% card.with_footer do %>Saving an interest does not create a subscription or entitlement. Unimplemented solutions cannot be checked out.<% end %><% end %>
   </div>
 </section>

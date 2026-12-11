@@ -60,6 +60,10 @@ module Authorization
         return deny("membership does not cover campus")
       end
 
+      unless permission.applicable_scopes.include?(@membership.scope_type)
+        return deny("permission not applicable to membership scope")
+      end
+
       granted = effective_permissions
       return deny("permission not granted") unless granted.include?(permission_key)
 
@@ -77,13 +81,13 @@ module Authorization
       return [] if @membership.blank?
 
       role_keys = @membership.role_assignments.map(&:role_key)
-      permissions = RoleCatalogue.permissions_for(role_keys)
+      permissions = applicable_permission_keys(RoleCatalogue.permissions_for(role_keys))
 
       @membership.permission_overrides.each do |override|
         next unless PermissionCatalogue.known?(override.permission_key)
 
         if override.effect == "grant"
-          permissions |= [ override.permission_key ]
+          permissions |= applicable_permission_keys([ override.permission_key ])
         else
           permissions -= [ override.permission_key ]
         end
@@ -128,6 +132,13 @@ module Authorization
 
     def deny(reason)
       Decision.new(false, reason, Authorization::Denied)
+    end
+
+    def applicable_permission_keys(keys)
+      scope_type = @membership.scope_type
+      keys.select do |key|
+        PermissionCatalogue.fetch(key).applicable_scopes.include?(scope_type)
+      end
     end
   end
 end

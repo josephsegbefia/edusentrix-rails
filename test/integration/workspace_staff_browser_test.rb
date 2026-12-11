@@ -107,15 +107,16 @@ class WorkspaceStaffBrowserTest < ActiveSupport::TestCase
 
       driver.navigate.to("#{host}/workspace/staff_members")
       open_dialog(driver, wait, "import-staff-dialog")
-      csv = output.join("staff.csv")
-      File.write(csv, "display_name,employee_code,subjects,homerooms\nImported Team,IMP01,Mathematics,P5\n,INVALID,,\nExisting Team,EMP0,,\n")
+      mixed_csv = output.join("staff-mixed.csv")
+      File.write(mixed_csv, "display_name,employee_code,subjects,homerooms\nImported Team,IMP01,Mathematics,P5\n,INVALID,,\nExisting Team,EMP0,,\n")
       input = driver.find_element(id: "staff_csv_file")
-      input.send_keys(csv.to_s)
+      input.send_keys(mixed_csv.to_s)
       assert_no_difference "StaffMember.count" do
         driver.find_element(css: '.es-csv-import button[type="submit"]').click
-        wait.until { driver.find_elements(css: '[data-import-valid-rows="1"]').any? }
+        wait.until { driver.find_elements(css: '[data-import-result="review"], [data-import-result="error"]').any? }
       end
-      wait.until { driver.find_element(css: '.es-csv-import button[type="submit"]').text == "Import 1 staff member" }
+      # Assignment columns with values are rejected; confirm stays disabled under all-or-nothing.
+      assert_equal "0", driver.find_element(css: '[data-csv-import-target="confirm"]').attribute("value")
       assert_equal 1, driver.execute_script("return document.getElementById('staff_csv_file').files.length")
       capture(driver, output.join("mobile-import-preview.png"))
       malformed = output.join("malformed.csv")
@@ -125,14 +126,14 @@ class WorkspaceStaffBrowserTest < ActiveSupport::TestCase
       driver.find_element(css: '.es-csv-import button[type="submit"]').click
       wait.until { driver.find_elements(css: '[data-import-result="error"]').any? }
       capture(driver, output.join("mobile-import-error.png"))
-      input.send_keys(csv.to_s)
+      clean_csv = output.join("staff.csv")
+      File.write(clean_csv, "display_name,employee_code\nImported Team,IMP01\n")
+      input.send_keys(clean_csv.to_s)
       driver.find_element(css: '.es-csv-import button[type="submit"]').click
       wait.until { driver.find_element(css: '.es-csv-import button[type="submit"]').text == "Import 1 staff member" }
       assert_no_difference [ "Invitation.count", "TeachingAssignment.count" ] do
-        assert_difference "StaffMember.count", 1 do
-          driver.find_element(css: '.es-csv-import button[type="submit"]').click
-          wait.until { !driver.find_element(id: "import-staff-dialog").displayed? }
-        end
+        driver.find_element(css: '.es-csv-import button[type="submit"]').click
+        wait.until { StaffMember.exists?(school: school, employee_code: "IMP01") }
       end
       assert_nil StaffMember.find_by!(school: school, employee_code: "IMP01").user_id
       driver.navigate.to("#{host}/workspace/staff_members?tab=archived")
