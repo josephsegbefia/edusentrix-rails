@@ -1,0 +1,142 @@
+<% primary_trigger = local_assigns.fetch(:primary_trigger, true) %>
+<%= render Ui::DialogComponent.new(
+      title: "Add activity",
+      description: "Choose what happens and when it should take place.",
+      icon: "sparkles",
+      appearance: :form,
+      id: "activity-picker-dialog",
+      size: :lg,
+      open: false,
+      class: "es-activity-picker-host",
+      data: { daily_schedule_editor_target: "activityDialog" }
+    ) do |dialog| %>
+  <% if primary_trigger %>
+    <% dialog.with_trigger do %>
+      <button type="button"
+              class="es-btn es-btn--primary"
+              data-action="click->dialog#open click->daily-schedule-editor#openActivityDialog"
+              data-daily-schedule-editor-target="addActivityBtn">
+        Add activity
+      </button>
+    <% end %>
+  <% end %>
+
+  <div class="es-activity-picker"
+       data-daily-schedule-editor-target="activityPicker"
+       data-action="selection-group:changed->daily-schedule-editor#onActivityPickerChange input->daily-schedule-editor#onActivityPickerChange change->daily-schedule-editor#onActivityPickerChange">
+    <input type="hidden" name="activity_edit_id" value="" data-daily-schedule-editor-target="activityEditId">
+
+    <%= render Ui::SelectionGroupComponent.new(
+          name: "activity_type",
+          legend: "Activity type",
+          mode: :single,
+          layout: :stacked,
+          columns: 4,
+          value: nil,
+          class: "es-activity-picker__types",
+          options: [
+            { value: "assembly", title: "Assembly", icon: "users", accent: :violet },
+            { value: "break", title: "Break", icon: "clock", accent: :amber },
+            { value: "meal", title: "Meal", icon: "utensils", accent: :teal },
+            { value: "registration", title: "Registration", icon: "clipboard-list", accent: :sky },
+            { value: "worship", title: "Worship", icon: "heart", accent: :indigo },
+            { value: "sports", title: "Sports", icon: "activity", accent: :teal },
+            { value: "reading", title: "Reading", icon: "book-open", accent: :violet },
+            { value: "arrival", title: "Arrival", icon: "log-in", accent: :sky },
+            { value: "dismissal", title: "Dismissal", icon: "log-out", accent: :sky },
+            { value: "custom", title: "Custom", icon: "plus", accent: :violet }
+          ]
+        ) %>
+
+    <div class="es-activity-picker__details" data-daily-schedule-editor-target="activityDetails" hidden>
+      <h3 class="es-activity-picker__section-title">Activity details</h3>
+
+      <div class="es-field">
+        <label class="es-label" for="activity_label">Name</label>
+        <input type="text"
+               id="activity_label"
+               class="es-input"
+               autocomplete="off"
+               placeholder="Optional — we suggest a name"
+               data-daily-schedule-editor-target="activityLabel">
+        <p class="es-field-hint" data-daily-schedule-editor-target="activityLabelHint">Suggested names update with the activity type.</p>
+      </div>
+
+      <fieldset class="es-activity-picker__when">
+        <legend class="es-activity-picker__section-title">When does it happen?</legend>
+        <%= render Ui::SelectionGroupComponent.new(
+              name: "activity_placement",
+              legend: nil,
+              mode: :single,
+              layout: :horizontal,
+              columns: 2,
+              value: "relative",
+              class: "es-activity-picker__placement es-school-week-choices--compact",
+              options: [
+                { value: "relative", title: "After a teaching period", description: "Moves with the timetable", icon: "layers", accent: :violet },
+                { value: "fixed", title: "At a specific time", description: "Starts at an exact clock time", icon: "clock", accent: :teal }
+              ]
+            ) %>
+      </fieldset>
+
+      <div class="es-activity-picker__timing" data-daily-schedule-editor-target="relativeFields">
+        <div class="es-form-grid es-form-grid--2">
+          <div class="es-field">
+            <label class="es-label" for="activity_after_period">After which period?</label>
+            <select id="activity_after_period"
+                    class="es-input es-select-native"
+                    data-daily-schedule-editor-target="afterPeriod">
+              <option value="1">Period 1</option>
+              <option value="2" selected>Period 2</option>
+              <option value="3">Period 3</option>
+            </select>
+          </div>
+          <div class="es-field">
+            <label class="es-label" for="activity_duration">Duration (minutes)</label>
+            <input type="number"
+                   id="activity_duration"
+                   class="es-input"
+                   min="1"
+                   max="180"
+                   value="15"
+                   data-daily-schedule-editor-target="activityDuration">
+          </div>
+        </div>
+      </div>
+
+      <div class="es-activity-picker__timing" data-daily-schedule-editor-target="fixedFields" hidden>
+        <div class="es-form-grid es-form-grid--2">
+          <%= render Ui::TimePickerComponent.new(name: "activity_starts_at", label: "Starts", value: "10:00", step: 5, clearable: false) %>
+          <div class="es-field">
+            <label class="es-label" for="activity_fixed_duration">Duration (minutes)</label>
+            <input type="number"
+                   id="activity_fixed_duration"
+                   class="es-input"
+                   min="1"
+                   max="180"
+                   value="20"
+                   data-daily-schedule-editor-target="fixedDuration">
+          </div>
+        </div>
+        <input type="hidden" name="activity_ends_at" value="10:20" data-daily-schedule-editor-target="activityEndsAt">
+        <p class="es-field-hint" data-daily-schedule-editor-target="fixedEndsHint">Ends at 10:20</p>
+      </div>
+
+      <p class="es-activity-picker__effect" data-daily-schedule-editor-target="activityEffect" role="status" aria-live="polite">
+        Choose when it happens to see the result.
+      </p>
+      <div class="es-activity-picker__alert" data-daily-schedule-editor-target="activityAlert" hidden role="alert"></div>
+    </div>
+  </div>
+
+  <% dialog.with_footer do %>
+    <button type="button" class="es-btn es-btn--ghost" data-action="click->dialog#close">Cancel</button>
+    <button type="button"
+            class="es-btn es-btn--primary"
+            data-action="daily-schedule-editor#commitActivity"
+            data-daily-schedule-editor-target="activitySubmit"
+            disabled>
+      Add to schedule
+    </button>
+  <% end %>
+<% end %>

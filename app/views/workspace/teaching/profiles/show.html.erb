@@ -1,0 +1,22 @@
+<% content_for :title, "My profile · EduSentrix" %>
+<section class="es-directory-page">
+  <%= render Ui::SectionHeaderComponent.new(title: "My profile", description: "Update your personal display name. Employment, roles, campus and teaching assignments are managed by your school.") %>
+  <%= form_with model: current_user, url: workspace_teaching_profile_path, method: :patch, class: "es-form-wizard es-academic-form" do |f| %>
+    <% if current_user.errors.any? %>
+      <div class="es-form-errors" role="alert"><% current_user.errors.full_messages.each do |msg| %><p><%= msg %></p><% end %></div>
+    <% end %>
+    <%= render Ui::TextFieldComponent.new(name: "user[display_name]", label: "Display name", value: current_user.display_name, required: true) %>
+    <% if @staff %>
+      <dl class="es-dl">
+        <div><dt>Staff record</dt><dd><%= @staff.display_name %></dd></div>
+        <div><dt>Category</dt><dd><%= @staff.staff_category.humanize %></dd></div>
+        <div><dt>Employment</dt><dd><%= @staff.employment_status.humanize %></dd></div>
+        <div><dt>Campus</dt><dd><%= @staff.campus&.display_name || "School-wide" %></dd></div>
+      </dl>
+      <p class="es-muted">These institutional fields cannot be changed from your teaching profile.</p>
+    <% end %>
+    <div class="es-form-actions">
+      <button type="submit" class="es-btn es-btn--primary">Save profile</button>
+    </div>
+  <% end %>
+</section>

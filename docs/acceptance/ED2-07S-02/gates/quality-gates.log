@@ -1,0 +1,126 @@
+=== zeitwerk ===
+Hold on, I am eager loading the application.
+All is good!
+=== brakeman ===
+
+== Brakeman Report ==
+
+Application Path: /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails
+Rails Version: 8.1.4.1
+Brakeman Version: 8.1.1
+Scan Date: 2026-12-11 17:41:35 +0000
+Duration: 3.24816 seconds
+Checks Run: BasicAuth, BasicAuthTimingAttack, CSRFTokenForgeryCVE, ContentTag, CookieSerialization, CreateWith, CrossSiteScripting, DefaultRoutes, Deserialize, DetailedExceptions, DigestDoS, DynamicFinders, EOLRails, EOLRuby, EscapeFunction, Evaluation, Execute, FileAccess, FileDisclosure, FilterSkipping, ForgerySetting, HeaderDoS, I18nXSS, JRubyXML, JSONEncoding, JSONEntityEscape, JSONParsing, LinkTo, LinkToHref, MailTo, MassAssignment, MimeTypeDoS, ModelAttrAccessible, ModelAttributes, ModelSerialize, NestedAttributes, NestedAttributesBypass, NumberToCurrency, PageCachingCVE, Pathname, PermitAttributes, QuoteTableName, Ransack, Redirect, RegexDoS, Render, RenderDoS, RenderInline, RenderRCE, ResponseSplitting, RouteDoS, Ruby2Shell, SQL, SQLCVEs, SSLVerify, SafeBufferManipulation, SanitizeConfigCve, SanitizeMethods, SelectTag, SelectVulnerability, Send, SendFile, SessionManipulation, SessionSettings, SimpleFormat, SingleQuotes, SkipBeforeFilter, SprocketsPathTraversal, StripTags, SymbolDoSCVE, TemplateInjection, TranslateBug, UnsafeReflection, UnsafeReflectionMethods, ValidationRegex, VerbConfusion, WeakRSAKey, WithoutProtection, XMLDoS, YAMLParsing
+
+== Overview ==
+
+Controllers: 67
+Models: 72
+Templates: 244
+Errors: 0
+Security Warnings: 1
+
+== Warning Types ==
+
+SQL Injection: 1
+
+== Warnings ==
+
+Confidence: Medium
+Category: SQL Injection
+Check: SQL
+Message: Possible SQL injection
+Code: ActiveRecord::Base.connection.select_value("SELECT pg_advisory_xact_lock(#{Zlib.crc32([version.id, day, staff_member_id, class_section_id, room_id, starts_at_local, ends_at_local].map(&:to_s).join("|"))})::text")
+File: app/services/timetable/allocation_placer.rb
+Line: 105
+
+=== bundler-audit ===
+Name: view_component
+Version: 3.27.0
+GHSA: GHSA-8qw7-6phv-7q6p
+Criticality: Medium
+URL: https://github.com/ViewComponent/view_component/security/advisories/GHSA-8qw7-6phv-7q6p
+Title: ViewComponent - Incomplete fix for CVE-2026-54497 — slot and with_content state still leak across reused component instances
+Solution: update to '>= 4.14.0'
+
+Vulnerabilities found!
+=== design tokens / tailwind ===
+≈ tailwindcss v4.3.5
+
+Done in 120ms
+=== git diff --stat ===
+ Gemfile.lock                                       |   1 +
+ app/assets/builds/tailwind.css                     |   2 +-
+ app/assets/stylesheets/edusentrix-advanced.css     |  81 ++++++++++++-
+ app/assets/stylesheets/edusentrix-cards.css        |  43 +++++--
+ app/assets/stylesheets/edusentrix-workspace.css    |  18 +++
+ app/components/ui/action_menu_component.rb         |   5 +-
+ app/components/ui/activity_card_component.rb       |   9 +-
+ app/components/ui/confirm_dialog_component.rb      | 103 ++++++++++++++--
+ app/components/ui/dialog_component.rb              |  28 ++++-
+ app/components/ui/icon_component.rb                |   2 +
+ app/controllers/concerns/authentication.rb         |   9 +-
+ .../institutional_contexts_controller.rb           | 130 ++++++++++++++++++++-
+ app/controllers/workspace/base_controller.rb       |   7 +-
+ .../workspace/staff_members_controller.rb          |  17 +++
+ app/controllers/workspace_controller.rb            |   3 +
+ app/javascript/application.js                      |   5 +
+ .../controllers/action_menu_controller.js          |  16 ++-
+ app/javascript/controllers/dialog_controller.js    |  15 ++-
+ app/models/school.rb                               |   3 +
+ app/models/timetable/allocation.rb                 |  51 +++++++-
+ app/models/timetable/calendar.rb                   |  17 +++
+ app/models/timetable/room.rb                       |  14 +++
+ app/models/timetable/teacher_availability.rb       |  18 +++
+ app/models/timetable/time_slot.rb                  |  48 ++++++--
+ app/models/timetable/version.rb                    |   2 +-
+ app/services/authorization/permission_catalogue.rb |  14 +++
+ app/services/authorization/role_catalogue.rb       |  22 +++-
+ app/services/capabilities/matrix.rb                |   9 ++
+ app/services/navigation/registry.rb                |  92 +++++++++++++--
+ app/services/timetable/conflict_detector.rb        | 121 ++++++++++++++++---
+ app/services/workspace/dashboard_presenter.rb      | 102 ++++++++++++++--
+ app/views/layouts/workspace.html.erb               |   1 +
+ app/views/workspace/shared/_account_menu.html.erb  |   3 +
+ app/views/workspace/shared/_sidebar.html.erb       |  24 ++--
+ app/views/workspace/show.html.erb                  |  73 ++++++++----
+ app/views/workspace/staff_members/show.html.erb    |  23 +++-
+ app/views/workspace/team/member.html.erb           |   2 +-
+ config/routes.rb                                   |  35 ++++++
+ db/schema.rb                                       | 117 +++++++++++++++++--
+ docs/acceptance/ED2-04-H4/realtime/evidence.json   |   8 +-
+ .../realtime/viewer-dirty-form-banner.png          | Bin 145836 -> 146907 bytes
+ .../ED2-06/desktop-checkout-invoice-paid.png       | Bin 115417 -> 116853 bytes
+ .../ED2-06/desktop-checkout-product-available.png  | Bin 156530 -> 156556 bytes
+ docs/acceptance/ED2-06/desktop-checkout-quote.png  | Bin 126806 -> 126906 bytes
+ .../desktop-checkout-subscription-active.png       | Bin 512827 -> 526644 bytes
+ .../desktop-checkout-subscription-cancelled.png    | Bin 512827 -> 526644 bytes
+ docs/acceptance/ED2-06/desktop-marketplace.png     | Bin 168768 -> 168779 bytes
+ docs/architecture/ED2_SHARED_CAPABILITY_MATRIX.md  |  17 ++-
+ .../ED2_TIMETABLE_DOMAIN_ARCHITECTURE.md           |   4 +-
+ .../ED2_TIMETABLE_GENERATION_ENGINE_DECISION.md    |  17 +--
+ docs/decisions/DECISION_LEDGER.md                  |  14 +++
+ docs/roadmap/DEVELOPMENT_ROADMAP.md                |  19 ++-
+ docs/specs/ED2_TIMETABLE_SPEC.md                   |   7 +-
+ docs/specs/EDUSENTRIX_V2_MASTER_SPEC.md            |   6 +-
+ test/components/ui/dialog_component_test.rb        |  39 +++++++
+ test/integration/workspace_authorization_test.rb   |  13 +++
+ test/integration/workspace_home_cards_test.rb      |  27 +++++
+ .../workspace_updates_refresh_browser_test.rb      |  19 +--
+ .../services/workspace/dashboard_presenter_test.rb |  62 +++++++++-
+ .../bootsnap/compile-cache-iseq/12/109c0739c62d70  | Bin 3048 -> 3492 bytes
+ .../bootsnap/compile-cache-iseq/13/143b2e199470ce  | Bin 7024 -> 8492 bytes
+ .../bootsnap/compile-cache-iseq/24/815e729b3a6fb2  | Bin 1172 -> 1484 bytes
+ .../bootsnap/compile-cache-iseq/48/b3e65fb2a466ad  | Bin 3320 -> 6188 bytes
+ .../bootsnap/compile-cache-iseq/4a/7a7c2eac2813bd  | Bin 18248 -> 18540 bytes
+ .../bootsnap/compile-cache-iseq/64/09745b586f2fb9  | Bin 13972 -> 15800 bytes
+ .../bootsnap/compile-cache-iseq/76/83bb30f80ca753  | Bin 2940 -> 8280 bytes
+ .../bootsnap/compile-cache-iseq/7e/80cec17296da34  | Bin 4008 -> 5772 bytes
+ .../bootsnap/compile-cache-iseq/94/cd329a165557a8  | Bin 11352 -> 13844 bytes
+ .../bootsnap/compile-cache-iseq/9f/bdfd6d31be8fce  | Bin 6428 -> 6448 bytes
+ .../bootsnap/compile-cache-iseq/c2/3c634ccd6d01aa  | Bin 116572 -> 124496 bytes
+ .../bootsnap/compile-cache-iseq/ca/46540d8e9cc6d2  | Bin 6356 -> 6740 bytes
+ .../bootsnap/compile-cache-iseq/d8/336152c5021415  | Bin 6428 -> 6884 bytes
+ .../bootsnap/compile-cache-iseq/f9/0a014be9605417  | Bin 3420 -> 3616 bytes
+ tmp/cache/bootsnap/load-path-cache                 | Bin 561743 -> 876647 bytes
+ 74 files changed, 1357 insertions(+), 180 deletions(-)

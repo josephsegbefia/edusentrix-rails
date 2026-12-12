@@ -1,0 +1,53 @@
+<% content_for :title, "#{@calendar.name} · Timetable" %>
+<section class="es-directory-page es-academic-page">
+  <%= render Ui::SectionHeaderComponent.new(
+        title: @calendar.name,
+        description: "#{@calendar.academic_year&.name} · #{@calendar.status.humanize} · #{@calendar.campus&.display_name || "School-wide"}"
+      ) %>
+
+  <div class="es-form-actions" style="margin-bottom: 1rem; flex-wrap: wrap; gap: .5rem;">
+    <%= link_to "Periods", workspace_timetable_calendar_time_slots_path(@calendar), class: "es-btn es-btn--secondary es-btn--sm" %>
+    <%= link_to "Lesson requirements", workspace_timetable_calendar_lesson_requirements_path(@calendar), class: "es-btn es-btn--secondary es-btn--sm" %>
+    <%= link_to "Teacher availability", workspace_timetable_calendar_teacher_availabilities_path(@calendar), class: "es-btn es-btn--secondary es-btn--sm" %>
+    <%= link_to "Constraints", workspace_timetable_calendar_constraint_rules_path(@calendar), class: "es-btn es-btn--secondary es-btn--sm" %>
+    <% if @can_configure %>
+      <%= link_to "Edit", edit_workspace_timetable_calendar_path(@calendar), class: "es-btn es-btn--ghost es-btn--sm" %>
+      <%= button_to "Validate", validate_configuration_workspace_timetable_calendar_path(@calendar), method: :post, class: "es-btn es-btn--ghost es-btn--sm" %>
+      <%= button_to "Save configuration snapshot", snapshot_workspace_timetable_calendar_path(@calendar), method: :post, class: "es-btn es-btn--primary es-btn--sm" %>
+    <% end %>
+  </div>
+
+  <section aria-labelledby="readiness-heading">
+    <h2 id="readiness-heading">Scheduling readiness</h2>
+    <p>Status: <strong><%= @readiness.status.to_s.humanize %></strong>. This is configuration readiness — not proof a feasible timetable exists.</p>
+    <ul class="es-checklist">
+      <% @readiness.checks.each do |check| %>
+        <li>
+          <span class="es-badge es-badge--<%= check.status == :ready ? 'ok' : (check.status == :optional ? 'muted' : 'warning') %>"><%= check.status %></span>
+          <strong><%= check.label %></strong> — <%= check.detail %>
+          <% if check.required %><em>(required)</em><% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <% if @validation.issues.any? %>
+    <section aria-labelledby="validation-heading">
+      <h2 id="validation-heading">Validation feedback</h2>
+      <ul>
+        <% @validation.issues.each do |issue| %>
+          <li><strong><%= issue.severity %></strong>: <%= issue.message %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <section>
+    <h2>Teaching days</h2>
+    <p><%= @calendar.teaching_day_labels.join(", ").presence || "None configured" %></p>
+    <h2>Periods</h2>
+    <p><%= @time_slots.size %> configured · <%= @requirements_count %> lesson requirements · <%= @availability_count %> availability intervals</p>
+  </section>
+
+  <p class="es-muted">Generate remains unavailable until ED2-07C. Snapshots freeze inputs for a future generation request.</p>
+</section>

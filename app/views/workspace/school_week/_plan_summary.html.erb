@@ -1,0 +1,19 @@
+<% teaching = intervals.select { |row| row[:classification].to_s.in?(%w[ordinary_teaching flexible_teaching]) } %>
+<% flexible = teaching.any? { |row| row[:classification].to_s == "flexible_teaching" } %>
+<div class="es-week-plan-summary">
+  <div class="es-week-plan-summary__hours" aria-label="Teaching times">
+    <div><span>Lessons begin</span><strong><%= starts.presence || "—" %></strong></div>
+    <%= render Ui::IconComponent.new(name: "arrow-right", size: :sm) %>
+    <div><span>Lessons end</span><strong><%= ends.presence || "—" %></strong></div>
+  </div>
+  <dl class="es-week-plan-summary__totals">
+    <% unless flexible %>
+      <div><dt>Lessons</dt><dd><%= teaching.size %></dd></div>
+    <% end %>
+    <div><dt><%= flexible ? "Teaching window" : "Teaching time" %></dt><dd><%= allocation["teaching"].to_i %><span> min</span></dd></div>
+    <div><dt>To plan</dt><dd><%= allocation["unconfigured"].to_i %><span> min</span></dd></div>
+  </dl>
+</div>
+<% if allocation.values.any? { |value| value.to_i.positive? } %>
+  <%= render Ui::TimeAllocationComponent.new(allocation: allocation, starts_at: starts || "—", ends_at: ends || "—") %>
+<% end %>

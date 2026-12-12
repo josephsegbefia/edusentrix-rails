@@ -1,0 +1,7 @@
+## Active app paths
+## Routes
+(none)
+## Models
+ls: app/models/school_day: No such file or directory
+## Permissions
+(none)

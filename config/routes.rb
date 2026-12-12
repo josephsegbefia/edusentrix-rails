@@ -142,6 +142,7 @@ Rails.application.routes.draw do
         post :assign
       end
     end
+
     resources :students do
       collection do
         match :register, via: %i[get patch]
@@ -176,7 +177,73 @@ Rails.application.routes.draw do
       member { post :invite }
       member { post :assign }
     end
+
+    namespace :teaching do
+      resources :classes, only: %i[index]
+      resources :subjects, only: %i[index]
+      resources :students, only: %i[index]
+      resource :profile, only: %i[show update], controller: "profiles"
+    end
+
+    # ED2-07S School week / Daily schedules (free Core) — R1 visual workspace
+    namespace :school_week do
+      root to: "overview#show"
+      resources :schedules, only: %i[new create], controller: "schedules" do
+        collection do
+          post :preview
+        end
+      end
+      post :resume_draft, to: "schedules#resume_draft"
+      post :discard_draft, to: "schedules#discard_draft"
+      resources :routines, only: %i[show edit update destroy] do
+        member do
+          post :archive
+          post :copy
+          post :confirm
+          post :preview
+          post :exception
+          post :discard
+        end
+      end
+      # Questionnaire retained for draft recovery conversion only
+      resource :setup, only: %i[show create update], controller: "setup" do
+        member do
+          post :back
+          post :preview
+          post :confirm
+          post :exit
+          get :edit_answer
+        end
+      end
+    end
+
+    namespace :timetable do
+      root to: "overview#show"
+      resources :calendars do
+        member do
+          post :validate_configuration
+          post :snapshot
+        end
+        resources :time_slots, only: %i[index new create edit update destroy]
+        resources :lesson_requirements, only: %i[index new create edit update destroy] do
+          collection do
+            get :bulk
+            post :bulk_preview
+            post :bulk_confirm
+          end
+        end
+        resources :teacher_availabilities, only: %i[index new create edit update destroy]
+        resources :constraint_rules, only: %i[index create update destroy]
+      end
+      resources :rooms, only: %i[index new create edit update destroy]
+    end
   end
+
+  namespace :family do
+    root to: "home#show"
+    resources :children, only: %i[index show]
+  end
+
 
   get "solutions", to: "marketing/solutions#index", as: :solutions
   get "solutions/:slug", to: "marketing/solutions#show", as: :solution,

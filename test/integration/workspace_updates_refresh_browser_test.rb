@@ -123,18 +123,21 @@ class WorkspaceUpdatesRefreshBrowserTest < ActiveSupport::TestCase
       teacher_membership = create_membership!(user: teacher, organisation: organisation, school: school, scope_type: "school", roles: %w[teacher])
       teacher_session = Auth::SessionManager.create_session!(user: teacher, membership: teacher_membership)
       driver.manage.add_cookie(name: Auth::SessionManager::COOKIE_NAME, value: teacher_session.raw_token, path: "/")
-      %w[notifications tasks].each do |page|
-        driver.navigate.to("#{host}/workspace/#{page}")
-        assert_equal "#{host}/workspace", driver.current_url
-        assert_match(/You do not have permission/, driver.find_element(css: "main").text)
-        assert_empty driver.find_elements(css: ".es-app-topbar .es-app-icon-btn")
-      end
+      # ED2-07P: teachers receive Core notifications/tasks; billing/people remain denied.
+      driver.navigate.to("#{host}/workspace/notifications")
+      assert_equal "#{host}/workspace/notifications", driver.current_url
+      driver.navigate.to("#{host}/workspace/tasks")
+      assert_equal "#{host}/workspace/tasks", driver.current_url
+      driver.navigate.to("#{host}/workspace/billing/invoices")
+      assert_equal "#{host}/workspace", driver.current_url
+      assert_match(/You do not have permission/, driver.find_element(css: "main").text)
       driver.find_element(id: "workspace-account-trigger").click
-      assert_equal 1, driver.find_elements(css: '#workspace-account-menu [role="menuitem"]').size
-      capture(driver, output.join("mobile-account-restricted.png"))
+      assert driver.find_elements(css: '#workspace-account-menu [role="menuitem"]').size >= 2
+      capture(driver, output.join("mobile-account-teacher-core.png"))
       driver.find_element(css: '#workspace-account-menu button[type="submit"]').click
       wait.until { driver.current_url == "#{host}/" }
       refute driver.manage.all_cookies.any? { |cookie| cookie[:name] == Auth::SessionManager::COOKIE_NAME }
+
       errors = driver.logs.get(:browser).select { |entry| entry.level == "SEVERE" }
       assert_empty errors, errors.map(&:message).join("\n")
     rescue StandardError, Minitest::Assertion

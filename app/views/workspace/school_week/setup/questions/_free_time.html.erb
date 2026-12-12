@@ -1,0 +1,12 @@
+<% free = Array(@preview&.dig(:free_time)&.free_intervals) %>
+<% genuine = free.select { |g| g[:kind] == "genuine_free" && g[:duration_minutes].to_i >= 15 } %>
+<% if genuine.any? %>
+  <% gap = genuine.first %>
+  <p class="es-school-week-free-lead">You have <%= gap[:duration_minutes] %> minutes between <%= gap[:starts_at_local] %> and <%= gap[:ends_at_local] %>. How would you like to use them?</p>
+<% end %>
+<div class="es-selection-stack" role="radiogroup">
+  <%= render Ui::SelectionCardComponent.new(name: "value", value: "keep", title: "Keep as free time", description: "Leave this gap unscheduled.", checked: true, layout: :stacked, accent: :violet) %>
+  <%= render Ui::SelectionCardComponent.new(name: "value", value: "activity", title: "Add an activity", description: "Reading, revision or another custom activity.", layout: :stacked, accent: :teal) %>
+  <%= render Ui::SelectionCardComponent.new(name: "value", value: "shorter_lesson", title: "Create a shorter lesson", description: "Use the gap as a shorter teaching period.", layout: :stacked, accent: :indigo) %>
+  <%= render Ui::SelectionCardComponent.new(name: "value", value: "adjust", title: "Adjust surrounding lessons", description: "Preview changes before applying.", layout: :stacked, accent: :amber) %>
+</div>

@@ -17,6 +17,7 @@ module Ui
       footer: nil,
       appearance: :default,
       icon: nil,
+      icon_tone: :brand,
       **html
     )
       @title = title
@@ -28,17 +29,23 @@ module Ui
       @footer_content = footer
       @appearance = appearance.to_sym
       @icon = icon
+      @icon_tone = icon_tone.to_sym
       @html = html
       raise ArgumentError, "Invalid size: #{@size}" unless SIZES.include?(@size)
       raise ArgumentError, "Invalid dialog appearance" unless %i[default form].include?(@appearance)
+      raise ArgumentError, "Invalid icon tone" unless Ui::IconBadgeComponent::TONES.include?(@icon_tone)
     end
 
     def call
+      html = @html.dup
+      extra_class = html.delete(:class)
+      extra_data = normalize_data_hash(html.delete(:data))
+
       content_tag(
         :div,
-        class: token_list("es-dialog-host--#{@appearance}", @html.delete(:class)),
-        data: dialog_stimulus_data,
-        **@html
+        class: token_list("es-dialog-host--#{@appearance}", extra_class),
+        data: merge_stimulus_data(dialog_stimulus_data, extra_data),
+        **html
       ) do
         safe_join([ (trigger if trigger?), backdrop, panel ].compact)
       end
@@ -53,6 +60,17 @@ module Ui
         dialog_dismissible_value: @dismissible,
         dialog_overlay_id_value: @id
       }
+    end
+
+    def normalize_data_hash(data)
+      return {} if data.blank?
+
+      data.to_h.transform_keys(&:to_sym)
+    end
+
+    def merge_stimulus_data(base, extra)
+      controllers = [ base[:controller], extra[:controller] ].compact.flat_map { |value| value.to_s.split(/\s+/) }.uniq
+      base.merge(extra).merge(controller: controllers.join(" ").presence)
     end
 
     def backdrop
@@ -91,11 +109,11 @@ module Ui
         safe_join([
           content_tag(:div) do
             safe_join([
-              (render(Ui::IconBadgeComponent.new(icon: @icon)) if @icon),
+              (render(Ui::IconBadgeComponent.new(icon: @icon, tone: @icon_tone)) if @icon),
               content_tag(:div) do
                 safe_join([
                   (@title ? content_tag(:h2, @title, class: "es-dialog__title", id: title_id) : nil),
-                  (@description ? content_tag(:p, @description, class: "es-dialog__description", id: description_id) : nil)
+                  (@description.presence ? content_tag(:p, @description, class: "es-dialog__description", id: description_id) : nil)
                 ].compact)
               end
             ].compact)

@@ -213,9 +213,26 @@ module Workspace
       @invite_roles = Invitations::Issuer::INVITABLE_ROLES.select { |role| Authorization::RoleCatalogue.allowed_for_scope?(role, invite_scope) }
       if workspace_gate.allow?("invitations.sms.manage")
         @pending_invitation = scoped_relation(Invitation).pending.where(target_staff_member_id: @staff.id).where("expires_at > ?", Time.current).order(created_at: :desc).first
+        @expired_invitation = scoped_relation(Invitation).where(target_staff_member_id: @staff.id).where("expires_at <= ? OR status = ?", Time.current, "expired").order(created_at: :desc).first if @pending_invitation.blank? && @staff.user_id.blank?
         @can_invite = @staff.user_id.blank? && @pending_invitation.blank? && @staff.contact_phone_e164.present? && @invite_roles.any?
       end
+      @account_access_state = staff_account_access_state
     end
+
+    def staff_account_access_state
+      if @staff.user_id.present?
+        membership = Membership.active.where(user_id: @staff.user_id, organisation_id: @staff.organisation_id)
+          .where(school_id: [ nil, @staff.school_id ]).first
+        return :access_suspended if membership.blank? && Membership.where(user_id: @staff.user_id, organisation_id: @staff.organisation_id, status: "suspended").exists?
+        return :account_linked
+      end
+      return :invitation_pending if @pending_invitation.present?
+      return :invitation_expired if @expired_invitation.present?
+
+      :not_invited
+    end
+
+
 
     def staff_import_preview_notice(preview)
       message = "Preview ready: #{preview.valid_rows} valid, #{preview.invalid_rows} rejected, #{preview.duplicates} existing IDs."

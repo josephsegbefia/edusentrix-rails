@@ -1,0 +1,39 @@
+<% content_for :title, "Recover unfinished answers" %>
+<% content_for :hide_page_header, "1" %>
+<% require_selection = @question.kind.to_s.in?(%w[selection_cards weekday_multi day_grouping approach_recommend duration_cards]) %>
+<section
+  class="es-school-week-setup es-week-design"
+  data-controller="school-week-setup"
+  data-school-week-setup-preview-url-value="<%= preview_workspace_school_week_setup_path %>"
+  data-school-week-setup-sequence-value="0"
+  data-school-week-setup-require-selection-value="<%= require_selection %>"
+>
+  <header class="es-school-week-setup__top">
+    <%= render Ui::PageHeaderComponent.new(
+          title: "Recover unfinished answers",
+          description: "Continue an older draft, or bring your answers into the schedule editor."
+        ) do %>
+      <%= render Ui::ButtonComponent.new(href: workspace_school_week_root_path, label: "Back to School week", variant: :ghost) %>
+      <%= button_to "Open in visual editor", workspace_school_week_resume_draft_path, method: :post, class: "es-btn es-btn--primary" %>
+    <% end %>
+    <% if @show_resume_note %>
+      <p class="es-school-week-setup__resume-note">Continuing your unfinished setup.</p>
+    <% end %>
+    <div class="es-school-week-setup__progress-shell" id="school-week-progress">
+      <p class="es-school-week-setup__progress-label">Recovered school days</p>
+      <%= render Ui::WeekProgressComponent.new(progress: @week_progress) %>
+    </div>
+  </header>
+
+  <div class="es-school-week-setup__layout">
+    <div class="es-school-week-setup__question" id="school-week-question">
+      <%= render "workspace/school_week/setup/question_panel" %>
+    </div>
+
+    <aside class="es-school-week-setup__preview" aria-live="polite">
+      <div id="school-week-preview" data-school-week-setup-target="preview" data-sequence="0">
+        <%= render "workspace/school_week/setup/preview_panel", preview: @preview, session: @session, sequence: 0 %>
+      </div>
+    </aside>
+  </div>
+</section>

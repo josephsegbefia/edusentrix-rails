@@ -66,6 +66,14 @@ export default class extends Controller {
     OverlayManager.pop(this.overlayId)
   }
 
+  // Used by link menu items so Turbo confirm can run on the same click
+  // before the menu tears down and steals focus.
+  deferClose() {
+    queueMicrotask(() => {
+      if (this.opened) this.close()
+    })
+  }
+
   closeFromRelease() {
     if (!this.opened) return
     this.opened = false
@@ -74,7 +82,13 @@ export default class extends Controller {
     this.unbindReposition?.()
     this.unbindReposition = null
     this.highlightIndex = -1
-    this.triggerTarget.focus()
+    // Do not steal focus when a menu item is opening Turbo confirm / a dialog.
+    const active = document.activeElement
+    const openingConfirm =
+      active?.hasAttribute?.("data-turbo-confirm") ||
+      active?.closest?.("[data-turbo-confirm]") ||
+      document.querySelector("[data-controller~='app-confirm'] .es-dialog:not([hidden])")
+    if (!openingConfirm) this.triggerTarget.focus()
   }
 
   activate(event) {

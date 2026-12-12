@@ -25,7 +25,7 @@ module Ui
       @values = Array(values).map(&:to_s)
       @required = required
       @show_count = show_count
-      @columns = columns.to_i.clamp(1, 3)
+      @columns = columns.to_i.clamp(1, 4)
       @html = html
     end
 
@@ -77,7 +77,8 @@ module Ui
           layout: @layout,
           checked: checked,
           disabled: opt.fetch(:disabled, false),
-          required: @required && @mode == :single
+          required: @required && @mode == :single,
+          data: opt[:data].presence || {}
         )
       )
     end

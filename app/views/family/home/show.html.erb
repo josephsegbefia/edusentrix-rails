@@ -1,0 +1,29 @@
+<% content_for :title, "Family · EduSentrix" %>
+<section class="es-family-home">
+  <header class="es-family-home__hero">
+    <p class="es-eyebrow">Family workspace</p>
+    <h1>Hello, <%= current_user.display_name.to_s.split.first %></h1>
+    <p>A simple place for verified family access. School management stays in the institutional workspace.</p>
+  </header>
+
+  <% if @disposition == :security_blocked || !family_access.can_access_portal? %>
+    <%= render "family/home/restricted_panel" %>
+  <% else %>
+    <section aria-label="Linked children">
+      <h2>Your children</h2>
+      <% if @students.any? %>
+        <ul class="es-family-child-list">
+          <% @students.each do |student| %>
+            <li><%= link_to student.display_name, family_child_path(student) %></li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p>No verified child relationships are available yet.</p>
+      <% end %>
+    </section>
+  <% end %>
+
+  <% if @memberships.any? %>
+    <p class="es-family-home__switch"><%= link_to "Open school workspace", institutional_context_path, class: "es-btn es-btn--secondary" %></p>
+  <% end %>
+</section>

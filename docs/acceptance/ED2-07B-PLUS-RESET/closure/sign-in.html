@@ -1,0 +1,233 @@
+<!-- BEGIN app/views/layouts/auth.html.erb
+--><!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Sign in · EduSentrix</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="application-name" content="EduSentrix">
+    <meta name="csrf-param" content="authenticity_token" />
+<meta name="csrf-token" content="mYmlHQSS45uiuKKc2OhMo-g1Ta7A2C_Xl8VWy3cTgtKVz3IbG01gbSL2ZjBpAMkrUqGX7KXoTgrURHmMEkWGFQ" />
+    
+    
+    <script>
+      document.documentElement.classList.remove("dark");
+      document.documentElement.dataset.theme = "light";
+      document.documentElement.style.colorScheme = "light";
+    </script>
+    <link rel="icon" href="/favicon.ico?v=o09-illustrated" sizes="any">
+    <link rel="icon" href="/icon.svg?v=o09-illustrated" type="image/svg+xml">
+    <link rel="icon" href="/icon.png?v=o09-illustrated" type="image/png" sizes="512x512">
+    <link rel="apple-touch-icon" href="/icon.png?v=o09-illustrated">
+    <link rel="stylesheet" href="/assets/tailwind-68d298a3.css" data-turbo-track="reload" />
+    <script type="importmap" data-turbo-track="reload">{
+  "imports": {
+    "application": "/assets/application-e0c8e87f.js",
+    "@rails/actioncable": "/assets/actioncable.esm-e0ec9819.js",
+    "cable": "/assets/cable-43c39a00.js",
+    "@hotwired/turbo-rails": "/assets/turbo.min-9fd88cd5.js",
+    "@hotwired/stimulus": "/assets/stimulus.min-4b1e420e.js",
+    "@hotwired/stimulus-loading": "/assets/stimulus-loading-1fc53fe7.js",
+    "controllers/academic_setup_controller": "/assets/controllers/academic_setup_controller-c9dd18d4.js",
+    "controllers/action_menu_controller": "/assets/controllers/action_menu_controller-72db73b9.js",
+    "controllers/app_confirm_controller": "/assets/controllers/app_confirm_controller-3f403a34.js",
+    "controllers/application": "/assets/controllers/application-3affb389.js",
+    "controllers/clipboard_controller": "/assets/controllers/clipboard_controller-63a3efab.js",
+    "controllers/csv_import_controller": "/assets/controllers/csv_import_controller-6946c11d.js",
+    "controllers/currency_input_controller": "/assets/controllers/currency_input_controller-3a32a589.js",
+    "controllers/data_table_controller": "/assets/controllers/data_table_controller-70ce6752.js",
+    "controllers/date_picker_controller": "/assets/controllers/date_picker_controller-8c7fe9e0.js",
+    "controllers/date_range_picker_controller": "/assets/controllers/date_range_picker_controller-72f2be0e.js",
+    "controllers/date_time_picker_controller": "/assets/controllers/date_time_picker_controller-fb89e739.js",
+    "controllers/dialog_controller": "/assets/controllers/dialog_controller-22626694.js",
+    "controllers/dialog_open_controller": "/assets/controllers/dialog_open_controller-5238afb2.js",
+    "controllers/directory_chrome_controller": "/assets/controllers/directory_chrome_controller-9b990c4c.js",
+    "controllers/drawer_controller": "/assets/controllers/drawer_controller-1f8d139d.js",
+    "controllers/form_submission_controller": "/assets/controllers/form_submission_controller-c89a47c6.js",
+    "controllers/hello_controller": "/assets/controllers/hello_controller-708796bd.js",
+    "controllers": "/assets/controllers/index-ee64e1f1.js",
+    "controllers/institution_sync_controller": "/assets/controllers/institution_sync_controller-a6fbc655.js",
+    "controllers/loading_button_controller": "/assets/controllers/loading_button_controller-679e9282.js",
+    "controllers/marketing_demo_academics_controller": "/assets/controllers/marketing_demo_academics_controller-cddbcbf5.js",
+    "controllers/marketing_demo_admissions_controller": "/assets/controllers/marketing_demo_admissions_controller-0c5becd5.js",
+    "controllers/marketing_demo_attendance_controller": "/assets/controllers/marketing_demo_attendance_controller-16c088ec.js",
+    "controllers/marketing_demo_connect_controller": "/assets/controllers/marketing_demo_connect_controller-a0ad10de.js",
+    "controllers/marketing_demo_finance_controller": "/assets/controllers/marketing_demo_finance_controller-d126dd38.js",
+    "controllers/marketing_demo_konect_controller": "/assets/controllers/marketing_demo_konect_controller-33f9e570.js",
+    "controllers/marketing_demo_learn_controller": "/assets/controllers/marketing_demo_learn_controller-e9648ecf.js",
+    "controllers/marketing_demo_schools_controller": "/assets/controllers/marketing_demo_schools_controller-fc8bb52e.js",
+    "controllers/marketing_demo_timetable_controller": "/assets/controllers/marketing_demo_timetable_controller-2f4baabe.js",
+    "controllers/marketing_demo_workspace_controller": "/assets/controllers/marketing_demo_workspace_controller-3be91850.js",
+    "controllers/marketing_nav_controller": "/assets/controllers/marketing_nav_controller-6bb811e8.js",
+    "controllers/marketing_persona_controller": "/assets/controllers/marketing_persona_controller-5cb2e59f.js",
+    "controllers/marketing_preview_controller": "/assets/controllers/marketing_preview_controller-15c5a71a.js",
+    "controllers/marketing_reveal_controller": "/assets/controllers/marketing_reveal_controller-7ab58a2f.js",
+    "controllers/marketing_slider_controller": "/assets/controllers/marketing_slider_controller-0d02634b.js",
+    "controllers/marketing_solutions_controller": "/assets/controllers/marketing_solutions_controller-b6578f45.js",
+    "controllers/month_picker_controller": "/assets/controllers/month_picker_controller-958ccdb4.js",
+    "controllers/onboarding_review_controller": "/assets/controllers/onboarding_review_controller-55cd724c.js",
+    "controllers/otp_input_controller": "/assets/controllers/otp_input_controller-b8a60a5b.js",
+    "controllers/phone_input_controller": "/assets/controllers/phone_input_controller-f4eabdf6.js",
+    "controllers/popover_controller": "/assets/controllers/popover_controller-c1053f47.js",
+    "controllers/registration_flow_controller": "/assets/controllers/registration_flow_controller-e5c9ac0e.js",
+    "controllers/secret_reveal_controller": "/assets/controllers/secret_reveal_controller-fd85e073.js",
+    "controllers/select_controller": "/assets/controllers/select_controller-afcb7a26.js",
+    "controllers/selection_group_controller": "/assets/controllers/selection_group_controller-ff98d30b.js",
+    "controllers/sheet_controller": "/assets/controllers/sheet_controller-f5c0ac0b.js",
+    "controllers/student_import_controller": "/assets/controllers/student_import_controller-57578218.js",
+    "controllers/studio_filter_controller": "/assets/controllers/studio_filter_controller-44150d0e.js",
+    "controllers/tabs_controller": "/assets/controllers/tabs_controller-a5bf8b7f.js",
+    "controllers/theme_controller": "/assets/controllers/theme_controller-eb954801.js",
+    "controllers/time_picker_controller": "/assets/controllers/time_picker_controller-f152b32d.js",
+    "controllers/tooltip_controller": "/assets/controllers/tooltip_controller-39ff5440.js",
+    "controllers/uploader_controller": "/assets/controllers/uploader_controller-3c30c035.js",
+    "controllers/wizard_steps_controller": "/assets/controllers/wizard_steps_controller-c89816a2.js",
+    "controllers/workspace_shell_controller": "/assets/controllers/workspace_shell_controller-5753c624.js",
+    "controllers/year_picker_controller": "/assets/controllers/year_picker_controller-1751c4f2.js",
+    "es/announce": "/assets/es/announce-2b2ce21e.js",
+    "es/confirm": "/assets/es/confirm-26fc7d01.js",
+    "es/date_utils": "/assets/es/date_utils-ec662f53.js",
+    "es/focus_trap": "/assets/es/focus_trap-17d709d0.js",
+    "es/id": "/assets/es/id-73a14c76.js",
+    "es/money": "/assets/es/money-07784551.js",
+    "es/overlay_manager": "/assets/es/overlay_manager-7414217b.js",
+    "es/phone_meta": "/assets/es/phone_meta-dde3b76e.js",
+    "es/picker_common": "/assets/es/picker_common-cae9ce01.js",
+    "es/positioning": "/assets/es/positioning-e66efd60.js"
+  }
+}</script>
+<link rel="modulepreload" href="/assets/application-e0c8e87f.js">
+<link rel="modulepreload" href="/assets/actioncable.esm-e0ec9819.js">
+<link rel="modulepreload" href="/assets/cable-43c39a00.js">
+<link rel="modulepreload" href="/assets/turbo.min-9fd88cd5.js">
+<link rel="modulepreload" href="/assets/stimulus.min-4b1e420e.js">
+<link rel="modulepreload" href="/assets/stimulus-loading-1fc53fe7.js">
+<link rel="modulepreload" href="/assets/controllers/academic_setup_controller-c9dd18d4.js">
+<link rel="modulepreload" href="/assets/controllers/action_menu_controller-72db73b9.js">
+<link rel="modulepreload" href="/assets/controllers/app_confirm_controller-3f403a34.js">
+<link rel="modulepreload" href="/assets/controllers/application-3affb389.js">
+<link rel="modulepreload" href="/assets/controllers/clipboard_controller-63a3efab.js">
+<link rel="modulepreload" href="/assets/controllers/csv_import_controller-6946c11d.js">
+<link rel="modulepreload" href="/assets/controllers/currency_input_controller-3a32a589.js">
+<link rel="modulepreload" href="/assets/controllers/data_table_controller-70ce6752.js">
+<link rel="modulepreload" href="/assets/controllers/date_picker_controller-8c7fe9e0.js">
+<link rel="modulepreload" href="/assets/controllers/date_range_picker_controller-72f2be0e.js">
+<link rel="modulepreload" href="/assets/controllers/date_time_picker_controller-fb89e739.js">
+<link rel="modulepreload" href="/assets/controllers/dialog_controller-22626694.js">
+<link rel="modulepreload" href="/assets/controllers/dialog_open_controller-5238afb2.js">
+<link rel="modulepreload" href="/assets/controllers/directory_chrome_controller-9b990c4c.js">
+<link rel="modulepreload" href="/assets/controllers/drawer_controller-1f8d139d.js">
+<link rel="modulepreload" href="/assets/controllers/form_submission_controller-c89a47c6.js">
+<link rel="modulepreload" href="/assets/controllers/hello_controller-708796bd.js">
+<link rel="modulepreload" href="/assets/controllers/index-ee64e1f1.js">
+<link rel="modulepreload" href="/assets/controllers/institution_sync_controller-a6fbc655.js">
+<link rel="modulepreload" href="/assets/controllers/loading_button_controller-679e9282.js">
+<link rel="modulepreload" href="/assets/controllers/marketing_demo_academics_controller-cddbcbf5.js">
+<link rel="modulepreload" href="/assets/controllers/marketing_demo_admissions_controller-0c5becd5.js">
+<link rel="modulepreload" href="/assets/controllers/marketing_demo_attendance_controller-16c088ec.js">
+<link rel="modulepreload" href="/assets/controllers/marketing_demo_connect_controller-a0ad10de.js">
+<link rel="modulepreload" href="/assets/controllers/marketing_demo_finance_controller-d126dd38.js">
+<link rel="modulepreload" href="/assets/controllers/marketing_demo_konect_controller-33f9e570.js">
+<link rel="modulepreload" href="/assets/controllers/marketing_demo_learn_controller-e9648ecf.js">
+<link rel="modulepreload" href="/assets/controllers/marketing_demo_schools_controller-fc8bb52e.js">
+<link rel="modulepreload" href="/assets/controllers/marketing_demo_timetable_controller-2f4baabe.js">
+<link rel="modulepreload" href="/assets/controllers/marketing_demo_workspace_controller-3be91850.js">
+<link rel="modulepreload" href="/assets/controllers/marketing_nav_controller-6bb811e8.js">
+<link rel="modulepreload" href="/assets/controllers/marketing_persona_controller-5cb2e59f.js">
+<link rel="modulepreload" href="/assets/controllers/marketing_preview_controller-15c5a71a.js">
+<link rel="modulepreload" href="/assets/controllers/marketing_reveal_controller-7ab58a2f.js">
+<link rel="modulepreload" href="/assets/controllers/marketing_slider_controller-0d02634b.js">
+<link rel="modulepreload" href="/assets/controllers/marketing_solutions_controller-b6578f45.js">
+<link rel="modulepreload" href="/assets/controllers/month_picker_controller-958ccdb4.js">
+<link rel="modulepreload" href="/assets/controllers/onboarding_review_controller-55cd724c.js">
+<link rel="modulepreload" href="/assets/controllers/otp_input_controller-b8a60a5b.js">
+<link rel="modulepreload" href="/assets/controllers/phone_input_controller-f4eabdf6.js">
+<link rel="modulepreload" href="/assets/controllers/popover_controller-c1053f47.js">
+<link rel="modulepreload" href="/assets/controllers/registration_flow_controller-e5c9ac0e.js">
+<link rel="modulepreload" href="/assets/controllers/secret_reveal_controller-fd85e073.js">
+<link rel="modulepreload" href="/assets/controllers/select_controller-afcb7a26.js">
+<link rel="modulepreload" href="/assets/controllers/selection_group_controller-ff98d30b.js">
+<link rel="modulepreload" href="/assets/controllers/sheet_controller-f5c0ac0b.js">
+<link rel="modulepreload" href="/assets/controllers/student_import_controller-57578218.js">
+<link rel="modulepreload" href="/assets/controllers/studio_filter_controller-44150d0e.js">
+<link rel="modulepreload" href="/assets/controllers/tabs_controller-a5bf8b7f.js">
+<link rel="modulepreload" href="/assets/controllers/theme_controller-eb954801.js">
+<link rel="modulepreload" href="/assets/controllers/time_picker_controller-f152b32d.js">
+<link rel="modulepreload" href="/assets/controllers/tooltip_controller-39ff5440.js">
+<link rel="modulepreload" href="/assets/controllers/uploader_controller-3c30c035.js">
+<link rel="modulepreload" href="/assets/controllers/wizard_steps_controller-c89816a2.js">
+<link rel="modulepreload" href="/assets/controllers/workspace_shell_controller-5753c624.js">
+<link rel="modulepreload" href="/assets/controllers/year_picker_controller-1751c4f2.js">
+<link rel="modulepreload" href="/assets/es/announce-2b2ce21e.js">
+<link rel="modulepreload" href="/assets/es/confirm-26fc7d01.js">
+<link rel="modulepreload" href="/assets/es/date_utils-ec662f53.js">
+<link rel="modulepreload" href="/assets/es/focus_trap-17d709d0.js">
+<link rel="modulepreload" href="/assets/es/id-73a14c76.js">
+<link rel="modulepreload" href="/assets/es/money-07784551.js">
+<link rel="modulepreload" href="/assets/es/overlay_manager-7414217b.js">
+<link rel="modulepreload" href="/assets/es/phone_meta-dde3b76e.js">
+<link rel="modulepreload" href="/assets/es/picker_common-cae9ce01.js">
+<link rel="modulepreload" href="/assets/es/positioning-e66efd60.js">
+<script type="module">import "application"</script>
+  </head>
+  <body class="es-auth es-auth--entry">
+    <a class="es-mkt-skip" href="#main">Skip to content</a>
+    <header class="es-auth-top">
+      <div class="es-auth-top__inner">
+        <a class="es-mkt-brand es-auth-top__brand" aria-label="EduSentrix home" href="/">
+          <!-- BEGIN app/views/marketing/shared/_brand_mark.html.erb
+--><span class="es-mkt-brand__mark es-mkt-brand__mark--md">
+  <img alt="EduSentrix" width="36" height="36" decoding="async" class="es-mkt-brand__logo" src="/assets/branding/edusentrix-logo-44d795b2.webp" />
+</span>
+<!-- END app/views/marketing/shared/_brand_mark.html.erb -->
+          <span class="es-mkt-brand__text">EduSentrix</span>
+</a>        <nav class="es-auth-top__nav" aria-label="Account">
+            <a href="/sign-in">Sign in</a>
+            <a class="es-auth-top__cta" href="/register">Register school</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="es-auth-main">
+      <div class="es-auth-shell es-auth-shell--entry">
+        <aside class="es-auth-visual" aria-hidden="true">
+          <img class="es-auth-visual__image" alt="" src="/assets/marketing/illustrations/leadership-06d02e37.webp" />
+        </aside>
+        <section class="es-auth-panel es-auth-panel--entry">
+          <!-- BEGIN app/views/sessions/new.html.erb
+-->
+<div class="es-auth-brand-lockup">
+  <a class="es-auth-brand" aria-label="EduSentrix home" href="/">
+    <!-- BEGIN app/views/marketing/shared/_brand_mark.html.erb
+--><span class="es-mkt-brand__mark es-mkt-brand__mark--lg">
+  <img alt="EduSentrix" width="48" height="48" decoding="async" class="es-mkt-brand__logo" src="/assets/branding/edusentrix-logo-44d795b2.webp" />
+</span>
+<!-- END app/views/marketing/shared/_brand_mark.html.erb -->
+    <span class="es-auth-brand__text">
+      <strong>EduSentrix</strong>
+      <em>Better schools. Brighter futures.</em>
+    </span>
+</a></div>
+
+<div class="es-auth-copy">
+  <p class="es-auth-eyebrow">Welcome back</p>
+  <h1 class="es-auth-title">Sign in with your mobile number</h1>
+  <p class="es-auth-lead">We’ll send a one-time code. No passwords to remember.</p>
+</div>
+
+<form class="es-auth-form" data-turbo="false" action="/sign-in" accept-charset="UTF-8" method="post"><input type="hidden" name="authenticity_token" value="OBtWxTKnjPBaG0ek64ADF9bglTOKd0FjbOgzY7dfZD5e__ppemJG8C_9HdmrUyLvfoOWWar6txL0idQBubi7GA" />
+  <div class="es-field"><label class="es-label" for="phone-national">Mobile number<span class="es-label__req" aria-hidden="true"> *</span></label><div class="es-phone" data-controller="phone-input" data-phone-input-default-country-value="GH" data-action="change-&gt;phone-input#sync input-&gt;phone-input#sync"><div class="es-phone__country"><div class="es-select es-select--compact" data-controller="select" data-select-multiple-value="false" data-select-searchable-value="true" data-select-clearable-value="false" data-select-readonly-value="false" data-select-placeholder-value="Country" data-select-match-width-value="false"><select name="country_code" id="phone-country-native" required="required" class="es-sr-only" tabindex="-1" aria-hidden="true" data-select-target="native" data-phone-input-target="country"><option value="" disabled="disabled">Country</option><option value="GH" selected="selected">Ghana</option><option value="NG">Nigeria</option><option value="KE">Kenya</option><option value="ZA">South Africa</option><option value="EG">Egypt</option><option value="US">United States</option><option value="CA">Canada</option><option value="GB">United Kingdom</option><option value="IE">Ireland</option><option value="FR">France</option><option value="DE">Germany</option><option value="NL">Netherlands</option><option value="BE">Belgium</option><option value="ES">Spain</option><option value="IT">Italy</option><option value="PT">Portugal</option><option value="IN">India</option><option value="PK">Pakistan</option><option value="AE">United Arab Emirates</option><option value="SA">Saudi Arabia</option><option value="CN">China</option><option value="JP">Japan</option><option value="AU">Australia</option><option value="NZ">New Zealand</option><option value="BR">Brazil</option><option value="MX">Mexico</option></select><div id="phone-country-trigger" class="es-select__trigger" role="combobox" tabindex="0" aria-haspopup="listbox" aria-expanded="false" aria-controls="phone-country-panel" aria-autocomplete="list" data-select-target="trigger" data-action="click-&gt;select#toggle keydown-&gt;select#onTriggerKeydown"><div class="es-select__main"><span class="es-select__value" data-select-target="value">+233</span></div><div class="es-select__actions"><span class="es-select__chevron" aria-hidden="true"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="m6 9 6 6 6-6"/></svg></span></div></div><div id="phone-country-panel" class="es-select__panel" role="listbox" hidden="hidden" tabindex="-1" aria-labelledby="phone-country-trigger" data-select-target="panel" data-action="keydown-&gt;select#onPanelKeydown"><div class="es-select__search-shell"><input type="search" class="es-input es-select__search" placeholder="Search…" autocomplete="off" aria-controls="phone-country-panel" data-select-target="search" data-action="input-&gt;select#onSearchInput keydown-&gt;select#onSearchKeydown"></div><div class="es-select__status es-sr-only" role="status" aria_live="polite" data-select-target="status"></div><div class="es-select__list" data-select-target="list"><div class="es-select__option" id="phone-country-opt-0-gh" role="option" tabindex="-1" aria-selected="true" data-select-target="option" data-value="GH" data-label="Ghana" data-action="click-&gt;select#chooseOption" data-trigger-label="+233"><span class="es-select__option-text"><span class="es-select__option-label">Ghana</span><span class="es-select__option-desc">+233</span></span><span class="es-select__option-check" aria-hidden="true"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-1-ng" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="NG" data-label="Nigeria" data-action="click-&gt;select#chooseOption" data-trigger-label="+234"><span class="es-select__option-text"><span class="es-select__option-label">Nigeria</span><span class="es-select__option-desc">+234</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-2-ke" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="KE" data-label="Kenya" data-action="click-&gt;select#chooseOption" data-trigger-label="+254"><span class="es-select__option-text"><span class="es-select__option-label">Kenya</span><span class="es-select__option-desc">+254</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-3-za" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="ZA" data-label="South Africa" data-action="click-&gt;select#chooseOption" data-trigger-label="+27"><span class="es-select__option-text"><span class="es-select__option-label">South Africa</span><span class="es-select__option-desc">+27</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-4-eg" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="EG" data-label="Egypt" data-action="click-&gt;select#chooseOption" data-trigger-label="+20"><span class="es-select__option-text"><span class="es-select__option-label">Egypt</span><span class="es-select__option-desc">+20</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-5-us" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="US" data-label="United States" data-action="click-&gt;select#chooseOption" data-trigger-label="+1"><span class="es-select__option-text"><span class="es-select__option-label">United States</span><span class="es-select__option-desc">+1</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-6-ca" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="CA" data-label="Canada" data-action="click-&gt;select#chooseOption" data-trigger-label="+1"><span class="es-select__option-text"><span class="es-select__option-label">Canada</span><span class="es-select__option-desc">+1</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-7-gb" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="GB" data-label="United Kingdom" data-action="click-&gt;select#chooseOption" data-trigger-label="+44"><span class="es-select__option-text"><span class="es-select__option-label">United Kingdom</span><span class="es-select__option-desc">+44</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-8-ie" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="IE" data-label="Ireland" data-action="click-&gt;select#chooseOption" data-trigger-label="+353"><span class="es-select__option-text"><span class="es-select__option-label">Ireland</span><span class="es-select__option-desc">+353</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-9-fr" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="FR" data-label="France" data-action="click-&gt;select#chooseOption" data-trigger-label="+33"><span class="es-select__option-text"><span class="es-select__option-label">France</span><span class="es-select__option-desc">+33</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-10-de" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="DE" data-label="Germany" data-action="click-&gt;select#chooseOption" data-trigger-label="+49"><span class="es-select__option-text"><span class="es-select__option-label">Germany</span><span class="es-select__option-desc">+49</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-11-nl" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="NL" data-label="Netherlands" data-action="click-&gt;select#chooseOption" data-trigger-label="+31"><span class="es-select__option-text"><span class="es-select__option-label">Netherlands</span><span class="es-select__option-desc">+31</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-12-be" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="BE" data-label="Belgium" data-action="click-&gt;select#chooseOption" data-trigger-label="+32"><span class="es-select__option-text"><span class="es-select__option-label">Belgium</span><span class="es-select__option-desc">+32</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-13-es" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="ES" data-label="Spain" data-action="click-&gt;select#chooseOption" data-trigger-label="+34"><span class="es-select__option-text"><span class="es-select__option-label">Spain</span><span class="es-select__option-desc">+34</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-14-it" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="IT" data-label="Italy" data-action="click-&gt;select#chooseOption" data-trigger-label="+39"><span class="es-select__option-text"><span class="es-select__option-label">Italy</span><span class="es-select__option-desc">+39</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-15-pt" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="PT" data-label="Portugal" data-action="click-&gt;select#chooseOption" data-trigger-label="+351"><span class="es-select__option-text"><span class="es-select__option-label">Portugal</span><span class="es-select__option-desc">+351</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-16-in" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="IN" data-label="India" data-action="click-&gt;select#chooseOption" data-trigger-label="+91"><span class="es-select__option-text"><span class="es-select__option-label">India</span><span class="es-select__option-desc">+91</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-17-pk" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="PK" data-label="Pakistan" data-action="click-&gt;select#chooseOption" data-trigger-label="+92"><span class="es-select__option-text"><span class="es-select__option-label">Pakistan</span><span class="es-select__option-desc">+92</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-18-ae" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="AE" data-label="United Arab Emirates" data-action="click-&gt;select#chooseOption" data-trigger-label="+971"><span class="es-select__option-text"><span class="es-select__option-label">United Arab Emirates</span><span class="es-select__option-desc">+971</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-19-sa" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="SA" data-label="Saudi Arabia" data-action="click-&gt;select#chooseOption" data-trigger-label="+966"><span class="es-select__option-text"><span class="es-select__option-label">Saudi Arabia</span><span class="es-select__option-desc">+966</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-20-cn" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="CN" data-label="China" data-action="click-&gt;select#chooseOption" data-trigger-label="+86"><span class="es-select__option-text"><span class="es-select__option-label">China</span><span class="es-select__option-desc">+86</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-21-jp" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="JP" data-label="Japan" data-action="click-&gt;select#chooseOption" data-trigger-label="+81"><span class="es-select__option-text"><span class="es-select__option-label">Japan</span><span class="es-select__option-desc">+81</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-22-au" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="AU" data-label="Australia" data-action="click-&gt;select#chooseOption" data-trigger-label="+61"><span class="es-select__option-text"><span class="es-select__option-label">Australia</span><span class="es-select__option-desc">+61</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-23-nz" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="NZ" data-label="New Zealand" data-action="click-&gt;select#chooseOption" data-trigger-label="+64"><span class="es-select__option-text"><span class="es-select__option-label">New Zealand</span><span class="es-select__option-desc">+64</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-24-br" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="BR" data-label="Brazil" data-action="click-&gt;select#chooseOption" data-trigger-label="+55"><span class="es-select__option-text"><span class="es-select__option-label">Brazil</span><span class="es-select__option-desc">+55</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div><div class="es-select__option" id="phone-country-opt-25-mx" role="option" tabindex="-1" aria-selected="false" data-select-target="option" data-value="MX" data-label="Mexico" data-action="click-&gt;select#chooseOption" data-trigger-label="+52"><span class="es-select__option-text"><span class="es-select__option-label">Mexico</span><span class="es-select__option-desc">+52</span></span><span class="es-select__option-check" aria-hidden="true" hidden="hidden"><svg class="es-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" role="presentation"><path d="M20 6 9 17l-5-5"/></svg></span></div></div></div></div></div><input type="tel" inputmode="tel" autocomplete="tel-national" id="phone-national" name="phone_national" class="es-input es-phone__national" required="required" placeholder="Phone number" aria-describedby="phone-hint" data-phone-input-target="national" data-action="input-&gt;phone-input#sync"><input type="hidden" name="phone" id="phone" data-phone-input-target="hidden"><span class="es-sr-only es-phone__example" data-phone-input-target="hint"></span></div><p class="es-field-hint" id="phone-hint">Ghana is selected by default. Choose your country if you use another number.</p></div>
+  <button type="submit" class="es-btn es-btn--primary es-btn--md es-btn--full">Send code</button>
+</form>
+<p class="es-auth-footer">
+  New school?
+  <a href="/register">Register as a school owner</a>
+  ·
+  <a href="/account_recovery">Account recovery</a>
+</p>
+<!-- END app/views/sessions/new.html.erb -->
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
+<!-- END app/views/layouts/auth.html.erb -->

@@ -2,11 +2,13 @@
 
 module Ui
   class ActionMenuComponent < ApplicationComponent
-    def initialize(trigger_label:, items:, id: nil, trigger_icon: "menu", align: :start, disabled: false, **html)
+    def initialize(trigger_label:, items:, id: nil, trigger_icon: "menu", trigger_variant: :soft, icon_only: false, align: :start, disabled: false, **html)
       @trigger_label = trigger_label
       @items = normalize_items(items)
       @id = id || "action-menu-#{@trigger_label.to_s.parameterize}"
       @trigger_icon = trigger_icon
+      @trigger_variant = trigger_variant.to_sym
+      @icon_only = icon_only
       @align = align.to_sym
       @disabled = disabled
       @html = html
@@ -21,11 +23,18 @@ module Ui
     private
 
     def trigger
+      variant = %i[soft ghost secondary].include?(@trigger_variant) ? @trigger_variant : :soft
       tag.button(
         type: "button",
         id: trigger_id,
-        class: "es-btn es-btn--soft es-btn--sm",
+        class: token_list(
+          "es-btn",
+          "es-btn--#{variant}",
+          "es-btn--sm",
+          { "es-icon-btn" => @icon_only }
+        ),
         disabled: @disabled,
+        "aria-label": (@icon_only ? @trigger_label : nil),
         "aria-haspopup": "menu",
         "aria-expanded": "false",
         "aria-controls": menu_id,
@@ -36,8 +45,8 @@ module Ui
       ) do
         safe_join([
           content_tag(:span, render(Ui::IconComponent.new(name: @trigger_icon, size: :sm)), "aria-hidden": true),
-          content_tag(:span, @trigger_label)
-        ])
+          (@icon_only ? nil : content_tag(:span, @trigger_label))
+        ].compact)
       end
     end
 
@@ -63,7 +72,8 @@ module Ui
 
     def menu_item_markup(item, idx)
       if item[:separator]
-        return content_tag(:li, role: "separator", class: "es-menu__separator")
+        # Pass explicit content so kwargs are HTML attributes, not tag body text.
+        return content_tag(:li, "", role: "separator", class: "es-menu__separator")
       end
 
       content_tag(:li, role: "none") do
@@ -78,10 +88,12 @@ module Ui
             **item.fetch(:html, {}),
             data: {
               action_menu_target: "item",
-              action: "click->action-menu#close"
+              action: "click->action-menu#deferClose"
             }.merge(item.fetch(:data, {}))
           )
         else
+          item_data = item.fetch(:data, {}).transform_keys(&:to_sym)
+          extra_action = item_data.delete(:action)
           tag.button(
             type: "button",
             class: "es-menu__item",
@@ -91,8 +103,8 @@ module Ui
             disabled: item[:disabled],
             data: {
               action_menu_target: "item",
-              action: "click->action-menu#activate"
-            }.merge(item.fetch(:data, {}))
+              action: [ "click->action-menu#activate", extra_action ].compact.join(" ")
+            }.merge(item_data)
           ) do
             item_body(item)
           end

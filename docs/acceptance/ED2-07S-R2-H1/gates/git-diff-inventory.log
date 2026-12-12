@@ -1,0 +1,16 @@
+### Tracked modifications
+app/assets/stylesheets/edusentrix-advanced.css
+app/assets/stylesheets/edusentrix-workspace.css
+app/components/ui/action_menu_component.rb
+app/components/ui/selection_group_component.rb
+app/views/design_studio/sections/_compositions.html.erb
+### Untracked / feature tree
+?? app/components/ui/schedule_timeline_component.rb
+?? app/components/ui/week_schedule_component.rb
+?? app/controllers/workspace/school_week/
+?? app/javascript/controllers/daily_schedule_editor_controller.js
+?? app/views/workspace/school_week/
+?? docs/acceptance/ED2-07S-R2-H1/
+?? test/components/ui/schedule_timeline_component_test.rb
+?? test/integration/workspace_school_week_r2_h1_browser_test.rb
+?? test/integration/workspace_school_week_visual_r1_browser_test.rb

@@ -5,7 +5,9 @@
 
 ## Boundary
 
-Academic periods (terms/semesters) ≠ daily timetable time slots.  
+Academic periods (terms/semesters) ≠ daily timetable time slots ≠ future School Day foundation (previous `SchoolDay::*` implementation removed by ED2-07B+ RESET).
+
+Timetable calendars no longer reference `school_day_structure_id`. Readiness reports school-day foundation as missing (required) so generation/snapshot readiness stays truthful until a replacement foundation is authorized. Calendar `time_slots` remain the transitional teaching-period surface.  
 Timetable consumes Core institutional/academic records; it does not duplicate teachers, classes, subjects, or schools.
 
 ## Core models

@@ -1,0 +1,17 @@
+<% content_for :title, "Scheduling calendars · Timetable" %>
+<section class="es-directory-page">
+  <%= render Ui::SectionHeaderComponent.new(title: "Scheduling calendars", description: "School-wide or campus-specific scheduling configurations.") %>
+  <p><%= link_to "← Timetable overview", workspace_timetable_root_path, class: "es-btn es-btn--ghost es-btn--sm" %></p>
+  <% if workspace_gate.allow?("timetable.configure") %>
+    <p><%= link_to "New calendar", new_workspace_timetable_calendar_path, class: "es-btn es-btn--primary" %></p>
+  <% end %>
+  <% if @calendars.any? %>
+    <ul class="es-list">
+      <% @calendars.each do |calendar| %>
+        <li><%= link_to calendar.name, workspace_timetable_calendar_path(calendar) %> · <%= calendar.status %> · <%= calendar.academic_year&.name %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>No calendars yet.</p>
+  <% end %>
+</section>

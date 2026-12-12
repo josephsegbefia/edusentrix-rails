@@ -1,0 +1,61 @@
+<% preview ||= local_assigns[:preview] %>
+<% editable = local_assigns.fetch(:editable, false) %>
+<% findings = Array(preview&.findings) %>
+<% intervals = Array(preview&.intervals) %>
+<% allocation = (preview&.allocation || {}).dup %>
+<% free_gaps = Array(preview&.free_time&.free_intervals) %>
+<% reserved_gaps = free_gaps.select { |gap|
+     gap[:kind] == "transition_reserve" &&
+       intervals.any? { |row| row[:classification] == "ordinary_teaching" && row[:ends_at_local] == gap[:starts_at_local] } &&
+       intervals.any? { |row| row[:classification] == "ordinary_teaching" && row[:starts_at_local] == gap[:ends_at_local] }
+   } %>
+<% unallocated_gaps = free_gaps.reject { |gap|
+     gap[:kind] == "transition_reserve" ||
+       intervals.any? { |row|
+         row[:starts_at_local] == gap[:starts_at_local] &&
+           row[:ends_at_local] == gap[:ends_at_local]
+       }
+   } %>
+<% reserved_minutes = reserved_gaps.sum { |gap| gap[:duration_minutes].to_i } %>
+<% allocation["transitions"] = allocation["transitions"].to_i + reserved_minutes %>
+<% allocation["unconfigured"] = [allocation["unconfigured"].to_i - reserved_minutes, 0].max %>
+<% intervals += reserved_gaps.map { |gap| gap.merge(classification: "transition", label: "Between lessons") } %>
+<% intervals += unallocated_gaps.map { |gap|
+     gap.merge(
+       classification: "unallocated",
+       label: "Unallocated time"
+     )
+   } %>
+<% teaching_count = intervals.count { |row| row[:classification].to_s == "ordinary_teaching" } %>
+
+<% if findings.any? %>
+  <div class="es-school-week-preview__findings" role="<%= findings.any?(&:error?) ? 'alert' : 'status' %>">
+    <% findings.first(5).each do |finding| %>
+      <p class="<%= finding.error? ? 'es-school-week-field-error' : 'es-muted' %>"><%= finding.message %></p>
+    <% end %>
+  </div>
+<% end %>
+
+<% if intervals.any? %>
+  <%= render "workspace/school_week/plan_summary", intervals: intervals, allocation: allocation,
+        starts: preview.window&.dig(:starts_at), ends: preview.window&.dig(:ends_at) %>
+  <div class="es-week-timeline-heading">
+    <span>Daily timeline</span>
+    <span>
+      <%= pluralize(teaching_count, "lesson") %>
+      · <%= pluralize(intervals.size, "block") %>
+    </span>
+  </div>
+  <%= render Ui::ScheduleTimelineComponent.new(
+        intervals: intervals,
+        opens_at: preview.window&.dig(:starts_at),
+        closes_at: preview.window&.dig(:ends_at),
+        editable: editable,
+        duration_only: true,
+        activities: local_assigns[:activities] || []
+      ) %>
+<% else %>
+  <div class="es-school-week-preview__empty">
+    <p>Adjust settings or add activities to build this school day.</p>
+  </div>
+<% end %>

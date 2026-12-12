@@ -1,0 +1,64 @@
+        column_name        
+---------------------------
+ id
+ organisation_id
+ school_id
+ name
+ status
+ approach
+ timezone
+ opens_at_local
+ closes_at_local
+ teaching_starts_at_local
+ teaching_ends_at_local
+ arrival_starts_at_local
+ arrival_ends_at_local
+ dismissal_starts_at_local
+ dismissal_ends_at_local
+ ordinary_lesson_minutes
+ transition_minutes
+ lock_version
+ confirmed_by_id
+ confirmed_at
+ superseded_by_id
+ metadata
+ created_at
+ updated_at
+(24 rows)
+
+---OWNER DRAFT---
+                  id                  |             name             | status |  approach  | teaching_starts_at_local | ordinary_lesson_minutes | transition_minutes | doc_starts | doc_ends | doc_ordinary | doc_transition |  doc_weekdays   | combined_units | period_overrides |                                                                                                               education_level_ids                                                                                                                | lock_version |         updated_at         
+--------------------------------------+------------------------------+--------+------------+--------------------------+-------------------------+--------------------+------------+----------+--------------+----------------+-----------------+----------------+------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------+----------------------------
+ 430bfb95-610f-46da-b68b-3671b0de630f | Primary — Regular school day | draft  | structured | 08:10                    |                      40 |                  0 | 08:10      | 14:30    | 40           | 0              | [1, 2, 3, 4, 5] | []             | {}               | ["8c2126db-dad9-47c7-b563-248c5df46c80", "b37e14fe-5928-4d7c-9d1f-f28a452cd3f9", "19a04655-950e-4e7e-be7b-e39d32999212", "7c1c779f-6ee9-46c7-8034-9c731d68d2d4", "d78ed8df-7e63-4ed9-b796-ae1245e9027a", "2b62630a-53e2-4c22-8d10-0476b9ff7b4e"] |            0 | 2026-12-11 23:04:51.578769
+(1 row)
+
+---DRAFT COMBINED COUNT---
+ routines_with_draft_combined 
+------------------------------
+                            0
+(1 row)
+
+ id | name | status | combined_units 
+----+------+--------+----------------
+(0 rows)
+
+---MERGED INTERVALS---
+ merged_combined_intervals 
+---------------------------
+                         0
+(1 row)
+
+ id | routine_id | name | status | label | starts_at_local | ends_at_local | merged_block 
+----+------------+------+--------+-------+-----------------+---------------+--------------
+(0 rows)
+
+ status | count 
+--------+-------
+ draft  |     1
+(1 row)
+
+                  id                  |             name             | status | teaching_starts_at_local | ordinary_lesson_minutes | transition_minutes | ends  | combined | lock_version |         updated_at         
+--------------------------------------+------------------------------+--------+--------------------------+-------------------------+--------------------+-------+----------+--------------+----------------------------
+ 430bfb95-610f-46da-b68b-3671b0de630f | Primary — Regular school day | draft  | 08:10                    |                      40 |                  0 | 14:30 | []       |            0 | 2026-12-11 23:04:51.578769
+(1 row)
+

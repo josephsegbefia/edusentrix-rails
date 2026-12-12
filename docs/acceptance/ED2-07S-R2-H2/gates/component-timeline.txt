@@ -1,0 +1,77 @@
+DEPRECATION WARNING: ActiveSupport::Configurable is deprecated without replacement, and will be removed in Rails 8.2.
+
+The previous behavior can be emulated with `attr_accessor`s, `class_attribute`s, or combinations of `class_attribute` and `InheritableOptions` depending on requirements.
+ (called from <main> at /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/config/environment.rb:5)
+Running 4 tests in a single process (parallelization threshold is 50)
+Run options: --seed 2939
+
+# Running:
+
+E
+
+Error:
+Ui::ScheduleTimelineComponentTest#test_unallocated_intervals_render_neutral_free_tone_without_selection:
+SyntaxError: /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/app/components/ui/schedule_timeline_component.rb:112: syntax error found
+  110 |             ])
+  111 |           end
+> 112 |           content_tag(:div, cla ...
+      | ^ unexpected local variable or method; expected a `,` separator for the array elements
+  113 |             safe_join([
+  114 |               content_tag(:div, class: "es-schedule-timeline__copy") do
+
+    test/components/ui/schedule_timeline_component_test.rb:97:in 'block in <class:ScheduleTimelineComponentTest>'
+
+bin/rails test test/components/ui/schedule_timeline_component_test.rb:95
+
+E
+
+Error:
+Ui::ScheduleTimelineComponentTest#test_teaching_rows_include_quieter_selection_controls_when_selectable:
+SyntaxError: /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/app/components/ui/schedule_timeline_component.rb:112: syntax error found
+  110 |             ])
+  111 |           end
+> 112 |           content_tag(:div, cla ...
+      | ^ unexpected local variable or method; expected a `,` separator for the array elements
+  113 |             safe_join([
+  114 |               content_tag(:div, class: "es-schedule-timeline__copy") do
+
+    test/components/ui/schedule_timeline_component_test.rb:71:in 'block in <class:ScheduleTimelineComponentTest>'
+
+bin/rails test test/components/ui/schedule_timeline_component_test.rb:69
+
+E
+
+Error:
+Ui::ScheduleTimelineComponentTest#test_editable_activity_rows_expose_action_menu_when_activity_matched:
+SyntaxError: /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/app/components/ui/schedule_timeline_component.rb:112: syntax error found
+  110 |             ])
+  111 |           end
+> 112 |           content_tag(:div, cla ...
+      | ^ unexpected local variable or method; expected a `,` separator for the array elements
+  113 |             safe_join([
+  114 |               content_tag(:div, class: "es-schedule-timeline__copy") do
+
+    test/components/ui/schedule_timeline_component_test.rb:38:in 'block in <class:ScheduleTimelineComponentTest>'
+
+bin/rails test test/components/ui/schedule_timeline_component_test.rb:36
+
+E
+
+Error:
+Ui::ScheduleTimelineComponentTest#test_renders_single-line_time_ranges_with_icons:
+SyntaxError: /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/app/components/ui/schedule_timeline_component.rb:112: syntax error found
+  110 |             ])
+  111 |           end
+> 112 |           content_tag(:div, cla ...
+      | ^ unexpected local variable or method; expected a `,` separator for the array elements
+  113 |             safe_join([
+  114 |               content_tag(:div, class: "es-schedule-timeline__copy") do
+
+    test/components/ui/schedule_timeline_component_test.rb:8:in 'block in <class:ScheduleTimelineComponentTest>'
+
+bin/rails test test/components/ui/schedule_timeline_component_test.rb:6
+
+
+
+Finished in 0.007243s, 552.2574 runs/s, 0.0000 assertions/s.
+4 runs, 0 assertions, 0 failures, 4 errors, 0 skips

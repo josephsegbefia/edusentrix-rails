@@ -1,0 +1,5 @@
+<% content_for :title, "Edit #{@calendar.name}" %>
+<section class="es-directory-page">
+  <%= render Ui::SectionHeaderComponent.new(title: "Edit scheduling calendar", description: "Update teaching days and scope.") %>
+  <%= render "form" %>
+</section>

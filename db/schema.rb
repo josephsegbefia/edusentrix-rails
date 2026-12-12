@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -33,8 +33,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.index ["school_id", "status"], name: "index_academic_periods_on_school_id_and_status"
     t.index ["school_id"], name: "index_academic_periods_on_school_id"
     t.check_constraint "ends_on >= starts_on", name: "academic_periods_date_order"
-    t.check_constraint "period_kind::text = ANY (ARRAY['term'::character varying::text, 'semester'::character varying::text, 'custom'::character varying::text])", name: "academic_periods_kind_allowed"
-    t.check_constraint "status::text = ANY (ARRAY['planned'::character varying::text, 'current'::character varying::text, 'completed'::character varying::text, 'archived'::character varying::text])", name: "academic_periods_status_allowed"
+    t.check_constraint "period_kind::text = ANY (ARRAY['term'::character varying, 'semester'::character varying, 'custom'::character varying]::text[])", name: "academic_periods_kind_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['planned'::character varying, 'current'::character varying, 'completed'::character varying, 'archived'::character varying]::text[])", name: "academic_periods_status_allowed"
   end
 
   create_table "academic_years", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -54,7 +54,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.index ["school_id", "status"], name: "index_academic_years_on_school_id_and_status"
     t.index ["school_id"], name: "index_academic_years_on_school_id"
     t.check_constraint "ends_on >= starts_on", name: "academic_years_date_order"
-    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying::text, 'active'::character varying::text, 'archived'::character varying::text])", name: "academic_years_status_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying, 'active'::character varying, 'archived'::character varying]::text[])", name: "academic_years_status_allowed"
   end
 
   create_table "active_storage_attachments", force: :cascade do |t|
@@ -196,7 +196,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.index ["enrolment_id"], name: "index_class_placements_on_enrolment_id"
     t.index ["organisation_id"], name: "index_class_placements_on_organisation_id"
     t.index ["school_id"], name: "index_class_placements_on_school_id"
-    t.check_constraint "status::text = ANY (ARRAY['current'::character varying::text, 'historical'::character varying::text, 'archived'::character varying::text])", name: "class_placements_status_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['current'::character varying, 'historical'::character varying, 'archived'::character varying]::text[])", name: "class_placements_status_allowed"
   end
 
   create_table "class_sections", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -221,7 +221,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.index ["organisation_id"], name: "index_class_sections_on_organisation_id"
     t.index ["school_id"], name: "index_class_sections_on_school_id"
     t.check_constraint "capacity IS NULL OR capacity > 0", name: "class_sections_capacity_positive"
-    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'archived'::character varying::text])", name: "class_sections_status_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'archived'::character varying]::text[])", name: "class_sections_status_allowed"
   end
 
   create_table "commercial_allowance_policies", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -318,7 +318,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["code", "version"], name: "index_commercial_price_books_on_code_and_version", unique: true
-    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying::text, 'published'::character varying::text, 'retired'::character varying::text])", name: "commercial_price_books_status"
+    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying, 'published'::character varying, 'retired'::character varying]::text[])", name: "commercial_price_books_status"
   end
 
   create_table "commercial_prices", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -344,8 +344,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["solution_key"], name: "index_commercial_products_on_solution_key", unique: true
-    t.check_constraint "publication_status::text = ANY (ARRAY['draft'::character varying::text, 'published'::character varying::text, 'retired'::character varying::text])", name: "commercial_products_publication_status"
-    t.check_constraint "purchase_status::text = ANY (ARRAY['unavailable'::character varying::text, 'discovery'::character varying::text, 'purchasable'::character varying::text])", name: "commercial_products_purchase_status"
+    t.check_constraint "publication_status::text = ANY (ARRAY['draft'::character varying, 'published'::character varying, 'retired'::character varying]::text[])", name: "commercial_products_publication_status"
+    t.check_constraint "purchase_status::text = ANY (ARRAY['unavailable'::character varying, 'discovery'::character varying, 'purchasable'::character varying]::text[])", name: "commercial_products_purchase_status"
   end
 
   create_table "commercial_promotions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -472,9 +472,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.index ["source_type", "source_id"], name: "index_communication_deliveries_on_source"
     t.index ["status"], name: "index_communication_deliveries_on_status"
     t.index ["template_key"], name: "index_communication_deliveries_on_template_key"
-    t.check_constraint "category::text = ANY (ARRAY['platform_essential'::character varying::text, 'transactional_institutional'::character varying::text, 'commercial_optional'::character varying::text])", name: "communication_deliveries_category_allowed"
-    t.check_constraint "channel::text = ANY (ARRAY['sms'::character varying::text, 'email'::character varying::text, 'in_app'::character varying::text])", name: "communication_deliveries_channel_allowed"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'scheduled'::character varying::text, 'queued'::character varying::text, 'processing'::character varying::text, 'simulated'::character varying::text, 'suppressed'::character varying::text, 'cancelled'::character varying::text, 'sandbox_accepted'::character varying::text, 'accepted'::character varying::text, 'delivered'::character varying::text, 'failed'::character varying::text, 'undeliverable'::character varying::text, 'unknown'::character varying::text])", name: "communication_deliveries_status_allowed"
+    t.check_constraint "category::text = ANY (ARRAY['platform_essential'::character varying, 'transactional_institutional'::character varying, 'commercial_optional'::character varying]::text[])", name: "communication_deliveries_category_allowed"
+    t.check_constraint "channel::text = ANY (ARRAY['sms'::character varying, 'email'::character varying, 'in_app'::character varying]::text[])", name: "communication_deliveries_channel_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'scheduled'::character varying, 'queued'::character varying, 'processing'::character varying, 'simulated'::character varying, 'suppressed'::character varying, 'cancelled'::character varying, 'sandbox_accepted'::character varying, 'accepted'::character varying, 'delivered'::character varying, 'failed'::character varying, 'undeliverable'::character varying, 'unknown'::character varying]::text[])", name: "communication_deliveries_status_allowed"
   end
 
   create_table "communication_delivery_receipts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -539,8 +539,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["key", "version", "channel", "locale"], name: "index_communication_templates_identity", unique: true
-    t.check_constraint "category::text = ANY (ARRAY['platform_essential'::character varying::text, 'transactional_institutional'::character varying::text, 'commercial_optional'::character varying::text])", name: "communication_templates_category_allowed"
-    t.check_constraint "protection::text = ANY (ARRAY['platform'::character varying::text, 'authentication'::character varying::text, 'institutional'::character varying::text, 'school_custom'::character varying::text, 'commercial'::character varying::text])", name: "communication_templates_protection_allowed"
+    t.check_constraint "category::text = ANY (ARRAY['platform_essential'::character varying, 'transactional_institutional'::character varying, 'commercial_optional'::character varying]::text[])", name: "communication_templates_category_allowed"
+    t.check_constraint "protection::text = ANY (ARRAY['platform'::character varying, 'authentication'::character varying, 'institutional'::character varying, 'school_custom'::character varying, 'commercial'::character varying]::text[])", name: "communication_templates_protection_allowed"
   end
 
   create_table "communication_usage_records", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -564,7 +564,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.index ["communication_delivery_id"], name: "index_communication_usage_records_on_communication_delivery_id"
     t.index ["idempotency_key"], name: "index_communication_usage_records_on_idempotency_key", unique: true, where: "(idempotency_key IS NOT NULL)"
     t.index ["organisation_id"], name: "index_communication_usage_records_on_organisation_id"
-    t.check_constraint "measurement_class::text = ANY (ARRAY['estimated'::character varying::text, 'measured'::character varying::text, 'provider_confirmed_usage'::character varying::text, 'provider_confirmed_cost'::character varying::text, 'unknown_cost'::character varying::text])", name: "communication_usage_measurement_class_allowed"
+    t.check_constraint "measurement_class::text = ANY (ARRAY['estimated'::character varying, 'measured'::character varying, 'provider_confirmed_usage'::character varying, 'provider_confirmed_cost'::character varying, 'unknown_cost'::character varying]::text[])", name: "communication_usage_measurement_class_allowed"
   end
 
   create_table "country_configurations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -600,8 +600,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.index ["organisation_id"], name: "index_education_levels_on_organisation_id"
     t.index ["school_id", "key"], name: "index_education_levels_on_school_id_and_key", unique: true
     t.index ["school_id"], name: "index_education_levels_on_school_id"
-    t.check_constraint "band::text = ANY (ARRAY['early_childhood'::character varying::text, 'primary'::character varying::text, 'junior_secondary'::character varying::text, 'senior_secondary'::character varying::text, 'other'::character varying::text])", name: "education_levels_band_allowed"
-    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'archived'::character varying::text])", name: "education_levels_status_allowed"
+    t.check_constraint "band::text = ANY (ARRAY['early_childhood'::character varying, 'primary'::character varying, 'junior_secondary'::character varying, 'senior_secondary'::character varying, 'other'::character varying]::text[])", name: "education_levels_band_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'archived'::character varying]::text[])", name: "education_levels_status_allowed"
   end
 
   create_table "enrolments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -624,7 +624,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.index ["school_id"], name: "index_enrolments_on_school_id"
     t.index ["student_id", "academic_year_id"], name: "index_enrolments_one_active_per_year", unique: true, where: "((status)::text = 'active'::text)"
     t.index ["student_id"], name: "index_enrolments_on_student_id"
-    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'completed'::character varying::text, 'transferred'::character varying::text, 'withdrawn'::character varying::text, 'archived'::character varying::text])", name: "enrolments_status_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'completed'::character varying, 'transferred'::character varying, 'withdrawn'::character varying, 'archived'::character varying]::text[])", name: "enrolments_status_allowed"
   end
 
   create_table "event_processing_receipts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -654,8 +654,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.index ["organisation_id"], name: "index_guardian_relationships_on_organisation_id"
     t.index ["school_id"], name: "index_guardian_relationships_on_school_id"
     t.index ["student_id"], name: "index_guardian_relationships_on_student_id"
-    t.check_constraint "relationship_type::text = ANY (ARRAY['parent'::character varying::text, 'guardian'::character varying::text, 'emergency_contact'::character varying::text, 'other'::character varying::text])", name: "guardian_relationships_type_allowed"
-    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'archived'::character varying::text])", name: "guardian_relationships_status_allowed"
+    t.check_constraint "relationship_type::text = ANY (ARRAY['parent'::character varying, 'guardian'::character varying, 'emergency_contact'::character varying, 'other'::character varying]::text[])", name: "guardian_relationships_type_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'archived'::character varying]::text[])", name: "guardian_relationships_status_allowed"
   end
 
   create_table "guardians", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -677,7 +677,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.index ["school_id", "status"], name: "index_guardians_on_school_id_and_status"
     t.index ["school_id"], name: "index_guardians_on_school_id"
     t.index ["user_id"], name: "index_guardians_on_user_id"
-    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'archived'::character varying::text])", name: "guardians_status_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'archived'::character varying]::text[])", name: "guardians_status_allowed"
   end
 
   create_table "import_reviews", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -707,8 +707,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.index ["organisation_id"], name: "index_import_reviews_on_organisation_id"
     t.index ["school_id"], name: "index_import_reviews_on_school_id"
     t.index ["status"], name: "index_import_reviews_on_status"
-    t.check_constraint "import_type::text = ANY (ARRAY['students'::character varying::text, 'staff'::character varying::text])", name: "import_reviews_import_type_allowed"
-    t.check_constraint "status::text = ANY (ARRAY['staged'::character varying::text, 'confirmed'::character varying::text, 'processing'::character varying::text, 'completed'::character varying::text, 'failed'::character varying::text, 'expired'::character varying::text, 'cancelled'::character varying::text])", name: "import_reviews_status_allowed"
+    t.check_constraint "import_type::text = ANY (ARRAY['students'::character varying, 'staff'::character varying]::text[])", name: "import_reviews_import_type_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['staged'::character varying, 'confirmed'::character varying, 'processing'::character varying, 'completed'::character varying, 'failed'::character varying, 'expired'::character varying, 'cancelled'::character varying]::text[])", name: "import_reviews_status_allowed"
   end
 
   create_table "institutional_files", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -756,10 +756,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.check_constraint "accepted_at IS NULL OR status::text = 'accepted'::text", name: "invitations_accepted_status_shape"
     t.check_constraint "destination_e164::text ~ '^[+][1-9][0-9]{7,14}$'::text", name: "invitations_destination_e164_format"
     t.check_constraint "revoked_at IS NULL OR status::text = 'revoked'::text", name: "invitations_revoked_status_shape"
-    t.check_constraint "role_key::text = ANY (ARRAY['organisation_owner'::character varying::text, 'school_owner'::character varying::text, 'school_administrator'::character varying::text, 'bursar'::character varying::text, 'teacher'::character varying::text, 'admissions_officer'::character varying::text, 'librarian'::character varying::text, 'general_staff'::character varying::text, 'parent_guardian'::character varying::text, 'student'::character varying::text, 'independent_learner'::character varying::text])", name: "invitations_role_key_allowed"
+    t.check_constraint "role_key::text = ANY (ARRAY['organisation_owner'::character varying, 'school_owner'::character varying, 'school_administrator'::character varying, 'bursar'::character varying, 'teacher'::character varying, 'admissions_officer'::character varying, 'librarian'::character varying, 'general_staff'::character varying, 'parent_guardian'::character varying, 'student'::character varying, 'independent_learner'::character varying]::text[])", name: "invitations_role_key_allowed"
     t.check_constraint "scope_type::text = 'organisation'::text AND school_id IS NULL AND campus_id IS NULL OR scope_type::text = 'school'::text AND school_id IS NOT NULL AND campus_id IS NULL OR scope_type::text = 'campus'::text AND school_id IS NOT NULL AND campus_id IS NOT NULL", name: "invitations_scope_shape"
-    t.check_constraint "scope_type::text = ANY (ARRAY['organisation'::character varying::text, 'school'::character varying::text, 'campus'::character varying::text])", name: "invitations_scope_type_allowed"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'accepted'::character varying::text, 'expired'::character varying::text, 'revoked'::character varying::text])", name: "invitations_status_allowed"
+    t.check_constraint "scope_type::text = ANY (ARRAY['organisation'::character varying, 'school'::character varying, 'campus'::character varying]::text[])", name: "invitations_scope_type_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'accepted'::character varying, 'expired'::character varying, 'revoked'::character varying]::text[])", name: "invitations_status_allowed"
   end
 
   create_table "marketing_enquiries", force: :cascade do |t|
@@ -883,8 +883,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.check_constraint "char_length(btrim(country_code::text)) = 2", name: "otp_challenges_country_code_iso2"
     t.check_constraint "consumed_at IS NULL OR status::text = 'consumed'::text", name: "otp_challenges_consumed_status_shape"
     t.check_constraint "destination_e164::text ~ '^[+][1-9][0-9]{7,14}$'::text", name: "otp_challenges_destination_e164_format"
-    t.check_constraint "purpose::text = ANY (ARRAY['registration'::character varying::text, 'sign_in'::character varying::text, 'invitation_accept'::character varying::text, 'step_up'::character varying::text])", name: "otp_challenges_purpose_allowed"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'consumed'::character varying::text, 'expired'::character varying::text, 'locked'::character varying::text])", name: "otp_challenges_status_allowed"
+    t.check_constraint "purpose::text = ANY (ARRAY['registration'::character varying, 'sign_in'::character varying, 'invitation_accept'::character varying, 'step_up'::character varying]::text[])", name: "otp_challenges_purpose_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'consumed'::character varying, 'expired'::character varying, 'locked'::character varying]::text[])", name: "otp_challenges_status_allowed"
   end
 
   create_table "outbox_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -938,6 +938,94 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.index ["membership_id", "role_key"], name: "index_role_assignments_unique", unique: true
     t.index ["membership_id"], name: "index_role_assignments_on_membership_id"
     t.check_constraint "role_key::text = ANY (ARRAY['organisation_owner'::character varying::text, 'school_owner'::character varying::text, 'school_administrator'::character varying::text, 'bursar'::character varying::text, 'teacher'::character varying::text, 'admissions_officer'::character varying::text, 'librarian'::character varying::text, 'general_staff'::character varying::text, 'parent_guardian'::character varying::text, 'student'::character varying::text, 'independent_learner'::character varying::text])", name: "role_assignments_role_key_allowed"
+  end
+
+  create_table "scheduling_routine_assignments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "routine_id", null: false
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id", null: false
+    t.uuid "campus_id"
+    t.uuid "education_level_id"
+    t.uuid "class_section_id"
+    t.string "shift_key"
+    t.jsonb "weekdays", default: [], null: false
+    t.date "effective_from"
+    t.date "effective_to"
+    t.integer "priority", default: 100, null: false
+    t.string "status", default: "active", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["routine_id"], name: "index_scheduling_routine_assignments_on_routine_id"
+    t.index ["school_id", "status"], name: "index_scheduling_routine_assignments_on_school_id_and_status"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'archived'::character varying]::text[])", name: "scheduling_routine_assignments_status"
+  end
+
+  create_table "scheduling_routine_intervals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "routine_id", null: false
+    t.string "classification", null: false
+    t.string "label", null: false
+    t.string "starts_at_local"
+    t.string "ends_at_local"
+    t.integer "duration_minutes"
+    t.string "placement_rule", default: "fixed", null: false
+    t.jsonb "placement_payload", default: {}, null: false
+    t.integer "period_unit"
+    t.jsonb "merged_block", default: {}, null: false
+    t.integer "position", default: 0, null: false
+    t.string "provenance", default: "confirmed", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["routine_id", "position"], name: "index_scheduling_routine_intervals_on_routine_id_and_position"
+    t.check_constraint "classification::text = ANY (ARRAY['ordinary_teaching'::character varying, 'flexible_teaching'::character varying, 'protected_non_teaching'::character varying, 'break'::character varying, 'meal'::character varying, 'assembly'::character varying, 'registration'::character varying, 'transition'::character varying, 'arrival'::character varying, 'dismissal'::character varying, 'independent_study'::character varying, 'custom'::character varying, 'unallocated'::character varying, 'unknown'::character varying]::text[])", name: "scheduling_routine_intervals_classification"
+    t.check_constraint "placement_rule::text = ANY (ARRAY['fixed'::character varying, 'relative_after_period'::character varying, 'flexible_window'::character varying, 'unknown'::character varying]::text[])", name: "scheduling_routine_intervals_placement"
+    t.check_constraint "provenance::text = ANY (ARRAY['confirmed'::character varying, 'derived'::character varying, 'suggested'::character varying, 'reused'::character varying, 'unknown'::character varying]::text[])", name: "scheduling_routine_intervals_provenance"
+  end
+
+  create_table "scheduling_routines", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id", null: false
+    t.string "name", null: false
+    t.string "status", default: "draft", null: false
+    t.string "approach", default: "structured", null: false
+    t.string "timezone", null: false
+    t.string "opens_at_local"
+    t.string "closes_at_local"
+    t.string "teaching_starts_at_local"
+    t.string "teaching_ends_at_local"
+    t.string "arrival_starts_at_local"
+    t.string "arrival_ends_at_local"
+    t.string "dismissal_starts_at_local"
+    t.string "dismissal_ends_at_local"
+    t.integer "ordinary_lesson_minutes"
+    t.integer "transition_minutes", default: 0, null: false
+    t.integer "lock_version", default: 0, null: false
+    t.uuid "confirmed_by_id"
+    t.datetime "confirmed_at"
+    t.uuid "superseded_by_id"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["school_id", "name"], name: "index_scheduling_routines_on_school_id_and_name"
+    t.index ["school_id", "status"], name: "index_scheduling_routines_on_school_id_and_status"
+    t.check_constraint "approach::text = ANY (ARRAY['structured'::character varying, 'flexible'::character varying, 'mixed_segment'::character varying]::text[])", name: "scheduling_routines_approach"
+    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying, 'ready'::character varying, 'active'::character varying, 'superseded'::character varying, 'archived'::character varying]::text[])", name: "scheduling_routines_status"
+  end
+
+  create_table "scheduling_setup_sessions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organisation_id", null: false
+    t.uuid "school_id", null: false
+    t.uuid "actor_id", null: false
+    t.string "status", default: "in_progress", null: false
+    t.string "current_question", default: "q.approach", null: false
+    t.jsonb "answers", default: {}, null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.uuid "active_routine_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["school_id", "actor_id", "status"], name: "idx_on_school_id_actor_id_status_d77839aa0d"
+    t.check_constraint "status::text = ANY (ARRAY['in_progress'::character varying, 'completed'::character varying, 'abandoned'::character varying]::text[])", name: "scheduling_setup_sessions_status"
   end
 
   create_table "schools", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1181,8 +1269,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.index ["school_id", "staff_category", "employment_status"], name: "index_staff_members_on_school_category_status"
     t.index ["school_id"], name: "index_staff_members_on_school_id"
     t.index ["user_id"], name: "index_staff_members_on_user_id"
-    t.check_constraint "employment_status::text = ANY (ARRAY['active'::character varying::text, 'inactive'::character varying::text, 'archived'::character varying::text])", name: "staff_members_status_allowed"
-    t.check_constraint "staff_category::text = ANY (ARRAY['teacher'::character varying::text, 'administrator'::character varying::text, 'support'::character varying::text, 'other'::character varying::text])", name: "staff_members_category_allowed"
+    t.check_constraint "employment_status::text = ANY (ARRAY['active'::character varying, 'inactive'::character varying, 'archived'::character varying]::text[])", name: "staff_members_status_allowed"
+    t.check_constraint "staff_category::text = ANY (ARRAY['teacher'::character varying, 'administrator'::character varying, 'support'::character varying, 'other'::character varying]::text[])", name: "staff_members_category_allowed"
   end
 
   create_table "student_registration_drafts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1204,7 +1292,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.index ["organisation_id"], name: "index_student_registration_drafts_on_organisation_id"
     t.index ["school_id", "actor_user_id", "status"], name: "index_student_reg_drafts_on_school_actor_status"
     t.index ["school_id"], name: "index_student_registration_drafts_on_school_id"
-    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying::text, 'completed'::character varying::text, 'abandoned'::character varying::text])", name: "student_registration_drafts_status_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying, 'completed'::character varying, 'abandoned'::character varying]::text[])", name: "student_registration_drafts_status_allowed"
   end
 
   create_table "students", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1230,7 +1318,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.index ["school_id", "student_identifier"], name: "index_students_on_school_identifier", unique: true, where: "(student_identifier IS NOT NULL)"
     t.index ["school_id"], name: "index_students_on_school_id"
     t.index ["user_id"], name: "index_students_on_user_id"
-    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'inactive'::character varying::text, 'alumni'::character varying::text, 'archived'::character varying::text])", name: "students_status_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'inactive'::character varying, 'alumni'::character varying, 'archived'::character varying]::text[])", name: "students_status_allowed"
   end
 
   create_table "subject_offerings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1250,7 +1338,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.index ["school_id"], name: "index_subject_offerings_on_school_id"
     t.index ["subject_id"], name: "index_subject_offerings_on_subject_id"
     t.check_constraint "education_level_id IS NOT NULL OR class_section_id IS NOT NULL", name: "subject_offerings_scope_present"
-    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'archived'::character varying::text])", name: "subject_offerings_status_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'archived'::character varying]::text[])", name: "subject_offerings_status_allowed"
   end
 
   create_table "subjects", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1265,7 +1353,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.index ["organisation_id"], name: "index_subjects_on_organisation_id"
     t.index ["school_id", "name"], name: "index_subjects_on_school_id_and_name", unique: true
     t.index ["school_id"], name: "index_subjects_on_school_id"
-    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'archived'::character varying::text])", name: "subjects_status_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'archived'::character varying]::text[])", name: "subjects_status_allowed"
   end
 
   create_table "teaching_assignments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1286,14 +1374,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.index ["school_id"], name: "index_teaching_assignments_on_school_id"
     t.index ["staff_member_id"], name: "index_teaching_assignments_on_staff_member_id"
     t.index ["subject_id"], name: "index_teaching_assignments_on_subject_id"
-    t.check_constraint "assignment_role::text = ANY (ARRAY['class_teacher'::character varying::text, 'subject_teacher'::character varying::text, 'both'::character varying::text])", name: "teaching_assignments_role_allowed"
+    t.check_constraint "assignment_role::text = ANY (ARRAY['class_teacher'::character varying, 'subject_teacher'::character varying, 'both'::character varying]::text[])", name: "teaching_assignments_role_allowed"
     t.check_constraint "class_section_id IS NOT NULL OR subject_id IS NOT NULL", name: "teaching_assignments_target_present"
-    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'archived'::character varying::text])", name: "teaching_assignments_status_allowed"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'archived'::character varying]::text[])", name: "teaching_assignments_status_allowed"
   end
 
   create_table "timetable_allocations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "version_id", null: false
-    t.uuid "time_slot_id", null: false
+    t.uuid "time_slot_id"
     t.integer "day_of_week", null: false
     t.uuid "class_section_id", null: false
     t.uuid "subject_id", null: false
@@ -1303,7 +1391,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.jsonb "metadata", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["version_id", "day_of_week", "time_slot_id", "class_section_id"], name: "index_timetable_allocations_class_slot", unique: true
+    t.string "starts_at_local", null: false
+    t.string "ends_at_local", null: false
+    t.integer "duration_minutes", null: false
+    t.index ["version_id", "day_of_week", "class_section_id", "starts_at_local"], name: "index_timetable_allocations_class_day_start"
+    t.index ["version_id", "day_of_week", "time_slot_id", "class_section_id"], name: "index_timetable_allocations_class_slot", unique: true, where: "(time_slot_id IS NOT NULL)"
   end
 
   create_table "timetable_calendars", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1420,8 +1512,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
     t.integer "duration_minutes", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "weekdays", default: [], null: false
+    t.uuid "scheduling_routine_id"
+    t.string "source", default: "manual", null: false
     t.index ["calendar_id", "code"], name: "index_timetable_time_slots_on_calendar_id_and_code", unique: true
+    t.index ["scheduling_routine_id"], name: "index_timetable_time_slots_on_scheduling_routine_id"
     t.check_constraint "slot_kind::text = ANY (ARRAY['teaching'::character varying, 'break'::character varying, 'assembly'::character varying, 'other'::character varying]::text[])", name: "timetable_time_slots_kind"
+    t.check_constraint "source::text = ANY (ARRAY['manual'::character varying, 'derived_from_routine'::character varying]::text[])", name: "timetable_time_slots_source"
   end
 
   create_table "timetable_versions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1560,6 +1657,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_033000) do
   add_foreign_key "outbox_events", "users", column: "actor_id"
   add_foreign_key "permission_overrides", "memberships"
   add_foreign_key "role_assignments", "memberships"
+  add_foreign_key "scheduling_routine_assignments", "scheduling_routines", column: "routine_id"
+  add_foreign_key "scheduling_routine_intervals", "scheduling_routines", column: "routine_id"
   add_foreign_key "schools", "country_configurations", column: "country_code", primary_key: "country_code"
   add_foreign_key "schools", "institutional_files", column: "logo_institutional_file_id", on_delete: :nullify
   add_foreign_key "schools", "organisations"

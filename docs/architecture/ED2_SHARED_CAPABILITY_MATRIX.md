@@ -1,8 +1,11 @@
 # ED2 — Shared capability matrix
 
-**Status:** ED2-05B–G (communications history is Core; Connect operate remains solution-gated)  
-**Code:** `Capabilities::Matrix`, `Capabilities::Resolver`  
-**Extends:** `Authorization::Gate`, `Entitlements::Gate`, `Solutions::Catalogue`, `Navigation::Registry`, `Institutions::Experience`, `Communications::Operations`
+**Status:** ED2-07B+ RESET (previous Core school-day capabilities removed; persona Core teaching/family; Timetable configure workspace; Connect operate remains solution-gated)  
+**Code:** `Capabilities::Matrix`, `Capabilities::Resolver`, `Workspace::Persona`, `Teaching::AssignmentScope`, `Family::AccessPolicy`, `Timetable::Access`  
+**Extends:** `Authorization::Gate`, `Entitlements::Gate`, `Solutions::Catalogue`, `Navigation::Registry`, `Institutions::Experience`, `Communications::Operations`  
+**Persona matrix:** `docs/specs/ED2_PERSONA_ACCESS_AND_CAPABILITY_MATRIX.md`  
+**School day:** previous designer specs superseded by ED2-07B+ RESET — see `docs/reports/ED2-07B-PLUS-RESET_REMOVAL_REPORT.md`
+
 
 Navigation items remain Core unless a future solution-specific sidebar entry sets `solution_key`. Solution **operate** capabilities continue to live in this matrix / Resolver — not a competing registry. Adaptive institution chrome (Organisation / Schools / School profile / Campuses) is presentation-only via `Institutions::Experience` and never replaces Gate checks.
 
@@ -49,9 +52,13 @@ H4-D keeps these axes explicit (none are interchangeable):
 | `core.offerings.ready` | core | — | `academics.structure.manage` | current-year offerings |
 | `core.communications.history` | core | — | `communications.history.read` | school context |
 | `core.communications.preferences` | core | — | `communications.preferences.manage` | school context |
+| `core.teaching.assignments` | core | — | `teaching.assignments.read` | linked staff + assignments |
+| `core.teaching.roster` | core | — | `teaching.roster.read` | assigned class placements only |
+| `core.family.children` | core | — | `family.children.read` | verified portal_access_authorized relationships |
 | `timetable.operate` | timetable | timetable | `timetable.draft.manage` | current-year classes |
-| `timetable.configure` | timetable | timetable | `timetable.configure` | academic year + classes (students not required) |
-| `timetable.generate` | timetable | timetable | `timetable.generate` | readiness + future engine (07A: not operational) |
+| `timetable.configure` | timetable | timetable | `timetable.configure` | academic year + classes (students not required); 07B workspace; school-day foundation pending redesign after RESET |
+| `timetable.generate` | timetable | timetable | `timetable.generate` | blocked until new school-day foundation; snapshot schema now `ed2-07b.3` (historical `ed2-07bp.*` snapshots retained) |
+
 | `finance.operate` | finance | finance | `finance.invoices.manage` | active students |
 | `academics.operate` | academics | academics | `academics.marks.enter` | current-year offerings |
 | `connect.operate` | connect | connect | `connect.send` | staff + guardian contacts |

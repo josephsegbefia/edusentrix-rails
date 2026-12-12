@@ -1,0 +1,23 @@
+DEPRECATION WARNING: ActiveSupport::Configurable is deprecated without replacement, and will be removed in Rails 8.2.
+
+The previous behavior can be emulated with `attr_accessor`s, `class_attribute`s, or combinations of `class_attribute` and `InheritableOptions` depending on requirements.
+ (called from <main> at /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/config/environment.rb:5)
+Running 1 tests in a single process (parallelization threshold is 50)
+Run options: --seed 9850
+
+# Running:
+
+E
+
+Error:
+WorkspaceSchoolWeekR2H2SelectionBrowserTest#test_period_selection_persists_multi-select_combine_undo_redo_and_unallocated_gap:
+Selenium::WebDriver::Error::ElementClickInterceptedError: element click intercepted: Element <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="daily-schedule-editor#clearSelection" data-daily-schedule-editor-target="clearSelectionBtn">...</button> is not clickable at point (1259, 16). Other element would receive the click: <button type="button" id="workspace-account-trigger" class="es-account-menu__trigger" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false" aria-controls="workspace-account-menu" data-action-menu-target="trigger" data-action="click-&gt;action-menu#toggle keydown-&gt;action-menu#onTriggerKeydown">...</button>
+  (Session info: chrome=159.0.8154.58)
+    test/integration/workspace_school_week_r2_h2_selection_browser_test.rb:141:in 'block in <class:WorkspaceSchoolWeekR2H2SelectionBrowserTest>'
+
+bin/rails test test/integration/workspace_school_week_r2_h2_selection_browser_test.rb:8
+
+
+
+Finished in 5.933440s, 0.1685 runs/s, 1.8539 assertions/s.
+1 runs, 11 assertions, 0 failures, 1 errors, 0 skips

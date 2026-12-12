@@ -1,0 +1,33 @@
+<%= form_with model: @requirement, url: (@requirement.persisted? ? workspace_timetable_calendar_lesson_requirement_path(@calendar, @requirement) : workspace_timetable_calendar_lesson_requirements_path(@calendar)), class: "es-form-wizard es-academic-form" do %>
+  <% if @requirement.errors.any? %>
+    <div class="es-form-errors" role="alert"><% @requirement.errors.full_messages.each do |msg| %><p><%= msg %></p><% end %></div>
+  <% end %>
+  <label class="es-field"><span class="es-field__label">Class</span>
+    <select name="timetable_lesson_requirement[class_section_id]" required class="es-input">
+      <% @classes.each do |klass| %>
+        <option value="<%= klass.id %>" <%= "selected" if @requirement.class_section_id == klass.id %>><%= klass.name %></option>
+      <% end %>
+    </select>
+  </label>
+  <label class="es-field"><span class="es-field__label">Subject</span>
+    <select name="timetable_lesson_requirement[subject_id]" required class="es-input">
+      <% @subjects.each do |subject| %>
+        <option value="<%= subject.id %>" <%= "selected" if @requirement.subject_id == subject.id %>><%= subject.name %></option>
+      <% end %>
+    </select>
+  </label>
+  <%= render Ui::TextFieldComponent.new(name: "timetable_lesson_requirement[lessons_per_week]", label: "Lessons per week", value: @requirement.lessons_per_week, type: :number, required: true) %>
+  <%= render Ui::TextFieldComponent.new(name: "timetable_lesson_requirement[lesson_duration_minutes]", label: "Lesson duration minutes (optional)", value: @requirement.lesson_duration_minutes, type: :number) %>
+  <label class="es-field"><span class="es-field__label">Preferred teacher (optional)</span>
+    <select name="timetable_lesson_requirement[preferred_staff_member_id]" class="es-input">
+      <option value="">Use teaching assignments</option>
+      <% @staff.each do |member| %>
+        <option value="<%= member.id %>" <%= "selected" if @requirement.preferred_staff_member_id == member.id %>><%= member.display_name %></option>
+      <% end %>
+    </select>
+  </label>
+  <div class="es-form-actions">
+    <button type="submit" class="es-btn es-btn--primary">Save requirement</button>
+    <%= link_to "Cancel", workspace_timetable_calendar_lesson_requirements_path(@calendar), class: "es-btn es-btn--ghost" %>
+  </div>
+<% end %>

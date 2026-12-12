@@ -1,0 +1,25 @@
+<% selected = Array(answer).map(&:to_s) %>
+<% ordered = question.options.sort_by { |option| Ui::WeekProgressComponent::DISPLAY_ORDER.index(option[:value].to_i) || 99 } %>
+<div class="es-school-week-weekday-tools" role="group" aria-label="Quick day selection">
+  <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="school-week-setup#selectWeekdays" data-days="1,2,3,4,5">Monday–Friday</button>
+  <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="school-week-setup#selectWeekdays" data-days="">Clear days</button>
+</div>
+<%= render Ui::SelectionGroupComponent.new(
+      name: "value",
+      legend: @question.title,
+      mode: :multiple,
+      values: selected,
+      columns: 3,
+      layout: :horizontal,
+      show_count: true,
+      class: "es-school-week-choices es-school-week-choices--weekdays",
+      options: ordered.map { |option|
+        {
+          value: option[:value],
+          title: option[:label],
+          description: option[:description],
+          icon: option[:icon] || "calendar",
+          accent: :violet
+        }
+      }
+    ) %>

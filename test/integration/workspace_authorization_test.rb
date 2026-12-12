@@ -27,6 +27,19 @@ class WorkspaceAuthorizationTest < ActionDispatch::IntegrationTest
     assert_match(/School B1/, response.body)
   end
 
+  test "guardian-primary switch lands on family portal" do
+    guardian = create_membership!(
+      user: @user,
+      organisation: @graph[:org_a],
+      scope_type: "school",
+      school: @graph[:school_a2],
+      roles: [ "parent_guardian" ]
+    )
+
+    patch institutional_context_path, params: { membership_id: guardian.id }
+    assert_redirected_to family_root_path
+  end
+
   test "suspended membership cannot keep workspace access" do
     @m1.suspend!
     get workspace_path

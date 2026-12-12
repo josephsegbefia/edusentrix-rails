@@ -117,14 +117,24 @@ export default class extends Controller {
     if (button.disabled || button.getAttribute("aria-busy") === "true") {
       event.preventDefault()
       event.stopImmediatePropagation()
-      return
+      return false
     }
 
     button.disabled = true
     button.setAttribute("aria-busy", "true")
-    this.element.dispatchEvent(
+    const allowed = this.element.dispatchEvent(
       new CustomEvent("dialog:confirm", { bubbles: true, cancelable: true, detail: { button } })
     )
+    return allowed
+  }
+
+  confirmAndClose(event) {
+    const allowed = this.guardConfirm(event)
+    if (allowed === false) return
+    this.element.dispatchEvent(
+      new CustomEvent("confirm-dialog:confirmed", { bubbles: true, detail: { id: this.overlayIdValue } })
+    )
+    this.close(event)
   }
 
   present() {
@@ -180,6 +190,7 @@ export default class extends Controller {
     if (this.hasBackdropTarget) this.backdropTarget.hidden = true
     if (this.hasPanelTarget) this.panelTarget.hidden = true
     this.onStack = false
+    this.element.dispatchEvent(new CustomEvent("dialog:closed", { bubbles: true, detail: { id: this.overlayIdValue } }))
   }
 
   #scrubOrphanOverlays() {

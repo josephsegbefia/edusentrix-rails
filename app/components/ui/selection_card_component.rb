@@ -70,7 +70,7 @@ module Ui
             disabled: @disabled,
             required: (@required && @mode == :single) || nil,
             class: "es-selection-card__input",
-            data: { selection_group_target: "input" },
+            data: { selection_group_target: "input" }.merge(@html.delete(:data) || {}),
             **@html
           ),
           content_tag(:span, class: "es-selection-card__body") { body_content }

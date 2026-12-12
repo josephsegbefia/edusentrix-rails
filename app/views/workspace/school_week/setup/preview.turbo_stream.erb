@@ -1,0 +1,9 @@
+<%= turbo_stream.update "school-week-preview" do %>
+  <%= render "workspace/school_week/setup/preview_panel", preview: @preview, session: @session, sequence: @sequence %>
+<% end %>
+<%= turbo_stream.replace "school-week-progress" do %>
+  <div class="es-school-week-setup__progress-shell" id="school-week-progress">
+    <p class="es-school-week-setup__progress-label">Recovered school days</p>
+    <%= render Ui::WeekProgressComponent.new(progress: @week_progress || @preview[:week_progress]) %>
+  </div>
+<% end %>

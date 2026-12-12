@@ -1,7 +1,7 @@
 <% mobile = surface == "mobile"
    groups = workspace_nav_grouped
    institution = current_school || current_organisation
-   role_labels = current_membership.role_assignments.map { |assignment| Authorization::RoleCatalogue.label_for(assignment.role_key) }.compact
+   role_labels = Array(current_membership&.role_assignments).map { |assignment| Authorization::RoleCatalogue.label_for(assignment.role_key) }.compact
    can_switch = eligible_workspace_memberships.size > 1 %>
 
 <div class="es-app-sidebar__head">
@@ -20,16 +20,18 @@
   <% end %>
 </div>
 
-<%= tag.public_send(can_switch ? :a : :div, class: "es-app-school", href: (institutional_context_path if can_switch), title: institution.display_name, aria: { label: "#{institution.display_name}, #{role_labels.to_sentence}#{'. Switch workspace' if can_switch}" }) do %>
-  <span class="es-app-school__avatar" aria-hidden="true"><%= institution.display_name.split.map { |part| part[0] }.first(2).join.upcase %></span>
-  <div class="es-app-school__copy">
-    <span class="es-app-school__name" title="<%= institution.display_name %>"><%= institution.display_name %></span>
-    <span class="es-app-school__role" title="<%= role_labels.to_sentence %>"><%= role_labels.to_sentence %></span>
-  </div>
-  <% if can_switch %>
-    <span class="es-app-school__switch" aria-hidden="true">
-      <%= render Ui::IconComponent.new(name: "chevrons-up-down", size: :sm) %>
-    </span>
+<% if institution.present? %>
+  <%= tag.public_send(can_switch ? :a : :div, class: "es-app-school", href: (institutional_context_path if can_switch), title: institution.display_name, aria: { label: "#{institution.display_name}, #{role_labels.to_sentence}#{'. Switch workspace' if can_switch}" }) do %>
+    <span class="es-app-school__avatar" aria-hidden="true"><%= institution.display_name.split.map { |part| part[0] }.first(2).join.upcase %></span>
+    <div class="es-app-school__copy">
+      <span class="es-app-school__name" title="<%= institution.display_name %>"><%= institution.display_name %></span>
+      <span class="es-app-school__role" title="<%= role_labels.to_sentence %>"><%= role_labels.to_sentence %></span>
+    </div>
+    <% if can_switch %>
+      <span class="es-app-school__switch" aria-hidden="true">
+        <%= render Ui::IconComponent.new(name: "chevrons-up-down", size: :sm) %>
+      </span>
+    <% end %>
   <% end %>
 <% end %>
 

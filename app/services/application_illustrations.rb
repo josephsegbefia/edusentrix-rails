@@ -46,6 +46,12 @@ module ApplicationIllustrations
       style: "flat vector, calendar / year planner scene",
       origin: "scene-specific v2 (invitations style)"
     },
+    "empty-school-week" => {
+      file: "empty-school-week.webp",
+      purpose: "School week / daily schedules empty state",
+      style: "flat vector, weekly planner / schedule blocks scene",
+      origin: "ED2-07S-R1 (aligned with academic calendar empty art)"
+    },
     "empty-education-levels" => {
       file: "empty-education-levels.webp",
       purpose: "Education levels empty / configure accent",

@@ -1,0 +1,48 @@
+<% require_selection = @question.kind.to_s.in?(%w[selection_cards weekday_multi day_grouping approach_recommend duration_cards]) %>
+<% has_answer = case @question.kind
+                when :weekday_multi, :day_grouping then Array(@answer).any?
+                else @answer.present?
+                end %>
+<%= render Ui::CardComponent.new(class: "es-school-week-question-card", variant: :default) do %>
+  <div class="es-form-wizard__intro es-school-week-question-card__intro">
+    <h2 id="school-week-heading" tabindex="-1"><%= @question.title %></h2>
+    <% if @question.help.present? %>
+      <p><%= @question.help %></p>
+    <% end %>
+  </div>
+
+  <% if Array(@validation_findings).any? %>
+    <div class="es-school-week-question-card__errors" role="alert">
+      <% Array(@validation_findings).select(&:error?).each do |finding| %>
+        <%= render Ui::AlertComponent.new(tone: :danger, title: "Needs attention") { finding.message } %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= form_with url: workspace_school_week_setup_path, method: :patch, class: "es-school-week-question-form", data: { turbo: true, school_week_setup_target: "form", action: "input->school-week-setup#queuePreview change->school-week-setup#queuePreview" } do %>
+    <%= hidden_field_tag :question, @question.key %>
+    <%= hidden_field_tag :expected_updated_at, @session.updated_at.iso8601 %>
+
+    <div class="es-school-week-question-form__body">
+      <%= render "workspace/school_week/setup/questions/#{@question.kind}", question: @question, answer: @answer %>
+    </div>
+
+    <footer class="es-school-week-question-form__actions">
+      <%= link_to "Save and exit", exit_workspace_school_week_setup_path, class: "es-btn es-btn--ghost", data: { turbo_method: :post } %>
+      <% unless @question.key == "q.approach" %>
+        <%= link_to "Back", back_workspace_school_week_setup_path, class: "es-btn es-btn--secondary", data: { turbo_method: :post } %>
+      <% end %>
+      <% if @question.kind == :review %>
+        <%= render Ui::ButtonComponent.new(label: "Confirm school week", variant: :primary, type: :submit, data: { turbo_submits_with: "Confirming…" }) %>
+      <% else %>
+        <%= render Ui::ButtonComponent.new(
+              label: "Continue",
+              variant: :primary,
+              type: :submit,
+              disabled: require_selection && !has_answer,
+              data: { school_week_setup_target: "continue", turbo_submits_with: "Saving…" }
+            ) %>
+      <% end %>
+    </footer>
+  <% end %>
+<% end %>

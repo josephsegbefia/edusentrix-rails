@@ -1,0 +1,10 @@
+Puma starting in single mode...
+* Puma version: 8.1.4 ("Puma Psychosis")
+* Ruby version: ruby 4.0.10 (2026-11-19 revision a704b7cd95) +PRISM [arm64-darwin25]
+*  Min threads: 3
+*  Max threads: 3
+*  Environment: development
+*          PID: 43577
+* Listening on http://[::]:3017
+* Listening on http://127.0.0.1:3017
+Use Ctrl-C to stop

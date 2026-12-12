@@ -1,0 +1,93 @@
+---
+description: Mandatory EduSentrix UI/UX implementation standard — reuse design system, no parallel visuals
+alwaysApply: true
+---
+
+# Mandatory EduSentrix UI Implementation Standard
+
+All new functionality must follow the existing EduSentrix application UI and UX standards. Do not invent another visual language or redesign existing patterns.
+
+## Authoritative references
+
+Before implementing any interface, consult and prefer the **latest approved application implementation** over outdated examples:
+
+- `design_tokens/tokens.json`
+- `docs/design/ED2_DESIGN_SYSTEM_SPEC.md`
+- `docs/design/ED2_COMPONENT_USAGE_GUIDE.md`
+- `docs/design/ED2_COMPONENT_INVENTORY.md`
+- `docs/design/ED2_ADVANCED_COMPONENT_CONTRACTS.md`
+- `docs/design/ED2_ACCESSIBILITY_AND_MOTION_STANDARDS.md`
+- `docs/design/ED2_ILLUSTRATION_STYLE_GUIDE.md`
+- Design Studio at `/design-studio`
+- Current approved screens and owner-created refinements
+
+## Component-first development
+
+Inspect and reuse existing components under `app/components/ui/`.
+
+Use established card families, form controls, buttons, selection components, dialogs, navigation, notifications and loading patterns.
+
+- Do not create local substitutes for existing shared components.
+- Preserve existing component APIs wherever possible.
+
+## Visual standards
+
+Maintain:
+
+- Modern Violet branding
+- Outfit and Source Sans 3 typography
+- Current light-mode application experience
+- Canonical design tokens
+- Established card identities
+- Existing spacing, radii and sizing
+- Existing icon system
+- Consistent navigation and button positioning
+- Responsive layouts
+- Accessible interaction states
+- Subtle, purposeful motion
+- Plain-English customer-facing language
+
+Do not introduce arbitrary colours, generic dashboard templates, excessive card nesting, inconsistent controls or unnecessary decorative elements.
+
+## Implementation references
+
+Inspect the **actual current** versions of:
+
+- `app/views/workspace/show.html.erb`
+- `app/views/workspace/academic_years/_wizard.html.erb`
+- `app/views/workspace/subjects/_offerings_setup_form.html.erb`
+- `app/components/workspace/modal_wizard_component.rb`
+- `app/views/workspace/shared/_modal_wizard.html.erb`
+- `app/views/shared/_app_confirm_dialog.html.erb`
+- `app/javascript/es/confirm.js`
+- `app/assets/stylesheets/edusentrix-cards.css`
+- `app/assets/stylesheets/edusentrix-workspace.css`
+- `app/assets/stylesheets/edusentrix-advanced.css`
+
+## New components
+
+Create new shared components only where existing functionality is genuinely insufficient.
+
+New components must extend the current design system, use canonical tokens and follow established accessibility and responsive conventions.
+
+Document significant reusable additions and include appropriate Design Studio examples.
+
+Do not create a parallel feature-specific component library.
+
+## Verification
+
+Functional correctness and visual consistency are both mandatory.
+
+Before reporting implementation complete:
+
+- Compare new screens with existing approved interfaces
+- Verify desktop, laptop, tablet and mobile layouts
+- Test actual interactions, focus states, loading, errors and recovery
+- Correct obvious inconsistencies
+- Capture rendered browser evidence
+
+Do not leave basic UI alignment work to the owner.
+
+Do not claim browser or visual verification that was not performed.
+
+Every new feature must feel as though it has always belonged to EduSentrix.

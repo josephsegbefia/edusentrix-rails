@@ -1,15 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 import { formatTime, from12Hour, parseTime, to12Hour } from "es/date_utils"
 import { announce } from "es/announce"
-import {
-  closeNonmodalOverlay,
-  openNonmodalOverlay,
-  PanelFocusTrap,
-  nextOverlayId,
-} from "es/picker_common"
+import { nextOverlayId } from "es/picker_common"
+import { OverlayManager } from "es/overlay_manager"
 
 export default class extends Controller {
-  static targets = ["input", "trigger", "panel", "columns"]
+  static targets = ["hidden", "trigger", "display", "clear", "backdrop", "panel", "columns"]
 
   static values = {
     step: { type: Number, default: 5 },
@@ -17,17 +13,24 @@ export default class extends Controller {
     min: String,
     max: String,
     clearable: { type: Boolean, default: true },
+    placeholder: { type: String, default: "Select time" },
   }
 
   connect() {
     this.overlayId = nextOverlayId("time-picker")
-    this.focusTrap = new PanelFocusTrap()
-    this.#syncFromInput()
+    this._onTriggerPointerDown = (event) => {
+      if (!this.panelTarget.hidden) event.stopPropagation()
+    }
+    this.triggerTarget.addEventListener("mousedown", this._onTriggerPointerDown)
+    this.#syncFromHidden()
+    this.lastCommitted = this.hiddenTarget.value.trim()
+    this.#syncDisplay()
+    this.#syncClearVisibility()
   }
 
   disconnect() {
-    closeNonmodalOverlay(this.overlayId)
-    this.focusTrap.deactivate()
+    this.triggerTarget?.removeEventListener("mousedown", this._onTriggerPointerDown)
+    this.#teardownOverlay()
   }
 
   toggle(event) {
@@ -36,45 +39,68 @@ export default class extends Controller {
     else this.close()
   }
 
-  open() {
-    this.#syncFromInput()
-    this.renderPanel()
-    openNonmodalOverlay({
-      panel: this.panelTarget,
-      trigger: this.triggerTarget,
-      overlayId: this.overlayId,
-      onRelease: () => this.focusTrap.deactivate(),
-    })
-    this.focusTrap.activate(this.panelTarget, { onEscape: () => this.close() })
+  onTriggerKeydown(event) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault()
+      this.toggle(event)
+    }
   }
 
-  close() {
-    closeNonmodalOverlay(this.overlayId)
+  open() {
+    this.#syncFromHidden()
+    this.renderPanel()
+
+    this.backdropTarget.hidden = false
+    this.panelTarget.hidden = false
+    this.triggerTarget.setAttribute("aria-expanded", "true")
+    this.triggerTarget.classList.add("is-open")
+
+    OverlayManager.push({
+      id: this.overlayId,
+      kind: "modal",
+      el: this.panelTarget,
+      dismissOnOutside: true,
+      onEscape: (ev) => {
+        ev.preventDefault()
+        this.close()
+      },
+      release: () => this.#onOverlayRelease(),
+    })
+
+    this.panelTarget.querySelector("button[data-action*='stepHour'], button[data-action*='stepMinute']")?.focus()
+  }
+
+  close(event) {
+    event?.preventDefault?.()
+    if (this.panelTarget.hidden) return
+    if (OverlayManager.has(this.overlayId)) {
+      OverlayManager.pop(this.overlayId)
+    } else {
+      this.#onOverlayRelease()
+    }
+  }
+
+  closeOnEscape(event) {
+    if (event.key === "Escape" && !this.panelTarget.hidden) {
+      event.stopPropagation()
+      this.close()
+    }
   }
 
   clear(event) {
     event?.preventDefault()
-    this.inputTarget.value = ""
-    this.inputTarget.dispatchEvent(new Event("change", { bubbles: true }))
+    event?.stopPropagation?.()
+    this.#commitValue("")
     announce("Time cleared")
-  }
-
-  onInputBlur() {
-    const raw = this.inputTarget.value.trim()
-    if (raw === "") return
-    const parsed = this.#parseDisplay(raw)
-    if (!parsed) {
-      announce("Invalid time", { assertive: true })
-      return
-    }
-    this.#commit(parsed)
+    this.close()
   }
 
   now(event) {
-    event.preventDefault()
+    event?.preventDefault()
     const now = new Date()
-    this.#commit({ h: now.getHours(), m: Math.floor(now.getMinutes() / this.stepValue) * this.stepValue })
-    this.close()
+    const minutes = Math.floor(now.getMinutes() / this.stepValue) * this.stepValue
+    this.#commit({ h: now.getHours(), m: minutes })
+    this.renderPanel()
   }
 
   stepHour(event) {
@@ -88,7 +114,10 @@ export default class extends Controller {
   stepMinute(event) {
     event.preventDefault()
     const delta = Number(event.currentTarget.dataset.delta)
-    this.minutes = (this.minutes + delta * this.stepValue + 60) % 60
+    const span = Math.max(1, Math.floor(60 / this.stepValue))
+    let index = Math.round(this.minutes / this.stepValue)
+    index = (index + delta + span) % span
+    this.minutes = index * this.stepValue
     this.#commit({ h: this.hours, m: this.minutes })
     this.renderPanel()
   }
@@ -97,7 +126,11 @@ export default class extends Controller {
     event.preventDefault()
     if (!this.hour12Value) return
     const nextPeriod = this.period === "AM" ? "PM" : "AM"
-    const parts = from12Hour({ h: this.displayHour ?? to12Hour({ h: this.hours, m: this.minutes }).h, m: this.minutes, period: nextPeriod })
+    const parts = from12Hour({
+      h: this.displayHour ?? to12Hour({ h: this.hours, m: this.minutes }).h,
+      m: this.minutes,
+      period: nextPeriod,
+    })
     this.period = nextPeriod
     this.#commit(parts)
     this.renderPanel()
@@ -110,8 +143,8 @@ export default class extends Controller {
       this.period = period
       this.columnsTarget.innerHTML = `${this.#spinColumn("Hour", h, "hour")}${this.#spinColumn("Minute", this.minutes, "minute")}
         <div class="es-timepicker__spin">
-          <span class="es-field-hint es-timepicker__label">Period</span>
-          <button type="button" class="es-btn es-btn--ghost es-btn--sm es-timepicker__value" data-action="click->time-picker#togglePeriod" aria-label="Toggle AM PM">${period}</button>
+          <span class="es-timepicker__label">Period</span>
+          <button type="button" class="es-timepicker__period" data-action="click->time-picker#togglePeriod" aria-label="Toggle AM PM">${period}</button>
         </div>`
     } else {
       this.columnsTarget.innerHTML = `${this.#spinColumn("Hours", this.hours, "hour")}${this.#spinColumn("Minutes", this.minutes, "minute")}`
@@ -122,28 +155,25 @@ export default class extends Controller {
     const action = kind === "hour" ? "time-picker#stepHour" : "time-picker#stepMinute"
     const pad = String(value).padStart(2, "0")
     return `<div class="es-timepicker__spin">
-      <span class="es-field-hint es-timepicker__label">${label}</span>
-      <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="click->${action}" data-delta="1" aria-label="Increase ${label}">▲</button>
-      <span class="es-timepicker__value" role="spinbutton" aria-valuenow="${value}">${pad}</span>
-      <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="click->${action}" data-delta="-1" aria-label="Decrease ${label}">▼</button>
+      <span class="es-timepicker__label">${label}</span>
+      <button type="button" class="es-timepicker__step" data-action="click->${action}" data-delta="1" aria-label="Increase ${label}">
+        <span aria-hidden="true">▲</span>
+      </button>
+      <span class="es-timepicker__value" role="spinbutton" aria-valuenow="${value}" aria-label="${label}">${pad}</span>
+      <button type="button" class="es-timepicker__step" data-action="click->${action}" data-delta="-1" aria-label="Decrease ${label}">
+        <span aria-hidden="true">▼</span>
+      </button>
     </div>`
   }
 
-  #syncFromInput() {
-    const parsed = this.#parseDisplay(this.inputTarget.value) || { h: 0, m: 0 }
+  #syncFromHidden() {
+    const parsed = parseTime(this.hiddenTarget.value) || { h: 8, m: 0 }
     this.hours = parsed.h
-    this.minutes = parsed.m
-  }
-
-  #parseDisplay(raw) {
-    const trimmed = String(raw).trim()
-    if (!trimmed) return null
-    const parts = trimmed.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i)
-    if (parts && this.hour12Value) {
-      const period = (parts[3] || "AM").toUpperCase()
-      return from12Hour({ h: Number(parts[1]), m: Number(parts[2]), period })
+    this.minutes = Math.round(parsed.m / this.stepValue) * this.stepValue
+    if (this.minutes >= 60) {
+      this.hours = (this.hours + 1) % 24
+      this.minutes = 0
     }
-    return parseTime(trimmed)
   }
 
   #commit({ h, m }) {
@@ -153,14 +183,38 @@ export default class extends Controller {
     }
     this.hours = h
     this.minutes = m
-    if (this.hour12Value) {
-      const { h: dh, m: dm, period } = to12Hour({ h, m })
-      this.inputTarget.value = `${dh}:${String(dm).padStart(2, "0")} ${period}`
-    } else {
-      this.inputTarget.value = formatTime({ h, m })
-    }
-    this.inputTarget.dispatchEvent(new Event("change", { bubbles: true }))
-    announce(`Time ${this.inputTarget.value}`)
+    this.#commitValue(formatTime({ h, m }))
+  }
+
+  #commitValue(value) {
+    this.hiddenTarget.value = value
+    this.lastCommitted = value
+    this.#syncDisplay()
+    this.#syncClearVisibility()
+    this.hiddenTarget.dispatchEvent(new Event("input", { bubbles: true }))
+    this.hiddenTarget.dispatchEvent(new Event("change", { bubbles: true }))
+    if (value) announce(`Time ${this.#formatDisplay(value)}`)
+  }
+
+  #syncDisplay() {
+    const value = this.hiddenTarget.value.trim()
+    this.displayTarget.textContent = value ? this.#formatDisplay(value) : this.placeholderValue
+    this.triggerTarget.classList.toggle("is-empty", !value)
+  }
+
+  #formatDisplay(value) {
+    const parsed = parseTime(value)
+    if (!parsed) return value
+    if (!this.hour12Value) return formatTime(parsed)
+    const { h, m, period } = to12Hour(parsed)
+    return `${h}:${String(m).padStart(2, "0")} ${period}`
+  }
+
+  #syncClearVisibility() {
+    if (!this.hasClearTarget) return
+    const show = this.clearableValue && this.hiddenTarget.value.trim() !== "" && !this.triggerTarget.disabled
+    this.clearTarget.hidden = !show
+    this.clearTarget.classList.toggle("is-hidden", !show)
   }
 
   #withinBounds({ h, m }) {
@@ -168,5 +222,18 @@ export default class extends Controller {
     if (this.hasMinValue && this.minValue && current < this.minValue) return false
     if (this.hasMaxValue && this.maxValue && current > this.maxValue) return false
     return true
+  }
+
+  #onOverlayRelease() {
+    this.backdropTarget.hidden = true
+    this.panelTarget.hidden = true
+    this.triggerTarget.setAttribute("aria-expanded", "false")
+    this.triggerTarget.classList.remove("is-open")
+    this.triggerTarget.focus({ preventScroll: true })
+  }
+
+  #teardownOverlay() {
+    if (OverlayManager.has(this.overlayId)) OverlayManager.pop(this.overlayId)
+    else if (this.hasPanelTarget && !this.panelTarget.hidden) this.#onOverlayRelease()
   }
 }

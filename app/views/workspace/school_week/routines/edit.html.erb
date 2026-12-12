@@ -1,0 +1,164 @@
+<% content_for :title, "Edit · #{@routine.name}" %>
+<% content_for :hide_page_header, "1" %>
+<% doc = @document %>
+<% tab = @tab.presence_in(%w[daily weekly]) || "daily" %>
+<% level_names = @levels.select { |l| Array(doc["education_level_ids"]).map(&:to_s).include?(l.id.to_s) }.map(&:name) %>
+<% scope_label = ActiveModel::Type::Boolean.new.cast(doc["all_levels"]) ? "All levels" : (level_names.presence&.join(", ") || "Levels not set") %>
+<% days_label = Array(doc["weekdays"]).map { |d| Date::DAYNAMES[d.to_i][0, 3] }.join("–") %>
+<% days_short = Array(doc["weekdays"]).map { |d| Date::DAYNAMES[d.to_i][0, 3] }.join(", ") %>
+<% campus_name = @campuses&.find { |c| c.id.to_s == doc["campus_id"].to_s }&.display_name %>
+<% context_bits = [campus_name.presence, scope_label, days_short.presence].compact %>
+<% arrangement = doc["approach"].to_s == "flexible" ? "Flexible times" : "Regular periods · #{doc['ordinary_lesson_minutes']} min" %>
+<% status_label = @routine.status.to_s == "draft" ? "Draft schedule" : @routine.status.to_s.humanize %>
+
+<section class="es-daily-editor es-week-design"
+  data-controller="daily-schedule-editor"
+  data-daily-schedule-editor-preview-url-value="<%= preview_workspace_school_week_routine_path(@routine) %>"
+  data-daily-schedule-editor-mode-value="edit"
+  data-daily-schedule-editor-hint-key-value="es-daily-editor-hint-v2-dismissed">
+  <header class="es-daily-editor__chrome">
+    <div class="es-daily-editor__chrome-copy">
+      <%= link_to "Back to school week", workspace_school_week_root_path(routine_id: @routine.id), class: "es-daily-editor__back" %>
+      <h1 class="es-daily-editor__title"><%= @routine.name %></h1>
+      <p class="es-daily-editor__summary">
+        <span class="es-week-design__status es-week-design__status--<%= @routine.status %>"><%= status_label %></span>
+        <span><%= context_bits.join(" · ") %></span>
+        <span data-daily-schedule-editor-target="dirtyStatus" data-state="clean">All changes saved</span>
+      </p>
+    </div>
+    <div class="es-daily-editor__chrome-actions">
+      <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="daily-schedule-editor#openHelp" aria-controls="daily-editor-help">
+        How to use
+      </button>
+      <%= render Ui::ButtonComponent.new(href: workspace_school_week_routine_path(@routine), label: "View summary", variant: :ghost) %>
+    </div>
+  </header>
+
+  <nav class="es-daily-editor__tabs" aria-label="Schedule views">
+    <%= link_to "Daily schedule", edit_workspace_school_week_routine_path(@routine, tab: "daily"), class: "es-school-week-hub__tab#{' is-active' if tab == 'daily'}", aria: { current: (tab == 'daily' ? 'page' : nil) } %>
+    <%= link_to "Weekly view", edit_workspace_school_week_routine_path(@routine, tab: "weekly"), class: "es-school-week-hub__tab#{' is-active' if tab == 'weekly'}", aria: { current: (tab == 'weekly' ? 'page' : nil) } %>
+  </nav>
+
+  <div id="daily-editor-help" class="es-daily-editor__help" data-daily-schedule-editor-target="helpSheet" hidden>
+    <div class="es-daily-editor__help-card" role="dialog" aria-labelledby="daily-editor-help-title">
+      <div class="es-daily-editor__help-head">
+        <h2 id="daily-editor-help-title">How to use this editor</h2>
+        <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="daily-schedule-editor#closeHelp">Close</button>
+      </div>
+      <ul>
+        <li>Change lesson times on the left — the day plan updates immediately.</li>
+        <li>Use <strong>Add activity</strong> for assemblies, meals, arrival and dismissal.</li>
+        <li>Use <strong>Add break</strong> for a short pause after a teaching period.</li>
+        <li>Use each row’s menu to edit or remove activities.</li>
+        <li>Change the time between lessons in Lesson times.</li>
+        <li>Double lessons are arranged when creating your timetable — not in Daily Schedules.</li>
+        <li><strong>Save schedule</strong> keeps this draft. Make it active from the footer when ready.</li>
+      </ul>
+    </div>
+  </div>
+
+  <% if tab == "weekly" %>
+    <%= render Ui::CardComponent.new(title: "Weekly plan", description: "Preview the days covered by this draft.", icon: "calendar") do %>
+      <div class="es-week-design__scroll" tabindex="0" role="region" aria-label="Weekly schedule">
+        <%= render Ui::WeekScheduleComponent.new(routines: [ @routine ], include_drafts: true) %>
+      </div>
+      <div class="es-week-design__exception">
+        <div class="es-week-design__exception-copy">
+          <h3>Customise <%= days_short.include?("Fri") ? "Friday" : "a selected day" %>?</h3>
+          <p>Create a shorter or longer day without restarting the whole schedule.</p>
+        </div>
+        <%= form_with url: exception_workspace_school_week_routine_path(@routine), method: :post, class: "es-inline-form" do %>
+          <%= hidden_field_tag :weekday, 5 %>
+          <%= hidden_field_tag :lock_version, @routine.lock_version %>
+          <%= render Ui::TimePickerComponent.new(name: "teaching_ends_at", label: "Friday lessons end", value: doc["teaching_ends_at"], step: 5, clearable: false) %>
+          <%= submit_tag "Create Friday exception draft", class: "es-btn es-btn--secondary" %>
+        <% end %>
+      </div>
+    <% end %>
+  <% else %>
+    <%= form_with url: workspace_school_week_routine_path(@routine), method: :patch, class: "es-daily-editor__form",
+          data: { daily_schedule_editor_target: "form", action: "change->daily-schedule-editor#onFormChange input->daily-schedule-editor#onFormChange selection-group:changed->daily-schedule-editor#onFormChange" } do %>
+      <%= hidden_field_tag :lock_version, @routine.lock_version %>
+      <%= hidden_field_tag "schedule[name]", doc["name"] %>
+      <%= hidden_field_tag "schedule[approach]", doc["approach"] %>
+      <%= hidden_field_tag "schedule[all_levels]", doc["all_levels"] %>
+      <%= hidden_field_tag "schedule[campus_id]", doc["campus_id"] %>
+      <% Array(doc["education_level_ids"]).each do |id| %>
+        <%= hidden_field_tag "schedule[education_level_ids][]", id %>
+      <% end %>
+      <% Array(doc["weekdays"]).each do |d| %>
+        <%= hidden_field_tag "schedule[weekdays][]", d %>
+      <% end %>
+      <%= hidden_field_tag "schedule[opens_at]", doc["opens_at"].presence || doc["teaching_starts_at"], id: "schedule_opens_at" %>
+      <%= hidden_field_tag "schedule[closes_at]", doc["closes_at"].presence || doc["teaching_ends_at"], id: "schedule_closes_at" %>
+      <%= hidden_field_tag :activities_json, Array(doc["activities"]).to_json, data: { daily_schedule_editor_target: "activitiesJson" } %>
+      <div class="es-daily-editor__layout">
+        <aside id="daily-editor-settings" class="es-week-design__aside" data-daily-schedule-editor-target="settings">
+          <%= render Ui::CardComponent.new(title: "Lesson times", description: "Changes update the day plan.", icon: "clock") do |card| %>
+            <div class="es-form-grid es-daily-editor__settings-grid">
+              <%= render Ui::TimePickerComponent.new(name: "schedule[teaching_starts_at]", label: "Lessons begin", value: doc["teaching_starts_at"], step: 5, clearable: false) %>
+              <%= render Ui::TimePickerComponent.new(name: "schedule[teaching_ends_at]", label: "Lessons end", value: doc["teaching_ends_at"], step: 5, clearable: false) %>
+              <% unless doc["approach"].to_s == "flexible" %>
+                <div class="es-field">
+                  <label class="es-label" for="editor_lesson_minutes">Lesson duration (minutes)</label>
+                  <%= number_field_tag "schedule[ordinary_lesson_minutes]", doc["ordinary_lesson_minutes"], id: "editor_lesson_minutes", class: "es-input", min: 1, max: 180 %>
+                </div>
+                <div class="es-field">
+                  <label class="es-label" for="editor_transition_minutes">Between lessons (minutes)</label>
+                  <%= number_field_tag "schedule[transition_minutes]", doc["transition_minutes"], id: "editor_transition_minutes", class: "es-input", min: 0, max: 30 %>
+                </div>
+              <% else %>
+                <%= hidden_field_tag "schedule[ordinary_lesson_minutes]", doc["ordinary_lesson_minutes"] %>
+                <%= hidden_field_tag "schedule[transition_minutes]", doc["transition_minutes"] %>
+                <p class="es-field-hint">Flexible schedules use the teaching window. Lesson lengths can vary inside it.</p>
+              <% end %>
+            </div>
+            <% card.with_footer do %>
+              <dl class="es-week-design__details es-week-design__details--compact">
+                <div><dt>School days</dt><dd><%= days_short.presence || "Not set" %></dd></div>
+                <div><dt>Lesson arrangement</dt><dd><%= arrangement %></dd></div>
+              </dl>
+            <% end %>
+          <% end %>
+        </aside>
+
+        <%= render Ui::CardComponent.new(title: "Day plan", description: "Arrange lessons and activities, then save your draft.", icon: "calendar", class: "es-week-design__plan-card") do %>
+          <div class="es-daily-editor__tools" aria-label="Day plan actions">
+            <div class="es-daily-editor__tools-primary">
+              <%= render "workspace/school_week/routines/activity_picker" %>
+              <button type="button" class="es-btn es-btn--secondary" data-action="daily-schedule-editor#addBreak">Add break</button>
+            </div>
+            <div class="es-daily-editor__tools-secondary">
+              <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="daily-schedule-editor#openSettings" aria-controls="daily-editor-settings">Lesson times</button>
+            </div>
+          </div>
+          <div id="school-week-editor-preview" class="es-daily-editor__timeline" data-daily-schedule-editor-target="preview" aria-live="polite">
+            <%= render "workspace/school_week/routines/timeline",
+                  preview: @preview,
+                  editable: true,
+                  activities: Array(doc["activities"]) %>
+          </div>
+          <div class="es-daily-editor__hint" data-daily-schedule-editor-target="hint">
+            <p><strong>Tip.</strong> Add a break after a teaching period, or at a fixed time. Double lessons are arranged in Timetable.</p>
+            <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="daily-schedule-editor#dismissHint">Dismiss</button>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="es-daily-editor__sticky-actions">
+        <div class="es-daily-editor__toolbar-secondary">
+          <button type="button" class="es-btn es-btn--ghost" data-action="daily-schedule-editor#undo" data-daily-schedule-editor-target="undoBtn" disabled>Undo</button>
+          <button type="button" class="es-btn es-btn--ghost" data-action="daily-schedule-editor#redo" data-daily-schedule-editor-target="redoBtn" disabled>Redo</button>
+          <span class="es-daily-editor__sticky-status" data-daily-schedule-editor-target="dirtyStatus">All changes saved</span>
+        </div>
+        <button type="submit" class="es-btn es-btn--primary" name="commit" value="save" data-turbo-submits-with="Saving…">Save schedule</button>
+      </div>
+    <% end %>
+    <div class="es-daily-editor__confirm">
+      <p>Save your changes before making this schedule active.</p>
+      <%= button_to "Make active", confirm_workspace_school_week_routine_path(@routine), method: :post,
+            class: "es-btn es-btn--secondary", params: { lock_version: @routine.lock_version },
+            form: { data: { turbo_confirm: "Save this schedule and make it the active school day for its groups?" } } %>
+    </div>
+  <% end %>
+</section>

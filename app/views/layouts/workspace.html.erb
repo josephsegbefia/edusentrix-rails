@@ -117,6 +117,7 @@
 
     <%# Dialogs/drawers mount here — outside the shell stacking context. %>
     <div id="es-modals" class="es-modals-root">
+      <%= render "shared/app_confirm_dialog" %>
       <%= yield :modals %>
     </div>
   </body>

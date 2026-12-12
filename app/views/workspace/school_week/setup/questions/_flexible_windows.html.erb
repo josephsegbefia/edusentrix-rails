@@ -1,0 +1,15 @@
+<% windows = Array(answer) %>
+<% windows = [{ "starts_at" => "09:00", "ends_at" => "15:00", "label" => "Teaching window" }] if windows.empty? %>
+<div class="es-activity-editor">
+  <% windows.each_with_index do |window, idx| %>
+    <fieldset class="es-fieldset">
+      <legend>Teaching window <%= idx + 1 %></legend>
+      <div class="es-form-grid">
+        <%= render Ui::TextFieldComponent.new(name: "windows[][label]", label: "Name", value: window["label"] || window[:label]) %>
+        <%= render Ui::TimePickerComponent.new(name: "windows[][starts_at]", label: "Available from", value: window["starts_at"] || window[:starts_at], required: true, clearable: false, step: 5) %>
+        <%= render Ui::TimePickerComponent.new(name: "windows[][ends_at]", label: "Available until", value: window["ends_at"] || window[:ends_at], required: true, clearable: false, step: 5) %>
+      </div>
+    </fieldset>
+  <% end %>
+</div>
+<p class="es-field-hint">Empty space is not automatically teaching time. Protected breaks stay blocked.</p>

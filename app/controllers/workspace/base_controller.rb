@@ -11,7 +11,7 @@ module Workspace
 
     helper_method :workspace_gate, :workspace_nav_items, :workspace_nav_grouped, :workspace_nav_current?,
                   :current_membership, :current_organisation, :current_school, :current_campus,
-                  :eligible_workspace_memberships, :institutional_experience
+                  :eligible_workspace_memberships, :institutional_experience, :workspace_persona
 
     private
 
@@ -125,6 +125,11 @@ module Workspace
         gate: workspace_gate
       )
     end
+
+    def workspace_persona
+      @workspace_persona ||= Workspace::Persona.new(membership: current_membership)
+    end
+
 
     def require_operable_membership!
       membership = Auth::SessionManager.operable_membership(current_auth_session&.membership)

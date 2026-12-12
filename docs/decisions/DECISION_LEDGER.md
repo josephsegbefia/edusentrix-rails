@@ -165,3 +165,67 @@ Rename note: rows above marked **Approved** retain original proposal wording; im
 | 2026-12-11 | ED2-07A Timetable foundation | **IMPLEMENTED — owner review (local)** | Domain/constraints/readiness/offerings resolver/generation decision delivered. Catalogue remains planned. Stop before full engine/workspace. See `ED2-07A_TIMETABLE_FOUNDATION_REPORT.md`. |
 | 2026-12-11 | Timetable generation approach | **WORKING recommendation** | Hybrid: Ruby constraint layer + heuristic/backtracking Phase A; optional CP-SAT only with owner approval if needed. No external solver installed in 07A. |
 
+---
+
+## ED2-07B+ RESET — Complete School Day feature removal (2026-12-11)
+
+| Field | Value |
+|---|---|
+| Decision | Remove the previous School Day implementation entirely (structures, guided/week designers, planning engine, UI, permissions, schema) without implementing a replacement |
+| Status | **Approved by owner** — removal checkpoint in progress / pending owner DB migrate authorization |
+| Product intentions retained historically | Simple one-question setup, selectable answers, named routines, week-aware setup, automatic period calculation, multiple custom activities/breaks/meals, double periods, real-time guidance, plain English, current UI standards — **not** authorization to rebuild now |
+| Timetable | Preserve ED2-07A/B foundation; disconnect School Day consumers; keep generation unavailable; hybrid Ruby + optional CP-SAT decision unchanged |
+| Schema | Forward migration `20261211140000_ed2_07bp_reset_drop_school_day.rb` only; historical create migrations retained |
+| Evidence | `docs/reports/ED2-07B-PLUS-RESET_REMOVAL_REPORT.md`, `docs/acceptance/ED2-07B-PLUS-RESET/` |
+| Supersedes | ED2-07B+ / R1 / R2 / R2-C implementation instructions and active School Day contracts |
+
+---
+
+## ED2-07S-02 — Unified scheduling foundation (2026-12-11)
+
+| Field | Value |
+|---|---|
+| Decision | Implement approved ED2-07S-01 unified scheduling backend foundation (structured/flexible/mixed; actual-time allocations; Core routines; interval conflicts; `ed2-07s.1`) |
+| Status | **IMPLEMENTED — foundation review**; owner development DB migrate **not** applied |
+| Free Core | `scheduling.week.manage` / `read` / `confirm` — no Timetable entitlement |
+| School Day | Remains removed; not restored |
+| Next | ED2-07S-03 School week UI after foundation review — no solver (07C) yet |
+| Evidence | `docs/reports/ED2-07S-02_FOUNDATION_REPORT.md`, `docs/acceptance/ED2-07S-02/` |
+
+---
+
+## ED2-07S-03 — Intelligent School week UI (2026-12-11)
+
+| Field | Value |
+|---|---|
+| Decision | Ship complete Core School week UX on ED2-07S-02 foundation (adaptive Q&A, live preview, confirmation, management) |
+| Status | **IMPLEMENTED — primary UX superseded by ED2-07S-R1** |
+| Navigation | Customer label **School week**; free Core `scheduling.week.*` |
+| Out of scope | Timetable solver (07C), editor (07D), School Day restore |
+| Evidence | `docs/reports/ED2-07S-03_SCHOOL_WEEK_REPORT.md`, `docs/acceptance/ED2-07S-03/` |
+
+---
+
+## ED2-07S-R1 — Visual Daily Schedules workspace (2026-12-11)
+
+| Field | Value |
+|---|---|
+| Decision | Replace mandatory adaptive questionnaire as primary School week UX with visual Daily Schedules (cards, quick create, chronological editor) |
+| Status | **IN PROGRESS — stop for R2 acceptance** |
+| Backend | Retain ED2-07S-02 domain; H1/H2 validation integrity; questionnaire drafts convertible, never auto-activated |
+| Deferred | Drag/resize; same-day structured+flexible hybrid in one routine; 07C/07D |
+| Evidence | `docs/reports/ED2-07S-R1_DAILY_SCHEDULES_REPORT.md`, `docs/acceptance/ED2-07S-R1/` |
+
+---
+
+## ED2-07S-R2-H2 — Daily Schedules / Timetable responsibility separation (2026-12-12)
+
+| Field | Value |
+|---|---|
+| Decision | Structural double/triple/combined teaching periods are a **Timetable** responsibility. Daily Schedules defines ordinary teaching opportunities and protected activities only. |
+| Status | **IMPLEMENTED — owner retest** |
+| Supersedes | Prior ED2-07S-R2-H2 period-selection integrity prompt (combine/multi-select in Core) |
+| Core removed | Combine/split UI, selection checkboxes, combine/split routes, `combined_units` write acceptance |
+| Retained | `DoublePeriodService` adjacency math for future Timetable; `merged_block` column for historical/future contract; transitions; unallocated intervals; `period_overrides` document field |
+| Evidence | `docs/reports/ED2-07S-R2-H2_RESPONSIBILITY_SEPARATION_REPORT.md`, `docs/acceptance/ED2-07S-R2-H2/` |
+

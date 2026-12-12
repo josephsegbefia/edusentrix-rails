@@ -1,0 +1,24 @@
+<% content_for :title, "My students · EduSentrix" %>
+<section class="es-directory-page">
+  <%= render Ui::SectionHeaderComponent.new(title: "My students", description: "Roster visibility is limited to classes you teach. Guardian contacts and finance details are not shown.") %>
+  <% if @classes.blank? %>
+    <%= render Ui::EmptyStateComponent.new(title: "No assigned classes", description: "Student lists appear only for your authorized class assignments.", icon: "graduation-cap") %>
+  <% elsif @students.blank? %>
+    <%= render Ui::EmptyStateComponent.new(title: "No students in assigned classes", description: "Enrolled students in your classes will appear here.", icon: "graduation-cap") %>
+  <% else %>
+    <div class="es-directory-table-wrap">
+      <table class="es-table">
+        <thead><tr><th>Student</th><th>Identifier</th><th>Status</th></tr></thead>
+        <tbody>
+          <% @students.each do |student| %>
+            <tr>
+              <td><%= student.display_name %></td>
+              <td><%= student.student_identifier.presence || "—" %></td>
+              <td><%= student.status.humanize %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

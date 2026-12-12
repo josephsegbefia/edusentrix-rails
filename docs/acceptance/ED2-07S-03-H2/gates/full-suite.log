@@ -1,0 +1,99 @@
+DEPRECATION WARNING: ActiveSupport::Configurable is deprecated without replacement, and will be removed in Rails 8.2.
+
+The previous behavior can be emulated with `attr_accessor`s, `class_attribute`s, or combinations of `class_attribute` and `InheritableOptions` depending on requirements.
+ (called from <main> at /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/config/environment.rb:5)
+≈ tailwindcss v4.3.5
+
+Done in 176ms
+
+Run options: --seed 40235
+
+# Running:
+
+.......................................................unknown OID 2278: failed to recognize type of 'pg_advisory_xact_lock'. It will be treated as String.
+..................................................................................................................................................................................................................................................................................................................................................................................................................................[demo] organisation sunrise_education_group
+[demo] organisation oakwood_education_trust
+[demo] school sunrise_academy
+[demo] school sunrise_international
+[demo] school oakwood_prep
+[demo] school empty_school
+[demo] campus sunrise_academy_main
+[demo] campus sunrise_academy_east
+[demo] campus sunrise_international_main
+[demo] campus oakwood_prep_main
+[demo] user demo_platform_admin
+[demo] user demo_org_admin
+[demo] user demo_school_owner
+[demo] user demo_school_admin
+[demo] user demo_teacher
+[demo] user demo_bursar
+[demo] user demo_parent
+[demo] user demo_student
+[demo] user demo_multi_school
+[demo] user demo_independent_learner
+[demo] user demo_suspended_user
+[demo] user demo_oakwood_admin
+[demo] membership m_org_admin
+[demo] membership m_school_owner
+[demo] membership m_school_admin
+[demo] membership m_teacher
+[demo] membership m_bursar
+[demo] membership m_parent
+[demo] membership m_student
+[demo] membership m_multi_a
+[demo] membership m_multi_b
+[demo] membership m_independent
+[demo] membership m_suspended_membership
+[demo] membership m_revoked_membership
+[demo] membership m_oakwood_admin
+[demo] entitlement ent_sunrise_academy_timetable
+[demo] entitlement ent_sunrise_academy_attendance
+[demo] entitlement ent_sunrise_academy_finance
+[demo] entitlement ent_oakwood_prep_timetable_only
+[demo] entitlement ent_sunrise_international_finance_expired
+[demo] Demo scenario seed complete (identity/institutions/entitlements only — no operational people/academic fabrications).
+..[demo] organisation sunrise_education_group
+[demo] organisation oakwood_education_trust
+[demo] school sunrise_academy
+[demo] school sunrise_international
+[demo] school oakwood_prep
+[demo] school empty_school
+[demo] campus sunrise_academy_main
+[demo] campus sunrise_academy_east
+[demo] campus sunrise_international_main
+[demo] campus oakwood_prep_main
+[demo] user demo_platform_admin
+[demo] user demo_org_admin
+[demo] user demo_school_owner
+[demo] user demo_school_admin
+[demo] user demo_teacher
+[demo] user demo_bursar
+[demo] user demo_parent
+[demo] user demo_student
+[demo] user demo_multi_school
+[demo] user demo_independent_learner
+[demo] user demo_suspended_user
+[demo] user demo_oakwood_admin
+[demo] membership m_org_admin
+[demo] membership m_school_owner
+[demo] membership m_school_admin
+[demo] membership m_teacher
+[demo] membership m_bursar
+[demo] membership m_parent
+[demo] membership m_student
+[demo] membership m_multi_a
+[demo] membership m_multi_b
+[demo] membership m_independent
+[demo] membership m_suspended_membership
+[demo] membership m_revoked_membership
+[demo] membership m_oakwood_admin
+[demo] entitlement ent_sunrise_academy_timetable
+[demo] entitlement ent_sunrise_academy_attendance
+[demo] entitlement ent_sunrise_academy_finance
+[demo] entitlement ent_oakwood_prep_timetable_only
+[demo] entitlement ent_sunrise_international_finance_expired
+[demo] Demo scenario seed complete (identity/institutions/entitlements only — no operational people/academic fabrications).
+..............................................................................
+
+Finished in 151.263859s, 3.6559 runs/s, 35.1902 assertions/s.
+553 runs, 5323 assertions, 0 failures, 0 errors, 0 skips

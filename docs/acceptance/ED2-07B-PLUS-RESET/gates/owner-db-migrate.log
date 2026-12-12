@@ -1,0 +1,354 @@
+== 20261210150000 FixActiveStorageRecordIdForUuid: migrating ==================
+-- index_exists?(:active_storage_attachments, [:record_type, :record_id, :name, :blob_id], {name: "index_active_storage_attachments_uniqueness"})
+   -> 0.0089s
+-- remove_index(:active_storage_attachments, {name: "index_active_storage_attachments_uniqueness"})
+   -> 0.0056s
+-- execute("DELETE FROM active_storage_attachments WHERE record_type IN ('InstitutionalFile', 'ImportReview')")
+   -> 0.0022s
+-- change_column(:active_storage_attachments, :record_id, :string, {null: false})
+   -> 0.0120s
+-- add_index(:active_storage_attachments, [:record_type, :record_id, :name, :blob_id], {unique: true, name: "index_active_storage_attachments_uniqueness"})
+   -> 0.0022s
+== 20261210150000 FixActiveStorageRecordIdForUuid: migrated (0.0310s) =========
+
+== 20261210220000 ExpandCommunicationDeliveriesForEd205: migrating ============
+-- change_table(:communication_deliveries, {bulk: true})
+   -> 0.0069s
+-- add_index(:communication_deliveries, :organisation_id)
+   -> 0.0023s
+-- add_index(:communication_deliveries, :school_id)
+   -> 0.0046s
+-- add_index(:communication_deliveries, :category)
+   -> 0.0018s
+-- add_index(:communication_deliveries, [:source_type, :source_id], {name: "index_communication_deliveries_on_source"})
+   -> 0.0017s
+-- add_index(:communication_deliveries, :correlation_id)
+   -> 0.0014s
+-- add_index(:communication_deliveries, :idempotency_key, {unique: true, where: "idempotency_key IS NOT NULL"})
+   -> 0.0048s
+-- add_check_constraint(:communication_deliveries, "category IN ('platform_essential', 'transactional_institutional', 'commercial_optional')", {name: "communication_deliveries_category_allowed"})
+   -> 0.0032s
+== 20261210220000 ExpandCommunicationDeliveriesForEd205: migrated (0.0267s) ===
+
+== 20261211010000 Ed205CommunicationsEngine: migrating ========================
+-- remove_check_constraint(:communication_deliveries, {name: "communication_deliveries_status_allowed"})
+   -> 0.0043s
+-- remove_check_constraint(:communication_deliveries, {name: "communication_deliveries_channel_sms"})
+   -> 0.0011s
+-- change_table(:communication_deliveries, {bulk: true})
+   -> 0.0033s
+-- add_check_constraint(:communication_deliveries, "channel IN ('sms', 'email', 'in_app')", {name: "communication_deliveries_channel_allowed"})
+   -> 0.0007s
+-- add_check_constraint(:communication_deliveries, "status IN ('pending','scheduled','queued','processing','simulated','suppressed','cancelled','sandbox_accepted','accepted','delivered','failed','undeliverable','unknown')", {name: "communication_deliveries_status_allowed"})
+   -> 0.0010s
+-- add_index(:communication_deliveries, :provider_message_id)
+   -> 0.0018s
+-- add_index(:communication_deliveries, :operation_key)
+   -> 0.0015s
+-- add_index(:communication_deliveries, :available_at)
+   -> 0.0017s
+-- add_index(:communication_deliveries, :status)
+   -> 0.0017s
+-- add_index(:communication_deliveries, :campus_id)
+   -> 0.0020s
+-- create_table(:communication_templates, {id: :uuid, default: #<Proc:0x0000000128b247a0 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211010000_ed2_05_communications_engine.rb:44 (lambda)>})
+   -> 0.0070s
+-- add_index(:communication_templates, [:key, :version, :channel, :locale], {unique: true, name: "index_communication_templates_identity"})
+   -> 0.0016s
+-- add_check_constraint(:communication_templates, "protection IN ('platform','authentication','institutional','school_custom','commercial')", {name: "communication_templates_protection_allowed"})
+   -> 0.0007s
+-- add_check_constraint(:communication_templates, "category IN ('platform_essential','transactional_institutional','commercial_optional')", {name: "communication_templates_category_allowed"})
+   -> 0.0011s
+-- create_table(:communication_preferences, {id: :uuid, default: #<Proc:0x0000000128c66c80 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211010000_ed2_05_communications_engine.rb:67 (lambda)>})
+   -> 0.0050s
+-- add_index(:communication_preferences, [:organisation_id, :school_id, :user_id, :destination, :channel, :category], {unique: true, name: "index_communication_preferences_identity"})
+   -> 0.0022s
+-- create_table(:communication_suppressions, {id: :uuid, default: #<Proc:0x0000000128c60538 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211010000_ed2_05_communications_engine.rb:84 (lambda)>})
+   -> 0.0024s
+-- add_index(:communication_suppressions, [:channel, :destination, :organisation_id], {name: "index_communication_suppressions_lookup"})
+   -> 0.0015s
+-- add_index(:communication_suppressions, :provider_event_id, {unique: true, where: "provider_event_id IS NOT NULL"})
+   -> 0.0030s
+-- create_table(:communication_delivery_receipts, {id: :uuid, default: #<Proc:0x0000000128da5da8 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211010000_ed2_05_communications_engine.rb:101 (lambda)>})
+   -> 0.0055s
+-- add_index(:communication_delivery_receipts, :communication_delivery_id)
+   -> 0.0021s
+-- add_index(:communication_delivery_receipts, [:provider, :provider_event_id], {unique: true, where: "provider_event_id IS NOT NULL", name: "index_communication_delivery_receipts_provider_event"})
+   -> 0.0036s
+-- add_foreign_key(:communication_delivery_receipts, :communication_deliveries)
+   -> 0.0073s
+-- create_table(:communication_usage_records, {id: :uuid, default: #<Proc:0x0000000128ee8530 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211010000_ed2_05_communications_engine.rb:118 (lambda)>})
+   -> 0.0066s
+-- add_index(:communication_usage_records, :organisation_id)
+   -> 0.0013s
+-- add_index(:communication_usage_records, :communication_delivery_id)
+   -> 0.0011s
+-- add_index(:communication_usage_records, :idempotency_key, {unique: true, where: "idempotency_key IS NOT NULL"})
+   -> 0.0029s
+-- add_check_constraint(:communication_usage_records, "measurement_class IN ('estimated','measured','provider_confirmed_usage','provider_confirmed_cost','unknown_cost')", {name: "communication_usage_measurement_class_allowed"})
+   -> 0.0006s
+== 20261211010000 Ed205CommunicationsEngine: migrated (0.0747s) ===============
+
+== 20261211020000 Ed206CommercialPlatform: migrating ==========================
+-- create_table(:commercial_products, {id: :uuid, default: #<Proc:0x000000012914fdc8 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211020000_ed2_06_commercial_platform.rb:7 (lambda)>})
+   -> 0.0043s
+-- add_index(:commercial_products, :solution_key, {unique: true})
+   -> 0.0013s
+-- add_check_constraint(:commercial_products, "publication_status IN ('draft','published','retired')", {name: "commercial_products_publication_status"})
+   -> 0.0007s
+-- add_check_constraint(:commercial_products, "purchase_status IN ('unavailable','discovery','purchasable')", {name: "commercial_products_purchase_status"})
+   -> 0.0006s
+-- create_table(:commercial_price_books, {id: :uuid, default: #<Proc:0x0000000129141c28 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211020000_ed2_06_commercial_platform.rb:23 (lambda)>})
+   -> 0.0036s
+-- add_index(:commercial_price_books, [:code, :version], {unique: true})
+   -> 0.0011s
+-- add_check_constraint(:commercial_price_books, "status IN ('draft','published','retired')", {name: "commercial_price_books_status"})
+   -> 0.0006s
+-- create_table(:commercial_prices, {id: :uuid, default: #<Proc:0x0000000129288cf8 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211020000_ed2_06_commercial_platform.rb:40 (lambda)>})
+   -> 0.0035s
+-- add_index(:commercial_prices, [:price_book_id, :solution_key, :size_band, :billing_interval, :interval_count], {unique: true, name: "index_commercial_prices_identity"})
+   -> 0.0013s
+-- add_foreign_key(:commercial_prices, :commercial_price_books, {column: :price_book_id})
+   -> 0.0015s
+-- create_table(:commercial_bundles, {id: :uuid, default: #<Proc:0x00000001293ef808 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211020000_ed2_06_commercial_platform.rb:57 (lambda)>})
+   -> 0.0046s
+-- add_index(:commercial_bundles, :code, {unique: true})
+   -> 0.0019s
+-- create_table(:commercial_promotions, {id: :uuid, default: #<Proc:0x00000001293e8b48 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211020000_ed2_06_commercial_platform.rb:73 (lambda)>})
+   -> 0.0051s
+-- add_index(:commercial_promotions, :code, {unique: true})
+   -> 0.0009s
+-- create_table(:commercial_billing_accounts, {id: :uuid, default: #<Proc:0x00000001293e1c30 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211020000_ed2_06_commercial_platform.rb:90 (lambda)>})
+   -> 0.0168s
+-- add_index(:commercial_billing_accounts, [:organisation_id, :school_id], {unique: true, name: "index_commercial_billing_accounts_scope"})
+   -> 0.0019s
+-- create_table(:commercial_quotes, {id: :uuid, default: #<Proc:0x000000012149aeb8 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211020000_ed2_06_commercial_platform.rb:100 (lambda)>})
+   -> 0.0048s
+-- add_index(:commercial_quotes, :idempotency_key, {unique: true, where: "idempotency_key IS NOT NULL"})
+   -> 0.0036s
+-- add_foreign_key(:commercial_quotes, :commercial_billing_accounts, {column: :billing_account_id})
+   -> 0.0017s
+-- add_foreign_key(:commercial_quotes, :commercial_price_books, {column: :price_book_id})
+   -> 0.0013s
+-- create_table(:commercial_subscriptions, {id: :uuid, default: #<Proc:0x000000012053a018 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211020000_ed2_06_commercial_platform.rb:128 (lambda)>})
+   -> 0.0035s
+-- add_index(:commercial_subscriptions, :idempotency_key, {unique: true, where: "idempotency_key IS NOT NULL"})
+   -> 0.0031s
+-- add_foreign_key(:commercial_subscriptions, :commercial_billing_accounts, {column: :billing_account_id})
+   -> 0.0015s
+-- create_table(:commercial_subscription_items, {id: :uuid, default: #<Proc:0x000000012190c1b8 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211020000_ed2_06_commercial_platform.rb:147 (lambda)>})
+   -> 0.0055s
+-- add_index(:commercial_subscription_items, [:subscription_id, :solution_key], {unique: true, name: "index_commercial_subscription_items_unique"})
+   -> 0.0016s
+-- add_foreign_key(:commercial_subscription_items, :commercial_subscriptions, {column: :subscription_id})
+   -> 0.0052s
+-- create_table(:commercial_invoices, {id: :uuid, default: #<Proc:0x000000012178b5a0 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211020000_ed2_06_commercial_platform.rb:161 (lambda)>})
+   -> 0.0060s
+-- add_index(:commercial_invoices, :invoice_number, {unique: true})
+   -> 0.0017s
+-- add_foreign_key(:commercial_invoices, :commercial_billing_accounts, {column: :billing_account_id})
+   -> 0.0022s
+-- create_table(:commercial_payments, {id: :uuid, default: #<Proc:0x000000012525f690 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211020000_ed2_06_commercial_platform.rb:184 (lambda)>})
+   -> 0.0047s
+-- add_index(:commercial_payments, :idempotency_key, {unique: true})
+   -> 0.0012s
+-- add_index(:commercial_payments, [:provider, :provider_reference], {unique: true, where: "provider_reference IS NOT NULL"})
+   -> 0.0025s
+-- add_foreign_key(:commercial_payments, :commercial_invoices, {column: :invoice_id})
+   -> 0.0016s
+-- create_table(:commercial_allowance_policies, {id: :uuid, default: #<Proc:0x0000000124af7dd0 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211020000_ed2_06_commercial_platform.rb:202 (lambda)>})
+   -> 0.0055s
+-- add_index(:commercial_allowance_policies, :code, {unique: true})
+   -> 0.0017s
+-- change_table(:solution_entitlements, {bulk: true})
+   -> 0.0033s
+-- add_index(:solution_entitlements, :subscription_id)
+   -> 0.0021s
+== 20261211020000 Ed206CommercialPlatform: migrated (0.1143s) =================
+
+== 20261211033000 Ed207aTimetableFoundation: migrating ========================
+-- create_table(:timetable_calendars, {id: :uuid, default: #<Proc:0x00000001270059d8 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211033000_ed2_07a_timetable_foundation.rb:7 (lambda)>})
+   -> 0.0059s
+-- add_index(:timetable_calendars, [:school_id, :academic_year_id, :name], {unique: true, name: "index_timetable_calendars_identity"})
+   -> 0.0024s
+-- add_check_constraint(:timetable_calendars, "status IN ('draft','active','archived')", {name: "timetable_calendars_status"})
+   -> 0.0007s
+-- create_table(:timetable_time_slots, {id: :uuid, default: #<Proc:0x00000001274ea7f0 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211033000_ed2_07a_timetable_foundation.rb:22 (lambda)>})
+   -> 0.0051s
+-- add_index(:timetable_time_slots, [:calendar_id, :code], {unique: true})
+   -> 0.0011s
+-- add_foreign_key(:timetable_time_slots, :timetable_calendars, {column: :calendar_id})
+   -> 0.0019s
+-- add_check_constraint(:timetable_time_slots, "slot_kind IN ('teaching','break','assembly','other')", {name: "timetable_time_slots_kind"})
+   -> 0.0008s
+-- create_table(:timetable_rooms, {id: :uuid, default: #<Proc:0x00000001285a4d98 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211033000_ed2_07a_timetable_foundation.rb:37 (lambda)>})
+   -> 0.0047s
+-- add_index(:timetable_rooms, [:school_id, :code], {unique: true})
+   -> 0.0019s
+-- create_table(:timetable_lesson_requirements, {id: :uuid, default: #<Proc:0x000000012866be70 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211033000_ed2_07a_timetable_foundation.rb:50 (lambda)>})
+   -> 0.0048s
+-- add_index(:timetable_lesson_requirements, [:calendar_id, :class_section_id, :subject_id], {unique: true, name: "index_timetable_lesson_requirements_unique"})
+   -> 0.0011s
+-- add_foreign_key(:timetable_lesson_requirements, :timetable_calendars, {column: :calendar_id})
+   -> 0.0016s
+-- create_table(:timetable_teacher_availabilities, {id: :uuid, default: #<Proc:0x000000012950f008 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211033000_ed2_07a_timetable_foundation.rb:63 (lambda)>})
+   -> 0.0040s
+-- add_index(:timetable_teacher_availabilities, [:calendar_id, :staff_member_id, :day_of_week, :starts_at_local], {unique: true, name: "index_timetable_teacher_availabilities_unique"})
+   -> 0.0016s
+-- add_foreign_key(:timetable_teacher_availabilities, :timetable_calendars, {column: :calendar_id})
+   -> 0.0017s
+-- create_table(:timetable_constraint_rules, {id: :uuid, default: #<Proc:0x0000000129506390 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211033000_ed2_07a_timetable_foundation.rb:76 (lambda)>})
+   -> 0.0046s
+-- add_index(:timetable_constraint_rules, [:school_id, :calendar_id, :code], {unique: true, name: "index_timetable_constraint_rules_unique"})
+   -> 0.0015s
+-- add_check_constraint(:timetable_constraint_rules, "severity IN ('hard','soft')", {name: "timetable_constraint_rules_severity"})
+   -> 0.0007s
+-- create_table(:timetable_versions, {id: :uuid, default: #<Proc:0x00000001293ed968 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211033000_ed2_07a_timetable_foundation.rb:89 (lambda)>})
+   -> 0.0032s
+-- add_index(:timetable_versions, [:calendar_id, :version_number], {unique: true})
+   -> 0.0016s
+-- add_foreign_key(:timetable_versions, :timetable_calendars, {column: :calendar_id})
+   -> 0.0016s
+-- add_check_constraint(:timetable_versions, "status IN ('draft','validated','published','archived','superseded')", {name: "timetable_versions_status"})
+   -> 0.0007s
+-- create_table(:timetable_generation_requests, {id: :uuid, default: #<Proc:0x00000001293e1500 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211033000_ed2_07a_timetable_foundation.rb:107 (lambda)>})
+   -> 0.0058s
+-- add_index(:timetable_generation_requests, :calendar_id)
+   -> 0.0015s
+-- add_foreign_key(:timetable_generation_requests, :timetable_calendars, {column: :calendar_id})
+   -> 0.0017s
+-- add_check_constraint(:timetable_generation_requests, "status IN ('queued','preparing','processing','finalizing','completed','failed','cancelled')", {name: "timetable_generation_requests_status"})
+   -> 0.0008s
+-- create_table(:timetable_allocations, {id: :uuid, default: #<Proc:0x0000000129144798 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211033000_ed2_07a_timetable_foundation.rb:128 (lambda)>})
+   -> 0.0036s
+-- add_index(:timetable_allocations, [:version_id, :day_of_week, :time_slot_id, :class_section_id], {unique: true, name: "index_timetable_allocations_class_slot"})
+   -> 0.0016s
+-- add_foreign_key(:timetable_allocations, :timetable_versions, {column: :version_id})
+   -> 0.0017s
+-- add_foreign_key(:timetable_allocations, :timetable_time_slots, {column: :time_slot_id})
+   -> 0.0014s
+-- create_table(:timetable_conflicts, {id: :uuid, default: #<Proc:0x0000000129028760 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211033000_ed2_07a_timetable_foundation.rb:144 (lambda)>})
+   -> 0.0051s
+-- add_index(:timetable_conflicts, [:version_id, :code, :status])
+   -> 0.0016s
+-- add_foreign_key(:timetable_conflicts, :timetable_versions, {column: :version_id})
+   -> 0.0015s
+-- add_check_constraint(:timetable_conflicts, "severity IN ('hard','soft')", {name: "timetable_conflicts_severity"})
+   -> 0.0005s
+== 20261211033000 Ed207aTimetableFoundation: migrated (0.0802s) ===============
+
+== 20261211040000 Ed207bPlusSchoolDayStructures: migrating ====================
+-- create_table(:school_day_structures, {id: :uuid, default: #<Proc:0x0000000128da4e80 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211040000_ed2_07b_plus_school_day_structures.rb:7 (lambda)>})
+   -> 0.0058s
+-- add_index(:school_day_structures, [:school_id, :name], {unique: true, name: "index_school_day_structures_identity"})
+   -> 0.0030s
+-- add_check_constraint(:school_day_structures, "status IN ('active','archived')", {name: "school_day_structures_status"})
+   -> 0.0008s
+-- add_check_constraint(:school_day_structures, "kind IN ('regular','friday','saturday','early_childhood','primary','junior_high','senior_high','morning_shift','afternoon_shift','examination','special','custom')", {name: "school_day_structures_kind"})
+   -> 0.0055s
+-- create_table(:school_day_revisions, {id: :uuid, default: #<Proc:0x0000000128c669d8 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211040000_ed2_07b_plus_school_day_structures.rb:26 (lambda)>})
+   -> 0.0057s
+-- add_index(:school_day_revisions, [:structure_id, :revision_number], {unique: true, name: "index_school_day_revisions_number"})
+   -> 0.0014s
+-- add_foreign_key(:school_day_revisions, :school_day_structures, {column: :structure_id})
+   -> 0.0020s
+-- add_check_constraint(:school_day_revisions, "status IN ('draft','validated','approved','archived')", {name: "school_day_revisions_status"})
+   -> 0.0008s
+-- add_check_constraint(:school_day_revisions, "source IN ('manual','guided','template','planning_engine','copy')", {name: "school_day_revisions_source"})
+   -> 0.0007s
+-- create_table(:school_day_activities, {id: :uuid, default: #<Proc:0x0000000128a25200 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211040000_ed2_07b_plus_school_day_structures.rb:54 (lambda)>})
+   -> 0.0046s
+-- add_index(:school_day_activities, [:revision_id, :position])
+   -> 0.0012s
+-- add_index(:school_day_activities, [:revision_id, :code], {unique: true})
+   -> 0.0010s
+-- add_foreign_key(:school_day_activities, :school_day_revisions, {column: :revision_id})
+   -> 0.0016s
+-- add_check_constraint(:school_day_activities, "allocation_policy IN ('ordinary_teaching','protected_non_teaching','designated_restricted','fixed_scheduled','unallocated')", {name: "school_day_activities_allocation_policy"})
+   -> 0.0008s
+-- add_check_constraint(:school_day_activities, "duration_minutes > 0", {name: "school_day_activities_duration_positive"})
+   -> 0.0012s
+-- add_check_constraint(:school_day_activities, "transition_after_minutes >= 0", {name: "school_day_activities_transition_nonneg"})
+   -> 0.0007s
+-- create_table(:school_day_assignments, {id: :uuid, default: #<Proc:0x000000012872f820 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211040000_ed2_07b_plus_school_day_structures.rb:83 (lambda)>})
+   -> 0.0050s
+-- add_index(:school_day_assignments, [:school_id, :scope_type, :scope_id, :day_of_week], {name: "index_school_day_assignments_scope"})
+   -> 0.0129s
+-- add_foreign_key(:school_day_assignments, :school_day_structures, {column: :structure_id})
+   -> 0.0020s
+-- add_check_constraint(:school_day_assignments, "scope_type IN ('school','campus','education_level','class_section','shift')", {name: "school_day_assignments_scope_type"})
+   -> 0.0009s
+-- add_check_constraint(:school_day_assignments, "status IN ('active','archived')", {name: "school_day_assignments_status"})
+   -> 0.0009s
+-- add_check_constraint(:school_day_assignments, "day_of_week IS NULL OR (day_of_week >= 0 AND day_of_week <= 6)", {name: "school_day_assignments_weekday"})
+   -> 0.0008s
+-- create_table(:school_day_date_exceptions, {id: :uuid, default: #<Proc:0x0000000120c7aa30 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211040000_ed2_07b_plus_school_day_structures.rb:115 (lambda)>})
+   -> 0.0054s
+-- add_index(:school_day_date_exceptions, [:school_id, :on_date, :campus_id, :class_section_id], {unique: true, name: "index_school_day_date_exceptions_unique"})
+   -> 0.0015s
+-- add_foreign_key(:school_day_date_exceptions, :school_day_structures, {column: :structure_id})
+   -> 0.0024s
+-- add_check_constraint(:school_day_date_exceptions, "status IN ('active','archived')", {name: "school_day_date_exceptions_status"})
+   -> 0.0008s
+-- create_table(:school_day_templates, {id: :uuid, default: #<Proc:0x0000000121a04ef8 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211040000_ed2_07b_plus_school_day_structures.rb:135 (lambda)>})
+   -> 0.0074s
+-- add_index(:school_day_templates, [:source, :organisation_id, :school_id, :key, :template_version], {unique: true, name: "index_school_day_templates_identity"})
+   -> 0.0018s
+-- add_check_constraint(:school_day_templates, "source IN ('system','institution')", {name: "school_day_templates_source"})
+   -> 0.0008s
+-- add_check_constraint(:school_day_templates, "status IN ('active','archived')", {name: "school_day_templates_status"})
+   -> 0.0006s
+-- create_table(:school_day_guided_sessions, {id: :uuid, default: #<Proc:0x00000001218064d0 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211040000_ed2_07b_plus_school_day_structures.rb:158 (lambda)>})
+   -> 0.0043s
+-- add_index(:school_day_guided_sessions, [:school_id, :actor_id, :status])
+   -> 0.0017s
+-- add_foreign_key(:school_day_guided_sessions, :school_day_structures, {column: :structure_id})
+   -> 0.0015s
+-- add_foreign_key(:school_day_guided_sessions, :school_day_revisions, {column: :draft_revision_id})
+   -> 0.0013s
+-- add_check_constraint(:school_day_guided_sessions, "status IN ('in_progress','completed','abandoned')", {name: "school_day_guided_sessions_status"})
+   -> 0.0007s
+-- create_table(:school_day_insight_dismissals, {id: :uuid, default: #<Proc:0x000000012525a5c8 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211040000_ed2_07b_plus_school_day_structures.rb:178 (lambda)>})
+   -> 0.0038s
+-- add_index(:school_day_insight_dismissals, [:revision_id, :insight_code], {unique: true, name: "index_school_day_insight_dismissals_unique"})
+   -> 0.0013s
+-- add_foreign_key(:school_day_insight_dismissals, :school_day_revisions, {column: :revision_id})
+   -> 0.0014s
+-- add_column(:timetable_calendars, :school_day_structure_id, :uuid)
+   -> 0.0007s
+-- add_foreign_key(:timetable_calendars, :school_day_structures, {column: :school_day_structure_id})
+   -> 0.0019s
+== 20261211040000 Ed207bPlusSchoolDayStructures: migrated (0.0987s) ===========
+
+== 20261211083000 Ed207bpOperatingWindows: migrating ==========================
+-- change_table(:school_day_revisions, {bulk: true})
+   -> 0.0028s
+== 20261211083000 Ed207bpOperatingWindows: migrated (0.0029s) =================
+
+== 20261211140000 Ed207bpResetDropSchoolDay: migrating ========================
+-- foreign_key_exists?(:timetable_calendars, :school_day_structures)
+   -> 0.0041s
+-- remove_foreign_key(:timetable_calendars, :school_day_structures)
+   -> 0.0032s
+-- column_exists?(:timetable_calendars, :school_day_structure_id)
+   -> 0.0009s
+-- remove_column(:timetable_calendars, :school_day_structure_id, :uuid)
+   -> 0.0007s
+-- drop_table(:school_day_insight_dismissals, {if_exists: true})
+   -> 0.0011s
+-- drop_table(:school_day_activities, {if_exists: true})
+   -> 0.0030s
+-- drop_table(:school_day_date_exceptions, {if_exists: true})
+   -> 0.0022s
+-- drop_table(:school_day_assignments, {if_exists: true})
+   -> 0.0027s
+-- drop_table(:school_day_guided_sessions, {if_exists: true})
+   -> 0.0030s
+-- drop_table(:school_day_revisions, {if_exists: true})
+   -> 0.0032s
+-- drop_table(:school_day_structures, {if_exists: true})
+   -> 0.0019s
+-- drop_table(:school_day_templates, {if_exists: true})
+   -> 0.0016s
+== 20261211140000 Ed207bpResetDropSchoolDay: migrated (0.0277s) ===============
+

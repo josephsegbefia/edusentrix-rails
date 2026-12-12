@@ -1,0 +1,205 @@
+{
+  "contract": "Refine the four School Week pages and both daily/weekly views using the approved schedule form and shared academic UI. Full workspace width, one page heading, clear settings and timeline hierarchy, responsive layouts and preserved draft/recovery endpoints. See contract.md.",
+  "targetViewports": [
+    "1920x1080",
+    "1440x1000",
+    "1280x900",
+    "768x1024",
+    "390x844"
+  ],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "One h1 asserted on every page at five widths. Space selects a lesson; Escape closes the activity dialog and restores trigger focus; Enter reopens it. Settings focuses its labelled time field. Weekly regions accept keyboard horizontal scrolling. Visible inputs checked for labels; reduced motion enabled. Shared default, muted, brand and success text colours have at least 4.5:1 contrast on their surface backgrounds; see README."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "Thirty rendered page/view and viewport combinations have no page-level horizontal overflow. Browser bounds match both shared workspace content edges within 1px at all five target widths. Settings and details stack on smaller screens, and weekly views scroll inside labelled focusable regions."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "pass",
+      "evidence": "Delayed preview responses by 600ms while changing the lesson end time; the current plan remains rendered. See editor-loading-retains-plan.png."
+    },
+    "empty": {
+      "status": "pass",
+      "evidence": "Visited an isolated school without routines on desktop and mobile. The existing illustration and New schedule action remain available. See empty-overview-desktop.png and empty-overview-mobile.png."
+    },
+    "error": {
+      "status": "pass",
+      "evidence": "Inverted lesson times show a correctable editor error. Invalid recovery opening/closing times disable Continue and update the same mobile preview; correction restores it. See editor-invalid-time.png and recovery-invalid-mobile.png."
+    },
+    "partial": {
+      "status": "pass",
+      "evidence": "Recovered answers show available approach, scope and days while opening/closing times remain unconfirmed. The page explains that the day preview appears as answers are entered. See after-recovery-1440.png."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "Activity editing, Undo/Redo, combined lessons and Save schedule persisted the expected draft, activities, combined units and original weekdays. Friday exception creates a persisted new draft. Recovery Continue persists hours and Open in visual editor converts the draft. See editor-saved-draft.png, friday-exception-draft.png and recovered-visual-editor.png."
+    },
+    "permission": {
+      "status": "pass",
+      "evidence": "A teacher with explicit scheduling.week.read access can inspect the overview; New schedule, Copy to edit and Open editor are absent. Connected development browser independently redirected to sign-in. See read-only-overview.png."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "1920x1080",
+      "artifact": "after-overview-daily-1920.png",
+      "observation": "overview-daily: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "1440x1000",
+      "artifact": "after-overview-daily-1440.png",
+      "observation": "overview-daily: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "1280x900",
+      "artifact": "after-overview-daily-1280.png",
+      "observation": "overview-daily: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "768x1024",
+      "artifact": "after-overview-daily-768.png",
+      "observation": "overview-daily: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "after-overview-daily-390.png",
+      "observation": "overview-daily: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "1920x1080",
+      "artifact": "after-overview-weekly-1920.png",
+      "observation": "overview-weekly: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "1440x1000",
+      "artifact": "after-overview-weekly-1440.png",
+      "observation": "overview-weekly: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "1280x900",
+      "artifact": "after-overview-weekly-1280.png",
+      "observation": "overview-weekly: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "768x1024",
+      "artifact": "after-overview-weekly-768.png",
+      "observation": "overview-weekly: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "after-overview-weekly-390.png",
+      "observation": "overview-weekly: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "1920x1080",
+      "artifact": "after-editor-daily-1920.png",
+      "observation": "editor-daily: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "1440x1000",
+      "artifact": "after-editor-daily-1440.png",
+      "observation": "editor-daily: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "1280x900",
+      "artifact": "after-editor-daily-1280.png",
+      "observation": "editor-daily: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "768x1024",
+      "artifact": "after-editor-daily-768.png",
+      "observation": "editor-daily: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "after-editor-daily-390.png",
+      "observation": "editor-daily: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "1920x1080",
+      "artifact": "after-editor-weekly-1920.png",
+      "observation": "editor-weekly: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "1440x1000",
+      "artifact": "after-editor-weekly-1440.png",
+      "observation": "editor-weekly: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "1280x900",
+      "artifact": "after-editor-weekly-1280.png",
+      "observation": "editor-weekly: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "768x1024",
+      "artifact": "after-editor-weekly-768.png",
+      "observation": "editor-weekly: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "after-editor-weekly-390.png",
+      "observation": "editor-weekly: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "1920x1080",
+      "artifact": "after-summary-1920.png",
+      "observation": "summary: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "1440x1000",
+      "artifact": "after-summary-1440.png",
+      "observation": "summary: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "1280x900",
+      "artifact": "after-summary-1280.png",
+      "observation": "summary: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "768x1024",
+      "artifact": "after-summary-768.png",
+      "observation": "summary: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "after-summary-390.png",
+      "observation": "summary: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "1920x1080",
+      "artifact": "after-recovery-1920.png",
+      "observation": "recovery: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "1440x1000",
+      "artifact": "after-recovery-1440.png",
+      "observation": "recovery: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "1280x900",
+      "artifact": "after-recovery-1280.png",
+      "observation": "recovery: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "768x1024",
+      "artifact": "after-recovery-768.png",
+      "observation": "recovery: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "after-recovery-390.png",
+      "observation": "recovery: reviewed typography, spacing and wrapping; browser measurements confirm full workspace width, one h1 and no page overflow."
+    }
+  ],
+  "validation": {
+    "focusedTests": "10 runs, 212 assertions, 0 failures, 0 errors, 0 skips",
+    "log": "verification-results.log",
+    "browserWalkthrough": "browser_walkthrough.rb",
+    "developmentSession": "Signed out; signed-in rendered journeys used an isolated test database. No development operational data was created.",
+    "finalReview": "8 runs, 197 assertions, 0 failures, 0 errors, 0 skips; final rendered journey plus seven integration tests, including multi-level weekly grouping",
+    "finalReviewLog": "final-review-results.log",
+    "stylesheetBuild": "Passed; build-results.log"
+  }
+}

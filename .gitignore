@@ -68,3 +68,6 @@ yarn-debug.log*
 # Ignore dotenv local overrides
 .env.local
 .env.*.local
+
+# Large review archives — keep manifests in git; store zips outside the repo
+/docs/exports/*.zip

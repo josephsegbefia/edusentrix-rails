@@ -1,0 +1,274 @@
+== app/channels/institution_stream_channel.rb ==
+C: 45:  1: [Correctable] Layout/EmptyLinesAroundMethodBody: Extra empty line detected at method body end.
+== app/components/concerns/ui/picker_field_helpers.rb ==
+C: 28:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/components/ui/action_menu_component.rb ==
+C: 17: 19: [Correctable] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C: 17: 39: Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C:129:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/components/ui/alert_component.rb ==
+C:  2:  1: [Correctable] Layout/EmptyLineAfterMagicComment: Expected at least 1 empty line after magic comments; found 0.
+== app/components/ui/avatar_component.rb ==
+C:  2:  1: [Correctable] Layout/EmptyLineAfterMagicComment: Expected at least 1 empty line after magic comments; found 0.
+== app/components/ui/avatar_group_component.rb ==
+C:  2:  1: [Correctable] Layout/EmptyLineAfterMagicComment: Expected at least 1 empty line after magic comments; found 0.
+== app/components/ui/badge_component.rb ==
+C:  2:  1: [Correctable] Layout/EmptyLineAfterMagicComment: Expected at least 1 empty line after magic comments; found 0.
+== app/components/ui/breadcrumbs_component.rb ==
+C:  2:  1: [Correctable] Layout/EmptyLineAfterMagicComment: Expected at least 1 empty line after magic comments; found 0.
+== app/components/ui/combobox_component.rb ==
+C:  9:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/components/ui/container_component.rb ==
+C:  2:  1: [Correctable] Layout/EmptyLineAfterMagicComment: Expected at least 1 empty line after magic comments; found 0.
+== app/components/ui/currency_input_component.rb ==
+C:108:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/components/ui/data_table_component.rb ==
+C: 59: 19: [Correctable] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C: 59: 67: Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C:166: 25: [Correctable] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C:166: 68: Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C:194: 21: [Correctable] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C:194: 44: Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C:361: 14: [Correctable] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C:361: 47: Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C:362: 12: [Correctable] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C:362: 35: Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C:419:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/components/ui/date_range_picker_component.rb ==
+C: 86: 23: [Correctable] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C: 86: 48: Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C:157:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/components/ui/date_time_picker_component.rb ==
+C:197:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/components/ui/divider_component.rb ==
+C:  2:  1: [Correctable] Layout/EmptyLineAfterMagicComment: Expected at least 1 empty line after magic comments; found 0.
+== app/components/ui/drawer_component.rb ==
+C: 33: 19: [Correctable] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C: 33: 58: Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C: 70: 19: [Correctable] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C: 70: 56: Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C:126:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/components/ui/file_uploader_component.rb ==
+C:106:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/components/ui/month_picker_component.rb ==
+C:106:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/components/ui/multi_select_component.rb ==
+C:  9:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/components/ui/otp_input_component.rb ==
+C: 98:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/components/ui/page_header_component.rb ==
+C:  2:  1: [Correctable] Layout/EmptyLineAfterMagicComment: Expected at least 1 empty line after magic comments; found 0.
+== app/components/ui/popover_component.rb ==
+C: 16: 19: [Correctable] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C: 16: 51: Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C: 58:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/components/ui/section_header_component.rb ==
+C:  2:  1: [Correctable] Layout/EmptyLineAfterMagicComment: Expected at least 1 empty line after magic comments; found 0.
+== app/components/ui/select_component.rb ==
+C:120: 16: [Correctable] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C:120: 73: Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C:364: 14: [Correctable] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C:364: 20: Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C:387:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/components/ui/sheet_component.rb ==
+C: 30: 19: [Correctable] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C: 30: 58: Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C:128:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/components/ui/skeleton_component.rb ==
+C:  2:  1: [Correctable] Layout/EmptyLineAfterMagicComment: Expected at least 1 empty line after magic comments; found 0.
+== app/components/ui/spinner_component.rb ==
+C:  2:  1: [Correctable] Layout/EmptyLineAfterMagicComment: Expected at least 1 empty line after magic comments; found 0.
+== app/components/ui/tag_component.rb ==
+C:  2:  1: [Correctable] Layout/EmptyLineAfterMagicComment: Expected at least 1 empty line after magic comments; found 0.
+== app/components/ui/time_picker_component.rb ==
+C:114:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/components/ui/tooltip_component.rb ==
+C: 16: 19: [Correctable] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C: 16: 50: Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C: 65:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/components/ui/year_picker_component.rb ==
+C:105:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/controllers/concerns/workspace/bound_session_draft_context.rb ==
+C: 20:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/controllers/concerns/workspace/csv_importable.rb ==
+C: 26:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/controllers/design_studio/base_controller.rb ==
+C: 17:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/controllers/design_studio/demo_options_controller.rb ==
+C:  5: 14: [Correctable] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C:  5: 93: Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C: 15:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/controllers/design_studio/demo_tables_controller.rb ==
+C: 59: 14: [Correctable] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C: 59: 36: Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C: 63:  7: [Correctable] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C: 63: 63: Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C: 66:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/controllers/family/children_controller.rb ==
+C: 20:  1: [Correctable] Layout/EmptyLinesAroundClassBody: Extra empty line detected at class body end.
+== app/jobs/tasks/csv_import_job.rb ==
+C: 90:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/models/auth_session.rb ==
+C: 32:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/models/current.rb ==
+C: 71:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== app/models/import_review.rb ==
+C: 59:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/models/membership.rb ==
+C:121:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== app/models/onboarding_draft.rb ==
+C: 11:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/models/organisation.rb ==
+C: 39:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== app/models/otp_challenge.rb ==
+C: 40:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/models/student.rb ==
+C: 58:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== app/models/student_registration_draft.rb ==
+C: 26:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== app/models/timetable/calendar.rb ==
+C: 65:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== app/models/timetable/room.rb ==
+C: 28:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== app/models/timetable/teacher_availability.rb ==
+C: 31:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== app/services/academics/bulk_class_creator.rb ==
+C:121:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== app/services/academics/class_csv_exporter.rb ==
+C: 47:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/services/academics/subject_csv_exporter.rb ==
+C: 43:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/services/academics/subject_offerings_setup.rb ==
+C: 52: 26: [Correctable] Layout/ElseAlignment: Align else with class_sections.
+W: 54: 26: [Correctable] Layout/EndAlignment: end at 54, 25 is not aligned with class_sections = if at 47, 8.
+== app/services/academics/teaching_assigner.rb ==
+C:151:  9: [Correctable] Style/RedundantReturn: Redundant return detected.
+C:169:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/services/auth/otp_digest.rb ==
+C: 22:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/services/auth/otp_verifier.rb ==
+C: 72:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/services/auth/phone_normalizer.rb ==
+C:112:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/services/auth/session_manager.rb ==
+C:146:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/services/cable/authenticator.rb ==
+C: 76:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/services/capabilities/resolver.rb ==
+C:136:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/services/communications/secure_payload.rb ==
+C: 30:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/services/events/outbox_publisher.rb ==
+C: 75:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== app/services/exports/safe_csv.rb ==
+C: 31:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/services/imports/csv_support.rb ==
+C: 63:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/services/imports/review_coordinator.rb ==
+W:129: 17: [Correctable] Layout/EndAlignment: end at 129, 16 is not aligned with allowed = case at 125, 6.
+C:178:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/services/invitations/issuer.rb ==
+C:130:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== app/services/people/guardian_relationship_manager.rb ==
+C:103:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/services/people/staff_csv_exporter.rb ==
+C: 47:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/services/people/staff_csv_importer.rb ==
+C:193:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/services/people/student_csv_exporter.rb ==
+C: 50:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/services/people/student_csv_importer.rb ==
+C:177:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/services/people/student_enrolment_manager.rb ==
+C:186:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== app/services/people/student_registrar.rb ==
+C: 64: 28: [Correctable] Layout/ElseAlignment: Align else with payload[step.to_s].
+W: 66: 28: [Correctable] Layout/EndAlignment: end at 66, 27 is not aligned with payload[step.to_s] = if at 62, 6.
+C:286:  1: [Correctable] Layout/EmptyLinesAroundClassBody: Extra empty line detected at class body end.
+== app/services/workspace/bound_session_draft.rb ==
+C:202:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== config/application.rb ==
+C: 32:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== config/environments/production.rb ==
+C:  5:  1: [Correctable] Layout/EmptyLinesAroundBlockBody: Extra empty line detected at block body beginning.
+== db/migrate/20261208220000_create_authentication_foundation.rb ==
+C:167:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== db/migrate/20261210120000_add_revision_to_student_registration_drafts.rb ==
+C:  9:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== db/migrate/20261210130000_ed2_04_h4_academic_teaching_constraints.rb ==
+C: 37:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== db/migrate/20261210140000_create_import_reviews.rb ==
+C: 45:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== db/seeds.rb ==
+C: 46:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== lib/civil_date.rb ==
+C: 17:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== lib/money_contract.rb ==
+C: 21:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== lib/tasks/demo.rake ==
+C: 42:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== test/application_system_test_case.rb ==
+C:  6: 62: [Correctable] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C:  6: 73: Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+== test/components/ui/currency_input_component_test.rb ==
+C: 21:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/components/ui/data_table_component_test.rb ==
+C: 32: 23: [Correctable] Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C: 32: 58: Layout/SpaceInsideArrayLiteralBrackets: Use space inside array brackets.
+C: 54:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/components/ui/dialog_component_test.rb ==
+C:103:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/components/ui/file_uploader_component_test.rb ==
+C: 23:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/components/ui/otp_input_component_test.rb ==
+C: 14:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/components/ui/phone_input_component_test.rb ==
+C: 15:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/components/ui/select_component_test.rb ==
+C: 64:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/components/ui/selection_card_component_test.rb ==
+C: 76:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== test/components/ui/tooltip_component_test.rb ==
+C: 23:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/controllers/design_studio_controller_test.rb ==
+C: 29:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== test/controllers/dev_lab_controller_test.rb ==
+C:113:  1: [Correctable] Layout/TrailingEmptyLines: 2 trailing blank lines detected.
+== test/controllers/platform_foundation_controller_test.rb ==
+C: 58:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== test/integration/workspace/timetable_configuration_test.rb ==
+C: 61:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== test/integration/workspace_bound_session_draft_test.rb ==
+C:185:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/integration/workspace_ed2_04_h4c_test.rb ==
+C:234:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/integration/workspace_realtime_sync_test.rb ==
+C: 55:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/integration/workspace_students_directory_test.rb ==
+C:135:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== test/lib/civil_date_test.rb ==
+C: 26:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/lib/edusentrix_runtime_test.rb ==
+C: 74:  1: [Correctable] Layout/TrailingEmptyLines: 1 trailing blank lines detected.
+== test/lib/money_contract_test.rb ==
+C: 21:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/lib/zoned_datetime_contract_test.rb ==
+C: 24:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/services/academics/h4_b_academic_institutional_test.rb ==
+C:152:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/services/capabilities/resolver_test.rb ==
+C: 61:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/services/events/realtime_broadcaster_test.rb ==
+C: 27:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/services/exports/safe_csv_test.rb ==
+C: 18:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/services/people/student_csv_exporter_test.rb ==
+C: 48:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/services/people/student_enrolment_manager_test.rb ==
+C: 49:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/services/workspace/dashboard_presenter_test.rb ==
+C:180:  4: [Correctable] Layout/TrailingEmptyLines: Final newline missing.
+== test/test_helper.rb ==
+C: 32:  1: [Correctable] Layout/TrailingEmptyLines: 2 trailing blank lines detected.
+
+638 files inspected, 157 offenses detected, 138 offenses autocorrectable

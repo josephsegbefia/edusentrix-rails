@@ -1,0 +1,11 @@
+<% data = answer.is_a?(Hash) ? answer : {} %>
+<label class="es-setup-check">
+  <%= check_box_tag :same_as_open, "1", data["same_as_open"].present? || data.blank? %>
+  <span>Arrival and dismissal match opening and closing for now</span>
+</label>
+<div class="es-form-grid" data-school-week-setup-target="arrivalFields">
+  <%= render Ui::TimePickerComponent.new(name: "arrival_starts_at", label: "Students may arrive from", value: data["arrival_starts_at"], step: 5) %>
+  <%= render Ui::TimePickerComponent.new(name: "arrival_ends_at", label: "Expected arrival by", value: data["arrival_ends_at"], step: 5, hint: "Not a full attendance policy.") %>
+  <%= render Ui::TimePickerComponent.new(name: "dismissal_starts_at", label: "Dismissal begins", value: data["dismissal_starts_at"], step: 5) %>
+  <%= render Ui::TimePickerComponent.new(name: "dismissal_ends_at", label: "Dismissal ends", value: data["dismissal_ends_at"], step: 5) %>
+</div>

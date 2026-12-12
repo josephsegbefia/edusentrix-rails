@@ -113,6 +113,137 @@
 
 <div style="height:1rem;"></div>
 
+<%= render Ui::SectionHeaderComponent.new(title: "School week schedule visuals", description: "ED2-07S-R2-H1 compact timeline, activity tiles, modal footer, transitions, flexible window, hints and save states.") %>
+<%= render Ui::CardComponent.new(class: "es-week-design") do %>
+  <div class="es-school-week-setup__progress-shell">
+    <p class="es-school-week-setup__progress-label">Week coverage</p>
+    <%= render Ui::WeekProgressComponent.new(progress: {
+          operating: [1, 2, 3, 4, 5],
+          current_group: [1, 2, 3, 4],
+          covered: [],
+          outstanding: [5],
+          labels: %w[Sunday Monday Tuesday Wednesday Thursday Friday Saturday]
+        }) %>
+  </div>
+  <div style="height:1rem;"></div>
+  <%= render Ui::SelectionGroupComponent.new(
+        name: "demo_approach",
+        legend: "How does your school organize lessons?",
+        value: "structured",
+        required: true,
+        columns: 1,
+        layout: :horizontal,
+        class: "es-school-week-choices",
+        options: [
+          { value: "structured", title: "We use regular teaching periods", description: "Lessons follow a numbered period timetable.", icon: "calendar", accent: :violet },
+          { value: "flexible", title: "Our lesson times vary", description: "Teachers book time within available teaching hours.", icon: "clock", accent: :teal },
+          { value: "mixed", title: "We use a combination of both", description: "Some groups use periods; others use flexible times.", icon: "layers", accent: :indigo },
+          { value: "unsure", title: "I'm not sure — help me decide", description: "Answer a few short questions and we'll recommend an approach.", icon: "info", accent: :sky }
+        ]
+      ) %>
+  <div style="height:1rem;"></div>
+  <p class="es-eyebrow">Compact chronological timeline</p>
+  <%= render Ui::ScheduleTimelineComponent.new(
+        opens_at: "08:10",
+        closes_at: "14:30",
+        editable: true,
+        duration_only: true,
+        activities: [
+          { "id" => "demo-break", "classification" => "break", "label" => "Morning break", "placement_rule" => "relative_after_period", "after_period" => 2, "duration_minutes" => 20 }
+        ],
+        intervals: [
+          { classification: "ordinary_teaching", label: "Period 1", starts_at_local: "08:10", ends_at_local: "08:50", duration_minutes: 40, period_unit: 1 },
+          { classification: "ordinary_teaching", label: "Period 2", starts_at_local: "08:50", ends_at_local: "09:30", duration_minutes: 40, period_unit: 2 },
+          { classification: "break", label: "Morning break", starts_at_local: "09:30", ends_at_local: "09:50", duration_minutes: 20 },
+          { classification: "ordinary_teaching", label: "Period 3", starts_at_local: "09:50", ends_at_local: "10:30", duration_minutes: 40, period_unit: 3 },
+          { classification: "transition", label: "Between lessons", starts_at_local: "10:30", ends_at_local: "10:35", duration_minutes: 5 },
+          { classification: "ordinary_teaching", label: "Period 4", starts_at_local: "10:35", ends_at_local: "11:15", duration_minutes: 40, period_unit: 4 },
+          { classification: "unallocated", label: "Unallocated time", starts_at_local: "14:10", ends_at_local: "14:30", duration_minutes: 20 }
+        ]
+      ) %>
+  <%= render Ui::TimeAllocationComponent.new(
+        starts_at: "08:10",
+        ends_at: "14:30",
+        allocation: { "teaching" => 360, "activities" => 0, "breaks" => 20, "meals" => 0, "transitions" => 0, "free" => 0, "unconfigured" => 20 }
+      ) %>
+  <div class="es-daily-editor__hint" style="margin-top:1rem;">
+    <p><strong>Tip.</strong> Add a break after a teaching period, or at a fixed time. Double lessons are arranged in Timetable.</p>
+    <button type="button" class="es-btn es-btn--ghost es-btn--sm">Dismiss</button>
+  </div>
+  <div class="es-daily-editor__sticky-actions" style="position:static; margin-top:1rem;">
+    <div class="es-daily-editor__toolbar-secondary">
+      <button type="button" class="es-btn es-btn--ghost" disabled>Undo</button>
+      <button type="button" class="es-btn es-btn--ghost" disabled>Redo</button>
+      <span class="es-daily-editor__sticky-status">All changes saved</span>
+    </div>
+    <button type="button" class="es-btn es-btn--primary">Save schedule</button>
+  </div>
+  <div style="height:1rem;"></div>
+  <p class="es-eyebrow">Flexible teaching window</p>
+  <%= render Ui::ScheduleTimelineComponent.new(
+        opens_at: "08:00",
+        closes_at: "13:00",
+        duration_only: true,
+        intervals: [
+          { classification: "flexible_teaching", label: "Teaching window", starts_at_local: "08:00", ends_at_local: "13:00", duration_minutes: 300 },
+          { classification: "meal", label: "Lunch", starts_at_local: "12:00", ends_at_local: "12:40", duration_minutes: 40 }
+        ]
+      ) %>
+  <div style="height:1rem;"></div>
+  <%= render Ui::OverlapCalloutComponent.new(
+        left: { label: "Assembly", starts_at_local: "07:30", ends_at_local: "08:00" },
+        right: { label: "Period 1", starts_at_local: "07:50", ends_at_local: "08:30" },
+        message: "Assembly ends at 8:00, but lessons begin at 7:50. They overlap by 10 minutes."
+      ) %>
+<% end %>
+
+<div style="height:1.5rem;"></div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Add activity modal", description: "Stacked activity tiles with pinned dialog footer.") %>
+<%= render Ui::DialogComponent.new(
+      title: "Add activity",
+      description: "Choose what happens and when it should take place.",
+      icon: "sparkles",
+      appearance: :form,
+      id: "studio-activity-picker-dialog",
+      size: :lg,
+      open: false,
+      class: "es-activity-picker-host"
+    ) do |dialog| %>
+  <% dialog.with_trigger do %>
+    <%= render Ui::ButtonComponent.new(label: "Open activity modal", variant: :primary, data: { action: "click->dialog#open" }) %>
+  <% end %>
+  <div class="es-activity-picker">
+    <%= render Ui::SelectionGroupComponent.new(
+          name: "studio_activity_type",
+          legend: "Activity type",
+          mode: :single,
+          layout: :stacked,
+          columns: 4,
+          value: "break",
+          class: "es-activity-picker__types",
+          options: [
+            { value: "assembly", title: "Assembly", icon: "users", accent: :violet },
+            { value: "break", title: "Break", icon: "clock", accent: :amber },
+            { value: "meal", title: "Meal", icon: "utensils", accent: :teal },
+            { value: "registration", title: "Registration", icon: "clipboard-list", accent: :sky },
+            { value: "custom", title: "Custom", icon: "plus", accent: :violet }
+          ]
+        ) %>
+    <div class="es-activity-picker__details">
+      <h3 class="es-activity-picker__section-title">Activity details</h3>
+      <%= render Ui::TextFieldComponent.new(name: "studio_activity_label", label: "Name", value: "Morning break") %>
+      <p class="es-activity-picker__effect">Morning break will run from 09:30 to 09:50 after Period 2.</p>
+    </div>
+  </div>
+  <% dialog.with_footer do %>
+    <%= render Ui::ButtonComponent.new(label: "Cancel", variant: :ghost, data: { action: "click->dialog#close" }) %>
+    <%= render Ui::ButtonComponent.new(label: "Add to schedule", variant: :primary, data: { action: "click->dialog#close" }) %>
+  <% end %>
+<% end %>
+
+<div style="height:1.5rem;"></div>
+
 <%= render Ui::SectionHeaderComponent.new(title: "Document upload dialog") %>
 <%= render Ui::DialogComponent.new(
       title: "Upload leaving certificate",

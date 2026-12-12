@@ -1,0 +1,115 @@
+<% content_for :title, "New schedule · EduSentrix" %>
+<% content_for :hide_page_header, "1" %>
+<% doc = @document %>
+<% findings = Array(@preview&.findings) %>
+
+<section class="es-school-week-quick-create es-schedule-create"
+  data-controller="daily-schedule-editor"
+  data-daily-schedule-editor-preview-url-value="<%= preview_workspace_school_week_schedules_path %>"
+  data-daily-schedule-editor-mode-value="create">
+  <%= render Ui::PageHeaderComponent.new(
+        title: "New schedule",
+        description: "Set the basics for the groups that share the same school day."
+      ) %>
+
+  <div class="es-school-week-quick-create__layout">
+    <%= form_with url: workspace_school_week_schedules_path, method: :post,
+          class: "es-school-week-quick-create__form",
+          data: {
+            daily_schedule_editor_target: "form",
+            action: "change->daily-schedule-editor#queuePreview input->daily-schedule-editor#queuePreview selection-group:changed->daily-schedule-editor#queuePreview"
+          } do %>
+      <%= render Ui::CardComponent.new(title: "Schedule details", description: "Name the routine, choose who it covers, then set the school days and lesson times.", icon: "calendar", class: "es-schedule-create__form-card") do |card| %>
+        <div class="es-schedule-create__section">
+          <div class="es-schedule-create__section-heading"><h3>Details</h3></div>
+          <%= render Ui::TextFieldComponent.new(name: "schedule[name]", id: "schedule_name", label: "Schedule name", value: doc["name"], required: true, placeholder: "For example, Primary — Regular school day") %>
+
+          <fieldset class="es-schedule-create__scope">
+            <legend class="es-label">Who follows this schedule?</legend>
+            <%= hidden_field_tag "schedule[all_levels]", "false", id: nil %>
+            <%= render Ui::CheckboxComponent.new(name: "schedule[all_levels]", id: "schedule_all_levels", value: "true", label: "All education levels", checked: ActiveModel::Type::Boolean.new.cast(doc["all_levels"]), data: { action: "change->daily-schedule-editor#toggleAllLevels" }) %>
+            <% if @levels.any? %>
+              <%= render Ui::MultiSelectComponent.new(
+                    name: "schedule[education_level_ids]", id: "schedule_education_levels",
+                    label: "Or choose specific levels", placeholder: "Choose education levels",
+                    searchable: true, value: Array(doc["education_level_ids"]).map(&:to_s),
+                    native_html: { data: { action: "change->select#syncFromNative" } },
+                    options: @levels.map { |level| { value: level.id, label: level.name } }
+                  ) %>
+            <% else %>
+              <p class="es-field-hint">You can use this routine for all levels, then refine its scope later.</p>
+            <% end %>
+          </fieldset>
+          <% if @campuses.size > 1 %>
+            <%= render Ui::SelectComponent.new(name: "schedule[campus_id]", label: "Campus", hint: "Choose a campus, or clear the selection for the whole school.", clearable: true, value: doc["campus_id"], options: @campuses.map { |campus| { value: campus.id, label: campus.display_name } }) %>
+          <% elsif @campuses.one? %>
+            <%= hidden_field_tag "schedule[campus_id]", @campuses.first.id %>
+          <% end %>
+        </div>
+
+        <section class="es-schedule-create__section" aria-labelledby="schedule-days-heading">
+          <div class="es-schedule-create__section-heading">
+            <h3 id="schedule-days-heading">School days</h3>
+            <div class="es-schedule-create__presets" aria-label="Select a group of days">
+              <%= render Ui::ButtonComponent.new(label: "Mon–Fri", variant: :ghost, size: :sm, data: { action: "daily-schedule-editor#selectWeekdays", days: "1,2,3,4,5" }) %>
+              <%= render Ui::ButtonComponent.new(label: "Mon–Thu", variant: :ghost, size: :sm, data: { action: "daily-schedule-editor#selectWeekdays", days: "1,2,3,4" }) %>
+            </div>
+          </div>
+          <p class="es-field-hint">Suggested weekdays — change them if your school week is different.</p>
+          <%= render Ui::SelectionGroupComponent.new(
+                name: "schedule[weekdays]", legend: "Operating days",
+                mode: :multiple, layout: :horizontal, columns: 3,
+                values: Array(doc["weekdays"]).map(&:to_s),
+                class: "es-schedule-create__days",
+                options: [1, 2, 3, 4, 5, 6, 0].map { |day| { value: day, title: Date::DAYNAMES[day].first(3) } }
+              ) %>
+        </section>
+
+        <section class="es-schedule-create__section" aria-labelledby="schedule-lessons-heading">
+          <div class="es-schedule-create__section-heading"><h3 id="schedule-lessons-heading">Lesson times</h3></div>
+          <%= render Ui::SelectionGroupComponent.new(
+                name: "schedule[approach]", legend: "How are lessons arranged?",
+                mode: :single, layout: :horizontal, columns: 2,
+                value: doc["approach"].presence || "structured", required: true,
+                class: "es-schedule-create__approach",
+                options: [
+                  { value: "structured", title: "Regular periods", description: "Same length for each lesson.", icon: "calendar" },
+                  { value: "flexible", title: "Flexible times", description: "Lesson lengths can vary inside the day.", icon: "clock" }
+                ]
+              ) %>
+          <p class="es-field-hint">Suggested lesson times — edit them to match your school. They are not confirmed until you continue.</p>
+          <div class="es-schedule-create__fields">
+            <%= render Ui::TimePickerComponent.new(name: "schedule[teaching_starts_at]", label: "Lessons begin", value: doc["teaching_starts_at"], step: 5, clearable: false, required: true) %>
+            <%= render Ui::TimePickerComponent.new(name: "schedule[teaching_ends_at]", label: "Lessons end", value: doc["teaching_ends_at"], step: 5, clearable: false, required: true) %>
+          </div>
+          <div class="es-schedule-create__fields" data-daily-schedule-editor-target="structuredFields">
+            <%= render Ui::TextFieldComponent.new(name: "schedule[ordinary_lesson_minutes]", id: "schedule_ordinary_lesson_minutes", label: "Lesson duration", hint: "Suggested minutes per lesson", type: "number", value: doc["ordinary_lesson_minutes"], min: 1, max: 180) %>
+            <%= render Ui::TextFieldComponent.new(name: "schedule[transition_minutes]", id: "schedule_transition_minutes", label: "Time between lessons", hint: "Suggested gap · 0 for no gap", type: "number", value: doc["transition_minutes"], min: 0, max: 60) %>
+          </div>
+          <%= hidden_field_tag "schedule[opens_at]", doc["opens_at"].presence || doc["teaching_starts_at"], id: "schedule_opens_at" %>
+          <%= hidden_field_tag "schedule[closes_at]", doc["closes_at"].presence || doc["teaching_ends_at"], id: "schedule_closes_at" %>
+        </section>
+
+        <% if response.status == 422 && findings.any?(&:error?) %>
+          <%= render Ui::AlertComponent.new(title: "Check these details", tone: :danger) do %>
+            <ul><% findings.select(&:error?).each do |finding| %><li><%= finding.message %></li><% end %></ul>
+          <% end %>
+        <% end %>
+
+        <% card.with_footer do %>
+          <p class="es-schedule-create__next-step"><%= render Ui::IconComponent.new(name: "info", size: :sm) %> Add breaks and activities in the editor next.</p>
+          <div class="es-schedule-create__actions">
+            <%= render Ui::ButtonComponent.new(href: workspace_school_week_root_path, label: "Cancel", variant: :ghost) %>
+            <%= render Ui::ButtonComponent.new(label: "Continue to editor", type: :submit, data: { daily_schedule_editor_target: "save", turbo_submits_with: "Creating draft…" }) %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <aside class="es-school-week-quick-create__preview" aria-label="Live day preview">
+      <div id="school-week-editor-preview" data-daily-schedule-editor-target="preview" aria-live="polite">
+        <%= render "workspace/school_week/schedules/preview", preview: @preview %>
+      </div>
+    </aside>
+  </div>
+</section>

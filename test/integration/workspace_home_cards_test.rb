@@ -82,6 +82,33 @@ class WorkspaceHomeCardsTest < ActionDispatch::IntegrationTest
     assert_select ".es-card-summary a[href=?]", workspace_invitations_path, text: "Review"
   end
 
+  test "recent activity spans the home width and paginates four updates at a time" do
+    6.times do |index|
+      AuditEvent.create!(
+        organisation: @graph[:org_a],
+        school: @school,
+        actor: @owner,
+        action: "students.register",
+        resource_type: "Student",
+        occurred_at: index.minutes.ago,
+        outcome: "success"
+      )
+    end
+
+    get workspace_path
+    assert_response :success
+    assert_select ".es-home > .es-home__activity"
+    assert_select ".es-home__activity .es-card-feed__item", count: 4
+    assert_select ".es-home__activity .es-badge", text: "6 updates"
+    assert_select ".es-home__activity .es-pagination__summary", text: /Showing 1–4 of 6 updates/
+    assert_select '.es-home__activity .es-pagination a[rel="next"][href*=?]', "activity_page=2"
+
+    get workspace_path(activity_page: 2)
+    assert_response :success
+    assert_select ".es-home__activity .es-card-feed__item", count: 2
+    assert_select ".es-home__activity .es-pagination__summary", text: /Showing 5–6 of 6 updates/
+  end
+
   private
 
   def sign_in_as!(user, membership)

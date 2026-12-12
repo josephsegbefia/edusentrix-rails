@@ -1,0 +1,186 @@
+ M Gemfile.lock
+ M app/assets/builds/tailwind.css
+ M app/assets/stylesheets/edusentrix-advanced.css
+ M app/assets/stylesheets/edusentrix-cards.css
+ M app/assets/stylesheets/edusentrix-workspace.css
+ M app/assets/stylesheets/edusentrix.css
+ M app/components/ui/action_menu_component.rb
+ M app/components/ui/activity_card_component.rb
+ M app/components/ui/confirm_dialog_component.rb
+ M app/components/ui/date_time_picker_component.rb
+ M app/components/ui/dialog_component.rb
+ M app/components/ui/icon_component.rb
+ M app/components/ui/select_component.rb
+ M app/components/ui/selection_card_component.rb
+ M app/components/ui/selection_group_component.rb
+ M app/components/ui/time_picker_component.rb
+ M app/controllers/concerns/authentication.rb
+ M app/controllers/institutional_contexts_controller.rb
+ M app/controllers/workspace/base_controller.rb
+ M app/controllers/workspace/staff_members_controller.rb
+ M app/controllers/workspace_controller.rb
+ M app/javascript/application.js
+ M app/javascript/controllers/action_menu_controller.js
+ M app/javascript/controllers/date_time_picker_controller.js
+ M app/javascript/controllers/dialog_controller.js
+ M app/javascript/controllers/selection_group_controller.js
+ M app/javascript/controllers/time_picker_controller.js
+ M app/models/school.rb
+ M app/models/timetable/allocation.rb
+ M app/models/timetable/calendar.rb
+ M app/models/timetable/room.rb
+ M app/models/timetable/teacher_availability.rb
+ M app/models/timetable/time_slot.rb
+ M app/models/timetable/version.rb
+ M app/services/application_illustrations.rb
+ M app/services/authorization/permission_catalogue.rb
+ M app/services/authorization/role_catalogue.rb
+ M app/services/capabilities/matrix.rb
+ M app/services/navigation/registry.rb
+ M app/services/timetable/conflict_detector.rb
+ M app/services/workspace/dashboard_presenter.rb
+ M app/views/design_studio/sections/_compositions.html.erb
+ M app/views/layouts/workspace.html.erb
+ M app/views/workspace/shared/_account_menu.html.erb
+ M app/views/workspace/shared/_sidebar.html.erb
+ M app/views/workspace/show.html.erb
+ M app/views/workspace/staff_members/show.html.erb
+ M app/views/workspace/team/member.html.erb
+ M config/routes.rb
+ M db/schema.rb
+ M docs/acceptance/ED2-04-H4/realtime/evidence.json
+ M docs/acceptance/ED2-04-H4/realtime/revoked-membership-blocked.png
+ M docs/acceptance/ED2-04-H4/realtime/viewer-dirty-form-banner.png
+ M docs/acceptance/ED2-05/communications-desktop.png
+ M docs/acceptance/ED2-06/desktop-checkout-invoice-paid.png
+ M docs/acceptance/ED2-06/desktop-checkout-product-available.png
+ M docs/acceptance/ED2-06/desktop-checkout-quote.png
+ M docs/acceptance/ED2-06/desktop-checkout-subscription-active.png
+ M docs/acceptance/ED2-06/desktop-checkout-subscription-cancelled.png
+ M docs/architecture/ED2_SHARED_CAPABILITY_MATRIX.md
+ M docs/architecture/ED2_TIMETABLE_DOMAIN_ARCHITECTURE.md
+ M docs/architecture/ED2_TIMETABLE_GENERATION_ENGINE_DECISION.md
+ M docs/decisions/DECISION_LEDGER.md
+ M docs/roadmap/DEVELOPMENT_ROADMAP.md
+ M docs/specs/ED2_TIMETABLE_SPEC.md
+ M docs/specs/EDUSENTRIX_V2_MASTER_SPEC.md
+ M test/components/ui/dialog_component_test.rb
+ M test/components/ui/selection_card_component_test.rb
+ M test/integration/workspace_authorization_test.rb
+ M test/integration/workspace_home_cards_test.rb
+ M test/integration/workspace_updates_refresh_browser_test.rb
+ M test/services/workspace/dashboard_presenter_test.rb
+ M tmp/cache/bootsnap/compile-cache-iseq/12/109c0739c62d70
+ M tmp/cache/bootsnap/compile-cache-iseq/13/143b2e199470ce
+ M tmp/cache/bootsnap/compile-cache-iseq/24/815e729b3a6fb2
+ M tmp/cache/bootsnap/compile-cache-iseq/48/b3e65fb2a466ad
+ M tmp/cache/bootsnap/compile-cache-iseq/4a/7a7c2eac2813bd
+ M tmp/cache/bootsnap/compile-cache-iseq/64/09745b586f2fb9
+ M tmp/cache/bootsnap/compile-cache-iseq/76/83bb30f80ca753
+ M tmp/cache/bootsnap/compile-cache-iseq/7e/80cec17296da34
+ M tmp/cache/bootsnap/compile-cache-iseq/94/cd329a165557a8
+ M tmp/cache/bootsnap/compile-cache-iseq/96/0c597e553f4c86
+ M tmp/cache/bootsnap/compile-cache-iseq/9f/bdfd6d31be8fce
+ M tmp/cache/bootsnap/compile-cache-iseq/c2/3c634ccd6d01aa
+ M tmp/cache/bootsnap/compile-cache-iseq/ca/46540d8e9cc6d2
+ M tmp/cache/bootsnap/compile-cache-iseq/d8/336152c5021415
+ M tmp/cache/bootsnap/compile-cache-iseq/f9/0a014be9605417
+ M tmp/cache/bootsnap/load-path-cache
+?? .cursor/
+?? app/assets/images/application/illustrations/empty-school-week.webp
+?? app/components/ui/overlap_callout_component.rb
+?? app/components/ui/schedule_timeline_component.rb
+?? app/components/ui/time_allocation_component.rb
+?? app/components/ui/week_progress_component.rb
+?? app/components/ui/week_schedule_component.rb
+?? app/controllers/family/
+?? app/controllers/workspace/school_week/
+?? app/controllers/workspace/teaching/
+?? app/controllers/workspace/timetable/
+?? app/javascript/controllers/app_confirm_controller.js
+?? app/javascript/controllers/daily_schedule_editor_controller.js
+?? app/javascript/controllers/school_week_activities_controller.js
+?? app/javascript/controllers/school_week_setup_controller.js
+?? app/javascript/es/confirm.js
+?? app/models/scheduling_routine.rb
+?? app/models/scheduling_routine_assignment.rb
+?? app/models/scheduling_routine_interval.rb
+?? app/models/scheduling_setup_session.rb
+?? app/services/family/
+?? app/services/scheduling/
+?? app/services/teaching/
+?? app/services/timetable/access.rb
+?? app/services/timetable/allocation_placer.rb
+?? app/services/timetable/configuration_readiness.rb
+?? app/services/timetable/configuration_validator.rb
+?? app/services/timetable/generation_input_builder.rb
+?? app/services/workspace/persona.rb
+?? app/views/family/
+?? app/views/layouts/family.html.erb
+?? app/views/shared/
+?? app/views/workspace/school_week/
+?? app/views/workspace/teaching/
+?? app/views/workspace/timetable/
+?? db/migrate/20261211040000_ed2_07b_plus_school_day_structures.rb
+?? db/migrate/20261211083000_ed2_07bp_operating_windows.rb
+?? db/migrate/20261211140000_ed2_07bp_reset_drop_school_day.rb
+?? db/migrate/20261211180000_ed2_07s_02_unified_scheduling_foundation.rb
+?? docs/acceptance/ED2-07B-PLUS-R1/
+?? docs/acceptance/ED2-07B-PLUS-R2-C/
+?? docs/acceptance/ED2-07B-PLUS-R2/
+?? docs/acceptance/ED2-07B-PLUS-RESET/
+?? docs/acceptance/ED2-07B-PLUS/
+?? docs/acceptance/ED2-07B/
+?? docs/acceptance/ED2-07P/
+?? docs/acceptance/ED2-07S-02/
+?? docs/acceptance/ED2-07S-03-H1/
+?? docs/acceptance/ED2-07S-03-H2/
+?? docs/acceptance/ED2-07S-03/
+?? docs/acceptance/ED2-07S-R1-H1/
+?? docs/acceptance/ED2-07S-R1/
+?? docs/acceptance/ED2-07S-R2-H1/
+?? docs/acceptance/ED2-07S-R2-H2/
+?? docs/acceptance/ED2-07S-R2-PRE/
+?? docs/acceptance/school-week-new-schedule-design/
+?? docs/acceptance/school-week-pages-design/
+?? docs/architecture/ED2-07S_UNIFIED_SCHEDULING_ARCHITECTURE.md
+?? docs/architecture/ED2_PERSONA_WORKSPACE_ARCHITECTURE.md
+?? docs/architecture/ED2_SCHOOL_DAY_STRUCTURE_ARCHITECTURE.md
+?? docs/design/ED2-07S_UI_REUSE_MAP.md
+?? docs/exports/
+?? docs/reports/ED2-07B-PLUS-R1_CONSOLIDATED_REPORT.md
+?? docs/reports/ED2-07B-PLUS-R2_CONSOLIDATED_REPORT.md
+?? docs/reports/ED2-07B-PLUS-RESET-C_PREFLIGHT_REPORT.md
+?? docs/reports/ED2-07B-PLUS-RESET_CLOSURE_REPORT.md
+?? docs/reports/ED2-07B-PLUS-RESET_REMOVAL_REPORT.md
+?? docs/reports/ED2-07B-PLUS_SCHOOL_DAY_DESIGNER_REPORT.md
+?? docs/reports/ED2-07B_TIMETABLE_CONFIGURATION_REPORT.md
+?? docs/reports/ED2-07P-B_CONSOLIDATED_REPORT.md
+?? docs/reports/ED2-07P_PERSONA_WORKSPACE_FOUNDATION_REPORT.md
+?? docs/reports/ED2-07S-01_ARCHITECTURE_REPORT.md
+?? docs/reports/ED2-07S-02_FOUNDATION_REPORT.md
+?? docs/reports/ED2-07S-03-H1_CORRECTION_REPORT.md
+?? docs/reports/ED2-07S-03-H2_INTELLIGENT_SETUP_HARDENING_REPORT.md
+?? docs/reports/ED2-07S-03_SCHOOL_WEEK_REPORT.md
+?? docs/reports/ED2-07S-R1-H1_PREVIEW_INTEGRITY_REPORT.md
+?? docs/reports/ED2-07S-R1_DAILY_SCHEDULES_REPORT.md
+?? docs/reports/ED2-07S-R2-H1_PREMIUM_UI_UX_REPORT.md
+?? docs/reports/ED2-07S-R2-H2_SELECTION_INTEGRITY_REPORT.md
+?? docs/reports/ED2-07S-R2-PRE_DRAFT_CLEANUP_REPORT.md
+?? docs/specs/ED2-07S_UNIFIED_SCHEDULING_SPEC.md
+?? docs/specs/ED2_PERSONA_ACCESS_AND_CAPABILITY_MATRIX.md
+?? docs/specs/ED2_SCHOOL_DAY_DESIGNER_SPEC.md
+?? test/components/ui/schedule_timeline_component_test.rb
+?? test/components/ui/time_picker_component_test.rb
+?? test/controllers/workspace/
+?? test/integration/workspace/
+?? test/integration/workspace_school_week_browser_test.rb
+?? test/integration/workspace_school_week_r2_h1_browser_test.rb
+?? test/integration/workspace_school_week_r2_h2_selection_browser_test.rb
+?? test/integration/workspace_school_week_r2_pre_browser_test.rb
+?? test/integration/workspace_school_week_visual_r1_browser_test.rb
+?? test/services/family/
+?? test/services/scheduling/
+?? test/services/timetable/allocation_placer_concurrency_test.rb
+?? test/services/timetable/configuration_readiness_test.rb
+?? test/services/workspace/persona_test.rb

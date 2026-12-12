@@ -56,7 +56,14 @@ module Authentication
   def after_authentication_path
     return onboarding_path if current_user && needs_onboarding?
     return institutional_context_path if current_user && needs_context_selection?
-    return workspace_path if current_user
+    if current_user
+      membership = Auth::SessionManager.operable_membership(current_auth_session&.membership)
+      if membership && Workspace::Persona.new(membership: membership).presentation == :guardian
+        return family_root_path
+      end
+
+      return workspace_path
+    end
 
     root_path
   end

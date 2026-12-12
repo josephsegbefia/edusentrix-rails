@@ -2,7 +2,7 @@
 
 **Version:** 0.2.4 · **Date:** 2026-12-11 · **Status:** Feature-driven implementation in progress; discovery CLOSED; ED2-01A CLOSED; marketing CLOSED; ED2-02/03 functionally accepted locally; ED2-04 Core **CLOSED (local)** via ED2-04H; ED2-05 communications engine **delivered for owner review (local)**  
 **Owner:** Appsentrix · **Target:** Africa-first · **Implementation:** Separate Ruby on Rails application  
-**Current checkpoint:** **ED2-07A** Timetable foundation — stop before full generation engine/workspace. ED2-06J commercial closure complete (local). Live payments / published prices / ED2-08 Finance still blocked. Live communications providers still NO-GO. Staging deploy still deferred. Preserve marketing and owner premium UI. Light-mode-only public surfaces (dark deferred). **ED2-01B** still open (M1 selection defects).
+**Current checkpoint:** **ED2-07B+ RESET CLOSED (local)** — previous School Day feature removed; owner OrbStack DB migration `20261211140000` applied (zero `school_day_*` schema). Timetable foundation (ED2-07A/B) preserved; generation remains unavailable until a new School Day foundation is separately designed and authorized. See `ED2-07B-PLUS-RESET_CLOSURE_REPORT.md`.
 
 ## 0. Authority, decision status and change control
 
@@ -266,7 +266,7 @@ Representative release scenarios: SMS invite existing/new identity, wrong-phone 
 | O-08 | Konect and Learn repo evidence, mobile reuse plan, independent Learn consumer offering | ED2-00C / mobile gate |
 | O-09 | Exact supporting tokens/fonts/logo, mobile branding, accessibility/performance budgets | ED2-01 |
 | O-10 | Infrastructure on Hetzner (self-host); Coolify vs Kamal; queue/cable sizing; backup/PITR/restore; telemetry | ED2-02 / 00-M |
-| O-11 | Scheduling solver and advanced scheduling/exam scope | ED2-07/10 |
+| O-11 | Scheduling solver and advanced scheduling/exam scope | ED2-07/10 — hybrid Ruby + optional CP-SAT **approved** (ED2-07B+); engine implementation remains ED2-07C; exam advanced scope still open |
 | O-12 | Data migration ownership, pilot/cutover order, financial reconciliation and rollback | ED2-00C/14 |
 
 ## 17. Change log
@@ -287,3 +287,5 @@ Representative release scenarios: SMS invite existing/new identity, wrong-phone 
 - 0.2.4 (2026-12-11): **ED2-05B–G** shared communications engine (operations, async lifecycle, templates, recipients, preferences/suppressions, receipts, usage, management UI). Live providers and ED2-06 still blocked. See `ED2-05B-G_CONSOLIDATED_REPORT.md`.
 - 0.2.5 (2026-12-11): **ED2-05** accepted for local progression; **ED2-06A–I** commercial foundation delivered (catalogue, price books, quotes, subscriptions, recorded payments, marketplace, platform admin). Ghana prices unpublished; live payments NO-GO; stop before ED2-07. See `ED2-06_CONSOLIDATED_REPORT.md`.
 - 0.2.6 (2026-12-11): **ED2-06J** commercial closure (working policies; checkout journey evidence; 477/4995). **ED2-07A** Timetable foundation (domain, constraints, offerings resolver, generation decision). Timetable not operational/purchasable. See `ED2-06J_FORMAL_COMMERCIAL_CLOSURE_REPORT.md` and `ED2-07A_TIMETABLE_FOUNDATION_REPORT.md`.
+- 0.2.8 (2026-12-11): **ED2-07B+ RESET** — owner-authorized complete removal of previous School Day implementation (structures, guided/week designers, planning engine, permissions, UI, schema via forward migration). Timetable consumers disconnected; generation blocked until replacement foundation. See `ED2-07B-PLUS-RESET_REMOVAL_REPORT.md`.
+- 0.2.7 (2026-12-11): **ED2-07B+** Intelligent School Day Designer (Core) — structures/revisions/activities/assignments, guided setup, deterministic planning engine, insights, generation contract `ed2-07bp.1`. Hybrid solver architecture owner-approved; solver not implemented. Stop before ED2-07C/D. See `ED2-07B-PLUS_SCHOOL_DAY_DESIGNER_REPORT.md`.

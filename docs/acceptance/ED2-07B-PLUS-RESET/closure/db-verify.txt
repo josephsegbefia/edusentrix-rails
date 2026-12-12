@@ -1,0 +1,46 @@
+## 1. Schema
+ tablename 
+-----------
+(0 rows)
+
+ table_name | column_name 
+------------+-------------
+(0 rows)
+
+ conname | table_name 
+---------+------------
+(0 rows)
+
+## 2. Migrations
+   up     20261211040000  Ed2 07b plus school day structures
+   up     20261211083000  Ed2 07bp operating windows
+   up     20261211140000  Ed2 07bp reset drop school day
+needs_migration=false
+## 5. Counts
+          t           | c  
+----------------------+----
+ academic_years       | 1
+ campuses             | 7
+ class_sections       | 13
+ education_levels     | 17
+ memberships          | 17
+ organisations        | 5
+ schools              | 7
+ subjects             | 12
+ timetable_calendars  | 0
+ timetable_time_slots | 0
+ timetable_versions   | 0
+ users                | 17
+(12 rows)
+
+## 4. Backup
+-rw-r--r--@ 1 josephelormsegbefia  staff   411K Dec 11 14:14 /Users/josephelormsegbefia/edusentrix_rails_development_pre_ed2_07bp_reset_20261211T141413.dump
+school_day TABLE entries in dump:
+320; 1259 200107 TABLE public school_day_activities edusentrix
+321; 1259 200132 TABLE public school_day_assignments edusentrix
+322; 1259 200153 TABLE public school_day_date_exceptions edusentrix
+324; 1259 200190 TABLE public school_day_guided_sessions edusentrix
+325; 1259 200215 TABLE public school_day_insight_dismissals edusentrix
+319; 1259 200082 TABLE public school_day_revisions edusentrix
+318; 1259 200068 TABLE public school_day_structures edusentrix
+323; 1259 200172 TABLE public school_day_templates edusentrix

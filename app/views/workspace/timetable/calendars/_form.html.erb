@@ -1,0 +1,37 @@
+<%= form_with model: @calendar, url: (@calendar.persisted? ? workspace_timetable_calendar_path(@calendar) : workspace_timetable_calendars_path), class: "es-form-wizard es-academic-form" do |f| %>
+  <% if @calendar.errors.any? %>
+    <div class="es-form-errors" role="alert"><% @calendar.errors.full_messages.each do |msg| %><p><%= msg %></p><% end %></div>
+  <% end %>
+  <%= render Ui::TextFieldComponent.new(name: "timetable_calendar[name]", label: "Calendar name", value: @calendar.name, required: true) %>
+  <label class="es-field">
+    <span class="es-field__label">Academic year</span>
+    <select name="timetable_calendar[academic_year_id]" required class="es-input">
+      <option value="">Select year</option>
+      <% @academic_years.each do |year| %>
+        <option value="<%= year.id %>" <%= "selected" if @calendar.academic_year_id == year.id %>><%= year.name %></option>
+      <% end %>
+    </select>
+  </label>
+  <label class="es-field">
+    <span class="es-field__label">Campus scope (optional)</span>
+    <select name="timetable_calendar[campus_id]" class="es-input">
+      <option value="">School-wide</option>
+      <% @campuses.each do |campus| %>
+        <option value="<%= campus.id %>" <%= "selected" if @calendar.campus_id == campus.id %>><%= campus.display_name %></option>
+      <% end %>
+    </select>
+  </label>
+  <fieldset class="es-field">
+    <legend>Teaching days</legend>
+    <% Date::DAYNAMES.each_with_index do |name, index| %>
+      <label class="es-check">
+        <input type="checkbox" name="timetable_calendar[teaching_days][]" value="<%= index %>" <%= "checked" if Array(@calendar.teaching_days).map(&:to_i).include?(index) %>>
+        <%= name %>
+      </label>
+    <% end %>
+  </fieldset>
+  <div class="es-form-actions">
+    <button type="submit" class="es-btn es-btn--primary"><%= @calendar.persisted? ? "Save calendar" : "Create calendar" %></button>
+    <%= link_to "Cancel", @calendar.persisted? ? workspace_timetable_calendar_path(@calendar) : workspace_timetable_root_path, class: "es-btn es-btn--ghost" %>
+  </div>
+<% end %>

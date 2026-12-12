@@ -1,0 +1,14 @@
+<% content_for :title, "Children · Family" %>
+<section class="es-family-children">
+  <h1>Linked children</h1>
+  <p>Only children with verified, authorized family relationships are listed.</p>
+  <% if @students.any? %>
+    <ul class="es-family-child-list">
+      <% @students.each do |student| %>
+        <li><%= link_to student.display_name, family_child_path(student) %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>No verified children are available.</p>
+  <% end %>
+</section>

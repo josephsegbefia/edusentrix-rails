@@ -1,0 +1,34 @@
+== 20261211140000 Ed207bpResetDropSchoolDay: migrating ========================
+-- foreign_key_exists?(:timetable_calendars, :school_day_structures)
+   -> 0.0047s
+-- remove_foreign_key(:timetable_calendars, :school_day_structures)
+   -> 0.0053s
+-- column_exists?(:timetable_calendars, :school_day_structure_id)
+   -> 0.0025s
+-- remove_column(:timetable_calendars, :school_day_structure_id, :uuid)
+   -> 0.0009s
+-- drop_table(:school_day_insight_dismissals, {if_exists: true})
+   -> 0.0029s
+-- drop_table(:school_day_activities, {if_exists: true})
+   -> 0.0042s
+-- drop_table(:school_day_date_exceptions, {if_exists: true})
+   -> 0.0037s
+-- drop_table(:school_day_assignments, {if_exists: true})
+   -> 0.0037s
+-- drop_table(:school_day_guided_sessions, {if_exists: true})
+   -> 0.0035s
+-- drop_table(:school_day_revisions, {if_exists: true})
+   -> 0.0039s
+-- drop_table(:school_day_structures, {if_exists: true})
+   -> 0.0023s
+-- drop_table(:school_day_templates, {if_exists: true})
+   -> 0.0028s
+== 20261211140000 Ed207bpResetDropSchoolDay: migrated (0.0404s) ===============
+
+
+# Verified 2026-12-11:
+# - DATABASE_URL=postgres://edusentrix:edusentrix@127.0.0.1:55432/edusentrix_rails_development
+# - schema_migrations includes 20261211140000
+# - zero school_day_* tables
+# - timetable_calendars.school_day_structure_id removed
+# Backup: $HOME/edusentrix_rails_development_pre_ed2_07bp_reset_20261211T141413.dump

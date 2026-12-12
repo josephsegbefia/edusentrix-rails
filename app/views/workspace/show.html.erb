@@ -9,13 +9,16 @@
    next_action = @dashboard.next_action
    action_tones = { "pencil" => :violet, "graduation-cap" => :cyan, "user-plus" => :amber, "presentation" => :slate, "calendar-range" => :slate }
    solution_tones = { "finance" => :cyan, "timetable" => :violet, "academics" => :blue, "attendance" => :amber, "admissions" => :amber, "connect" => :blue }
-   eyebrow = if @dashboard.newly_registered?
+   eyebrow = if @dashboard.teacher_focus?
+     "Teaching overview"
+   elsif @dashboard.newly_registered?
      "Welcome aboard"
    elsif @dashboard.administrator_focus?
      "Operations overview"
    else
      "School overview"
    end %>
+
 
 <div class="es-home">
   <%= render Ui::HeroCardComponent.new(
@@ -54,20 +57,24 @@
         ) %>
   <% end %>
 
-  <div class="es-home__grid <%= 'es-home__grid--without-academic' unless academic_setup %>">
-    <%= render Ui::ChecklistCardComponent.new(
-          title: "Essential setup", icon: "school", class: "es-home__essential",
-          description: "A few essentials to get your workspace ready.",
-          empty_message: "No setup steps are available for your permissions.",
-          items: essential.map { |item| { label: item.label, description: item.description, complete: item.complete, href: item.path } }
-        ) %>
+  <div class="es-home__grid <%= 'es-home__grid--without-academic' unless academic_setup && !@dashboard.teacher_focus? %>">
+    <% unless @dashboard.teacher_focus? %>
+      <%= render Ui::ChecklistCardComponent.new(
+            title: "Essential setup", icon: "school", class: "es-home__essential",
+            description: "A few essentials to get your workspace ready.",
+            empty_message: "No setup steps are available for your permissions.",
+            items: essential.map { |item| { label: item.label, description: item.description, complete: item.complete, href: item.path } }
+          ) %>
+    <% end %>
 
-    <%= render Ui::CardComponent.new(title: "Quick actions", description: "A shorter path to your everyday tasks.", icon: "layout-grid", variant: :actions, class: "es-home__actions") do |card| %>
-      <% card.with_footer do %>
-        <%= render Ui::SummaryRowComponent.new(title: "Pending invitations", value: invitations, description: "open #{'invitation'.pluralize(invitations)}", icon: "send", tone: :amber) do |summary| %>
-          <% if invitations.positive? && workspace_gate.allow?("invitations.sms.manage") %>
-            <% summary.with_action do %>
-              <%= render Ui::ButtonComponent.new(label: "Review", href: workspace_invitations_path, variant: :ghost, size: :sm) %>
+    <%= render Ui::CardComponent.new(title: "Quick actions", description: @dashboard.teacher_focus? ? "Your teaching shortcuts." : "A shorter path to your everyday tasks.", icon: "layout-grid", variant: :actions, class: "es-home__actions") do |card| %>
+      <% unless @dashboard.teacher_focus? %>
+        <% card.with_footer do %>
+          <%= render Ui::SummaryRowComponent.new(title: "Pending invitations", value: invitations, description: "open #{'invitation'.pluralize(invitations)}", icon: "send", tone: :amber) do |summary| %>
+            <% if invitations.positive? && workspace_gate.allow?("invitations.sms.manage") %>
+              <% summary.with_action do %>
+                <%= render Ui::ButtonComponent.new(label: "Review", href: workspace_invitations_path, variant: :ghost, size: :sm) %>
+              <% end %>
             <% end %>
           <% end %>
         <% end %>
@@ -83,11 +90,13 @@
       <% end %>
     <% end %>
 
-    <% if academic_setup %>
+    <% if academic_setup && !@dashboard.teacher_focus? %>
       <%= render "workspace/shared/setup_rail", setup: academic_setup %>
     <% end %>
 
+    <% if workspace_gate.allow?("billing.subscription.read") && !@dashboard.teacher_focus? %>
     <%= render Ui::CardComponent.new(title: "Saved interests", description: "The solutions you want to explore next.", icon: "layers", variant: :collection, class: "es-home__solutions") do |card| %>
+
       <% if workspace_gate.allow?("billing.subscription.read") %>
         <% card.with_actions do %>
           <%= render Ui::ButtonComponent.new(label: "Browse", href: workspace_solutions_path, variant: :ghost, size: :sm) %>
@@ -124,18 +133,36 @@
         </div>
       <% else %>
         <%= render Ui::EmptyStateComponent.new(title: "No saved interests yet.", description: "Discover the tools that fit your school, and save the ones you like.", icon: "layers", compact: true) do %>
-          <% if workspace_gate.allow?("billing.subscription.read") %>
-            <%= render Ui::ButtonComponent.new(label: "Explore solutions", href: workspace_solutions_path, variant: :secondary, size: :sm) %>
-          <% end %>
+          <%= render Ui::ButtonComponent.new(label: "Explore solutions", href: workspace_solutions_path, variant: :secondary, size: :sm) %>
         <% end %>
       <% end %>
     <% end %>
-
-    <% if workspace_gate.allow?("audit.read") %>
-      <%= render Ui::ActivityCardComponent.new(
-            title: "Recent activity", description: "The latest updates in your workspace.", class: "es-home__activity",
-            items: @dashboard.recent_activity.map { |item| { title: item.title, description: item.meta, icon: item.icon } }
-          ) %>
     <% end %>
+
   </div>
+
+  <% if workspace_gate.allow?("audit.read") && !@dashboard.teacher_focus? %>
+    <% activity_items = @recent_activity.map { |item| { title: item.title, description: item.meta, icon: item.icon } }
+       activity_per_page = Workspace::DashboardPresenter::RECENT_ACTIVITY_PER_PAGE
+       activity_total = @recent_activity_total %>
+    <section class="es-home__activity" id="recent-activity" aria-label="Recent activity">
+      <%= render Ui::ActivityCardComponent.new(
+            title: "Recent activity",
+            description: "The latest updates in your workspace.",
+            items: activity_items,
+            total_count: activity_total
+          ) %>
+      <% if activity_total > activity_per_page %>
+        <%= render Ui::PaginationComponent.new(
+              page: @activity_page,
+              per_page: activity_per_page,
+              total_count: activity_total,
+              item_label: "updates",
+              label: "Recent activity pages",
+              class: "es-home__activity-pagination",
+              url: ->(page) { workspace_path(activity_page: page, anchor: "recent-activity") }
+            ) %>
+      <% end %>
+    </section>
+  <% end %>
 </div>

@@ -1,0 +1,27 @@
+<% content_for :title, "My classes · EduSentrix" %>
+<section class="es-directory-page">
+  <%= render Ui::SectionHeaderComponent.new(title: "My classes", description: @academic_year ? "Assignments for #{@academic_year.name}." : "No active academic year is available.") %>
+  <% if @staff.blank? %>
+    <%= render Ui::EmptyStateComponent.new(title: "No linked staff record", description: "Your account is not linked to an active staff record in this school.", icon: "users-round") %>
+  <% elsif @assignments.blank? %>
+    <%= render Ui::EmptyStateComponent.new(title: "No class assignments", description: "Class teacher and subject-teaching class assignments will appear here when configured.", icon: "presentation") %>
+  <% else %>
+    <div class="es-academic-grid">
+      <% @assignments.each do |assignment| %>
+        <%= render Ui::AcademicCardComponent.new(
+              title: assignment.class_section&.name || "Class",
+              icon: "presentation",
+              eyebrow: assignment.assignment_role.humanize,
+              description: (assignment.subject ? "Subject: #{assignment.subject.name}" : "Class responsibility"),
+              status: assignment.status,
+              tone: :violet,
+              facts: [
+                { label: "Role", value: assignment.assignment_role.humanize },
+                { label: "Year", value: @academic_year&.name || "—" }
+              ]
+            ) %>
+      <% end %>
+    </div>
+  <% end %>
+
+</section>

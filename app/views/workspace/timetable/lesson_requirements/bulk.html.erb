@@ -1,0 +1,36 @@
+<% content_for :title, "Bulk lesson requirements" %>
+<section class="es-directory-page">
+  <%= render Ui::SectionHeaderComponent.new(title: "Bulk lesson requirements", description: "Review affected classes before confirmation. Only effective subject offerings are accepted.") %>
+  <%= form_with url: bulk_preview_workspace_timetable_calendar_lesson_requirements_path(@calendar), method: :post, class: "es-form-wizard es-academic-form" do %>
+    <fieldset class="es-field">
+      <legend>Classes</legend>
+      <% @classes.each do |klass| %>
+        <label class="es-check"><input type="checkbox" name="class_section_ids[]" value="<%= klass.id %>" <%= "checked" if Array(params[:class_section_ids]).include?(klass.id) %>> <%= klass.name %></label>
+      <% end %>
+    </fieldset>
+    <label class="es-field"><span class="es-field__label">Subject</span>
+      <select name="subject_id" required class="es-input">
+        <% @subjects.each do |subject| %>
+          <option value="<%= subject.id %>" <%= "selected" if params[:subject_id] == subject.id %>><%= subject.name %></option>
+        <% end %>
+      </select>
+    </label>
+    <%= render Ui::TextFieldComponent.new(name: "lessons_per_week", label: "Lessons per week", value: params[:lessons_per_week] || 3, type: :number, required: true) %>
+    <%= render Ui::TextFieldComponent.new(name: "lesson_duration_minutes", label: "Duration minutes (optional)", value: params[:lesson_duration_minutes], type: :number) %>
+    <button type="submit" class="es-btn es-btn--secondary">Preview changes</button>
+  <% end %>
+
+  <% if @preview.present? %>
+    <h2>Review before confirm</h2>
+    <ul>
+      <% @preview.each do |row| %>
+        <% if row[:skip] %>
+          <li class="es-muted">Skipped: <%= row[:reason] || "invalid" %></li>
+        <% else %>
+          <li><%= row[:class_name] %> → <%= row[:lessons_per_week] %> lessons/week</li>
+        <% end %>
+      <% end %>
+    </ul>
+    <%= button_to "Confirm bulk update", bulk_confirm_workspace_timetable_calendar_lesson_requirements_path(@calendar), method: :post, params: { class_section_ids: params[:class_section_ids], subject_id: params[:subject_id], lessons_per_week: params[:lessons_per_week], lesson_duration_minutes: params[:lesson_duration_minutes] }, class: "es-btn es-btn--primary" %>
+  <% end %>
+</section>

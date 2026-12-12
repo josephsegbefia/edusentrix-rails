@@ -14,7 +14,7 @@ module Timetable
 
     validates :version_number, numericality: { only_integer: true, greater_than: 0 }
     validates :status, inclusion: { in: STATUSES }
-    validates :source, inclusion: { in: %w[manual generated imported] }
+    validates :source, inclusion: { in: %w[manual generated imported configuration_snapshot] }
 
     def published?
       status == "published"

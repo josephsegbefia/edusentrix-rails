@@ -1,0 +1,17 @@
+<% data = answer.is_a?(Hash) ? answer : {} %>
+<% mode = %w[keep later].include?(data["mode"].to_s) ? data["mode"] : "later" %>
+<p class="es-field-hint">
+  Daily Schedules defines ordinary teaching periods. Combining periods for a subject (double or triple lessons) happens in Timetable and does not change this shared school day.
+</p>
+<div class="es-selection-stack" role="radiogroup">
+  <% question.options.each do |option| %>
+    <%= render Ui::SelectionCardComponent.new(
+          name: "mode",
+          value: option[:value],
+          title: option[:label],
+          checked: mode.to_s == option[:value].to_s,
+          layout: :stacked,
+          accent: :indigo
+        ) %>
+  <% end %>
+</div>

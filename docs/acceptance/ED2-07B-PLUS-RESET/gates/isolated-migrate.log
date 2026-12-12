@@ -1,0 +1,27 @@
+== 20261211140000 Ed207bpResetDropSchoolDay: migrating ========================
+-- foreign_key_exists?(:timetable_calendars, :school_day_structures)
+   -> 0.0028s
+-- remove_foreign_key(:timetable_calendars, :school_day_structures)
+   -> 0.0037s
+-- column_exists?(:timetable_calendars, :school_day_structure_id)
+   -> 0.0012s
+-- remove_column(:timetable_calendars, :school_day_structure_id, :uuid)
+   -> 0.0008s
+-- drop_table(:school_day_insight_dismissals, {if_exists: true})
+   -> 0.0035s
+-- drop_table(:school_day_activities, {if_exists: true})
+   -> 0.0046s
+-- drop_table(:school_day_date_exceptions, {if_exists: true})
+   -> 0.0036s
+-- drop_table(:school_day_assignments, {if_exists: true})
+   -> 0.0033s
+-- drop_table(:school_day_guided_sessions, {if_exists: true})
+   -> 0.0037s
+-- drop_table(:school_day_revisions, {if_exists: true})
+   -> 0.0042s
+-- drop_table(:school_day_structures, {if_exists: true})
+   -> 0.0031s
+-- drop_table(:school_day_templates, {if_exists: true})
+   -> 0.0035s
+== 20261211140000 Ed207bpResetDropSchoolDay: migrated (0.0383s) ===============
+

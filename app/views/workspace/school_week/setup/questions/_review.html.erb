@@ -1,0 +1,47 @@
+<% answers = @session.answers.transform_values { |v| v.is_a?(Hash) ? v["value"] : v } %>
+<% composition = @preview[:composition] %>
+<div class="es-school-week-review">
+  <dl class="es-registration-review">
+    <div>
+      <dt>Routine name</dt>
+      <dd><%= answers["q.routine_name"] %></dd>
+      <%= link_to "Edit", edit_answer_workspace_school_week_setup_path(question: "q.routine_name"), class: "es-link-quiet", data: { turbo_method: :get } %>
+    </div>
+    <div>
+      <dt>Approach</dt>
+      <dd><%= answers["q.approach"].to_s.humanize %></dd>
+      <%= link_to "Edit", edit_answer_workspace_school_week_setup_path(question: "q.approach"), class: "es-link-quiet" %>
+    </div>
+    <div>
+      <dt>Days</dt>
+      <dd><%= Array(answers["q.group_weekdays"].presence || answers["q.operating_days"]).map { |d| Date::DAYNAMES[d.to_i] }.join(", ") %></dd>
+      <%= link_to "Edit", edit_answer_workspace_school_week_setup_path(question: "q.group_weekdays"), class: "es-link-quiet" %>
+    </div>
+    <div>
+      <dt>Hours</dt>
+      <dd><%= answers.dig("q.opens_closes", "opens_at") %>–<%= answers.dig("q.opens_closes", "closes_at") %></dd>
+      <%= link_to "Edit", edit_answer_workspace_school_week_setup_path(question: "q.opens_closes"), class: "es-link-quiet" %>
+    </div>
+    <div>
+      <dt>Teaching</dt>
+      <dd>
+        <%= answers.dig("q.teaching_bounds", "starts_at") %>–
+        <%= answers.dig("q.teaching_bounds", "ends_at") || "open end" %>
+        · <%= composition.teaching_blocks.size %> teaching blocks
+        · <%= @preview[:allocation]["teaching"] %> teaching minutes
+      </dd>
+      <%= link_to "Edit", edit_answer_workspace_school_week_setup_path(question: "q.teaching_bounds"), class: "es-link-quiet" %>
+    </div>
+  </dl>
+
+  <%= render Ui::ScheduleTimelineComponent.new(intervals: composition.intervals, opens_at: answers.dig("q.opens_closes", "opens_at"), closes_at: answers.dig("q.opens_closes", "closes_at")) %>
+  <%= render Ui::TimeAllocationComponent.new(allocation: @preview[:allocation], starts_at: answers.dig("q.opens_closes", "opens_at") || "—", ends_at: answers.dig("q.opens_closes", "closes_at") || "—") %>
+
+  <% if @preview[:findings].any?(&:error?) %>
+    <%= render Ui::AlertComponent.new(tone: :danger, title: "Resolve these before confirming") do %>
+      <ul><% @preview[:findings].select(&:error?).each do |f| %><li><%= f.message %></li><% end %></ul>
+    <% end %>
+  <% else %>
+    <%= render Ui::AlertComponent.new(tone: :success, title: "Ready to confirm") { "This routine will become part of your school’s operating week." } %>
+  <% end %>
+</div>

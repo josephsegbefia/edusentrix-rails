@@ -1,0 +1,69 @@
+<% content_for :title, "Timetable · EduSentrix" %>
+<section class="es-directory-page es-academic-page">
+  <%= render Ui::SectionHeaderComponent.new(
+        title: "Timetable",
+        description: "Configure teaching days, periods, lesson requirements and availability. Intelligent generation belongs to a later checkpoint."
+      ) %>
+
+  <% unless @commercially_available %>
+    <p class="es-academic-note" role="status">
+      <%= render Ui::IconComponent.new(name: "info", size: :sm) %>
+      Timetable remains planned for commercial availability. This workspace is for authorized configuration and readiness only —
+      there is no generate action that claims a completed timetable.
+      <% if @test_bypass %> Test-only configuration access is active.<% end %>
+    </p>
+  <% end %>
+
+  <div class="es-directory-page__stats es-directory-page__stats--three">
+    <%= render Ui::StatCardComponent.new(label: "Calendars", value: @calendars.size, hint: "Scheduling configurations", icon: "calendar", tone: :violet) %>
+    <%= render Ui::StatCardComponent.new(label: "Rooms", value: @rooms_count, hint: "Optional facilities", icon: "map-pinned", tone: :blue) %>
+    <%= render Ui::StatCardComponent.new(label: "Generation", value: "Not ready", hint: "Solver reserved for ED2-07C", icon: "sparkles", tone: :slate) %>
+  </div>
+
+  <div class="es-form-actions" style="margin-bottom: 1.5rem;">
+    <% if @can_configure %>
+      <%= link_to "New scheduling calendar", new_workspace_timetable_calendar_path, class: "es-btn es-btn--primary" %>
+    <% end %>
+    <%= link_to "Calendars", workspace_timetable_calendars_path, class: "es-btn es-btn--secondary" %>
+    <%= link_to "Rooms & facilities", workspace_timetable_rooms_path, class: "es-btn es-btn--ghost" %>
+    <%= link_to "School week", workspace_school_week_root_path, class: "es-btn es-btn--ghost" %>
+  </div>
+  <p class="es-academic-note" role="note">
+    Configure how the school day operates in
+    <%= link_to "School week", workspace_school_week_root_path, class: "es-link-quiet" %>.
+    Timetable uses those routines for readiness. Automatic generation stays unavailable until ED2-07C.
+  </p>
+
+  <section class="es-directory" aria-labelledby="tt-calendars-heading">
+    <header class="es-directory__header">
+      <div class="es-directory__title-row">
+        <span class="es-directory__icon"><%= render Ui::IconComponent.new(name: "calendar", size: :sm) %></span>
+        <div>
+          <h2 id="tt-calendars-heading" class="es-directory__title">Scheduling calendars</h2>
+          <p class="es-directory__subtitle">Each calendar holds teaching days, periods and generation inputs</p>
+        </div>
+      </div>
+    </header>
+    <% if @calendars.any? %>
+      <div class="es-academic-grid">
+        <% @calendars.each do |calendar| %>
+          <%= render Ui::AcademicCardComponent.new(
+                title: calendar.name,
+                href: workspace_timetable_calendar_path(calendar),
+                icon: "calendar",
+                eyebrow: calendar.academic_year&.name,
+                description: "#{calendar.time_slots.size} periods · #{Array(calendar.teaching_days).size} teaching days",
+                status: calendar.status,
+                tone: calendar.status == "active" ? :blue : :slate,
+                facts: [
+                  { label: "Status", value: calendar.status.humanize },
+                  { label: "Campus", value: calendar.campus&.display_name || "School-wide" }
+                ]
+              ) %>
+        <% end %>
+      </div>
+    <% else %>
+      <%= render "workspace/shared/premium_empty", title: "No scheduling calendars yet", description: "Create a calendar to configure teaching days, periods and lesson requirements. Student registration is not required.", illustration_key: "empty-academic-years" %>
+    <% end %>
+  </section>
+</section>

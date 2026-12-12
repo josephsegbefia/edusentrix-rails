@@ -1,0 +1,16 @@
+<% content_for :title, "#{@student.display_name} · Family" %>
+<section class="es-family-child">
+  <p><%= link_to "← Children", family_children_path %></p>
+  <h1><%= @student.display_name %></h1>
+  <% if @enrolment %>
+    <dl class="es-dl">
+      <div><dt>School</dt><dd><%= @enrolment.school&.display_name || "—" %></dd></div>
+      <div><dt>Class</dt><dd><%= @class_section&.name || "—" %></dd></div>
+
+      <div><dt>Status</dt><dd><%= @enrolment.status.humanize %></dd></div>
+    </dl>
+  <% else %>
+    <p>No active enrolment is available for this child in your authorized view.</p>
+  <% end %>
+  <p class="es-muted">Published timetable, results and fee statements will appear here when those solutions are implemented for the child’s school.</p>
+</section>

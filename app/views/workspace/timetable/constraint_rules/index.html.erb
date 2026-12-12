@@ -1,0 +1,33 @@
+<% content_for :title, "Scheduling constraints" %>
+<section class="es-directory-page">
+  <%= render Ui::SectionHeaderComponent.new(title: "Scheduling constraints", description: "Hard integrity rules cannot be disabled. Soft preferences guide future generation — they are not guaranteed outcomes.") %>
+  <p><%= link_to "← #{@calendar.name}", workspace_timetable_calendar_path(@calendar), class: "es-btn es-btn--ghost es-btn--sm" %></p>
+
+  <h2>Hard constraints</h2>
+  <ul>
+    <% @hard.each do |rule| %>
+      <li><strong><%= rule.name %></strong> — <%= rule.description %> <span class="es-badge es-badge--ok">Always on</span></li>
+    <% end %>
+  </ul>
+
+  <h2>Soft preferences</h2>
+  <ul>
+    <% @soft.each do |rule| %>
+      <% record = @rules[rule.code] %>
+      <li>
+        <strong><%= rule.name %></strong> — <%= rule.description %>
+        <% if record&.status == "active" %>
+          <span class="es-badge es-badge--ok">Enabled</span>
+          <% if @can_manage %>
+            <%= button_to "Disable", workspace_timetable_calendar_constraint_rule_path(@calendar, record), method: :delete, class: "es-btn es-btn--ghost es-btn--sm" %>
+          <% end %>
+        <% else %>
+          <span class="es-badge es-badge--muted">Off</span>
+          <% if @can_manage %>
+            <%= button_to "Enable", workspace_timetable_calendar_constraint_rules_path(@calendar), method: :post, params: { code: rule.code, weight: 50 }, class: "es-btn es-btn--secondary es-btn--sm" %>
+          <% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>

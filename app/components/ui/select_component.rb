@@ -226,6 +226,7 @@ module Ui
         type: "search",
         class: token_list("es-input", "es-select__search"),
         placeholder: "Search…",
+        "aria-label": "Search options",
         autocomplete: "off",
         "aria-controls": panel_id,
         data: {

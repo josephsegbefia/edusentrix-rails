@@ -60,5 +60,44 @@ class Ui::DialogComponentTest < ViewComponent::TestCase
     assert_selector "[data-dialog-target='cancel'][data-es-autofocus]", visible: :all
     assert_no_selector "[data-dialog-target='confirm'][data-es-autofocus]", visible: :all
     assert_selector ".es-btn--danger", text: "Confirm", visible: :all
+    assert_selector ".es-confirm-dialog--destructive", visible: :all
+    assert_selector ".es-icon-tile--warning", visible: :all
+  end
+
+  test "confirm dialog host mounts app-confirm controller and message target" do
+    render_inline(
+      Ui::ConfirmDialogComponent.new(
+        title: "Confirm this action",
+        message: "Are you sure?",
+        detail: "This cannot be undone.",
+        host: true,
+        id: "es-app-confirm"
+      )
+    )
+
+    assert_selector "[data-controller~='app-confirm'][data-controller~='dialog']", visible: :all
+    assert_selector ".es-confirm-dialog--host", visible: :all
+    assert_selector "[data-app-confirm-target='message']", text: "Are you sure?", visible: :all
+    assert_selector "[data-app-confirm-target='detail']", text: "This cannot be undone.", visible: :all
+    assert_selector "[data-app-confirm-target='confirmButton']", visible: :all
+    assert_selector "[data-app-confirm-target='cancelButton']", visible: :all
+    assert_selector "#es-app-confirm", visible: :all
+    assert_no_selector ".es-dialog__description", visible: :all
+  end
+
+  test "confirm dialog uses primary confirm when not destructive" do
+    render_inline(
+      Ui::ConfirmDialogComponent.new(
+        title: "Apply template",
+        message: "Create an editable draft?",
+        confirm_label: "Apply as draft",
+        id: "apply-dialog"
+      )
+    )
+
+    assert_selector ".es-btn--primary", text: "Apply as draft", visible: :all
+    assert_selector ".es-btn--secondary", text: "Cancel", visible: :all
+    assert_selector "[data-dialog-target='confirm'][data-es-autofocus]", visible: :all
+    assert_selector ".es-confirm-dialog__detail[hidden]", visible: :all
   end
 end

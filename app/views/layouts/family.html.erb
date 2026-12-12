@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for?(:title) ? yield(:title) : "#{@page_title.presence || "Family"} · EduSentrix" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <script>
+      document.documentElement.classList.remove("dark");
+      document.documentElement.dataset.theme = "light";
+      document.documentElement.style.colorScheme = "light";
+    </script>
+    <link rel="icon" href="/favicon.ico?v=o09-illustrated" sizes="any">
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="es-app es-family">
+    <a class="es-mkt-skip" href="#main">Skip to content</a>
+    <header class="es-family-topbar">
+      <div class="es-family-topbar__brand">
+        <strong>EduSentrix</strong>
+        <span>Family</span>
+      </div>
+      <nav class="es-family-topbar__nav" aria-label="Family">
+        <%= link_to "Home", family_root_path, class: "es-family-nav-link" %>
+        <% if family_access&.can_access_portal? %>
+          <%= link_to "Children", family_children_path, class: "es-family-nav-link" %>
+        <% end %>
+        <% if defined?(eligible_memberships_for) && eligible_memberships_for(current_user).any? %>
+          <%= link_to "School workspace", institutional_context_path, class: "es-family-nav-link" %>
+        <% end %>
+        <%= button_to "Sign out", sign_out_path, method: :delete, class: "es-family-nav-link" %>
+      </nav>
+    </header>
+    <main id="main" class="es-family-main">
+      <% if flash[:notice].present? %><div class="es-flash es-flash--notice" role="status"><%= flash[:notice] %></div><% end %>
+      <% if flash[:alert].present? %><div class="es-flash es-flash--alert" role="alert"><%= flash[:alert] %></div><% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

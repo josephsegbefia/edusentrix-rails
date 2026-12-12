@@ -1,0 +1,22 @@
+<%= form_with model: @time_slot, url: (@time_slot.persisted? ? workspace_timetable_calendar_time_slot_path(@calendar, @time_slot) : workspace_timetable_calendar_time_slots_path(@calendar)), class: "es-form-wizard es-academic-form" do |f| %>
+  <% if @time_slot.errors.any? %>
+    <div class="es-form-errors" role="alert"><% @time_slot.errors.full_messages.each do |msg| %><p><%= msg %></p><% end %></div>
+  <% end %>
+  <%= render Ui::TextFieldComponent.new(name: "timetable_time_slot[code]", label: "Code", value: @time_slot.code, required: true) %>
+  <%= render Ui::TextFieldComponent.new(name: "timetable_time_slot[label]", label: "Label", value: @time_slot.label, required: true) %>
+  <label class="es-field"><span class="es-field__label">Kind</span>
+    <select name="timetable_time_slot[slot_kind]" class="es-input">
+      <% Timetable::TimeSlot::KINDS.each do |kind| %>
+        <option value="<%= kind %>" <%= "selected" if @time_slot.slot_kind == kind %>><%= kind.humanize %></option>
+      <% end %>
+    </select>
+  </label>
+  <%= render Ui::TextFieldComponent.new(name: "timetable_time_slot[position]", label: "Position", value: @time_slot.position, type: :number) %>
+  <%= render Ui::TextFieldComponent.new(name: "timetable_time_slot[starts_at_local]", label: "Starts (HH:MM)", value: @time_slot.starts_at_local, required: true) %>
+  <%= render Ui::TextFieldComponent.new(name: "timetable_time_slot[ends_at_local]", label: "Ends (HH:MM)", value: @time_slot.ends_at_local, required: true) %>
+  <%= render Ui::TextFieldComponent.new(name: "timetable_time_slot[duration_minutes]", label: "Duration minutes", value: @time_slot.duration_minutes, type: :number) %>
+  <div class="es-form-actions">
+    <button type="submit" class="es-btn es-btn--primary">Save period</button>
+    <%= link_to "Cancel", workspace_timetable_calendar_time_slots_path(@calendar), class: "es-btn es-btn--ghost" %>
+  </div>
+<% end %>

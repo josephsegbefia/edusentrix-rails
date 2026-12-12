@@ -72,5 +72,21 @@ class Ui::SelectionCardComponentTest < ViewComponent::TestCase
 
     assert_selector "label.es-selection-card--horizontal"
   end
+
+  test "checked input is associated for label activation" do
+    render_inline(
+      Ui::SelectionCardComponent.new(
+        name: "value",
+        value: "structured",
+        title: "Regular periods",
+        mode: :single,
+        required: true
+      )
+    )
+
+    assert_selector "label.es-selection-card[for='value_structured']"
+    assert_selector "input#value_structured[type='radio'][name='value'][value='structured']"
+    assert_selector "input[data-selection-group-target='input']"
+  end
 end
 

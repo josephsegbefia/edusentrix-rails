@@ -43,9 +43,26 @@
   <div class="es-staff-profile__grid">
     <%= render Ui::CardComponent.new(title: "Staff notes", description: "Useful context for your authorised school team", icon: "file-text", class: "es-staff-profile__notes") do %><p class="es-staff-profile__text <%= 'is-empty' if @staff.notes.blank? %>"><%= @staff.notes.presence || "No notes added." %></p><% end %>
     <%= render Ui::CardComponent.new(title: "Workspace access", description: "Account access is managed separately from the staff record", icon: "shield-check", class: "es-staff-profile__access es-card-tone--amber") do %>
-      <% if @staff.user_id.present? %><span class="es-badge es-badge--ok">Account linked</span><p class="es-staff-profile__access-copy">This staff record is linked to an account. Its roles and membership determine workspace access.</p>
-      <% elsif @pending_invitation %><span class="es-badge es-badge--warning">Invitation pending</span><p class="es-staff-profile__access-copy">An invitation is waiting to be accepted. It expires on <%= l(@pending_invitation.expires_at.to_date, format: :long) %>.</p><%= link_to "View invitations", workspace_invitations_path(tab: "pending"), class: "es-btn es-btn--secondary es-btn--sm" %>
-      <% else %><span class="es-badge es-badge--muted">No account linked</span><p class="es-staff-profile__access-copy"><%= @staff.contact_phone_e164.present? ? "Invite this team member when they need to sign in. Creating or editing the staff record does not grant access." : "Add a contact phone number before inviting this team member to sign in." %></p><% if @can_invite %><%= render "workspace/shared/dialog_trigger", id: "staff-invite-dialog", label: "Invite to EduSentrix", icon: "send", variant: :secondary %><% end %><% end %>
+      <% case @account_access_state
+         when :account_linked %>
+        <span class="es-badge es-badge--ok">Account linked</span>
+        <p class="es-staff-profile__access-copy">This staff record is linked to a verified account. Membership roles determine workspace access.</p>
+      <% when :access_suspended %>
+        <span class="es-badge es-badge--danger">Access suspended</span>
+        <p class="es-staff-profile__access-copy">An account is linked, but institutional membership access is suspended or revoked.</p>
+      <% when :invitation_pending %>
+        <span class="es-badge es-badge--warning">Invitation pending</span>
+        <p class="es-staff-profile__access-copy">An invitation is waiting to be accepted. It expires on <%= l(@pending_invitation.expires_at.to_date, format: :long) %>. Invitation secrets are never shown here.</p>
+        <%= link_to "View invitations", workspace_invitations_path(tab: "pending"), class: "es-btn es-btn--secondary es-btn--sm" %>
+      <% when :invitation_expired %>
+        <span class="es-badge es-badge--muted">Invitation expired</span>
+        <p class="es-staff-profile__access-copy">The previous invitation expired. Issue a new invitation when ready — creating a staff record does not grant access.</p>
+        <% if @can_invite %><%= render "workspace/shared/dialog_trigger", id: "staff-invite-dialog", label: "Invite to EduSentrix", icon: "send", variant: :secondary %><% end %>
+      <% else %>
+        <span class="es-badge es-badge--muted">Not invited</span>
+        <p class="es-staff-profile__access-copy"><%= @staff.contact_phone_e164.present? ? "Invite this team member when they need to sign in. Creating or editing the staff record does not grant access." : "Add a contact phone number before inviting this team member to sign in." %></p>
+        <% if @can_invite %><%= render "workspace/shared/dialog_trigger", id: "staff-invite-dialog", label: "Invite to EduSentrix", icon: "send", variant: :secondary %><% end %>
+      <% end %>
     <% end %>
   </div>
 </section>

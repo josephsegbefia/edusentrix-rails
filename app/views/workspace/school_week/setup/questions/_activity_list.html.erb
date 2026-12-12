@@ -1,0 +1,30 @@
+<% data = answer.is_a?(Hash) ? answer : {} %>
+<% items = Array(data["items"]) %>
+<% none = items.empty? && answer.present? %>
+<div class="es-selection-stack" role="group">
+  <%= render Ui::SelectionCardComponent.new(name: "none", value: "1", title: "No activities like this", mode: :multiple, checked: none, layout: :stacked, accent: :sky) %>
+</div>
+<div class="es-activity-editor" data-controller="school-week-activities">
+  <template data-school-week-activities-target="template">
+    <div class="es-activity-editor__row es-form-grid">
+      <%= render Ui::TextFieldComponent.new(name: "items[][label]", label: "Name", value: "") %>
+      <%= hidden_field_tag "items[][classification]", @question.key == "q.closing_activities" ? "custom" : "assembly" %>
+      <%= render Ui::TimePickerComponent.new(name: "items[][starts_at]", label: "Starts", value: nil, step: 5) %>
+      <%= render Ui::TimePickerComponent.new(name: "items[][ends_at]", label: "Ends", value: nil, step: 5) %>
+      <%= render Ui::TextFieldComponent.new(name: "items[][duration_minutes]", label: "Duration (min)", value: "", type: "number", min: 5) %>
+    </div>
+  </template>
+  <div data-school-week-activities-target="list">
+    <% (items.presence || [{ "label" => "", "starts_at" => "", "ends_at" => "" }]).each do |item| %>
+      <div class="es-activity-editor__row es-form-grid">
+        <%= render Ui::TextFieldComponent.new(name: "items[][label]", label: "Name", value: item["label"]) %>
+        <%= hidden_field_tag "items[][classification]", item["classification"].presence || (@question.key == "q.morning_activities" ? "assembly" : "custom") %>
+        <%= render Ui::TimePickerComponent.new(name: "items[][starts_at]", label: "Starts", value: item["starts_at"], step: 5) %>
+        <%= render Ui::TimePickerComponent.new(name: "items[][ends_at]", label: "Ends", value: item["ends_at"], step: 5) %>
+        <%= render Ui::TextFieldComponent.new(name: "items[][duration_minutes]", label: "Duration (min)", value: item["duration_minutes"], type: "number", min: 5) %>
+      </div>
+    <% end %>
+  </div>
+  <button type="button" class="es-btn es-btn--secondary es-btn--sm" data-action="school-week-activities#add">Add another activity</button>
+</div>
+<p class="es-field-hint">Enter any two of start, end or duration — EduSentrix fills the third when you continue.</p>

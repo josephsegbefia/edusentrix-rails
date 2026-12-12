@@ -131,40 +131,54 @@ module Ui
     def time_field
       tag.div(class: "es-timepicker es-datetimepicker__time") do
         safe_join([
+          tag.input(
+            type: :hidden,
+            name: (@submit_iso ? nil : @name_time),
+            id: "#{@id}_time",
+            value: @value_time,
+            disabled: @disabled,
+            required: @required,
+            data: { date_time_picker_target: "timeInput", action: "change->date-time-picker#sync" }
+          ),
           tag.div(class: "es-timepicker__input-row") do
-            safe_join([
-              tag.input(
-                type: :text,
-                name: (@submit_iso ? nil : @name_time),
-                id: "#{@id}_time",
-                value: @value_time,
-                disabled: @disabled,
-                required: @required,
-                autocomplete: "off",
-                placeholder: @hour12 ? "h:mm AM" : "HH:mm",
-                class: "es-input es-timepicker__input",
-                data: { date_time_picker_target: "timeInput", action: "input->date-time-picker#sync" }
-              ),
-              render(
-                Ui::IconButtonComponent.new(
-                  icon: "clock",
-                  label: "Open time picker",
-                  type: :button,
-                  disabled: @disabled,
-                  class: "es-timepicker__toggle",
-                  data: { date_time_picker_target: "timeTrigger", action: "click->date-time-picker#toggleTime" }
-                )
-              )
-            ])
+            content_tag(
+              :button,
+              type: :button,
+              class: token_list("es-timepicker__trigger", { "is-empty" => @value_time.blank?, "is-disabled" => @disabled }),
+              disabled: @disabled,
+              "aria-haspopup": "dialog",
+              "aria-expanded": "false",
+              "aria-label": "Choose time",
+              data: { date_time_picker_target: "timeTrigger", action: "click->date-time-picker#toggleTime" }
+            ) do
+              safe_join([
+                content_tag(:span, render(Ui::IconComponent.new(name: "clock", size: :sm)), class: "es-timepicker__trigger-icon", "aria-hidden": true),
+                content_tag(:span, @value_time.presence || "Select time", class: "es-timepicker__display", data: { date_time_picker_target: "timeDisplay" })
+              ])
+            end
           end,
           tag.div(
-            class: "es-timepicker__panel es-popover",
+            class: "es-timepicker__backdrop",
+            hidden: true,
+            data: { date_time_picker_target: "timeBackdrop", action: "click->date-time-picker#closeTime" }
+          ),
+          tag.div(
+            class: "es-timepicker__panel es-timepicker__panel--modal",
             hidden: true,
             role: "dialog",
+            "aria-modal": "true",
             "aria-label": "Choose time",
             data: { date_time_picker_target: "timePanel" }
           ) do
-            tag.div(class: "es-timepicker__columns", data: { date_time_picker_target: "timeColumns" })
+            safe_join([
+              tag.div(class: "es-timepicker__panel-header") do
+                content_tag(:p, "Choose a time", class: "es-timepicker__panel-title")
+              end,
+              tag.div(class: "es-timepicker__columns", data: { date_time_picker_target: "timeColumns" }),
+              tag.div(class: "es-timepicker__footer") do
+                tag.button("Done", type: "button", class: "es-btn es-btn--primary es-btn--sm", data: { action: "click->date-time-picker#closeTime" })
+              end
+            ])
           end
         ])
       end

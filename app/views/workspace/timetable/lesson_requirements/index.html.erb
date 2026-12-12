@@ -1,0 +1,35 @@
+<% content_for :title, "Lesson requirements · #{@calendar.name}" %>
+<section class="es-directory-page">
+  <%= render Ui::SectionHeaderComponent.new(title: "Lesson requirements", description: "Configure lessons per week per class and subject. Frequencies are not invented from curriculum packs.") %>
+  <p><%= link_to "← #{@calendar.name}", workspace_timetable_calendar_path(@calendar), class: "es-btn es-btn--ghost es-btn--sm" %></p>
+  <% if @can_configure %>
+    <p>
+      <%= link_to "Add requirement", new_workspace_timetable_calendar_lesson_requirement_path(@calendar), class: "es-btn es-btn--primary" %>
+      <%= link_to "Bulk configure", bulk_workspace_timetable_calendar_lesson_requirements_path(@calendar), class: "es-btn es-btn--secondary" %>
+    </p>
+  <% end %>
+  <% if @requirements.any? %>
+    <table class="es-table">
+      <thead><tr><th>Class</th><th>Subject</th><th>Lessons / week</th><th>Duration</th><th>Preferred teacher</th><th></th></tr></thead>
+      <tbody>
+        <% @requirements.each do |req| %>
+          <tr>
+            <td><%= req.class_section&.name %></td>
+            <td><%= req.subject&.name %></td>
+            <td><%= req.lessons_per_week %></td>
+            <td><%= req.lesson_duration_minutes || "Period default" %></td>
+            <td><%= req.preferred_staff_member&.display_name || "From assignments" %></td>
+            <td>
+              <% if @can_configure %>
+                <%= link_to "Edit", edit_workspace_timetable_calendar_lesson_requirement_path(@calendar, req) %>
+                <%= button_to "Remove", workspace_timetable_calendar_lesson_requirement_path(@calendar, req), method: :delete, form: { data: { turbo_confirm: "Remove?" } }, class: "es-btn es-btn--ghost es-btn--sm" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>No lesson requirements yet.</p>
+  <% end %>
+</section>

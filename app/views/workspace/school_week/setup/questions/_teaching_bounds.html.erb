@@ -1,0 +1,12 @@
+<% bounds = answer.is_a?(Hash) ? answer : {} %>
+<% morning = @flow.answer_value(@session, "q.morning_activities") %>
+<% last_morning_end = Array(morning.is_a?(Hash) ? morning["items"] : []).map { |i| i["ends_at"] }.compact.max %>
+<% if last_morning_end.present? %>
+  <p class="es-field-hint">Morning activities finish at <%= last_morning_end %>. Would you like lessons to begin immediately afterwards?</p>
+  <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="school-week-setup#setField" data-name="starts_at" data-value="<%= last_morning_end %>">Begin lessons at <%= last_morning_end %></button>
+<% end %>
+<div class="es-form-grid">
+  <%= render Ui::TimePickerComponent.new(name: "starts_at", label: "First lesson begins", value: bounds["starts_at"] || last_morning_end || "08:00", required: true, clearable: false, step: 5) %>
+  <%= render Ui::TimePickerComponent.new(name: "ends_at", label: "Lessons finish by", value: bounds["ends_at"] || "14:30", clearable: true, step: 5, hint: "Optional if you prefer a period count.") %>
+  <%= render Ui::TextFieldComponent.new(name: "period_count", label: "Or number of periods", value: bounds["period_count"], type: "number", min: 1, max: 20, hint: "Optional. We'll check this fits your teaching hours.") %>
+</div>

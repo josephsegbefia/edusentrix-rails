@@ -14,8 +14,10 @@ module Authorization
           people.memberships.read people.memberships.manage people.roles.assign
           invitations.sms.manage imports.run exports.run audit.read files.read files.upload tasks.read notifications.read
           communications.history.read communications.preferences.manage
+          scheduling.week.manage scheduling.week.read scheduling.week.confirm
           finance.reports.read billing.subscription.read billing.subscription.manage billing.invoices.read billing.entitlements.manage
           timetable.configure timetable.draft.manage timetable.generate timetable.publish timetable.export timetable.read
+          timetable.availability.manage timetable.workload.manage timetable.facilities.manage timetable.rules.manage
           attendance.read admissions.review connect.inbox.manage
         ]
       ),
@@ -28,8 +30,10 @@ module Authorization
           people.memberships.read people.memberships.manage people.roles.assign
           invitations.sms.manage imports.run exports.run audit.read files.read files.upload tasks.read notifications.read
           communications.history.read communications.preferences.manage
+          scheduling.week.manage scheduling.week.read scheduling.week.confirm
           finance.invoices.manage finance.reports.read academics.reports.release
           timetable.configure timetable.draft.manage timetable.generate timetable.publish timetable.export timetable.read
+          timetable.availability.manage timetable.workload.manage timetable.facilities.manage timetable.rules.manage
           attendance.read admissions.offer connect.inbox.manage billing.subscription.read billing.subscription.manage billing.invoices.read billing.entitlements.manage
         ]
       ),
@@ -42,8 +46,10 @@ module Authorization
           people.memberships.read people.memberships.manage
           invitations.sms.manage imports.run exports.run audit.read files.read files.upload tasks.read notifications.read
           communications.history.read communications.preferences.manage
+          scheduling.week.manage scheduling.week.read scheduling.week.confirm
           finance.invoices.manage finance.payments.collect finance.reports.read academics.reports.release
           timetable.configure timetable.draft.manage timetable.generate timetable.publish timetable.export timetable.read
+          timetable.availability.manage timetable.workload.manage timetable.facilities.manage timetable.rules.manage
           attendance.mark attendance.read
           admissions.review admissions.offer connect.inbox.manage connect.send billing.subscription.read billing.invoices.read
         ]
@@ -52,32 +58,36 @@ module Authorization
       Role.new(
         "bursar", "Bursar / accountant", "Financial operations",
         %w[school campus],
-        %w[finance.invoices.manage finance.payments.collect finance.reports.read billing.subscription.read billing.subscription.manage billing.invoices.read people.students.manage]
+        %w[finance.invoices.manage finance.payments.collect finance.reports.read billing.subscription.read billing.subscription.manage billing.invoices.read people.students.manage notifications.read]
       ),
       Role.new(
         "teacher", "Teacher", "Teaching and class-scoped academic work",
         %w[school campus],
-        %w[academics.marks.enter timetable.read attendance.mark attendance.read connect.send]
+        %w[
+          teaching.assignments.read teaching.roster.read teaching.profile.manage
+          notifications.read tasks.read
+          academics.marks.enter timetable.read attendance.mark attendance.read connect.send
+        ]
       ),
       Role.new(
         "admissions_officer", "Admissions officer", "Admissions workflow",
         %w[school],
-        %w[admissions.review admissions.offer people.students.manage people.guardians.manage]
+        %w[admissions.review admissions.offer people.students.manage people.guardians.manage notifications.read]
       ),
       Role.new(
         "librarian", "Librarian", "Library operations",
         %w[school campus],
-        %w[timetable.read]
+        %w[timetable.read notifications.read]
       ),
       Role.new(
         "general_staff", "General staff", "Limited operational duties",
         %w[school campus],
-        %w[timetable.read attendance.read connect.send]
+        %w[timetable.read attendance.read connect.send notifications.read]
       ),
       Role.new(
         "parent_guardian", "Parent/Guardian", "Linked ward access for families",
         %w[school campus],
-        %w[timetable.read attendance.read finance.reports.read]
+        %w[family.children.read notifications.read timetable.read attendance.read finance.reports.read]
       ),
       Role.new(
         "student", "Student", "Self-scoped academic access",

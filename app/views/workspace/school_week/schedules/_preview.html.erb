@@ -1,0 +1,90 @@
+<% preview ||= local_assigns[:preview] %>
+<% findings = Array(preview&.findings) %>
+<% intervals = Array(preview&.intervals) %>
+<% missing_scope = findings.select { |finding| %w[scope_required name_required days_required].include?(finding.code.to_s) } %>
+<% errors = findings.select(&:error?) - missing_scope %>
+<% document = preview&.document || {} %>
+<% allocation = (preview&.allocation || {}).dup %>
+<% free_gaps = Array(preview&.free_time&.free_intervals) %>
+<% reserved_gaps = free_gaps.select { |gap|
+     gap[:kind] == "transition_reserve" &&
+       intervals.any? { |row| row[:classification] == "ordinary_teaching" && row[:ends_at_local] == gap[:starts_at_local] } &&
+       intervals.any? { |row| row[:classification] == "ordinary_teaching" && row[:starts_at_local] == gap[:ends_at_local] }
+   } %>
+<% unallocated_gaps = free_gaps.reject { |gap|
+     gap[:kind] == "transition_reserve" ||
+       intervals.any? { |row|
+         row[:starts_at_local] == gap[:starts_at_local] &&
+           row[:ends_at_local] == gap[:ends_at_local]
+       }
+   } %>
+<% reserved_minutes = reserved_gaps.sum { |gap| gap[:duration_minutes].to_i } %>
+<% allocation["transitions"] = allocation["transitions"].to_i + reserved_minutes %>
+<% allocation["unconfigured"] = [allocation["unconfigured"].to_i - reserved_minutes, 0].max %>
+<% intervals = intervals + reserved_gaps.map { |gap| gap.merge(classification: "transition", label: "Between lessons") } %>
+<% intervals = intervals + unallocated_gaps.map { |gap| gap.merge(classification: "unallocated", label: "Unallocated time") } %>
+<% teaching = Array(preview&.teaching_blocks) %>
+<% flexible = document["approach"] == "flexible" %>
+<% duration_label = ->(minutes) {
+     hours, remainder = minutes.to_i.divmod(60)
+     hours.zero? ? "#{remainder} min" : ["#{hours} hr", ("#{remainder} min" if remainder.positive?)].compact.join(" ")
+   } %>
+
+<% preview_valid = findings.none?(&:error?) %>
+<%= tag.div(
+      data: {
+        preview_valid: preview_valid ? "true" : "false",
+        preview_state: preview&.preview_state.to_s,
+        teaching_starts: preview&.window&.dig(:starts_at).to_s,
+        teaching_ends: preview&.window&.dig(:ends_at).to_s,
+        teaching_minutes: allocation["teaching"].to_i,
+        unconfigured_minutes: allocation["unconfigured"].to_i,
+        period_count: teaching.size
+      }
+    ) do %>
+<%= render Ui::CardComponent.new(title: "Day preview", description: "Updates as you edit", icon: "clock", class: "es-school-week-preview-card es-schedule-create__preview-card") do |card| %>
+  <div class="es-schedule-create__preview-summary">
+    <h3 class="es-schedule-create__preview-name"><%= document["name"].presence || "Your school day" %></h3>
+    <p class="es-schedule-create__preview-days"><%= render Ui::IconComponent.new(name: "calendar", size: :sm) %><span><%= Array(preview&.weekdays).map { |day| Date::DAYNAMES[day.to_i].first(3) }.join(" · ").presence || "Choose your school days" %></span></p>
+  </div>
+
+  <% if preview&.window %>
+    <div class="es-schedule-create__preview-window" aria-label="School day hours">
+      <div><span>Starts at</span><time><%= preview.window[:starts_at] %></time></div>
+      <%= render Ui::IconComponent.new(name: "arrow-right", size: :sm) %>
+      <div><span>Ends at</span><time><%= preview.window[:ends_at] %></time></div>
+    </div>
+  <% end %>
+
+  <% if errors.any? %>
+    <%= render Ui::AlertComponent.new(title: "Check your lesson times", tone: :warning) do %>
+      <% errors.each do |finding| %><p><%= finding.message %></p><% end %>
+    <% end %>
+  <% elsif intervals.any? %>
+    <dl class="es-schedule-create__preview-facts <%= 'es-schedule-create__preview-facts--flexible' if flexible %>">
+      <% unless flexible %>
+        <div><dt>Lessons</dt><dd><%= teaching.size %><span><%= document["ordinary_lesson_minutes"].to_i %> min each</span></dd></div>
+      <% end %>
+      <div><dt><%= flexible ? "Available" : "Teaching" %></dt><dd><% if flexible %><%= duration_label.call(allocation["flexible_availability"]) %><% else %><%= allocation["teaching"].to_i %><span>min total</span><% end %></dd></div>
+      <div><dt>To plan</dt><dd><%= allocation["unconfigured"].to_i %><span>min</span></dd></div>
+    </dl>
+
+    <% unless flexible %>
+      <%= render Ui::TimeAllocationComponent.new(allocation: allocation, starts_at: preview.window&.dig(:starts_at), ends_at: preview.window&.dig(:ends_at)) %>
+    <% end %>
+
+    <details class="es-schedule-create__timeline" open>
+      <summary><span>Daily timeline</span><span class="es-schedule-create__timeline-count"><%= pluralize(intervals.size, "block") %></span></summary>
+      <div class="es-schedule-create__timeline-body" role="region" aria-label="Daily timeline" tabindex="0">
+        <%= render Ui::ScheduleTimelineComponent.new(intervals: intervals, compact: true, duration_only: true) %>
+      </div>
+    </details>
+  <% else %>
+    <p class="es-field-hint">Your day will appear here when you add the lesson times.</p>
+  <% end %>
+
+  <% card.with_footer do %>
+    <p class="es-schedule-create__preview-note"><%= render Ui::IconComponent.new(name: "info", size: :sm) %><span><%= missing_scope.any? ? missing_scope.first.message : "This is a preview. You can refine the day in the editor." %></span></p>
+  <% end %>
+<% end %>
+<% end %>

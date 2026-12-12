@@ -39,6 +39,8 @@ module Workspace
       "teaching_assignments.create" => "Teaching assignment saved"
     }.freeze
 
+    RECENT_ACTIVITY_PER_PAGE = 4
+
     ACTIVITY_ICONS = {
       "onboarding.school_provisioned" => "school",
       "schools.create" => "school",
@@ -75,10 +77,22 @@ module Workspace
       @helpers = helpers
     end
 
-    def administrator_focus?
-      role_keys = @membership.role_assignments.map(&:role_key)
-      role_keys.include?("school_administrator") && role_keys.exclude?("school_owner") && role_keys.exclude?("organisation_owner")
+    def persona
+      @persona ||= Workspace::Persona.new(membership: @membership)
     end
+
+    def administrator_focus?
+      persona.administrator?
+    end
+
+    def teacher_focus?
+      persona.teacher_primary?
+    end
+
+    def owner_focus?
+      persona.owner?
+    end
+
 
     def welcome_name
       @user.display_name.to_s.split.first.presence || @user.display_name
@@ -113,6 +127,12 @@ module Workspace
     end
 
     def welcome_copy
+      if teacher_focus?
+        return "Your teaching workspace shows classes, subjects and students assigned to you."
+      end
+      if administrator_focus? && next_action
+        return "Focus on day-to-day operations. Next: #{next_action.label.downcase}."
+      end
       if newly_registered?
         "Your school workspace is ready. Confirm your school profile, campus, and team — academic setup is available when you need it."
       elsif next_action
@@ -121,6 +141,7 @@ module Workspace
         "Here’s a clear view of what’s happening in your authorized school context."
       end
     end
+
 
     def experience
       @experience ||= Institutions::Experience.new(
@@ -136,12 +157,23 @@ module Workspace
     end
 
     def essential_checklist
-      checklist.select { |item| %w[school_profile campus invite_team schools].include?(item.key) }
+      return [] if teacher_focus?
+
+      keys = if administrator_focus?
+        %w[school_profile campus invite_team schools]
+      else
+        %w[school_profile campus invite_team schools]
+      end
+      checklist.select { |item| keys.include?(item.key) }
     end
 
+
     def optional_interests_checklist
+      return [] if teacher_focus?
+
       checklist.select { |item| item.key == "explore_solutions" }
     end
+
 
     def academic_optional?
       true
@@ -203,12 +235,14 @@ module Workspace
     end
 
     def stats
+      return teacher_stats if teacher_focus?
       if @school.present?
         school_stats
       else
         organisation_stats
       end
     end
+
 
     def student_count
       return 0 if @school.blank? || !@gate.allow?("people.students.manage")
@@ -317,12 +351,24 @@ module Workspace
       ((checklist_complete_count.to_f / checklist.size) * 100).round
     end
 
-    def recent_activity
+    def recent_activity_total_count
+      return 0 unless @gate.allow?("audit.read")
+
+      @recent_activity_total_count ||= recent_activity_scope.count
+    end
+
+    def recent_activity(page: 1)
       return [] unless @gate.allow?("audit.read")
 
-      scope = AuditEvent.includes(:actor).where(organisation_id: @organisation.id)
-      scope = scope.where(school_id: [ nil, @school.id ]) if @school
-      scope.order(occurred_at: :desc).limit(8).map { |event| present_activity(event) }
+      per_page = RECENT_ACTIVITY_PER_PAGE
+      total = recent_activity_total_count
+      total_pages = [ (total + per_page - 1) / per_page, 1 ].max
+      current_page = page.to_i.clamp(1, total_pages)
+
+      recent_activity_scope
+        .offset((current_page - 1) * per_page)
+        .limit(per_page)
+        .map { |event| present_activity(event) }
     end
 
     def contributions
@@ -336,8 +382,10 @@ module Workspace
     end
 
     def quick_actions
+      return teacher_quick_actions if teacher_focus?
+
       actions = []
-      if @school && @gate.allow?("school.settings.manage")
+      if @school && @gate.allow?("school.settings.manage") && !administrator_focus?
         actions << { label: "Edit school profile", path: @helpers.workspace_school_path(@school, edit: 1), icon: "pencil" }
       end
       if @school && @gate.allow?("people.students.manage")
@@ -356,11 +404,41 @@ module Workspace
       if @gate.allow?("invitations.sms.manage")
         actions << { label: "Invite teammate", path: @helpers.new_workspace_invitation_path, icon: "send" }
       end
-      if @gate.allow?("billing.subscription.read")
+      if @gate.allow?("billing.subscription.read") && !administrator_focus?
+        actions << { label: "Browse solutions", path: @helpers.workspace_solutions_path, icon: "layout-grid" }
+      elsif @gate.allow?("billing.subscription.read") && administrator_focus?
         actions << { label: "Browse solutions", path: @helpers.workspace_solutions_path, icon: "layout-grid" }
       end
       actions.first(4)
     end
+
+    def teacher_quick_actions
+      actions = []
+      if @gate.allow?("teaching.assignments.read")
+        actions << { label: "My classes", path: @helpers.workspace_teaching_classes_path, icon: "presentation" }
+        actions << { label: "My subjects", path: @helpers.workspace_teaching_subjects_path, icon: "book-open" }
+      end
+      if @gate.allow?("teaching.roster.read")
+        actions << { label: "My students", path: @helpers.workspace_teaching_students_path, icon: "graduation-cap" }
+      end
+      if @gate.allow?("teaching.profile.manage")
+        actions << { label: "My profile", path: @helpers.workspace_teaching_profile_path, icon: "user" }
+      end
+      actions.first(4)
+    end
+
+    def teacher_stats
+      return [] unless @school
+
+      scope = ::Teaching::AssignmentScope.new(user: @user, school: @school, academic_year: current_academic_year)
+
+      [
+        StatItem.new("My classes", scope.class_sections.count, scope.academic_year&.name || "No academic year", "presentation", "violet", @helpers.workspace_teaching_classes_path),
+        StatItem.new("My subjects", scope.subjects.count, "From teaching assignments", "book-open", "blue", @helpers.workspace_teaching_subjects_path),
+        StatItem.new("My students", scope.students.count, "Assigned class rosters only", "graduation-cap", "teal", @helpers.workspace_teaching_students_path)
+      ]
+    end
+
 
     private
 
@@ -482,6 +560,12 @@ module Workspace
         items << StatItem.new("Pending invitations", count, "Open invitations", "send", "teal", @helpers.workspace_invitations_path)
       end
       items
+    end
+
+    def recent_activity_scope
+      scope = AuditEvent.includes(:actor).where(organisation_id: @organisation.id)
+      scope = scope.where(school_id: [ nil, @school.id ]) if @school
+      scope.order(occurred_at: :desc)
     end
 
     def resource_scope

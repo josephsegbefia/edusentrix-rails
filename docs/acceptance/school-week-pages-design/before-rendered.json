@@ -1,0 +1,158 @@
+[
+  {
+    "page": "overview-daily",
+    "viewport": "1440x1000",
+    "artifact": "before-overview-daily-1440.png",
+    "bounds": {
+      "expectedLeft": 292,
+      "expectedRight": 1412,
+      "height": 1154,
+      "left": 292,
+      "overflow": false,
+      "right": 1412
+    }
+  },
+  {
+    "page": "overview-daily",
+    "viewport": "390x844",
+    "artifact": "before-overview-daily-390.png",
+    "bounds": {
+      "expectedLeft": 18.4,
+      "expectedRight": 371.6,
+      "height": 1674,
+      "left": 18.390625,
+      "overflow": false,
+      "right": 371.609375
+    }
+  },
+  {
+    "page": "overview-weekly",
+    "viewport": "1440x1000",
+    "artifact": "before-overview-weekly-1440.png",
+    "bounds": {
+      "expectedLeft": 292,
+      "expectedRight": 1412,
+      "height": 1000,
+      "left": 292,
+      "overflow": false,
+      "right": 1412
+    }
+  },
+  {
+    "page": "overview-weekly",
+    "viewport": "390x844",
+    "artifact": "before-overview-weekly-390.png",
+    "bounds": {
+      "expectedLeft": 18.4,
+      "expectedRight": 371.6,
+      "height": 1453,
+      "left": 18.390625,
+      "overflow": false,
+      "right": 371.609375
+    }
+  },
+  {
+    "page": "editor-daily",
+    "viewport": "1440x1000",
+    "artifact": "before-editor-daily-1440.png",
+    "bounds": {
+      "expectedLeft": 292,
+      "expectedRight": 1412,
+      "height": 1164,
+      "left": 292,
+      "overflow": false,
+      "right": 1412
+    }
+  },
+  {
+    "page": "editor-daily",
+    "viewport": "390x844",
+    "artifact": "before-editor-daily-390.png",
+    "bounds": {
+      "expectedLeft": 18.4,
+      "expectedRight": 371.6,
+      "height": 1402,
+      "left": 18.390625,
+      "overflow": false,
+      "right": 371.609375
+    }
+  },
+  {
+    "page": "editor-weekly",
+    "viewport": "1440x1000",
+    "artifact": "before-editor-weekly-1440.png",
+    "bounds": {
+      "expectedLeft": 292,
+      "expectedRight": 1412,
+      "height": 1000,
+      "left": 292,
+      "overflow": false,
+      "right": 1412
+    }
+  },
+  {
+    "page": "editor-weekly",
+    "viewport": "390x844",
+    "artifact": "before-editor-weekly-390.png",
+    "bounds": {
+      "expectedLeft": 18.4,
+      "expectedRight": 371.6,
+      "height": 844,
+      "left": 18.390625,
+      "overflow": false,
+      "right": 371.609375
+    }
+  },
+  {
+    "page": "summary",
+    "viewport": "1440x1000",
+    "artifact": "before-summary-1440.png",
+    "bounds": {
+      "expectedLeft": 292,
+      "expectedRight": 1412,
+      "height": 1000,
+      "left": 292,
+      "overflow": false,
+      "right": 1412
+    }
+  },
+  {
+    "page": "summary",
+    "viewport": "390x844",
+    "artifact": "before-summary-390.png",
+    "bounds": {
+      "expectedLeft": 18.4,
+      "expectedRight": 371.6,
+      "height": 1373,
+      "left": 18.390625,
+      "overflow": false,
+      "right": 371.609375
+    }
+  },
+  {
+    "page": "recovery",
+    "viewport": "1440x1000",
+    "artifact": "before-recovery-1440.png",
+    "bounds": {
+      "expectedLeft": 292,
+      "expectedRight": 1412,
+      "height": 1000,
+      "left": 292,
+      "overflow": false,
+      "right": 1412
+    }
+  },
+  {
+    "page": "recovery",
+    "viewport": "390x844",
+    "artifact": "before-recovery-390.png",
+    "bounds": {
+      "expectedLeft": 18.4,
+      "expectedRight": 371.6,
+      "height": 1010,
+      "left": 18.390625,
+      "overflow": false,
+      "right": 371.609375
+    }
+  }
+]

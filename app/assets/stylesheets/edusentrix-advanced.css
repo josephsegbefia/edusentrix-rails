@@ -64,6 +64,7 @@ html.dark .es-backdrop {
   z-index: 1201;
   inset: 0;
   width: min(32rem, calc(100vw - 2rem));
+  height: fit-content;
   max-height: min(88vh, 44rem);
   margin: auto;
   display: flex;
@@ -78,7 +79,7 @@ html.dark .es-backdrop {
     0 24px 64px color-mix(in oklab, #1e1b4b 16%, transparent),
     0 0 0 1px color-mix(in oklab, var(--es-color-border-brand) 8%, transparent);
 }
-.es-dialog--sm { width: min(26rem, calc(100vw - 2rem)); }
+.es-dialog--sm { width: min(24rem, calc(100vw - 2rem)); }
 .es-dialog--md { width: min(36rem, calc(100vw - 2rem)); }
 .es-dialog--lg { width: min(48rem, calc(100vw - 2rem)); }
 .es-dialog--xl {
@@ -96,6 +97,9 @@ html.dark .es-backdrop {
   color: var(--es-color-fg-muted);
   line-height: 1.45;
   max-width: 42rem;
+}
+.es-dialog__description:empty {
+  display: none;
 }
 .es-dialog__header,
 .es-drawer__header,
@@ -133,6 +137,81 @@ html.dark .es-backdrop {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--es-space-2);
+}
+
+/* —— Action-oriented confirmation (replaces window.confirm) —— */
+.es-confirm-dialog .es-dialog {
+  width: min(22.5rem, calc(100vw - 2rem));
+  height: fit-content;
+  max-height: min(88vh, 28rem);
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.es-confirm-dialog .es-dialog__header {
+  align-items: center;
+  padding: 1.1rem 1.1rem 0.85rem;
+  gap: var(--es-space-3);
+}
+.es-confirm-dialog .es-dialog__header > div {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.es-confirm-dialog .es-dialog__header > div > div {
+  min-width: 0;
+}
+.es-confirm-dialog .es-dialog__title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+.es-confirm-dialog .es-dialog__header .es-icon-tile {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+}
+.es-confirm-dialog .es-dialog__body {
+  padding: 0 1.1rem 1rem;
+  overflow: visible;
+}
+.es-confirm-dialog .es-dialog__footer {
+  padding: 0.85rem 1.1rem 1.1rem;
+  border-top: 1px solid color-mix(in oklab, var(--es-color-border-default) 85%, transparent);
+  background: color-mix(in srgb, var(--es-color-bg-canvas) 88%, var(--es-color-bg-elevated));
+  gap: 0.5rem;
+}
+.es-confirm-dialog__body {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+}
+.es-confirm-dialog__message {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--es-color-fg-default);
+}
+.es-confirm-dialog__detail {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--es-color-fg-muted);
+}
+.es-confirm-dialog__detail[hidden] {
+  display: none !important;
+}
+.es-confirm-dialog--destructive .es-dialog {
+  border-color: color-mix(in oklab, var(--es-color-border-danger, #dc2626) 28%, var(--es-color-border-default));
+  box-shadow:
+    0 20px 48px color-mix(in oklab, #7f1d1d 10%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--es-color-border-danger, #dc2626) 8%, transparent);
+}
+.es-confirm-dialog--destructive .es-dialog__footer {
+  background: color-mix(in srgb, var(--es-color-bg-danger-soft, #fef2f2) 35%, var(--es-color-bg-elevated));
 }
 
 .es-drawer {
@@ -503,7 +582,8 @@ html.dark .es-backdrop {
   gap: var(--es-space-2);
   align-items: stretch;
 }
-.es-datepicker__trigger {
+.es-datepicker__trigger,
+.es-timepicker__trigger {
   flex: 1 1 auto;
   display: flex;
   align-items: center;
@@ -524,34 +604,44 @@ html.dark .es-backdrop {
     box-shadow var(--es-motion-duration-fast) var(--es-motion-easing-standard),
     background-color var(--es-motion-duration-fast) var(--es-motion-easing-standard);
 }
-.es-datepicker__trigger:hover:not(:disabled) {
+.es-datepicker__trigger:hover:not(:disabled),
+.es-timepicker__trigger:hover:not(:disabled) {
   border-color: color-mix(in oklab, var(--es-color-border-brand) 45%, var(--es-color-border-default));
 }
 .es-datepicker__trigger.is-open,
-.es-datepicker__trigger:focus-visible {
+.es-datepicker__trigger:focus-visible,
+.es-timepicker__trigger.is-open,
+.es-timepicker__trigger:focus-visible {
   outline: none;
   border-color: var(--es-color-border-brand);
   box-shadow: 0 0 0 1px var(--es-color-border-brand);
 }
-.es-datepicker__trigger.is-empty .es-datepicker__display {
+.es-datepicker__trigger.is-empty .es-datepicker__display,
+.es-timepicker__trigger.is-empty .es-timepicker__display {
   color: var(--es-color-fg-subtle);
 }
 .es-datepicker__trigger:disabled,
-.es-datepicker__trigger.is-disabled {
+.es-datepicker__trigger.is-disabled,
+.es-timepicker__trigger:disabled,
+.es-timepicker__trigger.is-disabled {
   opacity: var(--es-opacity-disabled);
   cursor: not-allowed;
 }
-.es-datepicker__trigger-icon {
+.es-datepicker__trigger-icon,
+.es-timepicker__trigger-icon {
   display: grid;
   place-items: center;
   color: var(--es-color-fg-muted);
   flex: 0 0 auto;
 }
-.es-datepicker__display {
+.es-datepicker__display,
+.es-timepicker__display {
   flex: 1 1 auto;
   min-width: 0;
+  font-variant-numeric: tabular-nums;
 }
-.es-datepicker__clear {
+.es-datepicker__clear,
+.es-timepicker__clear {
   display: inline-grid;
   place-items: center;
   width: 2.25rem;
@@ -563,15 +653,19 @@ html.dark .es-backdrop {
   cursor: pointer;
   flex: 0 0 auto;
 }
-.es-datepicker__clear:hover {
+.es-datepicker__clear:hover,
+.es-timepicker__clear:hover {
   background: var(--es-color-bg-hover);
   color: var(--es-color-fg-default);
 }
 .es-datepicker__clear.is-hidden,
-.es-datepicker__clear[hidden] {
+.es-datepicker__clear[hidden],
+.es-timepicker__clear.is-hidden,
+.es-timepicker__clear[hidden] {
   display: none !important;
 }
-.es-datepicker__backdrop {
+.es-datepicker__backdrop,
+.es-timepicker__backdrop {
   position: fixed;
   inset: 0;
   z-index: calc(var(--es-z-index-modal) + 5);
@@ -699,29 +793,98 @@ button.es-calendar__day:hover:not(:disabled) {
   cursor: not-allowed;
 }
 
-.es-timepicker__columns {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(3rem, 1fr));
-  gap: var(--es-space-2);
-}
-.es-timepicker__spin {
-  display: grid;
-  gap: var(--es-space-1);
-  justify-items: center;
-}
-.es-timepicker__value {
-  min-height: var(--es-control-height-md);
-  min-width: 2.75rem;
-  display: grid;
-  place-items: center;
-  border-radius: var(--es-radius-md);
-  background: var(--es-color-bg-subtle);
-  font-variant-numeric: tabular-nums;
-}
 .es-timepicker__panel {
   padding: var(--es-space-3);
   min-width: min(18rem, calc(100vw - 2rem));
+  border-radius: var(--es-comp-input-radius);
+  border: 1px solid var(--es-color-border-default);
+  background: var(--es-color-bg-elevated);
+  box-shadow: var(--es-shadow-md);
 }
+.es-timepicker__panel--modal {
+  position: fixed;
+  z-index: calc(var(--es-z-index-modal) + 6);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(20rem, calc(100vw - 2rem));
+  padding: 1.25rem;
+  border-radius: 1.15rem;
+  box-shadow:
+    0 28px 64px color-mix(in oklab, #1e1b4b 22%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--es-color-border-brand) 10%, transparent);
+}
+.es-timepicker__panel-header {
+  margin-bottom: 1rem;
+}
+.es-timepicker__panel-title {
+  margin: 0;
+  font-weight: 650;
+  font-size: var(--es-font-size-sm);
+  text-align: center;
+}
+.es-timepicker__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+  gap: var(--es-space-3);
+  justify-items: center;
+}
+.es-timepicker__spin {
+  display: grid;
+  gap: 0.45rem;
+  justify-items: center;
+  min-width: 4.5rem;
+}
+.es-timepicker__label {
+  font-size: var(--es-font-size-xs);
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--es-color-fg-muted);
+}
+.es-timepicker__step {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 1.85rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: transparent;
+  color: var(--es-color-fg-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.es-timepicker__step:hover {
+  background: var(--es-color-bg-hover);
+  color: var(--es-color-fg-default);
+}
+.es-timepicker__value,
+.es-timepicker__period {
+  min-height: 2.75rem;
+  min-width: 3.25rem;
+  display: grid;
+  place-items: center;
+  padding: 0 0.65rem;
+  border: 1px solid var(--es-color-border-default);
+  border-radius: 0.75rem;
+  background: var(--es-color-bg-surface);
+  font-size: 1.125rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--es-color-fg-default);
+}
+.es-timepicker__period {
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+.es-timepicker__period:hover {
+  border-color: color-mix(in oklab, var(--es-color-border-brand) 45%, var(--es-color-border-default));
+}
+.es-timepicker__footer,
 .es-datepicker__footer {
   display: flex;
   justify-content: space-between;
@@ -1119,7 +1282,8 @@ button.es-calendar__day:hover:not(:disabled) {
   .es-drawer,
   .es-popover,
   .es-select__panel,
-  .es-datepicker__calendar {
+  .es-datepicker__calendar,
+  .es-timepicker__panel--modal {
     animation: es-adv-fade-in var(--es-motion-duration-fast) var(--es-motion-easing-standard);
   }
   .es-sheet {
@@ -1145,7 +1309,8 @@ button.es-calendar__day:hover:not(:disabled) {
   .es-sheet,
   .es-popover,
   .es-select__panel,
-  .es-datepicker__calendar {
+  .es-datepicker__calendar,
+  .es-timepicker__panel--modal {
     animation: none !important;
   }
 }
@@ -1176,11 +1341,13 @@ button.es-calendar__day:hover:not(:disabled) {
   align-items: stretch;
 }
 .es-selection-group--cols-2 .es-selection-group__grid,
-.es-selection-group--cols-3 .es-selection-group__grid {
+.es-selection-group--cols-3 .es-selection-group__grid,
+.es-selection-group--cols-4 .es-selection-group__grid {
   grid-template-columns: 1fr;
 }
 @container selection-group (min-width: 28rem) {
-  .es-selection-group--cols-2 .es-selection-group__grid {
+  .es-selection-group--cols-2 .es-selection-group__grid,
+  .es-selection-group--cols-4 .es-selection-group__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1188,10 +1355,19 @@ button.es-calendar__day:hover:not(:disabled) {
   .es-selection-group--cols-3 .es-selection-group__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .es-selection-group--cols-4 .es-selection-group__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container selection-group (min-width: 52rem) {
+  .es-selection-group--cols-4 .es-selection-group__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 @media (max-width: 720px) {
   .es-selection-group--cols-2 .es-selection-group__grid,
-  .es-selection-group--cols-3 .es-selection-group__grid {
+  .es-selection-group--cols-3 .es-selection-group__grid,
+  .es-selection-group--cols-4 .es-selection-group__grid {
     grid-template-columns: 1fr;
   }
 }
@@ -1298,12 +1474,14 @@ button.es-calendar__day:hover:not(:disabled) {
   border-color: color-mix(in oklab, var(--es-color-border-brand) 55%, var(--es-color-border-default));
   box-shadow: 0 10px 24px color-mix(in oklab, #4c1d95 8%, transparent);
 }
-.es-selection-card.is-selected {
+.es-selection-card.is-selected,
+.es-selection-card:has(.es-selection-card__input:checked) {
   border-color: var(--es-color-border-brand);
   background: color-mix(in oklab, var(--es-color-bg-brand-soft) 70%, white);
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--es-color-border-brand) 35%, transparent);
 }
-.es-selection-card.is-selected .es-selection-card__indicator {
+.es-selection-card.is-selected .es-selection-card__indicator,
+.es-selection-card:has(.es-selection-card__input:checked) .es-selection-card__indicator {
   background: var(--es-color-bg-brand);
   border-color: var(--es-color-bg-brand);
   color: white;

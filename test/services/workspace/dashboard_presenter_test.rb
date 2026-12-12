@@ -4,8 +4,12 @@ require "test_helper"
 
 module Workspace
   class DashboardPresenterTest < ActiveSupport::TestCase
-    Helpers = Struct.new(:workspace_students_path, :workspace_staff_members_path, :workspace_class_sections_path,
-                         :workspace_campuses_path, keyword_init: true)
+    Helpers = Struct.new(
+      :workspace_students_path, :workspace_staff_members_path, :workspace_class_sections_path,
+      :workspace_campuses_path, :workspace_teaching_classes_path, :workspace_teaching_subjects_path,
+      :workspace_teaching_students_path, :workspace_teaching_profile_path,
+      keyword_init: true
+    )
 
     setup do
       @graph = build_org_graph!
@@ -17,10 +21,15 @@ module Workspace
         workspace_students_path: "/workspace/students",
         workspace_staff_members_path: "/workspace/staff_members",
         workspace_class_sections_path: "/workspace/class_sections",
-        workspace_campuses_path: "/workspace/campuses"
+        workspace_campuses_path: "/workspace/campuses",
+        workspace_teaching_classes_path: "/workspace/teaching/classes",
+        workspace_teaching_subjects_path: "/workspace/teaching/subjects",
+        workspace_teaching_students_path: "/workspace/teaching/students",
+        workspace_teaching_profile_path: "/workspace/teaching/profile"
       )
       seed_campus_records!
     end
+
 
     test "campus membership stats use scoped counts only" do
       user = create_user!(name: "Campus Dashboard", phone: "+233241000961", phone_verified_at: Time.current)
@@ -82,8 +91,53 @@ module Workspace
         helpers: @helpers
       )
 
-      assert_empty presenter.stats
+      labels = presenter.stats.map(&:label)
+      assert_equal [ "My classes", "My subjects", "My students" ], labels
       assert_empty presenter.recent_activity
+      assert presenter.teacher_focus?
+      assert_empty presenter.essential_checklist
+    end
+
+    test "recent activity paginates four items with a stable total" do
+      user = create_user!(name: "Activity Owner", phone: "+233241000963", phone_verified_at: Time.current)
+      membership = create_membership!(
+        user: user,
+        organisation: @org,
+        scope_type: "school",
+        school: @school,
+        roles: %w[school_owner]
+      )
+      gate = Authorization::Gate.new(
+        actor: user,
+        membership: membership,
+        organisation: @org,
+        school: @school
+      )
+      5.times do |index|
+        AuditEvent.create!(
+          organisation: @org,
+          school: @school,
+          actor: user,
+          action: "students.register",
+          resource_type: "Student",
+          occurred_at: index.minutes.ago,
+          outcome: "success"
+        )
+      end
+      presenter = DashboardPresenter.new(
+        user: user,
+        membership: membership,
+        organisation: @org,
+        school: @school,
+        campus: nil,
+        gate: gate,
+        helpers: @helpers
+      )
+
+      assert_equal 5, presenter.recent_activity_total_count
+      assert_equal 4, presenter.recent_activity(page: 1).size
+      assert_equal 1, presenter.recent_activity(page: 2).size
+      assert_equal 1, presenter.recent_activity(page: 99).size
     end
 
     private

@@ -18,8 +18,17 @@ module Capabilities
       Entry.new("core.academic_structure.manage", "Academic structure", "core", nil, "academics.structure.manage", "standard", :active_academic_year, "Years, levels, classes, subjects"),
       Entry.new("core.classes.ready", "Current-year classes", "core", nil, "academics.structure.manage", "standard", :current_year_classes, "Classes for active year"),
       Entry.new("core.offerings.ready", "Current-year offerings", "core", nil, "academics.structure.manage", "standard", :current_year_offerings, "Offerings for active year"),
+      Entry.new("core.communications.history", "Communications history", "core", nil, "communications.history.read", "standard", nil, "Institutional delivery history"),
+      Entry.new("core.communications.preferences", "Communications preferences", "core", nil, "communications.preferences.manage", "standard", nil, "Institutional preference defaults"),
+      Entry.new("core.teaching.assignments", "Teaching assignments", "core", nil, "teaching.assignments.read", "standard", nil, "Own linked staff assignments — ED2-07P"),
+      Entry.new("core.teaching.roster", "Assigned class roster", "core", nil, "teaching.roster.read", "standard", nil, "Students in assigned classes only — ED2-07P"),
+      Entry.new("core.family.children", "Linked children", "core", nil, "family.children.read", "sensitive", nil, "Verified portal_access_authorized only — product onboarding blocked"),
+      Entry.new("core.scheduling.week", "School week", "core", nil, "scheduling.week.manage", "standard", nil, "Free Core operating arrangements and named routines — ED2-07S"),
 
+      Entry.new("timetable.configure", "Timetable configuration", "timetable", "timetable", "timetable.configure", "standard", :current_year_classes, "ED2-07B config workspace — students not required"),
       Entry.new("timetable.operate", "Timetable operations", "timetable", "timetable", "timetable.draft.manage", "standard", :current_year_classes, "Needs periods, classes, subjects, teachers"),
+      Entry.new("timetable.generate", "Timetable generation", "timetable", "timetable", "timetable.generate", "standard", :current_year_classes, "ED2-07C — not operational; snapshot inputs only"),
+
       Entry.new("finance.operate", "Finance operations", "finance", "finance", "finance.invoices.manage", "sensitive", :active_students, "Needs students/payers + future accounts"),
       Entry.new("academics.operate", "Academics assessment", "academics", "academics", "academics.marks.enter", "standard", :current_year_offerings, "Needs enrolments, periods, subjects"),
       Entry.new("connect.operate", "Connect messaging", "connect", "connect", "connect.send", "sensitive", :connect_contacts, "Needs authorized contacts"),

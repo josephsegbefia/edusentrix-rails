@@ -1,0 +1,106 @@
+<% scope = answer.is_a?(Hash) ? answer : {} %>
+<% selected_levels = Array(scope["education_level_ids"]).map(&:to_s) %>
+<% all_levels = ActiveModel::Type::Boolean.new.cast(scope["all_levels"]) || (@levels.size > 1 && selected_levels.size == @levels.size) %>
+<% band_meta = {
+     "early_childhood" => { icon: "sparkles", accent: :amber },
+     "primary" => { icon: "book-open", accent: :teal },
+     "junior_secondary" => { icon: "graduation-cap", accent: :violet },
+     "senior_secondary" => { icon: "layers", accent: :indigo },
+     "other" => { icon: "list", accent: :sky }
+   } %>
+<% campus_label = @campuses.one? ? @campuses.first.display_name : "this campus" %>
+
+<div class="es-school-week-scope">
+  <% if @campuses.size > 1 %>
+    <div class="es-school-week-scope__section">
+      <p class="es-school-week-scope__label">Campus</p>
+      <%= render Ui::SelectionGroupComponent.new(
+            name: "scope[campus_id]",
+            legend: "Campus",
+            mode: :single,
+            layout: :horizontal,
+            columns: 2,
+            value: scope["campus_id"].presence || "",
+            required: false,
+            class: "es-school-week-choices",
+            options: [{ value: "", title: "Whole school", description: "This routine applies across every campus.", icon: "school", accent: :violet }] +
+                     @campuses.map { |campus|
+                       {
+                         value: campus.id,
+                         title: campus.display_name,
+                         description: "Only this campus follows this school day.",
+                         icon: "school",
+                         accent: :teal
+                       }
+                     }
+          ) %>
+    </div>
+  <% elsif @campuses.one? %>
+    <div class="es-suggest es-school-week-scope__context">
+      <div class="es-suggest__label"><%= render Ui::IconComponent.new(name: "school", size: :sm) %> Campus</div>
+      <div class="es-suggest__body"><p><strong><%= @campuses.first.display_name %></strong></p></div>
+    </div>
+    <%= hidden_field_tag "scope[campus_id]", @campuses.first.id %>
+  <% end %>
+
+  <% if @levels.size > 1 %>
+    <div class="es-school-week-scope__section">
+      <p class="es-school-week-scope__label">Education levels</p>
+      <p class="es-field-hint">Choose which levels follow this school day, or apply it to every level.</p>
+
+      <label class="es-school-week-scope__all">
+        <%= check_box_tag "scope[all_levels]", "true", all_levels, data: { action: "change->school-week-setup#toggleAllLevels" } %>
+        <span>All education levels at <%= campus_label %></span>
+      </label>
+
+      <div class="es-school-week-scope__quick" role="group" aria-label="Quick level selection">
+        <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="school-week-setup#selectAllLevels">Select all levels</button>
+        <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="school-week-setup#clearLevelGroup">Clear selection</button>
+      </div>
+
+      <% @levels.group_by(&:band).each do |band, levels| %>
+        <% meta = band_meta.fetch(band.to_s, band_meta["other"]) %>
+        <div class="es-level-band es-school-week-scope__band">
+          <div class="es-level-band__header">
+            <h4 class="es-level-band__title"><%= Localization::EducationPacks.band_label(band) %></h4>
+            <div class="es-school-week-scope__band-actions">
+              <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="school-week-setup#selectAllLevels" data-band="<%= band %>">Select group</button>
+              <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="school-week-setup#clearLevelGroup" data-band="<%= band %>">Clear group</button>
+            </div>
+          </div>
+          <%= render Ui::SelectionGroupComponent.new(
+                name: "scope[education_level_ids]",
+                legend: Localization::EducationPacks.band_label(band),
+                mode: :multiple,
+                layout: :horizontal,
+                columns: 3,
+                show_count: true,
+                values: selected_levels,
+                class: "es-school-week-choices es-school-week-choices--compact",
+                options: levels.map { |level|
+                  {
+                    value: level.id,
+                    title: level.name,
+                    description: Localization::EducationPacks.band_label(level.band),
+                    icon: meta[:icon],
+                    accent: meta[:accent],
+                    data: { band: band.to_s }
+                  }
+                }
+              ) %>
+        </div>
+      <% end %>
+    </div>
+  <% elsif @levels.one? %>
+    <div class="es-suggest es-school-week-scope__context">
+      <div class="es-suggest__label"><%= render Ui::IconComponent.new(name: "graduation-cap", size: :sm) %> Education level</div>
+      <div class="es-suggest__body"><p><strong><%= @levels.first.name %></strong></p></div>
+    </div>
+    <%= hidden_field_tag "scope[education_level_ids][]", @levels.first.id %>
+  <% else %>
+    <div class="es-suggest es-school-week-scope__context">
+      <div class="es-suggest__label"><%= render Ui::IconComponent.new(name: "info", size: :sm) %> Scope</div>
+      <div class="es-suggest__body"><p>This routine applies to the whole school.</p></div>
+    </div>
+  <% end %>
+</div>

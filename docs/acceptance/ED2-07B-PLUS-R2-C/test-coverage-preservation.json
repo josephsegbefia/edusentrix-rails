@@ -1,0 +1,116 @@
+[
+  {
+    "file": "test/integration/workspace/teaching_access_test.rb",
+    "before": 3,
+    "after": 3,
+    "removed": []
+  },
+  {
+    "file": "test/integration/workspace/timetable_configuration_test.rb",
+    "before": 2,
+    "after": 2,
+    "removed": []
+  },
+  {
+    "file": "test/integration/workspace/school_day_guided_validation_test.rb",
+    "before": 3,
+    "after": 3,
+    "removed": []
+  },
+  {
+    "file": "test/integration/workspace/school_day_structure_lifecycle_test.rb",
+    "before": 6,
+    "after": 6,
+    "removed": []
+  },
+  {
+    "file": "test/integration/workspace/school_day_structures_test.rb",
+    "before": 4,
+    "after": 4,
+    "removed": []
+  },
+  {
+    "file": "test/integration/workspace/school_day_guided_flow_test.rb",
+    "before": 2,
+    "after": 2,
+    "removed": []
+  },
+  {
+    "file": "test/services/school_day/arrival_dismissal_reconciler_test.rb",
+    "before": 1,
+    "after": 1,
+    "removed": []
+  },
+  {
+    "file": "test/services/school_day/guided_questionnaire_validation_test.rb",
+    "before": 3,
+    "after": 3,
+    "removed": []
+  },
+  {
+    "file": "test/services/school_day/day_composer_test.rb",
+    "before": 2,
+    "after": 2,
+    "removed": []
+  },
+  {
+    "file": "test/services/school_day/effective_resolver_test.rb",
+    "before": 3,
+    "after": 3,
+    "removed": []
+  },
+  {
+    "file": "test/services/school_day/flexible_recalculator_test.rb",
+    "before": 1,
+    "after": 1,
+    "removed": []
+  },
+  {
+    "file": "test/services/school_day/hours_advisor_test.rb",
+    "before": 2,
+    "after": 2,
+    "removed": []
+  },
+  {
+    "file": "test/services/school_day/operating_window_test.rb",
+    "before": 6,
+    "after": 6,
+    "removed": []
+  },
+  {
+    "file": "test/services/school_day/structure_lifecycle_test.rb",
+    "before": 10,
+    "after": 10,
+    "removed": []
+  },
+  {
+    "file": "test/services/school_day/scenario_matrix_test.rb",
+    "before": 11,
+    "after": 11,
+    "removed": []
+  },
+  {
+    "file": "test/services/school_day/double_period_service_test.rb",
+    "before": 3,
+    "after": 3,
+    "removed": []
+  },
+  {
+    "file": "test/services/school_day/planning_engine_test.rb",
+    "before": 6,
+    "after": 6,
+    "removed": []
+  },
+  {
+    "file": "test/services/school_day/structure_validator_test.rb",
+    "before": 3,
+    "after": 3,
+    "removed": []
+  },
+  {
+    "file": "test/services/school_day/week_setup/orchestrator_test.rb",
+    "before": 3,
+    "after": 3,
+    "removed": []
+  }
+]

@@ -1,0 +1,31 @@
+<% content_for :title, "Teaching periods · #{@calendar.name}" %>
+<section class="es-directory-page">
+  <%= render Ui::SectionHeaderComponent.new(title: "Teaching periods & breaks", description: "Periods are distinct from academic terms. Identical period numbers may occur at different clock times on different days in future day-specific structures.") %>
+  <p><%= link_to "← #{@calendar.name}", workspace_timetable_calendar_path(@calendar), class: "es-btn es-btn--ghost es-btn--sm" %></p>
+  <% if @can_configure %><p><%= link_to "Add period", new_workspace_timetable_calendar_time_slot_path(@calendar), class: "es-btn es-btn--primary" %></p><% end %>
+  <% if @time_slots.any? %>
+    <table class="es-table">
+      <thead><tr><th>Code</th><th>Label</th><th>Kind</th><th>Start</th><th>End</th><th>Minutes</th><th></th></tr></thead>
+      <tbody>
+        <% @time_slots.each do |slot| %>
+          <tr>
+            <td><%= slot.code %></td>
+            <td><%= slot.label %></td>
+            <td><%= slot.slot_kind %></td>
+            <td><%= slot.starts_at_local %></td>
+            <td><%= slot.ends_at_local %></td>
+            <td><%= slot.duration_minutes %></td>
+            <td>
+              <% if @can_configure %>
+                <%= link_to "Edit", edit_workspace_timetable_calendar_time_slot_path(@calendar, slot) %>
+                <%= button_to "Remove", workspace_timetable_calendar_time_slot_path(@calendar, slot), method: :delete, form: { data: { turbo_confirm: "Remove this period?" } }, class: "es-btn es-btn--ghost es-btn--sm" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>No periods yet. Add teaching periods and protected breaks.</p>
+  <% end %>
+</section>

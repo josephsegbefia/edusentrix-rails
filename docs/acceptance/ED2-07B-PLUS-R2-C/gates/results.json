@@ -1,0 +1,25 @@
+{
+  "focused": {
+    "command": [
+      "bin/rails",
+      "test",
+      "test/services/school_day",
+      "test/services/timetable",
+      "test/integration/workspace/school_day_week_test.rb",
+      "test/integration/workspace/school_day_guided_flow_test.rb",
+      "test/integration/workspace/school_day_guided_validation_test.rb",
+      "test/integration/workspace/school_day_structures_test.rb",
+      "test/integration/workspace/school_day_structure_lifecycle_test.rb"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 10.82
+  },
+  "tailwind": {
+    "command": [
+      "bin/rails",
+      "tailwindcss:build"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.94
+  }
+}

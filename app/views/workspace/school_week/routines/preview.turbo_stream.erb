@@ -1,0 +1,6 @@
+<%= turbo_stream.update "school-week-editor-preview" do %>
+  <%= render "workspace/school_week/routines/timeline",
+        preview: @preview,
+        editable: true,
+        activities: Array(@document["activities"]) %>
+<% end %>

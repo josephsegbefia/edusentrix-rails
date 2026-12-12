@@ -1,0 +1,167 @@
+Updating ruby-advisory-db ...
+From https://github.com/rubysec/ruby-advisory-db
+ * branch              master     -> FETCH_HEAD
+   31efd9aa..b1a41cd1  master     -> origin/master
+Updating 31efd9aa..b1a41cd1
+Fast-forward
+ .github/workflows/ruby.yml                    |   4 +-
+ gems/addressable/CVE-2026-141524.yml          |  91 +++++++++++++++++++
+ gems/addressable/CVE-2026-141525.yml          | 111 +++++++++++++++++++++++
+ gems/addressable/CVE-2026-141526.yml          | 100 +++++++++++++++++++++
+ gems/addressable/CVE-2026-141527.yml          |  97 ++++++++++++++++++++
+ gems/addressable/CVE-2026-141528.yml          | 120 +++++++++++++++++++++++++
+ gems/addressable/CVE-2026-141529.yml          |  69 ++++++++++++++
+ gems/addressable/CVE-2026-141530.yml          |  70 +++++++++++++++
+ gems/addressable/CVE-2026-141531.yml          |  72 +++++++++++++++
+ gems/addressable/CVE-2026-141532.yml          |  50 +++++++++++
+ gems/addressable/CVE-2026-141535.yml          |  74 +++++++++++++++
+ gems/addressable/CVE-2026-141536.yml          |  71 +++++++++++++++
+ gems/addressable/CVE-2026-141537.yml          |  72 +++++++++++++++
+ gems/addressable/CVE-2026-141538.yml          |  73 +++++++++++++++
+ gems/addressable/CVE-2026-141539.yml          |  63 +++++++++++++
+ gems/amq-protocol/GHSA-499w-x7r4-fw7p.yml     |  62 +++++++++++++
+ gems/avo/GHSA-cff8-4h3c-9r4q.yml              |  53 +++++++++++
+ gems/avo/GHSA-h5r8-hvhq-8hxp.yml              |  58 ++++++++++++
+ gems/dragonfly/CVE-2026-97379.yml             |  37 ++++++++
+ gems/excon/GHSA-h8qf-v835-mx7g.yml            |  35 ++++++++
+ gems/grpc/GHSA-p3vr-xp4c-r8fh.yml             |  78 ++++++++++++++++
+ gems/image_processing/GHSA-jm85-wxjw-3vv5.yml |  44 +++++++++
+ gems/image_processing/GHSA-v99p-m5vm-fqqc.yml |  43 +++++++++
+ gems/json/CVE-2026-141523.yml                 |  41 +++++++++
+ gems/json/CVE-2026-33210.yml                  |   1 +
+ gems/katalyst-koi/GHSA-wwwx-gph4-x9hq.yml     |  35 ++++++++
+ gems/katello/CVE-2018-14623.yml               |  20 +++++
+ gems/katello/GHSA-f6cg-x72x-c392.yml          |  59 ++++++++++++
+ gems/katello/GHSA-mmq3-mv36-wfm7.yml          |  73 +++++++++++++++
+ gems/kobako/GHSA-26f3-4cp2-gg6m.yml           |  27 ++++++
+ gems/kobako/GHSA-5jxx-2336-22p8.yml           |  33 +++++++
+ gems/oauth2/GHSA-h4fh-g8xf-8255.yml           |  59 ++++++++++++
+ gems/passenger/GHSA-h72w-932f-78mf.yml        |  22 +++++
+ gems/passenger/GHSA-mcc6-9385-p432.yml        |  35 ++++++++
+ gems/pay/GHSA-5p37-w3f3-55pm.yml              |  25 ++++++
+ gems/pay/GHSA-6mr3-672j-v5hf.yml              |  25 ++++++
+ gems/permessage_deflate/CVE-2026-140011.yml   |  67 ++++++++++++++
+ gems/puma/GHSA-4v6q-hvv7-49h9.yml             |  49 ++++++++++
+ gems/puma/GHSA-rhww-p99c-hgj9.yml             |  47 ++++++++++
+ gems/rack-protection/GHSA-pf75-2v58-7mxg.yml  |  54 +++++++++++
+ gems/rack-protection/GHSA-r29j-38x9-qr26.yml  |  59 ++++++++++++
+ gems/rack-protection/GHSA-vvhm-j6m8-64cw.yml  |  53 +++++++++++
+ gems/rack/CVE-2026-142590.yml                 | 125 ++++++++++++++++++++++++++
+ gems/rack/CVE-2026-142591.yml                 |  96 ++++++++++++++++++++
+ gems/rack/CVE-2026-142592.yml                 |  46 ++++++++++
+ gems/rack/CVE-2026-142593.yml                 | 102 +++++++++++++++++++++
+ gems/rack/CVE-2026-142594.yml                 |  90 +++++++++++++++++++
+ gems/rails_admin/GHSA-22g3-g835-fqqw.yml      |  45 ++++++++++
+ gems/rails_admin/GHSA-qm4x-chm3-xppc.yml      |  38 ++++++++
+ gems/secp256k1-native/CVE-2026-63410.yml      |  90 +++++++++++++++++++
+ gems/solidus_admin/GHSA-97hp-c986-727r.yml    |  22 +++++
+ gems/solidus_admin/GHSA-g9c8-3mxq-rpgh.yml    |  32 +++++++
+ gems/solidus_core/GHSA-x943-j5hw-mr2w.yml     |  36 ++++++++
+ gems/webauthn/GHSA-97v8-p42x-qfhv.yml         |  75 ++++++++++++++++
+ gems/webauthn/GHSA-g35w-vq7x-8qcv.yml         |  83 +++++++++++++++++
+ gems/websocket-driver/CVE-2026-140011.yml     |  69 ++++++++++++++
+ gems/websocket-driver/CVE-2026-140015.yml     |  26 ++++++
+ gems/websocket-driver/CVE-2026-140016.yml     |  58 ++++++++++++
+ gems/websocket-driver/CVE-2026-144293.yml     |  43 +++++++++
+ gems/websocket-driver/CVE-2026-144294.yml     |  53 +++++++++++
+ gems/websocket-extensions/CVE-2026-140011.yml |  67 ++++++++++++++
+ lib/github_advisory_sync.rb                   |   4 +-
+ lib/my-process.txt                            |   7 +-
+ lib/rad-ignores.sh                            |  10 +--
+ rubies/ruby/CVE-2019-16254.yml                |   4 +
+ rubies/ruby/CVE-2026-110264.yml               |  39 ++++++++
+ rubies/ruby/CVE-2026-89078.yml                |  31 +++++++
+ rubies/ruby/CVE-2026-93577.yml                |  35 ++++++++
+ spec/github_advisory_sync_spec.rb             |  58 ++++++++++++
+ 69 files changed, 3703 insertions(+), 12 deletions(-)
+ create mode 100644 gems/addressable/CVE-2026-141524.yml
+ create mode 100644 gems/addressable/CVE-2026-141525.yml
+ create mode 100644 gems/addressable/CVE-2026-141526.yml
+ create mode 100644 gems/addressable/CVE-2026-141527.yml
+ create mode 100644 gems/addressable/CVE-2026-141528.yml
+ create mode 100644 gems/addressable/CVE-2026-141529.yml
+ create mode 100644 gems/addressable/CVE-2026-141530.yml
+ create mode 100644 gems/addressable/CVE-2026-141531.yml
+ create mode 100644 gems/addressable/CVE-2026-141532.yml
+ create mode 100644 gems/addressable/CVE-2026-141535.yml
+ create mode 100644 gems/addressable/CVE-2026-141536.yml
+ create mode 100644 gems/addressable/CVE-2026-141537.yml
+ create mode 100644 gems/addressable/CVE-2026-141538.yml
+ create mode 100644 gems/addressable/CVE-2026-141539.yml
+ create mode 100644 gems/amq-protocol/GHSA-499w-x7r4-fw7p.yml
+ create mode 100644 gems/avo/GHSA-cff8-4h3c-9r4q.yml
+ create mode 100644 gems/avo/GHSA-h5r8-hvhq-8hxp.yml
+ create mode 100644 gems/dragonfly/CVE-2026-97379.yml
+ create mode 100644 gems/excon/GHSA-h8qf-v835-mx7g.yml
+ create mode 100644 gems/grpc/GHSA-p3vr-xp4c-r8fh.yml
+ create mode 100644 gems/image_processing/GHSA-jm85-wxjw-3vv5.yml
+ create mode 100644 gems/image_processing/GHSA-v99p-m5vm-fqqc.yml
+ create mode 100644 gems/json/CVE-2026-141523.yml
+ create mode 100644 gems/katalyst-koi/GHSA-wwwx-gph4-x9hq.yml
+ create mode 100644 gems/katello/GHSA-f6cg-x72x-c392.yml
+ create mode 100644 gems/katello/GHSA-mmq3-mv36-wfm7.yml
+ create mode 100644 gems/kobako/GHSA-26f3-4cp2-gg6m.yml
+ create mode 100644 gems/kobako/GHSA-5jxx-2336-22p8.yml
+ create mode 100644 gems/oauth2/GHSA-h4fh-g8xf-8255.yml
+ create mode 100644 gems/passenger/GHSA-h72w-932f-78mf.yml
+ create mode 100644 gems/passenger/GHSA-mcc6-9385-p432.yml
+ create mode 100644 gems/pay/GHSA-5p37-w3f3-55pm.yml
+ create mode 100644 gems/pay/GHSA-6mr3-672j-v5hf.yml
+ create mode 100644 gems/permessage_deflate/CVE-2026-140011.yml
+ create mode 100644 gems/puma/GHSA-4v6q-hvv7-49h9.yml
+ create mode 100644 gems/puma/GHSA-rhww-p99c-hgj9.yml
+ create mode 100644 gems/rack-protection/GHSA-pf75-2v58-7mxg.yml
+ create mode 100644 gems/rack-protection/GHSA-r29j-38x9-qr26.yml
+ create mode 100644 gems/rack-protection/GHSA-vvhm-j6m8-64cw.yml
+ create mode 100644 gems/rack/CVE-2026-142590.yml
+ create mode 100644 gems/rack/CVE-2026-142591.yml
+ create mode 100644 gems/rack/CVE-2026-142592.yml
+ create mode 100644 gems/rack/CVE-2026-142593.yml
+ create mode 100644 gems/rack/CVE-2026-142594.yml
+ create mode 100644 gems/rails_admin/GHSA-22g3-g835-fqqw.yml
+ create mode 100644 gems/rails_admin/GHSA-qm4x-chm3-xppc.yml
+ create mode 100644 gems/secp256k1-native/CVE-2026-63410.yml
+ create mode 100644 gems/solidus_admin/GHSA-97hp-c986-727r.yml
+ create mode 100644 gems/solidus_admin/GHSA-g9c8-3mxq-rpgh.yml
+ create mode 100644 gems/solidus_core/GHSA-x943-j5hw-mr2w.yml
+ create mode 100644 gems/webauthn/GHSA-97v8-p42x-qfhv.yml
+ create mode 100644 gems/webauthn/GHSA-g35w-vq7x-8qcv.yml
+ create mode 100644 gems/websocket-driver/CVE-2026-140011.yml
+ create mode 100644 gems/websocket-driver/CVE-2026-140015.yml
+ create mode 100644 gems/websocket-driver/CVE-2026-140016.yml
+ create mode 100644 gems/websocket-driver/CVE-2026-144293.yml
+ create mode 100644 gems/websocket-driver/CVE-2026-144294.yml
+ create mode 100644 gems/websocket-extensions/CVE-2026-140011.yml
+ create mode 100644 rubies/ruby/CVE-2026-110264.yml
+ create mode 100644 rubies/ruby/CVE-2026-89078.yml
+ create mode 100644 rubies/ruby/CVE-2026-93577.yml
+Updated ruby-advisory-db
+ruby-advisory-db:
+  advisories:	1464 advisories
+  last updated:	2026-12-10 00:02:12 +0100
+  commit:	b1a41cd1d1464a317abc560eec50da5e5000af9e
+Name: image_processing
+Version: 1.14.0
+GHSA: GHSA-jm85-wxjw-3vv5
+Criticality: Critical
+URL: https://github.com/janko/image_processing/security/advisories/GHSA-jm85-wxjw-3vv5
+Title: Code execution through image_processing operation dispatch
+Solution: update to '>= 2.0.3'
+
+Name: image_processing
+Version: 1.14.0
+GHSA: GHSA-v99p-m5vm-fqqc
+Criticality: Critical
+URL: https://github.com/janko/image_processing/security/advisories/GHSA-v99p-m5vm-fqqc
+Title: Command execution through MiniMagick option names
+Solution: update to '>= 2.0.1'
+
+Name: view_component
+Version: 3.27.0
+GHSA: GHSA-8qw7-6phv-7q6p
+Criticality: Medium
+URL: https://github.com/ViewComponent/view_component/security/advisories/GHSA-8qw7-6phv-7q6p
+Title: ViewComponent - Incomplete fix for CVE-2026-54497 — slot and with_content state still leak across reused component instances
+Solution: update to '>= 4.14.0'
+
+Vulnerabilities found!

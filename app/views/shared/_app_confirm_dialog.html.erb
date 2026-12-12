@@ -1,0 +1,14 @@
+<%# Global action-oriented confirmation host for Turbo and EduSentrix.confirm %>
+<%= render Ui::ConfirmDialogComponent.new(
+      id: "es-app-confirm",
+      title: "Confirm this action",
+      message: "Are you sure you want to continue?",
+      detail: nil,
+      confirm_label: "Confirm",
+      cancel_label: "Cancel",
+      icon: "info",
+      destructive: false,
+      host: true,
+      open: false,
+      dismissible: true
+    ) %>

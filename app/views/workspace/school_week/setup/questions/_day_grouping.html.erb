@@ -1,0 +1,23 @@
+<% operating = Array(@flow.answer_value(@session, "q.operating_days")).map(&:to_i) %>
+<% ordered = Ui::WeekProgressComponent::DISPLAY_ORDER.select { |day| operating.include?(day) } %>
+<% selected = Array(answer).map(&:to_s) %>
+<% selected = operating.map(&:to_s) if selected.empty? %>
+<p class="es-field-hint">Select the days that share this first routine. Remaining operating days stay available for the next routine.</p>
+<%= render Ui::SelectionGroupComponent.new(
+      name: "value",
+      legend: "Days sharing this routine",
+      mode: :multiple,
+      values: selected,
+      columns: 3,
+      layout: :horizontal,
+      show_count: true,
+      class: "es-school-week-choices es-school-week-choices--weekdays",
+      options: ordered.map { |day|
+        {
+          value: day,
+          title: Date::DAYNAMES[day],
+          icon: "calendar",
+          accent: :teal
+        }
+      }
+    ) %>

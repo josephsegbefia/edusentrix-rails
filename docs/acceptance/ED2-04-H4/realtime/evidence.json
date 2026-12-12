@@ -1,10 +1,10 @@
 {
   "delivered_event_ids": [
-    "809360c4-3699-4e77-b17d-920dfbabf29f"
+    "4030b77f-2755-4f8c-bc65-28a143f4dd08"
   ],
-  "student_id": "9252c0db-19a8-4672-ab76-bd2cb6917b1c",
-  "campus_east_id": "466fed47-b070-4bb9-a4e3-5b1cedf48341",
-  "campus_main_id": "6c8226bf-1f8d-454f-b667-8ca99d076ceb",
+  "student_id": "e60514b0-6597-4d7c-8a11-0725389b1555",
+  "campus_east_id": "d82842c2-fab7-4551-a351-4821a0a12e9a",
+  "campus_main_id": "b3692e37-6cca-4925-a7d4-4472867be98b",
   "screenshots": [
     "campus-viewer-no-sibling-banner.png",
     "revoked-membership-blocked.png",

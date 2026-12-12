@@ -25,12 +25,14 @@ export default class extends Controller {
   static targets = [
     "dateInput",
     "timeInput",
+    "timeDisplay",
     "isoInput",
     "dateTrigger",
     "timeTrigger",
     "datePanel",
     "dateCalendar",
     "timePanel",
+    "timeBackdrop",
     "timeColumns",
   ]
 
@@ -54,6 +56,7 @@ export default class extends Controller {
     const time = parseTime(this.timeInputTarget.value) || { h: 0, m: 0 }
     this.hours = time.h
     this.minutes = time.m
+    this.#syncTimeDisplay()
     this.sync()
   }
 
@@ -68,6 +71,7 @@ export default class extends Controller {
     this.dateInputTarget.value = ""
     this.timeInputTarget.value = ""
     if (this.hasIsoInputTarget) this.isoInputTarget.value = ""
+    this.#syncTimeDisplay()
     this.sync()
     announce("Date and time cleared")
   }
@@ -96,7 +100,17 @@ export default class extends Controller {
   toggleTime(event) {
     event.preventDefault()
     if (this.timePanelTarget.hidden) this.#openTime()
-    else closeNonmodalOverlay(this.timeOverlayId)
+    else this.closeTime()
+  }
+
+  closeTime(event) {
+    event?.preventDefault?.()
+    if (this.hasTimeBackdropTarget) this.timeBackdropTarget.hidden = true
+    this.timePanelTarget.hidden = true
+    this.timeTriggerTarget.setAttribute("aria-expanded", "false")
+    this.timeTriggerTarget.classList.remove("is-open")
+    closeNonmodalOverlay(this.timeOverlayId)
+    this.focusTrap.deactivate()
   }
 
   #openDate() {
@@ -111,14 +125,24 @@ export default class extends Controller {
   }
 
   #openTime() {
+    this.#renderTimePanel()
+    if (this.hasTimeBackdropTarget) this.timeBackdropTarget.hidden = false
+    this.timePanelTarget.hidden = false
+    this.timeTriggerTarget.setAttribute("aria-expanded", "true")
+    this.timeTriggerTarget.classList.add("is-open")
     openNonmodalOverlay({
       panel: this.timePanelTarget,
       trigger: this.timeTriggerTarget,
       overlayId: this.timeOverlayId,
-      onRelease: () => this.focusTrap.deactivate(),
+      onRelease: () => {
+        if (this.hasTimeBackdropTarget) this.timeBackdropTarget.hidden = true
+        this.timePanelTarget.hidden = true
+        this.timeTriggerTarget.setAttribute("aria-expanded", "false")
+        this.timeTriggerTarget.classList.remove("is-open")
+        this.focusTrap.deactivate()
+      },
     })
-    this.focusTrap.activate(this.timePanelTarget, { onEscape: () => closeNonmodalOverlay(this.timeOverlayId) })
-    this.#renderTimePanel()
+    this.focusTrap.activate(this.timePanelTarget, { onEscape: () => this.closeTime() })
   }
 
   prevMonth(event) {
@@ -165,9 +189,19 @@ export default class extends Controller {
   }
 
   #commitTime() {
-    this.timeInputTarget.value = this.#displayTime({ h: this.hours, m: this.minutes })
+    this.timeInputTarget.value = formatTime({ h: this.hours, m: this.minutes })
+    this.#syncTimeDisplay()
     this.sync()
-    announce(`Time ${this.timeInputTarget.value}`)
+    announce(`Time ${this.#displayTime({ h: this.hours, m: this.minutes })}`)
+  }
+
+  #syncTimeDisplay() {
+    if (!this.hasTimeDisplayTarget) return
+    const value = this.timeInputTarget.value.trim()
+    this.timeDisplayTarget.textContent = value
+      ? this.#displayTime(parseTime(value) || { h: this.hours, m: this.minutes })
+      : "Select time"
+    this.timeTriggerTarget.classList.toggle("is-empty", !value)
   }
 
   #displayTime({ h, m }) {
@@ -206,13 +240,13 @@ export default class extends Controller {
     const spin = (label, value, kind) => {
       const action = kind === "hour" ? "date-time-picker#stepHour" : "date-time-picker#stepMinute"
       return `<div class="es-timepicker__spin">
-        <span class="es-field-hint">${label}</span>
-        <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="click->${action}" data-delta="1">▲</button>
-        <span class="es-timepicker__value">${String(value).padStart(2, "0")}</span>
-        <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="click->${action}" data-delta="-1">▼</button>
+        <span class="es-timepicker__label">${label}</span>
+        <button type="button" class="es-timepicker__step" data-action="click->${action}" data-delta="1" aria-label="Increase ${label}"><span aria-hidden="true">▲</span></button>
+        <span class="es-timepicker__value" role="spinbutton" aria-valuenow="${value}">${String(value).padStart(2, "0")}</span>
+        <button type="button" class="es-timepicker__step" data-action="click->${action}" data-delta="-1" aria-label="Decrease ${label}"><span aria-hidden="true">▼</span></button>
       </div>`
     }
-  const hourDisplay = this.hour12Value ? to12Hour({ h: this.hours, m: this.minutes }).h : this.hours
+    const hourDisplay = this.hour12Value ? to12Hour({ h: this.hours, m: this.minutes }).h : this.hours
     this.timeColumnsTarget.innerHTML = `${spin("Hour", hourDisplay, "hour")}${spin("Minute", this.minutes, "minute")}`
   }
 }

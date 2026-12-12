@@ -1,0 +1,3 @@
+=== db:test:prepare target remap check ===
+{host: "127.0.0.1", port: 55432, database: "edusentrix_rails_test"}
+=== prepare ===

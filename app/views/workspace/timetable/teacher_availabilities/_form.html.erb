@@ -1,0 +1,19 @@
+<%= form_with model: @row, url: (@row.persisted? ? workspace_timetable_calendar_teacher_availability_path(@calendar, @row) : workspace_timetable_calendar_teacher_availabilities_path(@calendar)), class: "es-form-wizard es-academic-form" do %>
+  <% if @row.errors.any? %><div class="es-form-errors" role="alert"><% @row.errors.full_messages.each do |msg| %><p><%= msg %></p><% end %></div><% end %>
+  <label class="es-field"><span class="es-field__label">Teacher</span>
+    <select name="timetable_teacher_availability[staff_member_id]" required class="es-input">
+      <% @staff.each do |member| %><option value="<%= member.id %>" <%= "selected" if @row.staff_member_id == member.id %>><%= member.display_name %></option><% end %>
+    </select>
+  </label>
+  <label class="es-field"><span class="es-field__label">Day</span>
+    <select name="timetable_teacher_availability[day_of_week]" class="es-input">
+      <% Date::DAYNAMES.each_with_index do |name, index| %><option value="<%= index %>" <%= "selected" if @row.day_of_week == index %>><%= name %></option><% end %>
+    </select>
+  </label>
+  <%= render Ui::TextFieldComponent.new(name: "timetable_teacher_availability[starts_at_local]", label: "Starts (HH:MM)", value: @row.starts_at_local, required: true) %>
+  <%= render Ui::TextFieldComponent.new(name: "timetable_teacher_availability[ends_at_local]", label: "Ends (HH:MM)", value: @row.ends_at_local, required: true) %>
+  <input type="hidden" name="timetable_teacher_availability[available]" value="0">
+  <label class="es-check"><input type="checkbox" name="timetable_teacher_availability[available]" value="1" <%= "checked" if @row.available != false %>> Available in this interval (unchecked = hard unavailability)</label>
+
+  <div class="es-form-actions"><button type="submit" class="es-btn es-btn--primary">Save</button><%= link_to "Cancel", workspace_timetable_calendar_teacher_availabilities_path(@calendar), class: "es-btn es-btn--ghost" %></div>
+<% end %>

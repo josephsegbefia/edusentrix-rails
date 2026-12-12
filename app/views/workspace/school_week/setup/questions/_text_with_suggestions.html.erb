@@ -1,0 +1,8 @@
+<% suggested = @flow.suggested_routine_name(@session) %>
+<% current = answer.presence || suggested %>
+<%= render Ui::TextFieldComponent.new(name: "value", label: "Routine name", value: current, required: true, hint: answer.blank? ? "Suggested name — you can edit it." : "You can rename this later.") %>
+<% if answer.blank? || answer.to_s != suggested %>
+  <div class="es-suggestion-row" role="group" aria-label="Suggested name">
+    <button type="button" class="es-btn es-btn--ghost es-btn--sm" data-action="school-week-setup#applySuggestion" data-value="<%= suggested %>">Use suggested name</button>
+  </div>
+<% end %>

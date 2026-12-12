@@ -1,0 +1,24 @@
+<% content_for :title, "My subjects · EduSentrix" %>
+<section class="es-directory-page">
+  <%= render Ui::SectionHeaderComponent.new(title: "My subjects", description: "Subjects from your canonical teaching assignments.") %>
+  <% if @assignments.blank? %>
+    <%= render Ui::EmptyStateComponent.new(title: "No subject assignments", description: "Subject teaching responsibilities will appear here when assigned.", icon: "notebook-tabs") %>
+  <% else %>
+    <div class="es-academic-grid">
+      <% @assignments.each do |assignment| %>
+        <%= render Ui::AcademicCardComponent.new(
+              title: assignment.subject&.name || "Subject",
+              icon: "notebook-tabs",
+              eyebrow: assignment.class_section&.name || "School-wide",
+              description: assignment.assignment_role.humanize,
+              status: assignment.status,
+              tone: :blue,
+              facts: [
+                { label: "Class", value: assignment.class_section&.name || "—" },
+                { label: "Role", value: assignment.assignment_role.humanize }
+              ]
+            ) %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

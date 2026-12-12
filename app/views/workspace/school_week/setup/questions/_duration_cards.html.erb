@@ -1,0 +1,28 @@
+<% minutes = answer.is_a?(Hash) ? answer["minutes"].to_i : answer.to_i %>
+<% preset_values = question.options.reject { |o| o[:value].to_s == "custom" }.map { |o| o[:value].to_i } %>
+<% selected_value = if minutes.positive? && preset_values.include?(minutes)
+                      minutes
+                    elsif minutes.positive?
+                      "custom"
+                    end %>
+<%= render Ui::SelectionGroupComponent.new(
+      name: "value",
+      legend: @question.title,
+      value: selected_value,
+      required: true,
+      columns: 3,
+      layout: :horizontal,
+      class: "es-school-week-choices es-school-week-choices--compact",
+      options: question.options.map { |option|
+        {
+          value: option[:value],
+          title: option[:label],
+          description: option[:description],
+          icon: option[:icon],
+          accent: :violet
+        }
+      }
+    ) %>
+<div class="es-form-grid es-school-week-custom-duration">
+  <%= render Ui::TextFieldComponent.new(name: "custom_minutes", label: "Custom duration (minutes)", value: minutes, type: "number", min: 5, max: 180) %>
+</div>

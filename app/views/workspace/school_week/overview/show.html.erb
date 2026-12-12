@@ -1,0 +1,242 @@
+<% content_for :title, "School week" %>
+<% content_for :hide_page_header, "1" %>
+<% unfinished = @open_session.present? %>
+<% tab = params[:tab].presence_in(%w[daily weekly]) || "daily" %>
+<% empty_illustration = ApplicationIllustrations.available?("empty-school-week") ?
+      ApplicationIllustrations.path("empty-school-week") :
+      (ApplicationIllustrations.available?("empty-academic-years") ? ApplicationIllustrations.path("empty-academic-years") : nil) %>
+
+<section class="es-school-week-hub es-week-design" aria-label="School week">
+  <%= render Ui::PageHeaderComponent.new(
+        title: "School week",
+        description: "Manage how your school day runs."
+      ) do %>
+    <% if @can_manage %>
+      <%= render Ui::ButtonComponent.new(href: new_workspace_school_week_schedule_path, label: "New schedule", variant: :primary) %>
+    <% end %>
+  <% end %>
+
+  <% if unfinished && @routines.any? %>
+    <div class="es-school-week-hub__resume" role="status">
+      <div>
+        <p class="es-eyebrow">Unfinished draft</p>
+        <p class="es-muted">You have answers from an earlier setup. Open them in the visual editor to finish.</p>
+      </div>
+      <% if @can_manage %>
+        <div class="es-school-week-hub__resume-actions">
+          <%= button_to "Resume unfinished draft", workspace_school_week_resume_draft_path, method: :post, class: "es-btn es-btn--secondary" %>
+          <%= button_to "Discard draft", workspace_school_week_discard_draft_path, method: :post, class: "es-btn es-btn--ghost",
+                form: {
+                  data: {
+                    turbo_confirm: "Discard this unfinished draft? Your earlier answers will be removed. Active schedules are not affected.",
+                    confirm_title: "Discard unfinished draft?",
+                    confirm_detail: "This only removes the unfinished questionnaire draft. Confirmed school schedules stay in place.",
+                    confirm_button: "Discard draft",
+                    confirm_destructive: "true"
+                  }
+                } %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @routines.none? %>
+    <div class="es-school-week-empty">
+      <div class="es-school-week-empty__hints" aria-label="Ways schools arrange the day">
+        <article class="es-school-week-empty__hint">
+          <span class="es-school-week-empty__hint-icon" aria-hidden="true"><%= render Ui::IconComponent.new(name: "calendar", size: :sm) %></span>
+          <div>
+            <h3>Regular periods</h3>
+            <p>Lessons follow a familiar timetable with a set period length.</p>
+          </div>
+        </article>
+        <article class="es-school-week-empty__hint">
+          <span class="es-school-week-empty__hint-icon" aria-hidden="true"><%= render Ui::IconComponent.new(name: "clock", size: :sm) %></span>
+          <div>
+            <h3>Flexible times</h3>
+            <p>Teaching windows where lesson lengths can vary.</p>
+          </div>
+        </article>
+        <article class="es-school-week-empty__hint">
+          <span class="es-school-week-empty__hint-icon" aria-hidden="true"><%= render Ui::IconComponent.new(name: "layers", size: :sm) %></span>
+          <div>
+            <h3>Mixed school</h3>
+            <p>Different groups can each follow their own schedule.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="es-school-week-empty__panel">
+        <%= render Ui::EmptyStateComponent.new(
+              title: unfinished ? "Finish your draft schedule" : "Build your school day",
+              description: unfinished ?
+                "You already started describing how the school day runs. Open that draft in the visual editor, or start a new schedule instead." :
+                "Create a daily schedule for the levels that share the same school day. You can add more schedules for other groups later.",
+              illustration: empty_illustration,
+              icon: "calendar",
+              class: "es-school-week-empty__state"
+            ) do %>
+          <% if @can_manage %>
+            <% if unfinished %>
+              <%= button_to "Resume unfinished draft", workspace_school_week_resume_draft_path, method: :post, class: "es-btn es-btn--primary" %>
+              <%= render Ui::ButtonComponent.new(href: new_workspace_school_week_schedule_path, label: "Start a new schedule", variant: :secondary) %>
+              <%= button_to "Discard draft", workspace_school_week_discard_draft_path, method: :post, class: "es-btn es-btn--ghost",
+                    form: {
+                      data: {
+                        turbo_confirm: "Discard this unfinished draft? Your earlier answers will be removed.",
+                        confirm_title: "Discard unfinished draft?",
+                        confirm_detail: "This removes the unfinished setup answers only. You can create a new schedule afterwards.",
+                        confirm_button: "Discard draft",
+                        confirm_destructive: "true"
+                      }
+                    } %>
+            <% else %>
+              <%= render Ui::ButtonComponent.new(href: new_workspace_school_week_schedule_path, label: "New schedule", variant: :primary) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <div class="es-school-week-hub__layout">
+      <aside class="es-school-week-hub__cards" aria-label="Schedules">
+        <div class="es-school-week-hub__cards-head">
+          <p class="es-school-week-hub__cards-label">Schedules <span class="es-week-design__count"><%= @routines.size %></span></p>
+          <% if @can_manage %>
+            <%= link_to "New", new_workspace_school_week_schedule_path, class: "es-link-quiet es-school-week-hub__cards-new" %>
+          <% end %>
+        </div>
+        <ul class="es-school-week-card-list">
+          <% @routines.each do |routine| %>
+            <% selected = @selected&.id == routine.id %>
+            <% active_assignments = routine.assignments.select { |a| a.status == "active" } %>
+            <% level_names = active_assignments.filter_map { |a| a.education_level&.name }.uniq %>
+            <% days = active_assignments.flat_map { |a| Array(a.weekdays).map { |d| Date::DAYNAMES[d.to_i][0, 3] } }.uniq %>
+            <% hours = [routine.teaching_starts_at_local, routine.teaching_ends_at_local].compact.join("–").presence ||
+                       [routine.opens_at_local, routine.closes_at_local].compact.join("–") %>
+            <% approach_label = routine.approach.to_s == "flexible" ? "Flexible" : "Regular" %>
+            <li>
+              <%= link_to workspace_school_week_root_path(routine_id: routine.id, tab: tab),
+                    class: "es-school-week-card#{' is-selected' if selected}",
+                    aria: { current: (selected ? "true" : nil) } do %>
+                <div class="es-school-week-card__top">
+                  <span class="es-school-week-card__status es-school-week-card__status--<%= routine.status %>"><%= routine.status.humanize %></span>
+                  <span class="es-school-week-card__approach"><%= approach_label %></span>
+                </div>
+                <h3 class="es-school-week-card__title"><%= routine.name %></h3>
+                <p class="es-school-week-card__meta">
+                  <%= level_names.any? ? level_names.join(", ") : (ActiveModel::Type::Boolean.new.cast(routine.metadata.dig("editor_document", "all_levels")) ? "All levels" : "Whole school") %>
+                </p>
+                <p class="es-school-week-card__meta">
+                  <%= days.join(", ").presence || "No days" %>
+                  <% if hours.present? %> · <%= hours %><% end %>
+                </p>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </aside>
+
+      <div class="es-school-week-hub__detail">
+        <% if @selected %>
+          <% menu_items = [] %>
+          <% menu_items << { label: "Open editor", href: edit_workspace_school_week_routine_path(@selected), icon: "pencil" } if @can_manage && @selected.status.in?(%w[draft ready]) %>
+          <% menu_items << { label: "View summary", href: workspace_school_week_routine_path(@selected), icon: "file-text" } %>
+          <% if @can_manage %>
+            <% menu_items << {
+                 label: "Copy as draft",
+                 href: copy_workspace_school_week_routine_path(@selected),
+                 icon: "copy",
+                 data: {
+                   turbo_method: :post,
+                   turbo_confirm: "Create a draft copy of this schedule? The original stays unchanged.",
+                   confirm_title: "Copy this schedule?",
+                   confirm_detail: "Creates a new draft you can edit. Confirmed routines are never overwritten.",
+                   confirm_button: "Create draft copy"
+                 }
+               } %>
+            <% if @selected.status.in?(%w[draft ready]) %>
+              <% menu_items << {
+                   label: "Discard draft",
+                   href: discard_workspace_school_week_routine_path(@selected),
+                   icon: "x",
+                   data: {
+                     turbo_method: :post,
+                     turbo_confirm: "Discard this draft schedule permanently?",
+                     confirm_title: "Discard draft schedule?",
+                     confirm_detail: "This removes the unfinished schedule and its draft day plan. Active and historical schedules stay intact.",
+                     confirm_button: "Discard draft",
+                     confirm_destructive: "true"
+                   }
+                 } %>
+            <% elsif @selected.status == "active" %>
+              <% menu_items << { label: "Archive", href: archive_workspace_school_week_routine_path(@selected), icon: "archive", data: { turbo_method: :post, turbo_confirm: "Archive this schedule? Historical timetables stay intact." } } %>
+            <% end %>
+          <% end %>
+
+          <div class="es-school-week-hub__detail-head">
+            <div>
+              <div class="es-week-design__tags"><span class="es-week-design__status es-week-design__status--<%= @selected.status %>"><%= @selected.status.humanize %></span><span><%= @selected.approach.to_s == "flexible" ? "Flexible times" : "Regular periods" %></span></div>
+              <h2 id="school-week-heading"><%= @selected.name %></h2>
+            </div>
+            <div class="es-school-week-hub__detail-actions">
+              <% if @can_manage && @selected.status.in?(%w[draft ready]) %>
+                <%= render Ui::ButtonComponent.new(href: edit_workspace_school_week_routine_path(@selected), label: "Edit schedule", variant: :primary) %>
+              <% elsif @can_manage %>
+                <%= button_to "Copy to edit", copy_workspace_school_week_routine_path(@selected), method: :post, class: "es-btn es-btn--secondary" %>
+              <% end %>
+              <%= render Ui::ActionMenuComponent.new(trigger_label: "Actions", id: "hub-routine-actions-#{@selected.id}", items: menu_items) %>
+            </div>
+          </div>
+
+          <% if @day_groups.present? %>
+            <nav class="es-school-week-day-chips" aria-label="Day types">
+              <% @day_groups.each do |group| %>
+                <% active = @active_day_group == group[:key] %>
+                <%= link_to workspace_school_week_root_path(routine_id: @selected.id, tab: tab, day_group: group[:key]),
+                      class: "es-school-week-day-chip#{' is-active' if active}#{' is-off' if group[:off]}",
+                      aria: { current: (active ? "page" : nil) } do %>
+                  <strong><%= group[:label] %></strong>
+                  <span><%= group[:hint] %></span>
+                <% end %>
+              <% end %>
+            </nav>
+          <% end %>
+
+          <nav class="es-school-week-hub__tabs" aria-label="Schedule views">
+            <%= link_to "Daily schedule",
+                  workspace_school_week_root_path(routine_id: @selected.id, tab: "daily", day_group: @active_day_group),
+                  class: "es-school-week-hub__tab#{' is-active' if tab == 'daily'}",
+                  aria: { current: (tab == "daily" ? "page" : nil) } %>
+            <%= link_to "Weekly view",
+                  workspace_school_week_root_path(routine_id: @selected.id, tab: "weekly", day_group: @active_day_group),
+                  class: "es-school-week-hub__tab#{' is-active' if tab == 'weekly'}",
+                  aria: { current: (tab == "weekly" ? "page" : nil) } %>
+          </nav>
+
+          <div class="es-school-week-hub__panel">
+            <% if @day_groups.find { |group| group[:key] == @active_day_group }&.dig(:off) %>
+              <%= render Ui::EmptyStateComponent.new(title: "No school on these days", description: "This schedule runs on the selected school days.", icon: "calendar") %>
+            <% elsif tab == "weekly" %>
+              <div class="es-week-design__scroll" tabindex="0" role="region" aria-label="Weekly schedule">
+                <%= render Ui::WeekScheduleComponent.new(routines: [ @selected ], include_drafts: true) %>
+              </div>
+              <% if @can_manage && @selected.status.in?(%w[draft ready active]) %>
+                <div class="es-school-week-hub__exception">
+                  <div class="es-week-design__exception-copy"><h3>A different Friday?</h3><p>Create a separate draft for a shorter or longer day.</p></div>
+                  <%= form_with url: exception_workspace_school_week_routine_path(@selected), method: :post, class: "es-inline-form" do %>
+                    <%= hidden_field_tag :weekday, 5 %>
+                    <%= render Ui::TimePickerComponent.new(name: "teaching_ends_at", label: "Friday lessons end", value: @document["teaching_ends_at"], step: 5, clearable: false) %>
+                    <%= submit_tag "Create Friday exception", class: "es-btn es-btn--secondary es-btn--sm" %>
+                  <% end %>
+                </div>
+              <% end %>
+            <% else %>
+              <%= render "workspace/school_week/routines/timeline", preview: @preview, editable: false %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</section>

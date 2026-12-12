@@ -1,0 +1,88 @@
+<% compact = local_assigns.fetch(:compact, false) %>
+<% composition = preview[:composition] %>
+<% findings = Array(preview[:findings]) %>
+<% guidance = Array(preview[:guidance]) %>
+<% context = preview[:context].is_a?(Hash) ? preview[:context] : {} %>
+<% context_items = Array(context[:items] || context["items"]) %>
+<% allocation = preview[:allocation] || {} %>
+<% window = preview[:window] || {} %>
+<% opens = window[:starts_at] || window["starts_at"] %>
+<% closes = window[:ends_at] || window["ends_at"] %>
+<% opens ||= composition.intervals.map { |i| i[:starts_at_local] }.compact.min %>
+<% closes ||= composition.intervals.map { |i| i[:ends_at_local] }.compact.max %>
+<% has_day = composition.intervals.any? %>
+<% preview_state = preview[:preview_state].to_s %>
+<% empty_preview = preview_state.in?(%w[empty context]) && !has_day %>
+<% invalid_preview = preview_state == "invalid" %>
+
+<%= render Ui::CardComponent.new(
+      class: "es-school-week-preview-card",
+      title: "Day preview",
+      description: invalid_preview ? "Fix the current answer to continue" : (empty_preview ? "Appears as you answer" : "Updates as you answer"),
+      icon: "clock"
+    ) do |card| %>
+  <% if findings.any?(&:error?) %>
+    <div class="es-school-week-preview__findings">
+      <% findings.select(&:error?).each do |finding| %>
+        <%= render Ui::AlertComponent.new(tone: :danger, title: "Needs attention") { finding.message } %>
+        <% if finding.code == "overlapping_intervals" && finding.details[:a] && finding.details[:b] %>
+          <%= render Ui::OverlapCalloutComponent.new(left: finding.details[:a], right: finding.details[:b], message: finding.message) %>
+        <% end %>
+      <% end %>
+    </div>
+  <% elsif findings.any? %>
+    <div class="es-school-week-preview__findings">
+      <% findings.first(2).each do |finding| %>
+        <%= render Ui::AlertComponent.new(tone: :warning, title: finding.severity.humanize) { finding.message } %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if opens.present? && closes.present? && !invalid_preview %>
+    <div class="es-week-plan-summary__hours">
+      <div><span>School opens</span><strong><%= opens %></strong></div>
+      <%= render Ui::IconComponent.new(name: "arrow-right", size: :sm) %>
+      <div><span>School closes</span><strong><%= closes %></strong></div>
+    </div>
+  <% end %>
+
+  <% if context_items.any? %>
+    <dl class="es-school-week-preview__context">
+      <% context_items.each do |item| %>
+        <div class="es-school-week-preview__context-row">
+          <dt><%= item[:label] || item["label"] %></dt>
+          <dd><%= item[:value] || item["value"] %></dd>
+        </div>
+      <% end %>
+    </dl>
+  <% end %>
+
+  <% if guidance.any? %>
+    <% card.with_footer do %>
+    <div class="es-school-week-preview__guidance">
+      <% guidance.first(3).each do |item| %>
+        <% message = item.respond_to?(:message) ? item.message : item.to_s %>
+        <p class="es-muted"><%= message %></p>
+      <% end %>
+    </div>
+    <% end %>
+  <% end %>
+
+  <% if invalid_preview %>
+    <div class="es-school-week-preview__empty">
+      <p class="es-muted">The schedule preview will return when opening and closing times are valid.</p>
+    </div>
+  <% elsif empty_preview && context_items.empty? %>
+    <div class="es-school-week-preview__empty">
+      <p class="es-muted">Your school day will appear here as you answer the questions.</p>
+    </div>
+  <% elsif has_day %>
+    <% if allocation.except("window_minutes", "unconfigured").values.sum(&:to_i).positive? || allocation["unconfigured"].to_i.positive? %>
+      <%= render Ui::TimeAllocationComponent.new(allocation: allocation, starts_at: opens || "—", ends_at: closes || "—") %>
+    <% end %>
+    <div class="es-week-timeline-heading"><span>Daily timeline</span><span><%= pluralize(composition.intervals.size, "block") %></span></div>
+    <div class="es-school-week-preview__timeline" tabindex="0" role="region" aria-label="Day preview timeline">
+      <%= render Ui::ScheduleTimelineComponent.new(intervals: composition.intervals, opens_at: opens, closes_at: closes, compact: compact, duration_only: true) %>
+    </div>
+  <% end %>
+<% end %>

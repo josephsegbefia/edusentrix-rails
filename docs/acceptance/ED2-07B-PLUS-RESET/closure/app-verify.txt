@@ -1,0 +1,14 @@
+## Active SchoolDay classes
+(none)
+## Paths
+(end paths)
+## Routes
+(none)
+## Permissions
+(none)
+## Nav
+(none)
+## Readiness residual
+24:        school_day_foundation_check,
+111:    def school_day_foundation_check
+113:        "school_day",

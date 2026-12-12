@@ -1,0 +1,20 @@
+               t               | count 
+-------------------------------+-------
+ school_day_structures         | 1
+ school_day_revisions          | 1
+ school_day_activities         | 0
+ school_day_assignments        | 0
+ school_day_guided_sessions    | 15
+ school_day_templates          | 5
+ school_day_date_exceptions    | 0
+ school_day_insight_dismissals | 0
+ calendars_with_sd_fk          | 0
+ timetable_versions            | 0
+ versions_with_sd_json         | 0
+(11 rows)
+
+                  id                  |   status    |              school_id               |         updated_at         
+--------------------------------------+-------------+--------------------------------------+----------------------------
+ 718c9214-0886-40ce-998c-7d3530ad061e | in_progress | fc49aea1-1b0e-44bf-b9cf-d9985186920c | 2026-12-11 11:01:17.744742
+(1 row)
+

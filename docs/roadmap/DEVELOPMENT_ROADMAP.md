@@ -1,7 +1,7 @@
 # EduSentrix V2 — Development roadmap
 
 **Authority:** `docs/specs/EDUSENTRIX_V2_MASTER_SPEC.md` §14
-**Updated:** 2026-12-11 (ED2-06J commercial closure GO for local ED2-07A; prices unpublished; live payments NO-GO; ED2-08 blocked)
+**Updated:** 2026-12-12 (ED2-07S-R2-H2 responsibility separation ready for owner retest; accelerated completion plan published — see `EDUSENTRIX_V2_ACCELERATED_COMPLETION_PLAN.md`)
 
 **Rule:** Do not mark later phases complete without evidence. Discovery ≠ implementation.
 
@@ -64,8 +64,24 @@ From ED2-WEB-01 onward EduSentrix V2 proceeds as **feature-driven application de
 
 | ED2-05 | Communications | **ACCEPTED (local)** | Owner accepted for local progression. Evidence: 450/4855, Brakeman 0. Live providers still NO-GO. See `ED2-05B-G_CONSOLIDATED_REPORT.md` |
 | ED2-06 | Commercial foundation | **CLOSED (local)** via ED2-06J | Working policies accepted; unpublished prices; live billing NO-GO. See `ED2-06J_FORMAL_COMMERCIAL_CLOSURE_REPORT.md` |
-| ED2-07 | Timetable | **07A foundation delivered — owner review** | Domain/constraints/readiness/offerings/generation decision. Not operational/purchasable. See `ED2-07A_TIMETABLE_FOUNDATION_REPORT.md` |
-| ED2-08 | Finance | Not started | School Finance — separate from Appsentrix SaaS billing |
+| ED2-07P | Persona workspace foundation | **IMPLEMENTED — owner review** | Owner/admin/teacher/family shells; staff invite states; context switch; fail-closed guardian portal. See `ED2-07P_PERSONA_WORKSPACE_FOUNDATION_REPORT.md` |
+| ED2-07A | Timetable foundation | **IMPLEMENTED** | Domain/constraints/readiness/offerings/generation decision. See `ED2-07A_TIMETABLE_FOUNDATION_REPORT.md` |
+| ED2-07B | Timetable configuration | **IMPLEMENTED — owner review** | Config UX, readiness, immutable generation input snapshot. No solver. See `ED2-07B_TIMETABLE_CONFIGURATION_REPORT.md` + `ED2-07P-B_CONSOLIDATED_REPORT.md` |
+| ED2-07B+ | Intelligent School Day Designer | **REMOVED — ED2-07B+ RESET** | Previous implementation (structures, guided/week designers, planning engine, UI, permissions) deliberately removed by owner decision. Clean slate only — do not treat superseded specs as requirements. See `ED2-07B-PLUS-RESET_REMOVAL_REPORT.md`. |
+| ED2-07B+ RESET | Complete School Day feature removal | **CLOSED (local)** | Active School Day code/UI/routes/permissions removed; Timetable disconnected safely; owner OrbStack DB (`55432`) migration `20261211140000` applied; zero `school_day_*` tables/columns. No replacement feature. See `ED2-07B-PLUS-RESET_CLOSURE_REPORT.md`. |
+| ED2-07S-PRE | Repository + design-system review export | **COMPLETE** | Archive + manifest for external review. See `docs/exports/ED2-07S-PRE_*`. |
+| ED2-07S-01 | Unified scheduling product + architecture | **APPROVED** | Owner approved structured/flexible/mixed one foundation; allocation clock times; interval conflicts. Specs under `docs/specs` / `docs/architecture` / `docs/design`. |
+| ED2-07S-02 | Scheduling foundation (schema + integrity) | **IMPLEMENTED** | Core routines/intervals/assignments/sessions; actual-time allocations; interval conflicts; readiness + `ed2-07s.1`. Owner migrate **applied** on `:55432`. See `ED2-07S-02_FOUNDATION_REPORT.md`. |
+| ED2-07S-03 | Core School week UX + Timetable integration | **IMPLEMENTED — superseded as primary UX by R1** | Adaptive questionnaire shipped then owner rejected as primary experience. H1/H2 hardening retained. See `ED2-07S-03_SCHOOL_WEEK_REPORT.md`. |
+| ED2-07S-R1 | Visual Daily Schedules workspace | **IMPLEMENTED — folded into R2** | Cards, quick create, chronological editor delivered; questionnaire demoted to draft recovery. |
+| ED2-07S-R2-H2 | Responsibility separation | **IMPLEMENTED — owner retest** | Structural double/triple periods removed from Core; reserved for Timetable. See `ED2-07S-R2-H2_RESPONSIBILITY_SEPARATION_REPORT.md`. |
+| ED2-ACCEL | Accelerated completion programme | **PLAN READY — owner review** | Dec 31 target plan, modules M0–M12, parallel streams, critical path. See `EDUSENTRIX_V2_ACCELERATED_COMPLETION_PLAN.md`. Do not start M1+ until authorized. |
+| ED2-07S-04 | Integrated scheduling acceptance | **Not started — deferred** | Use R2 acceptance; then Timetable modules per accelerated plan. |
+| ED2-07C | Timetable generation engine | **Not started — blocked** | Plan module **M1**. Requires R2 accept + owner auth. |
+| ED2-07D | Timetable review/publish | **Not started** | Plan modules **M2–M3**. |
+| ED2-07 | Timetable (overall) | **07P+07A+07B delivered — owner review** | Not commercially available/purchasable. Solver not started. |
+| ED2-08 | Finance | Not started — **blocked until owner authorizes** | School Finance — separate from Appsentrix SaaS billing |
+
 | ED2-09 | Attendance/admissions | Not started | Independently usable solutions |
 | ED2-10 | Academics | Not started | Grading, assessments, results, reports, progression |
 | ED2-11 | Mobile integration checkpoint | Not started | Konect + Learn contracts E2E (integration starts earlier) |

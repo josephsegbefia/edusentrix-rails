@@ -1,0 +1,272 @@
+[
+  {
+    "screen": "reference-0",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "reference-1",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "reference-2",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "reference-3",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "school-day-entry",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "opening-question",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "operating-days",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "routine-name",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "opening-live-before-continue",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "multiple-morning-activities",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "invalid-teaching-start",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "duration-live-period-calculation",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "question-and-preview-desktop",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "question-and-preview-laptop",
+    "width": 1280,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "question-and-preview-tablet",
+    "width": 768,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "question-and-preview-mobile",
+    "width": 390,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "independent-breaks",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "dismissal-invalid",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "dismissal-corrected-before-continue",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "combined-live-preview",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "refresh-recovered-day-review",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "automatic-friday",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "friday-copied-conflicts",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "weekly-review",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "weekly-review-desktop",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "weekly-review-laptop",
+    "width": 1280,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "weekly-review-tablet",
+    "width": 768,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "weekly-review-mobile",
+    "width": 390,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "canonical-drafts",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  },
+  {
+    "screen": "approved-week",
+    "width": 1440,
+    "fonts": {
+      "body": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif",
+      "heading": "Outfit, \"Segoe UI\", system-ui, sans-serif"
+    },
+    "overflow": false
+  }
+]

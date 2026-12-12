@@ -1,0 +1,2 @@
+invalid argument: -f app/services/timetable/allocation_placer.rb
+Please see `brakeman --help` for valid options

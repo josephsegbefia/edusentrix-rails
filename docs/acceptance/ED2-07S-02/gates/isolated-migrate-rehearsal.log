@@ -1,0 +1,97 @@
+=== rehearsal target ===
+postgres://edusentrix:edusentrix@127.0.0.1:55432/edusentrix_rails_s02_rehearsal
+=== migrate rehearsal ===
+== 20261211180000 Ed207s02UnifiedSchedulingFoundation: migrating ==============
+-- create_table(:scheduling_routines, {id: :uuid, default: #<Proc:0x000000012c9e6e20 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211180000_ed2_07s_02_unified_scheduling_foundation.rb:28 (lambda)>})
+   -> 0.0183s
+-- add_index(:scheduling_routines, [:school_id, :status])
+   -> 0.0093s
+-- add_index(:scheduling_routines, [:school_id, :name])
+   -> 0.0060s
+-- add_check_constraint(:scheduling_routines, "status IN ('draft','ready','active','superseded','archived')", {name: "scheduling_routines_status"})
+   -> 0.0015s
+-- add_check_constraint(:scheduling_routines, "approach IN ('structured','flexible','mixed_segment')", {name: "scheduling_routines_approach"})
+   -> 0.0012s
+-- create_table(:scheduling_routine_intervals, {id: :uuid, default: #<Proc:0x00000001259f0cb0 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211180000_ed2_07s_02_unified_scheduling_foundation.rb:63 (lambda)>})
+   -> 0.0103s
+-- add_index(:scheduling_routine_intervals, [:routine_id, :position])
+   -> 0.0032s
+-- add_foreign_key(:scheduling_routine_intervals, :scheduling_routines, {column: :routine_id})
+   -> 0.0023s
+-- add_check_constraint(:scheduling_routine_intervals, "classification IN ('ordinary_teaching','flexible_teaching','protected_non_teaching','break','meal','assembly','registration','transition','arrival','dismissal','independent_study','custom','unallocated','unknown')", {name: "scheduling_routine_intervals_classification"})
+   -> 0.0029s
+-- add_check_constraint(:scheduling_routine_intervals, "placement_rule IN ('fixed','relative_after_period','flexible_window','unknown')", {name: "scheduling_routine_intervals_placement"})
+   -> 0.0016s
+-- add_check_constraint(:scheduling_routine_intervals, "provenance IN ('confirmed','derived','suggested','reused','unknown')", {name: "scheduling_routine_intervals_provenance"})
+   -> 0.0012s
+-- create_table(:scheduling_routine_assignments, {id: :uuid, default: #<Proc:0x0000000128168f40 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211180000_ed2_07s_02_unified_scheduling_foundation.rb:93 (lambda)>})
+   -> 0.0074s
+-- add_index(:scheduling_routine_assignments, [:school_id, :status])
+   -> 0.0036s
+-- add_index(:scheduling_routine_assignments, :routine_id)
+   -> 0.0035s
+-- add_foreign_key(:scheduling_routine_assignments, :scheduling_routines, {column: :routine_id})
+   -> 0.0016s
+-- add_check_constraint(:scheduling_routine_assignments, "status IN ('active','archived')", {name: "scheduling_routine_assignments_status"})
+   -> 0.0023s
+-- create_table(:scheduling_setup_sessions, {id: :uuid, default: #<Proc:0x00000001263b21e0 /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/db/migrate/20261211180000_ed2_07s_02_unified_scheduling_foundation.rb:118 (lambda)>})
+   -> 0.0081s
+-- add_index(:scheduling_setup_sessions, [:school_id, :actor_id, :status])
+   -> 0.0029s
+-- add_check_constraint(:scheduling_setup_sessions, "status IN ('in_progress','completed','abandoned')", {name: "scheduling_setup_sessions_status"})
+   -> 0.0008s
+-- add_column(:timetable_time_slots, :weekdays, :jsonb, {null: false, default: []})
+   -> 0.0032s
+-- add_column(:timetable_time_slots, :scheduling_routine_id, :uuid)
+   -> 0.0009s
+-- add_column(:timetable_time_slots, :source, :string, {null: false, default: "manual"})
+   -> 0.0497s
+-- add_index(:timetable_time_slots, :scheduling_routine_id)
+   -> 0.0216s
+-- add_check_constraint(:timetable_time_slots, "source IN ('manual','derived_from_routine')", {name: "timetable_time_slots_source"})
+   -> 0.0009s
+-- add_column(:timetable_allocations, :starts_at_local, :string)
+   -> 0.0007s
+-- add_column(:timetable_allocations, :ends_at_local, :string)
+   -> 0.0005s
+-- add_column(:timetable_allocations, :duration_minutes, :integer)
+   -> 0.0005s
+-- execute("UPDATE timetable_allocations AS a SET starts_at_local = s.starts_at_local, ends_at_local = s.ends_at_local, duration_minutes = s.duration_minutes FROM timetable_time_slots AS s WHERE a.time_slot_id = s.id AND a.starts_at_local IS NULL")
+   -> 0.0007s
+-- change_column_null(:timetable_allocations, :starts_at_local, false)
+   -> 0.0008s
+-- change_column_null(:timetable_allocations, :ends_at_local, false)
+   -> 0.0005s
+-- change_column_null(:timetable_allocations, :duration_minutes, false)
+   -> 0.0007s
+-- remove_index(:timetable_allocations, {name: "index_timetable_allocations_class_slot"})
+   -> 0.0008s
+-- change_column_null(:timetable_allocations, :time_slot_id, true)
+   -> 0.0005s
+-- add_index(:timetable_allocations, [:version_id, :day_of_week, :time_slot_id, :class_section_id], {unique: true, name: "index_timetable_allocations_class_slot", where: "time_slot_id IS NOT NULL"})
+   -> 0.0067s
+-- add_index(:timetable_allocations, [:version_id, :day_of_week, :class_section_id, :starts_at_local], {name: "index_timetable_allocations_class_day_start"})
+   -> 0.0116s
+== 20261211180000 Ed207s02UnifiedSchedulingFoundation: migrated (0.1893s) =====
+
+=== verify scheduling tables ===
+                      List of relations
+ Schema |              Name              | Type  |   Owner    
+--------+--------------------------------+-------+------------
+ public | scheduling_routine_assignments | table | edusentrix
+ public | scheduling_routine_intervals   | table | edusentrix
+ public | scheduling_routines            | table | edusentrix
+ public | scheduling_setup_sessions      | table | edusentrix
+(4 rows)
+
+   column_name    
+------------------
+ duration_minutes
+ ends_at_local
+ starts_at_local
+ time_slot_id
+(4 rows)
+
+=== school_day tables (expect none) ===
+=== owner development status for S-02 migration (NOT applying) ===
+  down    20261211180000  Ed2 07s 02 unified scheduling foundation

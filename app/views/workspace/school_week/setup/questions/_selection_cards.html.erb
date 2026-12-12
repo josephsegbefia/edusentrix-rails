@@ -1,0 +1,18 @@
+<%= render Ui::SelectionGroupComponent.new(
+      name: "value",
+      legend: @question.title,
+      value: answer,
+      required: true,
+      columns: 1,
+      layout: :horizontal,
+      class: "es-school-week-choices",
+      options: question.options.map { |option|
+        {
+          value: option[:value],
+          title: option[:label],
+          description: option[:description],
+          icon: option[:icon],
+          accent: option[:accent] || :violet
+        }
+      }
+    ) %>

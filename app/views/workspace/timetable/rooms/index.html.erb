@@ -1,0 +1,26 @@
+<% content_for :title, "Rooms & facilities" %>
+<section class="es-directory-page">
+  <%= render Ui::SectionHeaderComponent.new(title: "Rooms & facilities", description: "Optional scheduling resources. Room allocation is not mandatory for every school.") %>
+  <p><%= link_to "← Timetable", workspace_timetable_root_path, class: "es-btn es-btn--ghost es-btn--sm" %></p>
+  <% if @can_manage %><p><%= link_to "Add room", new_workspace_timetable_room_path, class: "es-btn es-btn--primary" %></p><% end %>
+  <% if @rooms.any? %>
+    <table class="es-table">
+      <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Capacity</th><th>Campus</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <% @rooms.each do |room| %>
+          <tr>
+            <td><%= room.code %></td>
+            <td><%= room.name %></td>
+            <td><%= room.facility_type.humanize %></td>
+            <td><%= room.capacity || "—" %></td>
+            <td><%= room.campus&.display_name || "School-wide" %></td>
+            <td><%= room.status %></td>
+            <td><% if @can_manage %><%= link_to "Edit", edit_workspace_timetable_room_path(room) %><% end %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>No rooms configured.</p>
+  <% end %>
+</section>

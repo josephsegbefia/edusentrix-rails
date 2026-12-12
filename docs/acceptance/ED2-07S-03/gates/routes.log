@@ -1,0 +1,18 @@
+                                 Prefix Verb   URI Pattern                                           Controller#Action
+             workspace_school_week_root GET    /workspace/school_week(.:format)                      workspace/school_week/overview#show
+       back_workspace_school_week_setup POST   /workspace/school_week/setup/back(.:format)           workspace/school_week/setup#back
+    preview_workspace_school_week_setup POST   /workspace/school_week/setup/preview(.:format)        workspace/school_week/setup#preview
+    confirm_workspace_school_week_setup POST   /workspace/school_week/setup/confirm(.:format)        workspace/school_week/setup#confirm
+       exit_workspace_school_week_setup POST   /workspace/school_week/setup/exit(.:format)           workspace/school_week/setup#exit
+edit_answer_workspace_school_week_setup GET    /workspace/school_week/setup/edit_answer(.:format)    workspace/school_week/setup#edit_answer
+            workspace_school_week_setup GET    /workspace/school_week/setup(.:format)                workspace/school_week/setup#show
+                                        PATCH  /workspace/school_week/setup(.:format)                workspace/school_week/setup#update
+                                        PUT    /workspace/school_week/setup(.:format)                workspace/school_week/setup#update
+                                        POST   /workspace/school_week/setup(.:format)                workspace/school_week/setup#create
+  archive_workspace_school_week_routine POST   /workspace/school_week/routines/:id/archive(.:format) workspace/school_week/routines#archive
+     copy_workspace_school_week_routine POST   /workspace/school_week/routines/:id/copy(.:format)    workspace/school_week/routines#copy
+     edit_workspace_school_week_routine GET    /workspace/school_week/routines/:id/edit(.:format)    workspace/school_week/routines#edit
+          workspace_school_week_routine GET    /workspace/school_week/routines/:id(.:format)         workspace/school_week/routines#show
+                                        PATCH  /workspace/school_week/routines/:id(.:format)         workspace/school_week/routines#update
+                                        PUT    /workspace/school_week/routines/:id(.:format)         workspace/school_week/routines#update
+                                        DELETE /workspace/school_week/routines/:id(.:format)         workspace/school_week/routines#destroy

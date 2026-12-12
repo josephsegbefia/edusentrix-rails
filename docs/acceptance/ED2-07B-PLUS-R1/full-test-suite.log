@@ -1,0 +1,314 @@
+DEPRECATION WARNING: ActiveSupport::Configurable is deprecated without replacement, and will be removed in Rails 8.2.
+
+The previous behavior can be emulated with `attr_accessor`s, `class_attribute`s, or combinations of `class_attribute` and `InheritableOptions` depending on requirements.
+ (called from <main> at /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/config/environment.rb:5)
+≈ tailwindcss v4.3.5
+
+Done in 135ms
+
+Run options: --seed 12439
+
+# Running:
+
+....2026-12-11 10:03:40 INFO Selenium [:logger_info] Details on how to use and modify Selenium logger:
+  https://selenium.dev/documentation/webdriver/troubleshooting/logging
+
+2026-12-11 10:03:40 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+2026-12-11 10:03:40 WARN Selenium [:selenium_manager] There was an error managing chromedriver (error sending request for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json): client error (Connect): tunnel error: unsuccessful); using driver found in the cache 
+2026-12-11 10:03:40 WARN Selenium [:selenium_manager] Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event) 
+E
+
+Error:
+WorkspaceHomeCardsBrowserTest#test_reusable_home_cards_fit_desktop_tablet_and_phone_with_real_scoped_records:
+Errno::EPERM: Operation not permitted - connect(2) for "8.8.8.8" port 53
+    test/integration/workspace_home_cards_browser_test.rb:31:in 'block in <class:WorkspaceHomeCardsBrowserTest>'
+
+bin/rails test test/integration/workspace_home_cards_browser_test.rb:8
+
+................2026-12-11 10:03:41 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+2026-12-11 10:03:41 WARN Selenium [:selenium_manager] There was an error managing chromedriver (error sending request for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json): client error (Connect): tunnel error: unsuccessful); using driver found in the cache 
+2026-12-11 10:03:41 WARN Selenium [:selenium_manager] Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event) 
+E
+
+Error:
+WorkspaceStaffProfileBrowserTest#test_staff_profile_dialogs_and_separate_access_flows_remain_responsive:
+Errno::EPERM: Operation not permitted - connect(2) for "8.8.8.8" port 53
+    test/integration/workspace_staff_profile_browser_test.rb:30:in 'block in <class:WorkspaceStaffProfileBrowserTest>'
+
+bin/rails test test/integration/workspace_staff_profile_browser_test.rb:8
+
+...........2026-12-11 10:03:41 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+2026-12-11 10:03:41 WARN Selenium [:selenium_manager] There was an error managing chromedriver (error sending request for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json): client error (Connect): tunnel error: unsuccessful); using driver found in the cache 
+2026-12-11 10:03:41 WARN Selenium [:selenium_manager] Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event) 
+E
+
+Error:
+WorkspaceStaffBrowserTest#test_staff_directory_modal_and_CSV_import_share_the_approved_responsive_patterns:
+Errno::EPERM: Operation not permitted - connect(2) for "8.8.8.8" port 53
+    test/integration/workspace_staff_browser_test.rb:29:in 'block in <class:WorkspaceStaffBrowserTest>'
+
+bin/rails test test/integration/workspace_staff_browser_test.rb:8
+
+2026-12-11 10:03:41 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+2026-12-11 10:03:41 WARN Selenium [:selenium_manager] There was an error managing chromedriver (error sending request for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json): client error (Connect): tunnel error: unsuccessful); using driver found in the cache 
+2026-12-11 10:03:41 WARN Selenium [:selenium_manager] Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event) 
+E
+
+Error:
+WorkspaceSchoolProfileBrowserTest#test_school_profile_tabs_and_editor_remain_usable_across_viewports_and_persist_scoped_changes:
+Errno::EPERM: Operation not permitted - connect(2) for "8.8.8.8" port 53
+    test/integration/workspace_school_profile_browser_test.rb:23:in 'block in <class:WorkspaceSchoolProfileBrowserTest>'
+
+bin/rails test test/integration/workspace_school_profile_browser_test.rb:8
+
+.......................................................................2026-12-11 10:03:45 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+2026-12-11 10:03:45 WARN Selenium [:selenium_manager] There was an error managing chromedriver (error sending request for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json): client error (Connect): tunnel error: unsuccessful); using driver found in the cache 
+2026-12-11 10:03:45 WARN Selenium [:selenium_manager] Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event) 
+E
+
+Error:
+CommercialCheckoutJourneyBrowserTest#test_discover_quote_checkout_verify_subscription_invoice_entitlement_persistence:
+Errno::EPERM: Operation not permitted - connect(2) for "8.8.8.8" port 53
+    test/integration/commercial_checkout_journey_browser_test.rb:52:in 'block in <class:CommercialCheckoutJourneyBrowserTest>'
+
+bin/rails test test/integration/commercial_checkout_journey_browser_test.rb:21
+
+......2026-12-11 10:03:45 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+2026-12-11 10:03:45 WARN Selenium [:selenium_manager] There was an error managing chromedriver (error sending request for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json): client error (Connect): tunnel error: unsuccessful); using driver found in the cache 
+2026-12-11 10:03:45 WARN Selenium [:selenium_manager] Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event) 
+E
+
+Error:
+WorkspaceAccessRefreshBrowserTest#test_team_invitations_and_solutions_keep_consistent_responsive_accessible_flows:
+Errno::EPERM: Operation not permitted - connect(2) for "8.8.8.8" port 53
+    test/integration/workspace_access_refresh_browser_test.rb:33:in 'block in <class:WorkspaceAccessRefreshBrowserTest>'
+
+bin/rails test test/integration/workspace_access_refresh_browser_test.rb:8
+
+.........unknown OID 2278: failed to recognize type of 'pg_advisory_xact_lock'. It will be treated as String.
+..............2026-12-11 10:03:47 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+2026-12-11 10:03:47 WARN Selenium [:selenium_manager] There was an error managing chromedriver (error sending request for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json): client error (Connect): tunnel error: unsuccessful); using driver found in the cache 
+2026-12-11 10:03:47 WARN Selenium [:selenium_manager] Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event) 
+E
+
+Error:
+WorkspaceCampusDirectoryRefreshBrowserTest#test_campus_directory_and_create_flow_fit_all_workspace_viewports:
+Errno::EPERM: Operation not permitted - connect(2) for "8.8.8.8" port 53
+    test/integration/workspace_campus_directory_refresh_browser_test.rb:21:in 'block in <class:WorkspaceCampusDirectoryRefreshBrowserTest>'
+
+bin/rails test test/integration/workspace_campus_directory_refresh_browser_test.rb:8
+
+......2026-12-11 10:03:47 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+2026-12-11 10:03:47 WARN Selenium [:selenium_manager] There was an error managing chromedriver (error sending request for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json): client error (Connect): tunnel error: unsuccessful); using driver found in the cache 
+2026-12-11 10:03:47 WARN Selenium [:selenium_manager] Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event) 
+S................................................................................[demo] organisation sunrise_education_group
+[demo] organisation oakwood_education_trust
+[demo] school sunrise_academy
+[demo] school sunrise_international
+[demo] school oakwood_prep
+[demo] school empty_school
+[demo] campus sunrise_academy_main
+[demo] campus sunrise_academy_east
+[demo] campus sunrise_international_main
+[demo] campus oakwood_prep_main
+[demo] user demo_platform_admin
+[demo] user demo_org_admin
+[demo] user demo_school_owner
+[demo] user demo_school_admin
+[demo] user demo_teacher
+[demo] user demo_bursar
+[demo] user demo_parent
+[demo] user demo_student
+[demo] user demo_multi_school
+[demo] user demo_independent_learner
+[demo] user demo_suspended_user
+[demo] user demo_oakwood_admin
+[demo] membership m_org_admin
+[demo] membership m_school_owner
+[demo] membership m_school_admin
+[demo] membership m_teacher
+[demo] membership m_bursar
+[demo] membership m_parent
+[demo] membership m_student
+[demo] membership m_multi_a
+[demo] membership m_multi_b
+[demo] membership m_independent
+[demo] membership m_suspended_membership
+[demo] membership m_revoked_membership
+[demo] membership m_oakwood_admin
+[demo] entitlement ent_sunrise_academy_timetable
+[demo] entitlement ent_sunrise_academy_attendance
+[demo] entitlement ent_sunrise_academy_finance
+[demo] entitlement ent_oakwood_prep_timetable_only
+[demo] entitlement ent_sunrise_international_finance_expired
+[demo] Demo scenario seed complete (identity/institutions/entitlements only — no operational people/academic fabrications).
+..[demo] organisation sunrise_education_group
+[demo] organisation oakwood_education_trust
+[demo] school sunrise_academy
+[demo] school sunrise_international
+[demo] school oakwood_prep
+[demo] school empty_school
+[demo] campus sunrise_academy_main
+[demo] campus sunrise_academy_east
+[demo] campus sunrise_international_main
+[demo] campus oakwood_prep_main
+[demo] user demo_platform_admin
+[demo] user demo_org_admin
+[demo] user demo_school_owner
+[demo] user demo_school_admin
+[demo] user demo_teacher
+[demo] user demo_bursar
+[demo] user demo_parent
+[demo] user demo_student
+[demo] user demo_multi_school
+[demo] user demo_independent_learner
+[demo] user demo_suspended_user
+[demo] user demo_oakwood_admin
+[demo] membership m_org_admin
+[demo] membership m_school_owner
+[demo] membership m_school_admin
+[demo] membership m_teacher
+[demo] membership m_bursar
+[demo] membership m_parent
+[demo] membership m_student
+[demo] membership m_multi_a
+[demo] membership m_multi_b
+[demo] membership m_independent
+[demo] membership m_suspended_membership
+[demo] membership m_revoked_membership
+[demo] membership m_oakwood_admin
+[demo] entitlement ent_sunrise_academy_timetable
+[demo] entitlement ent_sunrise_academy_attendance
+[demo] entitlement ent_sunrise_academy_finance
+[demo] entitlement ent_oakwood_prep_timetable_only
+[demo] entitlement ent_sunrise_international_finance_expired
+[demo] Demo scenario seed complete (identity/institutions/entitlements only — no operational people/academic fabrications).
+..........................................................................................................................................2026-12-11 10:04:00 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+2026-12-11 10:04:00 WARN Selenium [:selenium_manager] There was an error managing chromedriver (error sending request for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json): client error (Connect): tunnel error: unsuccessful); using driver found in the cache 
+2026-12-11 10:04:00 WARN Selenium [:selenium_manager] Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event) 
+E
+
+Error:
+WorkspaceSidebarBrowserTest#test_sidebar_persists_collapse,_keeps_routes_active,_and_traps_mobile_focus_without_leaking_scroll_locks:
+Errno::EPERM: Operation not permitted - connect(2) for "8.8.8.8" port 53
+    test/integration/workspace_sidebar_browser_test.rb:22:in 'block in <class:WorkspaceSidebarBrowserTest>'
+
+bin/rails test test/integration/workspace_sidebar_browser_test.rb:8
+
+............................................2026-12-11 10:04:02 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+2026-12-11 10:04:02 WARN Selenium [:selenium_manager] There was an error managing chromedriver (error sending request for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json): client error (Connect): tunnel error: unsuccessful); using driver found in the cache 
+2026-12-11 10:04:02 WARN Selenium [:selenium_manager] Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event) 
+E
+
+Error:
+WorkspaceUpdatesRefreshBrowserTest#test_updates_tasks_and_account_controls_work_across_desktop_tablet_and_phone:
+Errno::EPERM: Operation not permitted - connect(2) for "8.8.8.8" port 53
+    test/integration/workspace_updates_refresh_browser_test.rb:31:in 'block in <class:WorkspaceUpdatesRefreshBrowserTest>'
+
+bin/rails test test/integration/workspace_updates_refresh_browser_test.rb:8
+
+2026-12-11 10:04:02 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+2026-12-11 10:04:02 WARN Selenium [:selenium_manager] There was an error managing chromedriver (error sending request for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json): client error (Connect): tunnel error: unsuccessful); using driver found in the cache 
+2026-12-11 10:04:02 WARN Selenium [:selenium_manager] Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event) 
+E
+
+Error:
+WorkspaceCommunicationsBrowserTest#test_communications_management_renders_empty_history_and_channel_readiness:
+Errno::EPERM: Operation not permitted - connect(2) for "8.8.8.8" port 53
+    test/integration/workspace_communications_browser_test.rb:35:in 'block in <class:WorkspaceCommunicationsBrowserTest>'
+
+bin/rails test test/integration/workspace_communications_browser_test.rb:8
+
+......................................2026-12-11 10:04:05 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+2026-12-11 10:04:05 WARN Selenium [:selenium_manager] There was an error managing chromedriver (error sending request for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json): client error (Connect): tunnel error: unsuccessful); using driver found in the cache 
+2026-12-11 10:04:05 WARN Selenium [:selenium_manager] Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event) 
+E
+
+Error:
+WorkspaceDualBrowserRealtimeTest#test_authorized_second_browser_receives_institution_invalidation_after_outbox_dispatch:
+Errno::EPERM: Operation not permitted - connect(2) for "8.8.8.8" port 53
+    test/integration/workspace_dual_browser_realtime_test.rb:52:in 'block in <class:WorkspaceDualBrowserRealtimeTest>'
+
+bin/rails test test/integration/workspace_dual_browser_realtime_test.rb:11
+
+..........2026-12-11 10:04:05 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+2026-12-11 10:04:05 WARN Selenium [:selenium_manager] There was an error managing chromedriver (error sending request for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json): client error (Connect): tunnel error: unsuccessful); using driver found in the cache 
+2026-12-11 10:04:05 WARN Selenium [:selenium_manager] Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event) 
+E
+
+Error:
+WorkspaceCampusProfileBrowserTest#test_campus_profile_and_edit_remain_responsive_and_recover_from_validation:
+Errno::EPERM: Operation not permitted - connect(2) for "8.8.8.8" port 53
+    test/integration/workspace_campus_profile_browser_test.rb:21:in 'block in <class:WorkspaceCampusProfileBrowserTest>'
+
+bin/rails test test/integration/workspace_campus_profile_browser_test.rb:8
+
+.................2026-12-11 10:04:06 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+2026-12-11 10:04:06 WARN Selenium [:selenium_manager] There was an error managing chromedriver (error sending request for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json): client error (Connect): tunnel error: unsuccessful); using driver found in the cache 
+2026-12-11 10:04:06 WARN Selenium [:selenium_manager] Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event) 
+E
+
+Error:
+MarketingRefreshBrowserTest#test_public_pages_menus_previews_and_enquiry_recovery_work_at_desktop_tablet_and_phone_sizes:
+Errno::EPERM: Operation not permitted - connect(2) for "8.8.8.8" port 53
+    test/integration/marketing_refresh_browser_test.rb:15:in 'block in <class:MarketingRefreshBrowserTest>'
+
+bin/rails test test/integration/marketing_refresh_browser_test.rb:8
+
+.......2026-12-11 10:04:07 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+2026-12-11 10:04:07 WARN Selenium [:selenium_manager] There was an error managing chromedriver (error sending request for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json): client error (Connect): tunnel error: unsuccessful); using driver found in the cache 
+2026-12-11 10:04:07 WARN Selenium [:selenium_manager] Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event) 
+E
+
+Error:
+WorkspaceStudentsBrowserTest#test_student_directory_pagination_registration_and_CSV_review_work_across_screen_sizes:
+Errno::EPERM: Operation not permitted - connect(2) for "8.8.8.8" port 53
+    test/integration/workspace_students_browser_test.rb:29:in 'block in <class:WorkspaceStudentsBrowserTest>'
+
+bin/rails test test/integration/workspace_students_browser_test.rb:8
+
+...................2026-12-11 10:04:07 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+2026-12-11 10:04:07 WARN Selenium [:selenium_manager] There was an error managing chromedriver (error sending request for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json): client error (Connect): tunnel error: unsuccessful); using driver found in the cache 
+2026-12-11 10:04:07 WARN Selenium [:selenium_manager] Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event) 
+E
+
+Error:
+WorkspaceAcademicRefreshBrowserTest#test_academic_setup_pages_share_responsive_records_dialogs_previews_and_creation_flows:
+Errno::EPERM: Operation not permitted - connect(2) for "8.8.8.8" port 53
+    test/integration/workspace_academic_refresh_browser_test.rb:28:in 'block in <class:WorkspaceAcademicRefreshBrowserTest>'
+
+bin/rails test test/integration/workspace_academic_refresh_browser_test.rb:8
+
+................2026-12-11 10:04:08 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+2026-12-11 10:04:08 WARN Selenium [:selenium_manager] There was an error managing chromedriver (error sending request for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json): client error (Connect): tunnel error: unsuccessful); using driver found in the cache 
+2026-12-11 10:04:08 WARN Selenium [:selenium_manager] Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event) 
+S...2026-12-11 10:04:08 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+2026-12-11 10:04:08 WARN Selenium [:selenium_manager] There was an error managing chromedriver (error sending request for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json): client error (Connect): tunnel error: unsuccessful); using driver found in the cache 
+2026-12-11 10:04:08 WARN Selenium [:selenium_manager] Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event) 
+E
+
+Error:
+CommercialMarketplaceBrowserTest#test_marketplace_billing_empty_states_and_platform_commercial_gate_evidence:
+Errno::EPERM: Operation not permitted - connect(2) for "8.8.8.8" port 53
+    test/integration/commercial_marketplace_browser_test.rb:31:in 'block in <class:CommercialMarketplaceBrowserTest>'
+
+bin/rails test test/integration/commercial_marketplace_browser_test.rb:10
+
+......................2026-12-11 10:04:09 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+2026-12-11 10:04:09 WARN Selenium [:selenium_manager] There was an error managing chromedriver (error sending request for url (https://googlechromelabs.github.io/chrome-for-testing/known-good-versions-with-downloads.json): client error (Connect): tunnel error: unsuccessful); using driver found in the cache 
+2026-12-11 10:04:09 WARN Selenium [:selenium_manager] Error sending stats to Plausible: error sending request for url (https://plausible.io/api/event) 
+E
+
+Error:
+WorkspaceGuardiansBrowserTest#test_guardian_directory_shares_responsive_cards_pagination_and_recoverable_form_dialog:
+Errno::EPERM: Operation not permitted - connect(2) for "8.8.8.8" port 53
+    test/integration/workspace_guardians_browser_test.rb:27:in 'block in <class:WorkspaceGuardiansBrowserTest>'
+
+bin/rails test test/integration/workspace_guardians_browser_test.rb:8
+
+..........
+
+Finished in 29.993956s, 18.7371 runs/s, 91.3184 assertions/s.
+562 runs, 2739 assertions, 0 failures, 17 errors, 2 skips
+
+You have skipped tests. Run with --verbose for details.

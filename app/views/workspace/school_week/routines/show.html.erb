@@ -1,0 +1,37 @@
+<% content_for :title, @routine.name %>
+<% content_for :hide_page_header, "1" %>
+<% assignments = @routine.assignments.select { |assignment| assignment.status == "active" } %>
+<% days = assignments.flat_map { |assignment| Array(assignment.weekdays).map(&:to_i) }.uniq %>
+<% levels = assignments.filter_map { |assignment| assignment.education_level&.name }.uniq %>
+<section class="es-school-week-routine-show es-week-design">
+  <%= render Ui::PageHeaderComponent.new(title: @routine.name, description: "Schedule summary · #{@routine.approach == 'flexible' ? 'Flexible times' : 'Regular periods'}") do %>
+    <%= render Ui::ButtonComponent.new(href: workspace_school_week_root_path(routine_id: @routine.id), label: "Back to school week", variant: :ghost) %>
+    <% if @routine.status.in?(%w[draft ready]) && workspace_gate.allow?("scheduling.week.manage") %>
+      <%= render Ui::ButtonComponent.new(href: edit_workspace_school_week_routine_path(@routine), label: "Edit schedule", variant: :primary) %>
+    <% end %>
+  <% end %>
+
+  <div class="es-school-week-routine-show__grid">
+    <%= render Ui::CardComponent.new(title: "Day plan", description: "Lessons and activities in the order they happen.", icon: "clock", class: "es-week-design__plan-card") do %>
+      <%= render "workspace/school_week/routines/timeline", preview: @preview, editable: false %>
+    <% end %>
+
+    <aside class="es-week-design__aside">
+      <%= render Ui::CardComponent.new(title: "Schedule details", icon: "calendar") do |card| %>
+        <div class="es-week-design__tags"><span class="es-week-design__status es-week-design__status--<%= @routine.status %>"><%= @routine.status.humanize %></span></div>
+        <dl class="es-week-design__details">
+          <div><dt>Education levels</dt><dd><%= levels.presence&.join(", ") || "All levels" %></dd></div>
+          <div><dt>School days</dt><dd><%= [1, 2, 3, 4, 5, 6, 0].select { |day| days.include?(day) }.map { |day| Date::DAYNAMES[day] }.join(", ").presence || "Not set" %></dd></div>
+          <div><dt>School opens</dt><dd><%= @routine.opens_at_local.presence || "Not set" %></dd></div>
+          <div><dt>School closes</dt><dd><%= @routine.closes_at_local.presence || "Not set" %></dd></div>
+          <div><dt>Lesson length</dt><dd><%= @routine.approach == 'flexible' ? "Flexible" : "#{@routine.ordinary_lesson_minutes} minutes" %></dd></div>
+          <div><dt>Time between lessons</dt><dd><%= @routine.transition_minutes.to_i %> minutes</dd></div>
+          <div><dt>Timezone</dt><dd><%= @routine.timezone %></dd></div>
+        </dl>
+        <% if @routine.status.in?(%w[draft ready]) %>
+          <% card.with_footer do %><p class="es-week-design__note"><%= render Ui::IconComponent.new(name: "info", size: :sm) %>This draft becomes part of your school week when you make it active.</p><% end %>
+        <% end %>
+      <% end %>
+    </aside>
+  </div>
+</section>

@@ -1,0 +1,17 @@
+app/models/timetable/calendar.rb:65: new blank line at EOF.
+app/models/timetable/room.rb:28: new blank line at EOF.
+app/models/timetable/teacher_availability.rb:31: new blank line at EOF.
+docs/architecture/ED2_SHARED_CAPABILITY_MATRIX.md:3: trailing whitespace.
++**Status:** ED2-07B+ (Core school-day designer; persona Core teaching/family; Timetable configure workspace; Connect operate remains solution-gated)  
+docs/architecture/ED2_SHARED_CAPABILITY_MATRIX.md:4: trailing whitespace.
++**Code:** `Capabilities::Matrix`, `Capabilities::Resolver`, `Workspace::Persona`, `Teaching::AssignmentScope`, `Family::AccessPolicy`, `Timetable::Access`, `SchoolDay::*`  
+docs/architecture/ED2_SHARED_CAPABILITY_MATRIX.md:5: trailing whitespace.
++**Extends:** `Authorization::Gate`, `Entitlements::Gate`, `Solutions::Catalogue`, `Navigation::Registry`, `Institutions::Experience`, `Communications::Operations`  
+docs/architecture/ED2_SHARED_CAPABILITY_MATRIX.md:6: trailing whitespace.
++**Persona matrix:** `docs/specs/ED2_PERSONA_ACCESS_AND_CAPABILITY_MATRIX.md`  
+docs/architecture/ED2_TIMETABLE_DOMAIN_ARCHITECTURE.md:10: trailing whitespace.
++Timetable calendars may reference an optional `school_day_structure_id`. Generation readiness and snapshots resolve effective approved revisions per class/day via `SchoolDay::EffectiveResolver`. Period labels across different structures are not comparable; solvers must use normalized clock intervals.  
+docs/architecture/ED2_TIMETABLE_GENERATION_ENGINE_DECISION.md:3: trailing whitespace.
++**Checkpoint:** ED2-07A / ED2-07B / **ED2-07B+ owner-approved hybrid direction**  
+docs/architecture/ED2_TIMETABLE_GENERATION_ENGINE_DECISION.md:4: trailing whitespace.
++**Status:** Hybrid Ruby + optional CP-SAT architecture **approved by owner** · engine **not** implemented · stop before ED2-07C · no unapproved external service installed  

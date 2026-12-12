@@ -1,0 +1,33 @@
+<% data = answer.is_a?(Hash) ? answer : {} %>
+<% items = Array(data["items"]) %>
+<div class="es-activity-editor" data-controller="school-week-activities">
+  <div data-school-week-activities-target="list">
+    <% (items.presence || [{ "label" => "Morning break", "classification" => "break", "placement" => "fixed" }]).each_with_index do |item, idx| %>
+      <fieldset class="es-fieldset es-break-editor">
+        <legend>Break or meal <%= idx + 1 %></legend>
+        <div class="es-form-grid">
+          <%= render Ui::TextFieldComponent.new(name: "items[][label]", label: "Name", value: item["label"]) %>
+          <%= render Ui::SelectComponent.new(
+                name: "items[][classification]",
+                label: "Type",
+                value: item["classification"] || "break",
+                options: [{ value: "break", label: "Break" }, { value: "meal", label: "Meal" }],
+                clearable: false
+              ) %>
+          <%= render Ui::SelectComponent.new(
+                name: "items[][placement]",
+                label: "When",
+                value: item["placement"] || "fixed",
+                options: [{ value: "fixed", label: "At a specific time" }, { value: "after_period", label: "After a period" }],
+                clearable: false
+              ) %>
+          <%= render Ui::TimePickerComponent.new(name: "items[][starts_at]", label: "Starts at", value: item["starts_at"], step: 5) %>
+          <%= render Ui::TimePickerComponent.new(name: "items[][ends_at]", label: "Ends at", value: item["ends_at"], step: 5) %>
+          <%= render Ui::TextFieldComponent.new(name: "items[][duration_minutes]", label: "Duration (min)", value: item["duration_minutes"], type: "number", min: 5) %>
+          <%= render Ui::TextFieldComponent.new(name: "items[][after_period]", label: "After period number", value: item["after_period"], type: "number", min: 1, hint: "Used when placement is after a period.") %>
+        </div>
+      </fieldset>
+    <% end %>
+  </div>
+  <button type="button" class="es-btn es-btn--secondary es-btn--sm" data-action="school-week-activities#addBreak">Add another break or meal</button>
+</div>

@@ -19,6 +19,9 @@ class School < ApplicationRecord
   has_many :students, dependent: :restrict_with_exception
   has_many :guardians, dependent: :restrict_with_exception
   has_many :enrolments, dependent: :restrict_with_exception
+  has_many :scheduling_routines, dependent: :restrict_with_exception
+  has_many :scheduling_routine_assignments, dependent: :restrict_with_exception
+  has_many :scheduling_setup_sessions, dependent: :restrict_with_exception
 
   validates :display_name, presence: true
   validates :school_classification, inclusion: { in: CLASSIFICATIONS }

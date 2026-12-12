@@ -1,0 +1,31 @@
+<% content_for :title, "Teacher availability" %>
+<section class="es-directory-page">
+  <%= render Ui::SectionHeaderComponent.new(title: "Teacher availability", description: "Administrator-managed availability. Teacher self-service submission is unavailable until an approval workflow is established.") %>
+  <p class="es-academic-note"><%= @default_policy %></p>
+  <p><%= link_to "← #{@calendar.name}", workspace_timetable_calendar_path(@calendar), class: "es-btn es-btn--ghost es-btn--sm" %></p>
+  <% if @can_manage %><p><%= link_to "Add availability", new_workspace_timetable_calendar_teacher_availability_path(@calendar), class: "es-btn es-btn--primary" %></p><% end %>
+  <% if @rows.any? %>
+    <table class="es-table">
+      <thead><tr><th>Teacher</th><th>Day</th><th>Start</th><th>End</th><th>Available</th><th></th></tr></thead>
+      <tbody>
+        <% @rows.each do |row| %>
+          <tr>
+            <td><%= row.staff_member&.display_name %></td>
+            <td><%= Date::DAYNAMES[row.day_of_week] %></td>
+            <td><%= row.starts_at_local %></td>
+            <td><%= row.ends_at_local %></td>
+            <td><%= row.available? ? "Yes" : "No (hard unavailability)" %></td>
+            <td>
+              <% if @can_manage %>
+                <%= link_to "Edit", edit_workspace_timetable_calendar_teacher_availability_path(@calendar, row) %>
+                <%= button_to "Remove", workspace_timetable_calendar_teacher_availability_path(@calendar, row), method: :delete, class: "es-btn es-btn--ghost es-btn--sm" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>No availability intervals configured.</p>
+  <% end %>
+</section>

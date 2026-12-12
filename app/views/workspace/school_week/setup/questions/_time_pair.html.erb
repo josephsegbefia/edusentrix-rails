@@ -1,0 +1,13 @@
+<% pair = answer.is_a?(Hash) ? answer : {} %>
+<% confirmed = pair["opens_at"].present? && pair["closes_at"].present? %>
+<% opens_value = pair["opens_at"].presence || "07:00" %>
+<% closes_value = pair["closes_at"].presence || "16:00" %>
+<% opens_error = Array(@validation_findings).find { |f| f.code.to_s.in?(%w[invalid_window_order zero_duration_window missing_times invalid_time_format]) }&.message %>
+<div data-school-week-setup-target="fieldError" class="es-field-error es-school-week-field-error" <%= "hidden" unless opens_error.present? %> role="alert"><%= opens_error %></div>
+<% unless confirmed %>
+  <p class="es-field-hint">Suggested starting times — change them to match your school.</p>
+<% end %>
+<div class="es-form-grid">
+  <%= render Ui::TimePickerComponent.new(name: "opens_at", label: "School opens", value: opens_value, required: true, clearable: false, step: 5, hint: confirmed ? nil : "Suggested") %>
+  <%= render Ui::TimePickerComponent.new(name: "closes_at", label: "School closes", value: closes_value, required: true, clearable: false, step: 5, hint: confirmed ? nil : "Suggested") %>
+</div>

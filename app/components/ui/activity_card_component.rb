@@ -1,20 +1,21 @@
 # frozen_string_literal: true
 
 module Ui
-  # Items: { title:, description:, icon: }. Receives already scoped activity.
+  # Items: { title:, description:, icon: }. Receives already scoped (and optionally paginated) activity.
   class ActivityCardComponent < ApplicationComponent
-    def initialize(items:, title: "Recent activity", description: nil, empty_message: "No recent activity yet.", **html)
+    def initialize(items:, title: "Recent activity", description: nil, empty_message: "No recent activity yet.", total_count: nil, **html)
       @items = items
       @title = title
       @description = description
       @empty_message = empty_message
+      @total_count = total_count.nil? ? items.size : total_count.to_i
       @html = html
     end
 
     def call
       render Ui::CardComponent.new(title: @title, description: @description, icon: "activity", class: token_list("es-activity-card", @html.delete(:class)), **@html) do |card|
-        if @items.any?
-          card.with_actions { render Ui::BadgeComponent.new(text: "#{@items.size} #{'update'.pluralize(@items.size)}", tone: :neutral) }
+        if @total_count.positive?
+          card.with_actions { render Ui::BadgeComponent.new(text: "#{@total_count} #{'update'.pluralize(@total_count)}", tone: :neutral) }
         end
         if @items.empty?
           render Ui::EmptyStateComponent.new(title: @empty_message, description: "Updates will appear here as your team gets things done.", icon: "activity", compact: true)

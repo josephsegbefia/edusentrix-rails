@@ -1,0 +1,18 @@
+<%= form_with model: @room, url: (@room.persisted? ? workspace_timetable_room_path(@room) : workspace_timetable_rooms_path), class: "es-form-wizard es-academic-form" do %>
+  <% if @room.errors.any? %><div class="es-form-errors" role="alert"><% @room.errors.full_messages.each do |msg| %><p><%= msg %></p><% end %></div><% end %>
+  <%= render Ui::TextFieldComponent.new(name: "timetable_room[code]", label: "Code", value: @room.code, required: true) %>
+  <%= render Ui::TextFieldComponent.new(name: "timetable_room[name]", label: "Name", value: @room.name, required: true) %>
+  <label class="es-field"><span class="es-field__label">Facility type</span>
+    <select name="timetable_room[facility_type]" class="es-input">
+      <% Timetable::Room::FACILITY_TYPES.each do |type| %><option value="<%= type %>" <%= "selected" if @room.facility_type == type %>><%= type.humanize %></option><% end %>
+    </select>
+  </label>
+  <%= render Ui::TextFieldComponent.new(name: "timetable_room[capacity]", label: "Capacity (optional)", value: @room.capacity, type: :number) %>
+  <label class="es-field"><span class="es-field__label">Campus</span>
+    <select name="timetable_room[campus_id]" class="es-input">
+      <option value="">School-wide / shared</option>
+      <% @campuses.each do |campus| %><option value="<%= campus.id %>" <%= "selected" if @room.campus_id == campus.id %>><%= campus.display_name %></option><% end %>
+    </select>
+  </label>
+  <div class="es-form-actions"><button type="submit" class="es-btn es-btn--primary">Save room</button><%= link_to "Cancel", workspace_timetable_rooms_path, class: "es-btn es-btn--ghost" %></div>
+<% end %>

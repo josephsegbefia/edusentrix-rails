@@ -1,0 +1,57 @@
+[
+  {
+    "viewport": "1920x1080",
+    "artifact": "after-wide.png",
+    "overflow": false,
+    "bounds": {
+      "expectedLeft": 292,
+      "expectedRight": 1892,
+      "left": 292,
+      "right": 1892
+    }
+  },
+  {
+    "viewport": "1440x1000",
+    "artifact": "after-desktop.png",
+    "overflow": false,
+    "bounds": {
+      "expectedLeft": 292,
+      "expectedRight": 1412,
+      "left": 292,
+      "right": 1412
+    }
+  },
+  {
+    "viewport": "1280x900",
+    "artifact": "after-laptop.png",
+    "overflow": false,
+    "bounds": {
+      "expectedLeft": 292,
+      "expectedRight": 1252,
+      "left": 292,
+      "right": 1252
+    }
+  },
+  {
+    "viewport": "768x1024",
+    "artifact": "after-tablet.png",
+    "overflow": false,
+    "bounds": {
+      "expectedLeft": 18.4,
+      "expectedRight": 749.6,
+      "left": 18.390625,
+      "right": 749.609375
+    }
+  },
+  {
+    "viewport": "390x844",
+    "artifact": "after-mobile.png",
+    "overflow": false,
+    "bounds": {
+      "expectedLeft": 18.4,
+      "expectedRight": 371.6,
+      "left": 18.390625,
+      "right": 371.609375
+    }
+  }
+]

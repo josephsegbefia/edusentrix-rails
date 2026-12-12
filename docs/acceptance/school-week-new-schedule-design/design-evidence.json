@@ -1,0 +1,102 @@
+{
+  "contract": "New schedule: grouped academic form, shared controls and tokens, compact operating days, supporting live preview; preserve existing creation endpoint and draft editor. See contractDetails for reference observations and constraints.",
+  "targetViewports": [
+    "1920x1080",
+    "1440x1000",
+    "1280x900",
+    "768x1024",
+    "390x844"
+  ],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "Keyboard Tab reaches a visible control; every form input is labelled, including the shared search field; full-label checkboxes and day choices have 48px touch areas. Canonical body, muted and brand colours against white give 17.77:1, 5.71:1 and 7.10:1 contrast. Rendered under reduced motion."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "Removed the page-specific 76rem cap. Chrome measurements confirm full workspace content width at 1920, 1440, 1280, 768 and 390px, with no overflow."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "pass",
+      "evidence": "The form and last timeline remain rendered while live preview requests resolve; a delayed preview fetch was exercised in the walkthrough."
+    },
+    "empty": {
+      "status": "not-applicable",
+      "reason": "This is an always-present creation form, not a record collection; missing scope is treated as the partial state."
+    },
+    "error": {
+      "status": "pass",
+      "evidence": "Inverted times show the shared warning state; correcting times removes the warning before submission. Final preview walkthrough passed."
+    },
+    "partial": {
+      "status": "pass",
+      "evidence": "Initial scope guidance remains neutral in the preview footer; computed times, lesson totals and allocation stay visible."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "Continue to editor created an isolated persisted draft and opened the existing editor. See created-draft-editor.png."
+    },
+    "permission": {
+      "status": "pass",
+      "evidence": "The supplied development URL redirected an unauthenticated connected browser to sign-in. Existing manage authorization remains in the controller; no permission logic changed."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "1920x1080",
+      "artifact": "after-wide.png",
+      "observation": "Rendered preview hierarchy and timeline inspected; the page remains aligned to workspace content edges with no horizontal overflow."
+    },
+    {
+      "viewport": "1440x1000",
+      "artifact": "after-desktop.png",
+      "observation": "Rendered preview hierarchy and timeline inspected; the page remains aligned to workspace content edges with no horizontal overflow."
+    },
+    {
+      "viewport": "1280x900",
+      "artifact": "after-laptop.png",
+      "observation": "Rendered preview hierarchy and timeline inspected; the page remains aligned to workspace content edges with no horizontal overflow."
+    },
+    {
+      "viewport": "768x1024",
+      "artifact": "after-tablet.png",
+      "observation": "Rendered preview hierarchy and timeline inspected; the page remains aligned to workspace content edges with no horizontal overflow."
+    },
+    {
+      "viewport": "390x844",
+      "artifact": "after-mobile.png",
+      "observation": "Rendered preview hierarchy and timeline inspected; the page remains aligned to workspace content edges with no horizontal overflow."
+    }
+  ],
+  "contractDetails": {
+    "surface": "/workspace/school_week/schedules/new",
+    "job": "Create a named starting schedule, choose its scope and days, and continue to the existing draft editor.",
+    "primaryAction": "Continue to editor",
+    "hierarchy": [
+      "Schedule details and institutional scope",
+      "School days",
+      "Lesson times",
+      "Supporting day preview with a start/end panel, time allocation and a readable daily timeline"
+    ],
+    "references": [
+      {
+        "file": "app/views/workspace/academic_years/_wizard.html.erb",
+        "observation": "Grouped academic fields and a separated action footer."
+      },
+      {
+        "file": "app/views/workspace/school_week/overview/show.html.erb",
+        "observation": "PageHeader and existing application shell for the same product area."
+      },
+      {
+        "file": "app/views/design_studio/sections/_selection.html.erb",
+        "observation": "Shared searchable selects, checkbox and selection-card controls."
+      }
+    ],
+    "constraints": [
+      "Reuse shared controls and Modern Violet tokens",
+      "No changes to scheduling services or creation endpoint",
+      "No page overflow at target widths",
+      "Preserve current draft creation and visual editor"
+    ]
+  }
+}

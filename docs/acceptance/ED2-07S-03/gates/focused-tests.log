@@ -1,0 +1,34 @@
+DEPRECATION WARNING: ActiveSupport::Configurable is deprecated without replacement, and will be removed in Rails 8.2.
+
+The previous behavior can be emulated with `attr_accessor`s, `class_attribute`s, or combinations of `class_attribute` and `InheritableOptions` depending on requirements.
+ (called from <main> at /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/config/environment.rb:5)
+DEPRECATION WARNING: ActiveSupport::Configurable is deprecated without replacement, and will be removed in Rails 8.2.
+
+The previous behavior can be emulated with `attr_accessor`s, `class_attribute`s, or combinations of `class_attribute` and `InheritableOptions` depending on requirements.
+ (called from <main> at /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/config/environment.rb:5)
+Running 29 tests in a single process (parallelization threshold is 50)
+Run options: --seed 44693
+
+# Running:
+
+.F
+
+Failure:
+Scheduling::AdaptiveFlowTest#test_confirm_creates_operational_routine_and_progresses_outstanding_friday [test/services/scheduling/adaptive_flow_test.rb:92]:
+Expected: "active"
+  Actual: "draft"
+
+bin/rails test test/services/scheduling/adaptive_flow_test.rb:87
+
+...F
+
+Failure:
+Workspace::SchoolWeekTest#test_cross-tenant_routine_show_is_rejected [test/integration/workspace/school_week_test.rb:74]:
+ActiveRecord::RecordNotFound expected but nothing was raised.
+
+bin/rails test test/integration/workspace/school_week_test.rb:68
+
+.......................
+
+Finished in 2.320082s, 12.4996 runs/s, 48.2742 assertions/s.
+29 runs, 112 assertions, 2 failures, 0 errors, 0 skips
