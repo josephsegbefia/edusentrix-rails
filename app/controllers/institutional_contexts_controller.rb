@@ -8,7 +8,8 @@ class InstitutionalContextsController < ApplicationController
 
   helper_method :workspace_gate, :workspace_nav_items, :workspace_nav_grouped, :workspace_nav_current?,
                 :current_membership, :current_organisation, :current_school, :current_campus,
-                :eligible_workspace_memberships, :institutional_experience, :workspace_persona
+                :eligible_workspace_memberships, :institutional_experience, :workspace_persona,
+                :current_workspace, :workspace_switcher_entries
 
   def show
     @memberships = eligible_memberships_for(current_user).sort_by { |m| m.school&.display_name || m.organisation.display_name }
@@ -104,13 +105,26 @@ class InstitutionalContextsController < ApplicationController
         helpers: self,
         membership: current_membership,
         organisation: current_organisation,
-        school: current_school
+        school: current_school,
+        request_path: request.path
       )
+      @current_workspace = @nav_registry.workspace
+      @workspace_switcher_entries = @nav_registry.availability.switcher_entries
       @institutional_experience = @nav_registry.experience
     else
       @nav_registry = nil
+      @current_workspace = nil
+      @workspace_switcher_entries = []
       @institutional_experience = nil
     end
+  end
+
+  def current_workspace
+    @current_workspace
+  end
+
+  def workspace_switcher_entries
+    @workspace_switcher_entries || []
   end
 
   def current_membership

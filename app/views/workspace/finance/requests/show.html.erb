@@ -1,0 +1,92 @@
+<% content_for :title, finance_request_label(@request.kind) %>
+<% content_for :hide_page_header, "1" %>
+<% editable = @request.maker_id == current_user.id && @request.status.in?(%w[draft submitted under_review changes_requested approved]) %>
+<% version = { version: @request.version } %>
+<% action_path = transition_workspace_finance_request_path(@request) %>
+<section class="es-finance-workspace">
+  <%= render Ui::PageHeaderComponent.new(title: finance_request_label(@request.kind), description: @book.entity.legal_name) do %>
+    <% if editable %><%= render Ui::ButtonComponent.new(label: "Revise draft", href: edit_workspace_finance_request_path(@request), variant: :secondary) %><% end %>
+  <% end %>
+  <div class="es-finance-review">
+    <%= render Ui::CardComponent.new(title: "Request details", icon: "file-text") do %>
+      <dl class="es-finance-facts">
+        <div><dt>Status</dt><dd><span class="es-finance-state"><%= finance_status(@request) %></span></dd></div>
+        <div><dt>Version</dt><dd><%= @request.version %></dd></div>
+        <div><dt>Prepared by</dt><dd><%= @request.maker.display_name %></dd></div>
+        <% if @request.reviewer %><div><dt>Reviewed by</dt><dd><%= @request.reviewer.display_name %></dd></div><% end %>
+        <% if @request.journal? %>
+          <div><dt>Posting date</dt><dd><%= Date.iso8601(@request.payload.fetch("posting_on")).to_fs(:long) %></dd></div>
+          <div><dt>Source</dt><dd><%= @request.payload["source_reference"] %></dd></div>
+          <div><dt>Total debits</dt><dd class="es-finance-money"><%= money(@request.amount_minor) %></dd></div>
+        <% end %>
+      </dl>
+      <p><strong>Reason</strong><br><%= @request.reason %></p>
+      <% if @request.review_note.present? %><p><strong>Review note</strong><br><%= @request.review_note %></p><% end %>
+      <% if @request.evidence %><%= link_to "Download supporting evidence", evidence_workspace_finance_request_path(@request), class: "es-link-quiet", data: { turbo: false } %><% end %>
+      <% if @request.journal? %>
+        <% names = @book.accounts.where(id: @request.payload["lines"].pluck("account_id")).index_by(&:id) %>
+        <%= render layout: "workspace/finance/table", locals: { label: "Journal lines", headings: ["Account", "Debit", "Credit"] } do %>
+          <% @request.payload["lines"].each do |line| %>
+            <% account = names.fetch(line["account_id"]) %>
+            <tr><td><%= account.code %> · <%= account.name %></td><td class="es-finance-money"><%= money(line["amount_minor"]) if line["side"] == "debit" %></td><td class="es-finance-money"><%= money(line["amount_minor"]) if line["side"] == "credit" %></td></tr>
+          <% end %>
+        <% end %>
+      <% elsif @request.governance? %>
+        <%= render "workspace/finance/requests/access_details" %>
+      <% else %>
+        <% period = @book.periods.find(@request.payload.fetch("period_id")) %>
+        <p><strong>Financial period</strong><br><%= period.starts_on.to_fs(:long) %> to <%= period.ends_on.to_fs(:long) %></p>
+      <% end %>
+    <% end %>
+    <%= render Ui::CardComponent.new(title: "Decision", icon: "shield-check") do %>
+      <div class="es-finance-form">
+        <% if @request.status == "draft" && editable %>
+          <%= button_to "Submit for review", action_path, params: version.merge(decision: "submit"), class: "es-btn es-btn--primary" %>
+        <% elsif @request.status.in?(%w[submitted under_review]) %>
+          <% if @review_allowed %>
+            <%= render "workspace/finance/requests/review_form", version: version, action_path: action_path %>
+          <% else %>
+            <%= render Ui::AlertComponent.new(title: "Awaiting independent review", tone: :info) do %>
+              A different authorized person must review this version. Journal reviewers need an approval limit that covers the full amount.
+            <% end %>
+          <% end %>
+        <% elsif @request.status == "approved" %>
+          <% permission = @request.journal? ? "post" : @request.governance? ? "governance" : "periods.prepare" %>
+          <% if finance_allowed?(permission) %>
+            <%= button_to(@request.journal? ? "Post approved journal" : "Apply approved decision", action_path, params: version.merge(decision: "execute"), class: "es-btn es-btn--primary", form: { data: { turbo_confirm: "Apply this approved financial decision?" } }) %>
+          <% end %>
+          <p class="es-field-hint">Approved by <%= @request.reviewer.display_name %>.</p>
+        <% elsif @request.status == "executed" && @request.journal? && @request.kind != "reversal" %>
+          <% journal = @book.journals.posted.find_by!(request: @request) %>
+          <% if finance_allowed?("prepare") && !@book.journals.exists?(reversal_of_id: journal.id) %>
+            <%= render Ui::ButtonComponent.new(label: "Prepare reversal", href: new_workspace_finance_request_path(kind: "reversal", reversal_of_id: journal.id), variant: :secondary) %>
+          <% else %><p class="es-field-hint">Posted on <%= journal.posting_on.to_fs(:long) %>.</p><% end %>
+        <% else %>
+          <p class="es-field-hint"><%= finance_status(@request) %></p>
+        <% end %>
+        <% if editable %><%= button_to "Withdraw request", action_path, params: version.merge(decision: "withdraw"), class: "es-btn es-btn--ghost", form: { data: { turbo_confirm: "Withdraw this request?" } } %><% end %>
+      </div>
+    <% end %>
+  </div>
+  <%= render Ui::CardComponent.new(title: "Activity", icon: "clock") do %>
+    <%= render layout: "workspace/finance/table", locals: { label: "Request activity", headings: ["Action", "Person", "When"] } do %>
+      <% @audit_events.each do |event| %>
+        <tr><td><%= event.action.split(".").last.humanize %></td><td><%= event.actor&.display_name || "Former member" %></td><td><%= l(event.occurred_at.in_time_zone(current_school.timezone), format: :short) %></td></tr>
+      <% end %>
+    <% end %>
+    <% if @eligible_memberships && !@request.status.in?(%w[executed rejected withdrawn]) %>
+      <details class="es-finance-disclosure">
+        <summary>Assign follow-up</summary>
+        <%= form_with url: action_path, class: "es-finance-form" do %>
+          <%= hidden_field_tag :decision, "assign" %><%= hidden_field_tag :version, @request.version %>
+          <div class="es-form-grid es-form-grid--2">
+            <%= render Ui::SelectComponent.new(name: "membership_id", label: "Assign to", value: @request.assignee_id, placeholder: "Unassigned", options: @eligible_memberships.map { |member| {value: member.id, label: member.user.display_name} }) %>
+            <%= render Ui::DatePickerComponent.new(name: "due_on", label: "Due date", value: @request.due_on) %>
+            <%= render Ui::SelectComponent.new(name: "priority", label: "Priority", value: @request.priority, options: %w[normal urgent].map { |priority| { value: priority, label: priority.humanize } }, clearable: false) %>
+          </div>
+          <div class="es-finance-actions"><%= render Ui::ButtonComponent.new(label: "Save assignment", type: :submit) %></div>
+        <% end %>
+      </details>
+    <% end %>
+  <% end %>
+</section>

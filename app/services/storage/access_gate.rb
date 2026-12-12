@@ -17,6 +17,7 @@ module Storage
 
     def allow_download?(institutional_file)
       return false if institutional_file.blank?
+      return false if institutional_file.purpose == "finance_evidence"
       return false unless institutional_file.status == "available"
       return false if @actor.blank? || !@actor.active?
       return false if @membership.blank? || !@membership.active?

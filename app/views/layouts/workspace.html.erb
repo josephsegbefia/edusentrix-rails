@@ -36,7 +36,7 @@
     <a class="es-mkt-skip" href="#main">Skip to content</a>
 
     <div class="es-app-shell" data-workspace-shell-target="sidebar">
-      <aside class="es-app-sidebar" aria-label="Workspace">
+      <aside class="es-app-sidebar" aria-label="<%= current_workspace&.name || "Workspace" %> navigation">
         <%= render "workspace/shared/sidebar", surface: "desktop" %>
       </aside>
 

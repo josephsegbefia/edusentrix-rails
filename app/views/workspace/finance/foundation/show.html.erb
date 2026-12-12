@@ -1,0 +1,36 @@
+<% content_for :title, "Finance" %>
+<% content_for :hide_page_header, "1" %>
+<section class="es-finance-workspace">
+  <% if @book %>
+    <%= render Ui::HeroCardComponent.new(
+          title: "Finance",
+          eyebrow: "Accounting book",
+          context: current_school.display_name,
+          description: "#{@book.entity.legal_name} · #{@book.currency} · year starts #{@book.financial_year_start.to_fs(:long)}"
+        ) do |hero| %>
+      <% if finance_allowed?("prepare") %>
+        <% hero.with_actions do %>
+          <%= render Ui::ButtonComponent.new(label: "Prepare journal", href: new_workspace_finance_request_path) %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <%= render Ui::CardComponent.new(title: @book.entity.legal_name, description: "Accounting book", icon: "book-open") do %>
+      <dl class="es-finance-facts">
+        <div><dt>Currency</dt><dd><%= @book.currency %></dd></div>
+        <div><dt>Jurisdiction</dt><dd><%= @book.country == "GH" ? "Ghana" : @book.country %></dd></div>
+        <div><dt>Book opened on</dt><dd><%= @book.financial_year_start.to_fs(:long) %></dd></div>
+        <div><dt>Tax configuration</dt><dd>Unconfigured</dd></div>
+      </dl>
+    <% end %>
+    <%= render "workspace/finance/foundation/treasury" %>
+    <% if @accounts %>
+      <%= render "workspace/finance/foundation/accounting" %>
+      <%= render "workspace/finance/foundation/periods" %>
+    <% end %>
+    <%= render "workspace/finance/foundation/team" if @grants %>
+  <% elsif finance_allowed?("setup") %>
+    <%= render "workspace/finance/foundation/setup" %>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(title: "Finance setup is pending", description: "A school owner can create the accounting book.", icon: "book-open") %>
+  <% end %>
+</section>

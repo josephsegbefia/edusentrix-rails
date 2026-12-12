@@ -1,0 +1,37 @@
+DEPRECATION WARNING: ActiveSupport::Configurable is deprecated without replacement, and will be removed in Rails 8.2.
+
+The previous behavior can be emulated with `attr_accessor`s, `class_attribute`s, or combinations of `class_attribute` and `InheritableOptions` depending on requirements.
+ (called from <main> at /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/config/environment.rb:5)
+Running 7 tests in a single process (parallelization threshold is 50)
+Run options: --seed 4452
+
+# Running:
+
+.....2026-12-12 11:16:47 INFO Selenium [:logger_info] Details on how to use and modify Selenium logger:
+  https://selenium.dev/documentation/webdriver/troubleshooting/logging
+
+2026-12-12 11:16:47 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+E
+
+Error:
+WorkspaceSidebarBrowserTest#test_sidebar_persists_collapse,_keeps_routes_active,_and_traps_mobile_focus_without_leaking_scroll_locks:
+Errno::EPERM: Operation not permitted - connect(2) for "8.8.8.8" port 53
+    test/integration/workspace_sidebar_browser_test.rb:22:in 'block in <class:WorkspaceSidebarBrowserTest>'
+
+bin/rails test test/integration/workspace_sidebar_browser_test.rb:8
+
+2026-12-12 11:16:47 WARN Selenium [:selenium_manager] Metadata cannot be written in cache (/Users/josephelormsegbefia/.cache/selenium): Operation not permitted (os error 1) 
+
+E
+
+Error:
+WorkspaceFinanceBrowserTest#test_owners_configure_finance_and_independent_staff_approve_a_posted_opening_balance:
+Errno::EPERM: Operation not permitted - connect(2) for "8.8.8.8" port 53
+    test/integration/workspace_finance_browser_test.rb:31:in 'block in <class:WorkspaceFinanceBrowserTest>'
+
+bin/rails test test/integration/workspace_finance_browser_test.rb:9
+
+
+
+Finished in 1.346737s, 5.1977 runs/s, 30.4440 assertions/s.
+7 runs, 41 assertions, 0 failures, 2 errors, 0 skips

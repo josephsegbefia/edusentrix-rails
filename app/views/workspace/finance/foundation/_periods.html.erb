@@ -1,0 +1,28 @@
+<%= render Ui::CardComponent.new(title: "Financial periods", icon: "calendar") do %>
+  <%= render layout: "workspace/finance/table", locals: { label: "Financial periods", headings: ["Starts", "Ends", "Status", "Action"] } do %>
+    <% @periods.each do |period| %>
+      <tr>
+        <td><%= period.starts_on.to_fs(:long) %></td><td><%= period.ends_on.to_fs(:long) %></td><td><%= period.closed ? "Closed" : "Open" %></td>
+        <td>
+          <% if finance_allowed?("periods.prepare") %>
+            <%= link_to(period.closed ? "Request reopening" : "Request closure", new_workspace_finance_request_path(kind: period.closed ? "reopen_period" : "close_period", period_id: period.id), class: "es-link-quiet") %>
+          <% elsif period.latest_decision %>
+            <%= link_to "View decision", workspace_finance_request_path(period.latest_decision), class: "es-link-quiet" %>
+          <% else %>—<% end %>
+        </td>
+      </tr>
+    <% end %>
+  <% end %>
+  <% if finance_allowed?("configure") %>
+    <details class="es-finance-disclosure">
+      <summary>Add a financial period</summary>
+      <%= form_with url: workspace_finance_periods_path, class: "es-finance-form" do %>
+        <div class="es-form-grid es-form-grid--2">
+          <%= render Ui::DatePickerComponent.new(name: "period[starts_on]", label: "Starts on", required: true) %>
+          <%= render Ui::DatePickerComponent.new(name: "period[ends_on]", label: "Ends on", required: true) %>
+        </div>
+        <div class="es-finance-actions"><%= render Ui::ButtonComponent.new(label: "Add period", type: :submit) %></div>
+      <% end %>
+    </details>
+  <% end %>
+<% end %>

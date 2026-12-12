@@ -5,6 +5,10 @@ module Navigation
   # entitlement, institutional experience, scope and actual route availability —
   # never by scattered role-name checks in templates.
   # Navigation visibility is not authorization enforcement.
+  #
+  # Pass workspace: to render Core or a dedicated solution sidebar. Subscribed
+  # solutions are opened through Navigation::WorkspaceCatalogue / the switcher,
+  # not as ordinary Core menu rows.
   class Registry
     SECTION_LABELS = {
       "primary" => "Overview",
@@ -14,7 +18,9 @@ module Navigation
       "academic" => "Academic setup",
       "access" => "Team & access",
       "solutions" => "Solutions",
-      "ops" => "Updates"
+      "ops" => "Updates",
+      "workspace" => "Workspace",
+      "finance_management" => "Management"
     }.freeze
 
     Item = Data.define(
@@ -26,12 +32,22 @@ module Navigation
       SECTION_LABELS[section.to_s] || section.to_s.humanize
     end
 
-    def initialize(gate:, helpers:, membership:, organisation:, school:)
+    def initialize(gate:, helpers:, membership:, organisation:, school:, workspace: nil, request_path: nil)
       @gate = gate
       @helpers = helpers
       @membership = membership
       @organisation = organisation
       @school = school
+      @availability = WorkspaceAvailability.new(
+        actor: membership&.user,
+        membership: membership,
+        organisation: organisation,
+        school: school,
+        gate: gate,
+        helpers: helpers
+      )
+      @workspace = workspace || @availability.current(request_path || @helpers.workspace_path)
+      @workspace = WorkspaceCatalogue.core unless @availability.accessible?(@workspace) || @workspace.core?
       @experience = Institutions::Experience.new(
         organisation: organisation,
         membership: membership,
@@ -49,6 +65,14 @@ module Navigation
       @persona
     end
 
+    def workspace
+      @workspace
+    end
+
+    def availability
+      @availability
+    end
+
     def items
       catalogue.select { |item| visible?(item) }
     end
@@ -61,6 +85,17 @@ module Navigation
     private
 
     def catalogue
+      case @workspace.id
+      when "finance"
+        finance_workspace_catalogue
+      when "timetable"
+        timetable_workspace_catalogue
+      else
+        core_catalogue
+      end
+    end
+
+    def core_catalogue
       items = [
         Item.new("dashboard", "Home", @helpers.workspace_path, "layout-dashboard", "primary", nil, nil, false, nil)
       ]
@@ -76,7 +111,30 @@ module Navigation
       items.concat(people_catalogue)
       items.concat(access_catalogue)
       items.concat(solutions_catalogue)
-      items.concat(timetable_catalogue)
+      items.concat(ops_catalogue)
+      items
+    end
+
+    def finance_workspace_catalogue
+      items = [
+        Item.new("finance_overview", "Overview", @helpers.workspace_finance_root_path, "layout-dashboard", "workspace",
+                 nil, "finance", false, nil),
+        Item.new("finance_inbox", "Finance Inbox", @helpers.workspace_finance_requests_path, "clipboard-list", "workspace",
+                 nil, "finance", false, nil),
+        Item.new("finance_core", "Core workspace", @helpers.workspace_path, "home", "workspace",
+                 nil, nil, false, nil)
+      ]
+      items.concat(ops_catalogue)
+      items
+    end
+
+    def timetable_workspace_catalogue
+      items = [
+        Item.new("timetable_overview", "Overview", @helpers.workspace_timetable_root_path, "calendar", "workspace",
+                 nil, "timetable", false, nil),
+        Item.new("timetable_core", "Core workspace", @helpers.workspace_path, "home", "workspace",
+                 nil, nil, false, nil)
+      ]
       items.concat(ops_catalogue)
       items
     end
@@ -163,19 +221,12 @@ module Navigation
 
     def solutions_catalogue
       [
-        # Solutions directory remains Core-visible via billing read; solution-specific
-        # operate capabilities stay on Capabilities::Matrix / Entitlements::Gate.
+        # Marketplace and billing remain Core destinations. Operational solution
+        # workspaces are entered through the workspace switcher.
         Item.new("solutions", "Solutions", @helpers.workspace_solutions_path, "layout-grid", "solutions",
                  "billing.subscription.read", nil, false, nil),
-        Item.new("billing", "Billing", @helpers.workspace_billing_invoices_path, "wallet", "solutions",
+        Item.new("billing", "Billing", @helpers.workspace_billing_invoices_path, "file-text", "solutions",
                  "billing.invoices.read", nil, false, nil)
-      ]
-    end
-
-    def timetable_catalogue
-      [
-        Item.new("timetable", "Timetable", @helpers.workspace_timetable_root_path, "calendar", "solutions",
-                 "timetable.configure", "timetable", false, nil)
       ]
     end
 
@@ -192,6 +243,10 @@ module Navigation
       @persona.teacher_primary?
     end
 
+    def finance_access
+      @finance_access ||= Finance::Access.new(actor: @membership&.user, membership: @membership, school: @school)
+    end
+
     def visible?(item)
       return false if item.permission.present? && !@gate.allow?(item.permission)
 
@@ -205,15 +260,25 @@ module Navigation
         return @gate.allow?("scheduling.week.read")
       end
 
-      if item.key == "timetable"
+      if item.key == "finance_overview"
+        return finance_access.visible?
+      end
+
+      if item.key == "finance_inbox"
+        return false unless finance_access.visible?
+        return false unless finance_access.allows?("read") || finance_access.allows?("governance")
+        # Inbox is meaningful once a book exists; owners still see Overview for setup.
+        return ::Finance::Book.for_school(@school).present?
+      end
+
+      if item.key == "timetable_overview"
         return false unless @school.present?
         return false unless Timetable::Access.configuration_accessible?(organisation: @organisation, school: @school)
-        # Prefer configure; allow read-only visibility when configure absent but read present.
         return true if @gate.allow?("timetable.configure")
         return @gate.allow?("timetable.read")
       end
 
-      if item.solution_key.present? && item.key != "timetable"
+      if item.solution_key.present? && !%w[finance_overview finance_inbox timetable_overview].include?(item.key)
         return false unless Entitlements::Gate.enabled?(item.solution_key, organisation: @organisation, school: @school)
         return false if item.requires_implemented_solution && !Solutions::Catalogue.implemented?(item.solution_key)
       end

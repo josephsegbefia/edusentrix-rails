@@ -1,0 +1,6 @@
+<div class="es-datatable-wrap es-finance-table" tabindex="0" role="region" aria-label="<%= label %>">
+  <table class="es-datatable">
+    <thead><tr><% headings.each do |heading| %><th scope="col"><%= heading %></th><% end %></tr></thead>
+    <tbody><%= yield %></tbody>
+  </table>
+</div>

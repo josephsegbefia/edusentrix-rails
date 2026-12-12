@@ -1,0 +1,13 @@
+saved=core-1440.png title=Home · Test School Edited url=http://127.0.0.1:3000/workspace
+saved=core-1280.png title=Home · Test School Edited url=http://127.0.0.1:3000/workspace
+saved=finance-1440.png title=Finance url=http://127.0.0.1:3000/workspace/finance
+saved=finance-1280.png title=Finance url=http://127.0.0.1:3000/workspace/finance
+saved=finance-768.png title=Finance url=http://127.0.0.1:3000/workspace/finance
+saved=finance-390.png title=Finance url=http://127.0.0.1:3000/workspace/finance
+saved=core-390.png title=Home · Test School Edited url=http://127.0.0.1:3000/workspace
+core_has_switcher=true
+core_has_finance_nav_link=false
+core_has_solutions=true
+finance_has_overview=true
+finance_has_students=false
+finance_title=Finance

@@ -1,0 +1,25 @@
+Name: image_processing
+Version: 1.14.0
+GHSA: GHSA-jm85-wxjw-3vv5
+Criticality: Critical
+URL: https://github.com/janko/image_processing/security/advisories/GHSA-jm85-wxjw-3vv5
+Title: Code execution through image_processing operation dispatch
+Solution: update to '>= 2.0.3'
+
+Name: image_processing
+Version: 1.14.0
+GHSA: GHSA-v99p-m5vm-fqqc
+Criticality: Critical
+URL: https://github.com/janko/image_processing/security/advisories/GHSA-v99p-m5vm-fqqc
+Title: Command execution through MiniMagick option names
+Solution: update to '>= 2.0.1'
+
+Name: view_component
+Version: 3.27.0
+GHSA: GHSA-8qw7-6phv-7q6p
+Criticality: Medium
+URL: https://github.com/ViewComponent/view_component/security/advisories/GHSA-8qw7-6phv-7q6p
+Title: ViewComponent - Incomplete fix for CVE-2026-54497 — slot and with_content state still leak across reused component instances
+Solution: update to '>= 4.14.0'
+
+Vulnerabilities found!

@@ -82,6 +82,22 @@ Rails.application.routes.draw do
         post :quote
       end
     end
+    namespace :finance do
+      root to: "foundation#show"
+      post :setup, to: "foundation#setup"
+      post :accounts, to: "foundation#create_account"
+      patch "accounts/:id", to: "foundation#account_status", as: :account
+      post :treasury_accounts, to: "foundation#create_treasury_account"
+      patch "treasury_accounts/:id", to: "foundation#archive_treasury_account", as: :treasury_account
+      post :periods, to: "foundation#create_period"
+      resources :requests, only: %i[index show new create edit update] do
+        member do
+          post :transition
+          post :verify_identity
+          get :evidence
+        end
+      end
+    end
     namespace :billing do
       resources :subscriptions, only: %i[index show] do
         member { post :schedule_cancellation }

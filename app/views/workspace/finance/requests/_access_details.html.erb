@@ -1,0 +1,10 @@
+<% payload = @request.payload %>
+<% grant = @book.grants.find(payload["grant_id"]) if payload["grant_id"] %>
+<% membership = grant&.membership || current_organisation.memberships.find(payload["membership_id"]) %>
+<dl class="es-finance-facts">
+  <div><dt>Staff member</dt><dd><%= membership.user.display_name %></dd></div>
+  <div><dt>Role</dt><dd><%= (grant&.role || payload["role"]).humanize %></dd></div>
+  <div><dt>Scope</dt><dd><%= @book.treasury_accounts.find_by(id: payload["treasury_account_id"])&.name || current_school.campuses.find_by(id: payload["campus_id"])&.display_name || grant&.treasury_account&.name || grant&.campus&.display_name || "Accounting book" %></dd></div>
+  <% if payload["approval_limit_minor"] %><div><dt>Approval limit</dt><dd><%= money(payload["approval_limit_minor"]) %></dd></div><% end %>
+</dl>
+<p><%= Array(grant&.permissions || payload["permissions"]).map { |permission| finance_permission_label(permission) }.join(" · ") %></p>

@@ -9,6 +9,7 @@ module Auth
       contact.email.change
       role.privileged.assign
       billing.authority.change
+      finance.authority.change
       invitation.accept.privileged
     ].freeze
 

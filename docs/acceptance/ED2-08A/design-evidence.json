@@ -1,0 +1,75 @@
+{
+  "contract": "School owners set up the book and Finance staff prepare, review and post authorized records. Use shared controls and semantic tables, explicit scope, real ledger totals, an independent review action, and responsive layout without page overflow.",
+  "targetViewports": [
+    "1440x1000",
+    "1280x1000",
+    "768x1000",
+    "390x1000"
+  ],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "The browser tested keyboard focus from the entity name into the labelled country control and a focusable journal-lines scroll region. Finance uses shared labelled controls and workspace text tokens. This is focused review, not a WCAG certification."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "Setup measured at 1440, 1280, 768 and 390 CSS pixels. Narrow approval and account-scope views rendered without page overflow. Wide ledger tables have an internal scroll region."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "not-applicable",
+      "reason": "These finance views render from the server. Requests use the existing Turbo submission, confirmation and response navigation pattern without an independent client-side data-loading state."
+    },
+    "empty": {
+      "status": "pass",
+      "evidence": "Before book creation the owner sees a consolidated setup form. Posted journals and team grants start empty and expose available actions without illustrative transactions."
+    },
+    "error": {
+      "status": "pass",
+      "evidence": "Unassigned and treasury-only users received forbidden responses for restricted request/evidence access. Domain tests rejected unbalanced entries, stale requests and invalid periods."
+    },
+    "partial": {
+      "status": "pass",
+      "evidence": "Treasury balance comes from the ledger while external balances remain labelled unverified. The owner sees awaiting independent review after submission and before a valid approval."
+    },
+    "permission": {
+      "status": "pass",
+      "evidence": "The maker has no approve control. Another owner can review authority with test OTP, a separately granted accountant can post a reviewed opening balance, and a treasury reader sees only their assigned account."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "Browser journeys persisted book, chart, account, approved role, ledger posting, reversal and closed/reopened periods on test infrastructure."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "1440x1000",
+      "artifact": "setup-desktop.png",
+      "observation": "Entity, jurisdiction, year and explicit chart confirmation use shared workspace controls."
+    },
+    {
+      "viewport": "1280x1000",
+      "artifact": "setup-1280.png",
+      "observation": "The setup form fills the workspace and aligns inputs without overflow."
+    },
+    {
+      "viewport": "768x1000",
+      "artifact": "setup-768.png",
+      "observation": "The setup form stacks controls as room narrows."
+    },
+    {
+      "viewport": "390x1000",
+      "artifact": "setup-390.png",
+      "observation": "Phone view retains all essential setup actions."
+    },
+    {
+      "viewport": "1440x1000",
+      "artifact": "owner-approval-details.png",
+      "observation": "The request table uses shared table styling. Decision and evidence are visible together."
+    },
+    {
+      "viewport": "390x1000",
+      "artifact": "approval-mobile.png",
+      "observation": "The request detail and decision stack. The journal region stays within the card."
+    }
+  ]
+}

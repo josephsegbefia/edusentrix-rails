@@ -1,0 +1,53 @@
+<%= render Ui::CardComponent.new(title: "Chart of accounts", description: "Debit balances are positive and credit balances are negative.", icon: "book-open") do %>
+  <% if @accounts.any? %>
+    <%= render layout: "workspace/finance/table", locals: { label: "Chart of accounts", headings: ["Code", "Account", "Class", "Use", "Ledger balance", "Status"] } do %>
+      <% @accounts.each do |account| %>
+        <tr>
+          <td><%= account.code %></td>
+          <td><strong><%= account.name %></strong><% if account.parent %><br><span class="es-field-hint"><%= account.parent.code %> · <%= account.parent.name %></span><% end %></td>
+          <td><%= account.classification.humanize %></td>
+          <td><%= account.posting ? account.usage.humanize : "Grouping" %></td>
+          <td class="es-finance-money"><%= account.posting ? money(@balances.fetch(account.id, 0)) : "—" %></td>
+          <td><%= account.active ? "Active" : "Archived" %>
+            <% if finance_allowed?("configure") %>
+              <%= button_to(account.active ? "Archive" : "Restore", workspace_finance_account_path(account), method: :patch, class: "es-btn es-btn--ghost es-btn--sm") %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(title: "No ledger accounts yet", description: "Add accounts to prepare journal entries.", compact: true, icon: "book-open") %>
+  <% end %>
+  <% if finance_allowed?("configure") %>
+    <details class="es-finance-disclosure">
+      <summary>Add a ledger account</summary>
+      <%= form_with url: workspace_finance_accounts_path, class: "es-finance-form" do %>
+        <div class="es-form-grid es-form-grid--2">
+          <%= render Ui::TextFieldComponent.new(name: "account[code]", label: "Account code", required: true, maxlength: 24) %>
+          <%= render Ui::TextFieldComponent.new(name: "account[name]", label: "Account name", required: true, maxlength: 120) %>
+          <% [["classification", "Classification", ::Finance::Account::CLASSIFICATIONS], ["usage", "Account use", ::Finance::Account::USAGES]].each do |key, label, values| %>
+            <%= render Ui::SelectComponent.new(name: "account[#{key}]", label: label, value: values.first, options: values.map { |value| { value: value, label: value.humanize } }, clearable: false) %>
+          <% end %>
+          <%= render Ui::SelectComponent.new(name: "account[posting]", label: "Account level", value: "true", options: [{ value: "true", label: "Posting" }, { value: "false", label: "Grouping" }], clearable: false) %>
+          <%= render Ui::SelectComponent.new(name: "account[parent_id]", label: "Parent account", placeholder: "No parent", options: @accounts.reject(&:posting).map { |a| { value: a.id, label: "#{a.code} · #{a.name}" } }) %>
+        </div>
+        <div class="es-finance-actions"><%= render Ui::ButtonComponent.new(label: "Add ledger account", type: :submit) %></div>
+      <% end %>
+    </details>
+  <% end %>
+<% end %>
+<%= render Ui::CardComponent.new(title: "Posted journals", description: "Latest 50 postings in this book.", icon: "file-text") do |card| %>
+  <% if finance_allowed?("prepare") && !@book.journals.posted.exists?(kind: "opening") %>
+    <% card.with_actions do %><%= render Ui::ButtonComponent.new(label: "Prepare opening balances", href: new_workspace_finance_request_path(kind: "opening"), variant: :secondary) %><% end %>
+  <% end %>
+  <% if @journals.any? %>
+    <%= render layout: "workspace/finance/table", locals: { label: "Posted journals", headings: ["Posting date", "Source", "Type", "Total debits"] } do %>
+      <% @journals.each do |journal| %>
+        <tr><td><%= journal.posting_on.to_fs(:long) %></td><td><%= link_to journal.source_reference, workspace_finance_request_path(journal.request), class: "es-link-quiet" %></td><td><%= journal.kind.humanize %></td><td class="es-finance-money"><%= money(journal.request.amount_minor) %></td></tr>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(title: "No posted journals", description: "Approved entries appear here after posting.", compact: true, icon: "file-text") %>
+  <% end %>
+<% end %>

@@ -1,0 +1,80 @@
+<% if current_workspace.present? %>
+  <% entries = workspace_switcher_entries
+     workspace = current_workspace
+     grouped = entries.group_by(&:group)
+     panel_id = "#{surface}-workspace-switcher-panel" %>
+
+  <div class="es-app-workspace" data-controller="workspace-switcher" data-workspace-switcher-open-class="is-open">
+    <button
+      type="button"
+      class="es-app-workspace__trigger"
+      data-workspace-switcher-target="trigger"
+      data-action="workspace-switcher#toggle"
+      aria-haspopup="listbox"
+      aria-expanded="false"
+      aria-controls="<%= panel_id %>"
+      title="<%= workspace.name %> workspace"
+    >
+      <span class="es-app-workspace__icon" aria-hidden="true">
+        <%= render Ui::IconComponent.new(name: workspace.icon, size: :sm) %>
+      </span>
+      <span class="es-app-workspace__copy">
+        <span class="es-app-workspace__eyebrow">Workspace</span>
+        <span class="es-app-workspace__name"><%= workspace.name %></span>
+      </span>
+      <span class="es-app-workspace__caret" aria-hidden="true">
+        <%= render Ui::IconComponent.new(name: "chevrons-up-down", size: :sm) %>
+      </span>
+    </button>
+
+    <div
+      id="<%= panel_id %>"
+      class="es-app-workspace__panel"
+      data-workspace-switcher-target="panel"
+      role="listbox"
+      aria-label="Switch workspace"
+      hidden
+    >
+      <% if grouped["core"].present? %>
+        <p class="es-app-workspace__section">Core</p>
+        <% grouped["core"].each do |entry| %>
+          <%= link_to entry.href,
+                class: "es-app-workspace__option #{'is-current' if entry.workspace.id == workspace.id}",
+                role: "option",
+                aria: { selected: entry.workspace.id == workspace.id },
+                data: { turbo_frame: "_top" } do %>
+            <span class="es-app-workspace__option-icon" aria-hidden="true"><%= render Ui::IconComponent.new(name: entry.workspace.icon, size: :sm) %></span>
+            <span class="es-app-workspace__option-label"><%= entry.workspace.id == "core" ? "Core workspace" : entry.workspace.name %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <% if grouped["solutions"].present? %>
+        <p class="es-app-workspace__section">My Solutions</p>
+        <% grouped["solutions"].each do |entry| %>
+          <%= link_to entry.href,
+                class: "es-app-workspace__option #{'is-current' if entry.workspace.id == workspace.id}",
+                role: "option",
+                aria: { selected: entry.workspace.id == workspace.id },
+                data: { turbo_frame: "_top" } do %>
+            <span class="es-app-workspace__option-icon" aria-hidden="true"><%= render Ui::IconComponent.new(name: entry.workspace.icon, size: :sm) %></span>
+            <span class="es-app-workspace__option-label"><%= entry.workspace.name %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <% if grouped["discovery"].present? %>
+        <p class="es-app-workspace__section">Discovery</p>
+        <% grouped["discovery"].each do |entry| %>
+          <%= link_to entry.href,
+                class: "es-app-workspace__option",
+                role: "option",
+                data: { turbo_frame: "_top" } do %>
+            <span class="es-app-workspace__option-icon" aria-hidden="true"><%= render Ui::IconComponent.new(name: entry.workspace.icon, size: :sm) %></span>
+            <span class="es-app-workspace__option-label"><%= entry.workspace.name %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

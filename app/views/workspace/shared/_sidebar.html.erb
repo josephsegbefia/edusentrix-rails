@@ -5,9 +5,9 @@
    can_switch = eligible_workspace_memberships.size > 1 %>
 
 <div class="es-app-sidebar__head">
-  <%= link_to workspace_path, class: "es-app-brand", aria: { label: "EduSentrix home" } do %>
+  <%= link_to workspace_path, class: "es-app-brand", aria: { label: "EduSentrix Core workspace" } do %>
     <%= render "marketing/shared/brand_mark", size: :sm %>
-    <span class="es-app-brand__text">EduSentrix<span class="es-app-brand__caption">Your workspace</span></span>
+    <span class="es-app-brand__text">EduSentrix<span class="es-app-brand__caption"><%= current_workspace&.core? ? "Core workspace" : "#{current_workspace&.name} workspace" %></span></span>
   <% end %>
   <% if mobile %>
     <button type="button" class="es-app-sidebar__toggle" data-action="workspace-shell#closeMobile" aria-label="Close navigation menu">
@@ -35,7 +35,9 @@
   <% end %>
 <% end %>
 
-<nav id="<%= surface %>-navigation" class="es-app-nav" aria-label="<%= mobile ? 'Mobile primary' : 'Primary' %>">
+<%= render "workspace/shared/workspace_switcher", surface: surface %>
+
+<nav id="<%= surface %>-navigation" class="es-app-nav" aria-label="<%= mobile ? 'Mobile primary' : (current_workspace&.name || 'Primary') %>">
   <% groups.except("ops").each do |section, items| %>
     <% academic = section == "academic"
        active_group = items.any? { |item| workspace_nav_current?(item) } %>

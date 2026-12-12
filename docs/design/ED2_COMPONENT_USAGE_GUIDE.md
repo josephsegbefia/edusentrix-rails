@@ -1,5 +1,14 @@
 # ED2 — Component usage guide
 
+## Context-aware workspaces (ED2-NAV-01)
+
+Use the shared workspace shell and switcher — do not invent a second application chrome for commercial solutions.
+
+- Architecture: `docs/architecture/ED2_CONTEXT_AWARE_WORKSPACES.md`
+- Registry: `Navigation::WorkspaceCatalogue`, `Navigation::WorkspaceAvailability`, `Navigation::Registry`
+- Design Studio: `/design-studio/workspaces`
+- CSS: `.es-app-workspace*` in `edusentrix-workspace.css`
+
 ## Foundational (ED2-01A)
 
 ```erb

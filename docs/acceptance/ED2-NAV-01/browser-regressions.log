@@ -1,0 +1,13 @@
+DEPRECATION WARNING: ActiveSupport::Configurable is deprecated without replacement, and will be removed in Rails 8.2.
+
+The previous behavior can be emulated with `attr_accessor`s, `class_attribute`s, or combinations of `class_attribute` and `InheritableOptions` depending on requirements.
+ (called from <main> at /Users/josephelormsegbefia/Desktop/elorm/appsentrix/edusentrix-rails/config/environment.rb:5)
+Running 10 tests in a single process (parallelization threshold is 50)
+Run options: --seed 16995
+
+# Running:
+
+..........
+
+Finished in 14.923035s, 0.6701 runs/s, 6.2320 assertions/s.
+10 runs, 93 assertions, 0 failures, 0 errors, 0 skips

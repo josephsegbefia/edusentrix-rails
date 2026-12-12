@@ -1,0 +1,127 @@
+<% proposed = ::Finance::Configuration::PROPOSED_ACCOUNTS
+   profile = ::Finance::Configuration.fetch("GH") %>
+
+<%= render Ui::HeroCardComponent.new(
+      title: "Open your accounting book",
+      eyebrow: "Finance setup",
+      context: current_school.display_name,
+      description: "Confirm the school’s accounting entity, jurisdiction and financial year. You can add treasury accounts, ledgers and reviews after this step.",
+      illustration: (ApplicationIllustrations.path("institutional-management") if ApplicationIllustrations.available?("institutional-management"))
+    ) %>
+
+<div class="es-finance-setup">
+  <div class="es-finance-setup__main">
+    <%= render Ui::CardComponent.new(
+          title: "Book details",
+          description: "These details define the school’s first Ghana cedi accounting book.",
+          icon: "book-open"
+        ) do %>
+      <%= form_with url: workspace_finance_setup_path, class: "es-finance-form es-finance-setup__form" do %>
+        <section class="es-finance-setup__section" aria-labelledby="finance-setup-entity">
+          <header class="es-finance-setup__section-head">
+            <h2 id="finance-setup-entity" class="es-finance-setup__section-title">Entity and year</h2>
+            <p class="es-finance-setup__section-copy">Use the legal name your school accounts under. The financial year start locks the first open periods.</p>
+          </header>
+          <div class="es-form-grid es-form-grid--2">
+            <%= render Ui::TextFieldComponent.new(
+                  name: "book[legal_name]",
+                  label: "Accounting entity name",
+                  value: current_school.display_name,
+                  required: true,
+                  maxlength: 160,
+                  hint: "Usually your school’s registered or trading name."
+                ) %>
+            <%= render Ui::SelectComponent.new(
+                  name: "book[country]",
+                  label: "Jurisdiction and currency",
+                  value: "GH",
+                  options: [{ value: "GH", label: "Ghana · Ghana cedi (GHS)" }],
+                  clearable: false,
+                  hint: "Precision #{profile.precision} decimal places · tax unconfigured"
+                ) %>
+            <%= render Ui::DatePickerComponent.new(
+                  name: "book[financial_year_start]",
+                  label: "Financial year starts",
+                  required: true,
+                  hint: "Choose the first day of this accounting year."
+                ) %>
+          </div>
+        </section>
+
+        <section class="es-finance-setup__section" aria-labelledby="finance-setup-chart">
+          <header class="es-finance-setup__section-head">
+            <h2 id="finance-setup-chart" class="es-finance-setup__section-title">Chart of accounts</h2>
+            <p class="es-finance-setup__section-copy">Start from a reviewed Ghana school template, or create an empty book and add accounts yourself.</p>
+          </header>
+
+          <div class="es-finance-setup__chart">
+            <div class="es-finance-setup__chart-summary">
+              <span class="es-finance-setup__chart-count"><%= proposed.size %></span>
+              <div>
+                <p class="es-finance-setup__chart-title">Proposed starter accounts</p>
+                <p class="es-field-hint">Cash, receivables, payables, tuition income and operating expenses.</p>
+              </div>
+            </div>
+
+            <%= render Ui::CheckboxComponent.new(
+                  name: "book[use_template]",
+                  id: "finance_use_template",
+                  label: "Use the proposed chart of accounts",
+                  value: "1"
+                ) %>
+            <p class="es-field-hint">Recommended for first-time setup. Review with your accountant before posting.</p>
+
+            <details class="es-finance-disclosure es-finance-setup__disclosure">
+              <summary>Preview proposed accounts</summary>
+              <p class="es-field-hint">Control and clearing accounts stay protected from ordinary manual journals.</p>
+              <%= render layout: "workspace/finance/table", locals: { label: "Suggested accounts", headings: ["Code", "Account", "Classification"] } do %>
+                <% proposed.each do |code, name, classification, _usage| %>
+                  <tr>
+                    <td><%= code %></td>
+                    <td><%= name %></td>
+                    <td><%= classification.humanize %></td>
+                  </tr>
+                <% end %>
+              <% end %>
+            </details>
+          </div>
+        </section>
+
+        <div class="es-finance-actions">
+          <%= render Ui::ButtonComponent.new(label: "Create accounting book", type: :submit) %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+
+  <aside class="es-finance-setup__aside" aria-label="Setup guidance">
+    <%= render Ui::DetailsCardComponent.new(
+          title: "After you create the book",
+          icon: "clipboard-check",
+          tone: :violet,
+          appearance: :profile,
+          description: "Owners keep full foundation access. Other staff need reviewed Finance responsibilities.",
+          items: [
+            { label: "Next", value: "Add financial accounts and opening balances", full: true },
+            { label: "Then", value: "Invite reviewers through Finance Inbox", full: true },
+            { label: "Always", value: "Independent approval before posting", full: true }
+          ]
+        ) %>
+
+    <%= render Ui::CardComponent.new(
+          title: "Ghana foundation",
+          description: "This book uses the reviewed Ghana profile.",
+          icon: "shield-check"
+        ) do %>
+      <dl class="es-finance-facts">
+        <div><dt>Currency</dt><dd>GHS</dd></div>
+        <div><dt>Precision</dt><dd><%= profile.precision %> decimals</dd></div>
+        <div><dt>Rounding</dt><dd>Reject excess precision</dd></div>
+        <div><dt>Tax</dt><dd>Unconfigured</dd></div>
+      </dl>
+      <%= render Ui::AlertComponent.new(title: "Accountant review", tone: :info) do %>
+        Confirm the chart, opening policy and year start with a qualified accountant before operational use.
+      <% end %>
+    <% end %>
+  </aside>
+</div>

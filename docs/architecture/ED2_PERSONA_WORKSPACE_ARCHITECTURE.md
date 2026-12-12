@@ -23,6 +23,16 @@ On switch (`InstitutionalContextsController#update`):
 - Flash is cleared before a fresh notice.
 - Next request recalculates Gate, navigation, dashboard contributions, and entitlements.
 
+### Solution workspace context (ED2-NAV-01)
+
+Institution context and solution workspace context are distinct:
+
+- Institution switcher selects organisation/school membership.
+- Workspace switcher selects Core or an authorized operational solution (`Navigation::WorkspaceCatalogue`).
+- Active solution workspace is derived from the request path, not client-only state.
+
+See `docs/architecture/ED2_CONTEXT_AWARE_WORKSPACES.md`.
+
 ## Persona presentation
 
 | Presentation | Source roles (priority) | Shell |

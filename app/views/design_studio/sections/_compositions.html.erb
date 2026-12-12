@@ -267,3 +267,31 @@
     <%= render Ui::ButtonComponent.new(label: "Attach (simulated)", variant: :primary, data: { action: "click->dialog#close" }) %>
   <% end %>
 <% end %>
+<%= render Ui::CardComponent.new(title: "Finance foundation", description: "Example data. These examples do not create an accounting book or post a journal.", icon: "wallet") do %>
+  <div class="es-finance-review">
+    <div class="es-finance-form">
+      <dl class="es-finance-facts">
+        <div><dt>Ledger balance</dt><dd class="es-finance-money"><%= ::Finance::Money.format(125_000, currency: "GHS", precision: 2) %></dd></div>
+        <div><dt>External balance</dt><dd>Unverified</dd></div>
+      </dl>
+      <article class="es-finance-account">
+        <p class="es-field-hint">Bank · Unverified</p><h3>Example operating account</h3><p>•••• 0123</p>
+      </article>
+      <%= render layout: "workspace/finance/table", locals: { label: "Example journal lines", headings: ["Account", "Debit", "Credit"] } do %>
+        <tr><td>Operating cash</td><td class="es-finance-money">GHS 1,250.00</td><td>—</td></tr>
+        <tr><td>Opening fund balance</td><td>—</td><td class="es-finance-money">GHS 1,250.00</td></tr>
+      <% end %>
+    </div>
+    <div class="es-finance-form">
+      <dl class="es-finance-facts">
+        <div><dt>Opening balances</dt><dd><span class="es-finance-state">Submitted</span></dd></div>
+        <div><dt>Supporting evidence</dt><dd>Example opening statement.pdf</dd></div>
+        <div><dt>Responsibility</dt><dd>Accountant · Accounting book</dd></div>
+      </dl>
+      <%= render Ui::AlertComponent.new(title: "Awaiting independent review", tone: :info) do %>
+        An eligible reviewer checks the amounts and evidence before anyone posts the journal.
+      <% end %>
+      <%= render Ui::TextFieldComponent.new(name: "example_entity", label: "Accounting entity name", value: "Example school", disabled: true) %>
+    </div>
+  </div>
+<% end %>

@@ -11,7 +11,8 @@ module Workspace
 
     helper_method :workspace_gate, :workspace_nav_items, :workspace_nav_grouped, :workspace_nav_current?,
                   :current_membership, :current_organisation, :current_school, :current_campus,
-                  :eligible_workspace_memberships, :institutional_experience, :workspace_persona
+                  :eligible_workspace_memberships, :institutional_experience, :workspace_persona,
+                  :current_workspace, :workspace_switcher_entries
 
     private
 
@@ -92,9 +93,20 @@ module Workspace
         helpers: self,
         membership: current_membership,
         organisation: current_organisation,
-        school: current_school
+        school: current_school,
+        request_path: request.path
       )
+      @current_workspace = @nav_registry.workspace
+      @workspace_switcher_entries = @nav_registry.availability.switcher_entries
       @institutional_experience = @nav_registry.experience
+    end
+
+    def current_workspace
+      @current_workspace
+    end
+
+    def workspace_switcher_entries
+      @workspace_switcher_entries || []
     end
 
     def workspace_nav_items
@@ -107,8 +119,11 @@ module Workspace
 
     def workspace_nav_current?(item)
       path = item.path.to_s.split("?", 2).first
-      return request.path == path if item.key.to_s == "dashboard" || path == workspace_path
+      return request.path == path if %w[dashboard finance_core timetable_core].include?(item.key.to_s) || path == workspace_path
       return true if item.key.to_s == "academic_years" && controller_path == "workspace/academic_periods"
+      return true if item.key.to_s == "finance_overview" && controller_path == "workspace/finance/foundation"
+      return true if item.key.to_s == "finance_inbox" && controller_path.start_with?("workspace/finance/requests")
+      return true if item.key.to_s == "timetable_overview" && controller_path.start_with?("workspace/timetable")
 
       request.path == path || request.path.start_with?("#{path}/")
     end

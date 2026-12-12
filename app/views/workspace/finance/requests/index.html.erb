@@ -1,0 +1,28 @@
+<% content_for :title, "Finance Inbox" %>
+<% content_for :hide_page_header, "1" %>
+<section class="es-finance-workspace">
+  <%= render Ui::PageHeaderComponent.new(title: "Finance Inbox", description: @book.entity.legal_name) do %>
+    <% if finance_allowed?("prepare") %><%= render Ui::ButtonComponent.new(label: "Prepare journal", href: new_workspace_finance_request_path) %><% end %>
+  <% end %>
+  <%= render Ui::CardComponent.new(title: "Requests", description: "Review and track decisions before applying them to the book.", icon: "clipboard-list") do %>
+    <nav class="es-finance-nav" aria-label="Request status">
+      <% [[nil, "All"], ["submitted", "Awaiting review"], ["approved", "Approved"], ["executed", "Applied"]].each do |status, label| %>
+        <%= render Ui::ButtonComponent.new(label: label, href: workspace_finance_requests_path(status: status), variant: params[:status].presence == status ? :secondary : :ghost) %>
+      <% end %>
+    </nav>
+    <% if @requests.any? %>
+      <%= render layout: "workspace/finance/table", locals: { label: "Finance Inbox", headings: ["Request", "Maker", "Assigned to", "Due", "Status"] } do %>
+        <% @requests.each do |item| %>
+          <tr>
+            <td><%= link_to finance_request_label(item.kind), workspace_finance_request_path(item), class: "es-link-quiet" %><br><%= item.reason.truncate(100) %></td>
+            <td><%= item.maker.display_name %></td><td><%= item.assignee&.user&.display_name || "Unassigned" %></td>
+            <td><%= item.due_on&.to_fs(:long) || "—" %><%= " · Urgent" if item.priority == "urgent" %></td>
+            <td><span class="es-finance-state"><%= finance_status(item) %></span></td>
+          </tr>
+        <% end %>
+      <% end %>
+    <% else %>
+      <%= render Ui::EmptyStateComponent.new(title: "No requests to show", description: "Prepared journals and financial decisions appear here.", icon: "clipboard-list", compact: true) %>
+    <% end %>
+  <% end %>
+</section>

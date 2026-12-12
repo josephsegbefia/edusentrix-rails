@@ -1,7 +1,7 @@
 # EduSentrix V2 — Development roadmap
 
 **Authority:** `docs/specs/EDUSENTRIX_V2_MASTER_SPEC.md` §14
-**Updated:** 2026-12-12 (ED2-07S-R2-H2 responsibility separation ready for owner retest; accelerated completion plan published — see `EDUSENTRIX_V2_ACCELERATED_COMPLETION_PLAN.md`)
+**Updated:** 2026-12-12 (ED2-08A Finance foundation authorized. Daily Schedules and Timetable suspended at their recorded checkpoint.)
 
 **Rule:** Do not mark later phases complete without evidence. Discovery ≠ implementation.
 
@@ -80,7 +80,8 @@ From ED2-WEB-01 onward EduSentrix V2 proceeds as **feature-driven application de
 | ED2-07C | Timetable generation engine | **Not started — blocked** | Plan module **M1**. Requires R2 accept + owner auth. |
 | ED2-07D | Timetable review/publish | **Not started** | Plan modules **M2–M3**. |
 | ED2-07 | Timetable (overall) | **07P+07A+07B delivered — owner review** | Not commercially available/purchasable. Solver not started. |
-| ED2-08 | Finance | Not started — **blocked until owner authorizes** | School Finance — separate from Appsentrix SaaS billing |
+| ED2-08A | Finance foundation | Authorized for local implementation and consolidated owner review | See [Finance implementation plan](ED2-08_FINANCE_IMPLEMENTATION_PLAN.md). |
+| ED2-NAV-01 | Context-aware solution workspaces | **IMPLEMENTED — owner review** | Shared Core vs solution sidebars + workspace switcher. See `ED2-NAV-01_CONTEXT_AWARE_WORKSPACES_REPORT.md`. |
 
 | ED2-09 | Attendance/admissions | Not started | Independently usable solutions |
 | ED2-10 | Academics | Not started | Grading, assessments, results, reports, progression |
@@ -116,3 +117,9 @@ Sub-slices A–L per master: brand, tokens, foundations (**01A done**), advanced
 ## Prior checkpoints
 
 ED2-00A and ED2-00B closed under conditional owner acceptance (2026-12-08).
+
+## Daily Schedules and Timetable suspension
+
+The baseline is repository commit `fa00dee` as observed on 2026-12-12. The [ED2-07S-R2-H2 responsibility separation report](../reports/ED2-07S-R2-H2_RESPONSIBILITY_SEPARATION_REPORT.md) records implementation and isolated verification, including 595 Rails runs and 5,576 assertions. It still requires the owner’s actual-draft retest. Retest ordinary periods and interleaved activities, unconfigured/free-time handling and the Core-to-Timetable responsibility boundary. Preserve the owner’s unfinished draft. Earlier selection evidence is historical and does not supersede the later responsibility separation work. The owner draft inspection in that report was read-only. No new owner environment inspection was performed for Finance.
+
+Timetable configuration and generation-input readiness remain at their existing checkpoint. Operational generation work, publication/history acceptance, and the owner decision about reclaiming transition time in Timetable double/triple lessons remain outstanding. Existing dependency release blockers for ViewComponent and image_processing remain open. Scheduling implementation, records and documents are preserved while Finance proceeds.

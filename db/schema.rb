@@ -10,8 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
   # These are extensions that must be enabled in order to support this database
+  enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
 
@@ -634,6 +635,155 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["event_id", "consumer_key"], name: "index_event_processing_receipts_unique", unique: true
+  end
+
+  create_table "finance_accounts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "book_id", null: false
+    t.uuid "parent_id"
+    t.string "code", null: false
+    t.string "name", null: false
+    t.string "classification", null: false
+    t.string "usage", default: "general", null: false
+    t.boolean "posting", default: true, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id", "code"], name: "index_finance_accounts_on_book_id_and_code", unique: true
+    t.index ["book_id", "id"], name: "index_finance_accounts_on_book_id_and_id", unique: true
+    t.index ["book_id"], name: "index_finance_accounts_on_book_id"
+    t.check_constraint "(classification::text = ANY (ARRAY['asset'::character varying, 'liability'::character varying, 'equity'::character varying, 'income'::character varying, 'expense'::character varying]::text[])) AND (usage::text = ANY (ARRAY['general'::character varying, 'control'::character varying, 'clearing'::character varying]::text[])) AND id <> parent_id", name: "finance_account_kind"
+  end
+
+  create_table "finance_books", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "entity_id", null: false
+    t.string "country", null: false
+    t.string "currency", null: false
+    t.integer "currency_precision", null: false
+    t.string "configuration_version", null: false
+    t.date "financial_year_start", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["entity_id"], name: "index_finance_books_on_entity_id", unique: true
+    t.check_constraint "currency::text ~ '^[A-Z]{3}$'::text AND currency_precision >= 0 AND currency_precision <= 6", name: "finance_book_currency"
+  end
+
+  create_table "finance_entities", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "school_id", null: false
+    t.string "legal_name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["school_id"], name: "index_finance_entities_on_school_id", unique: true
+  end
+
+  create_table "finance_grants", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "book_id", null: false
+    t.uuid "membership_id", null: false
+    t.uuid "campus_id"
+    t.uuid "treasury_account_id"
+    t.string "role", null: false
+    t.jsonb "permissions", default: [], null: false
+    t.bigint "approval_limit_minor"
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id"], name: "index_finance_grants_on_book_id"
+    t.index ["campus_id"], name: "index_finance_grants_on_campus_id"
+    t.index ["membership_id"], name: "index_finance_grants_on_membership_id"
+    t.check_constraint "approval_limit_minor IS NULL OR approval_limit_minor > 0", name: "finance_grant_limit_positive"
+  end
+
+  create_table "finance_journals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "book_id", null: false
+    t.uuid "period_id", null: false
+    t.uuid "request_id", null: false
+    t.uuid "reversal_of_id"
+    t.string "kind", null: false
+    t.string "source_reference", null: false
+    t.string "currency", null: false
+    t.date "posting_on", null: false
+    t.datetime "posted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id", "id"], name: "index_finance_journals_on_book_id_and_id", unique: true
+    t.index ["book_id", "kind", "source_reference"], name: "idx_on_book_id_kind_source_reference_0f54124c50", unique: true
+    t.index ["book_id"], name: "finance_one_opening_per_book", unique: true, where: "((kind)::text = 'opening'::text)"
+    t.index ["book_id"], name: "index_finance_journals_on_book_id"
+    t.index ["request_id"], name: "index_finance_journals_on_request_id", unique: true
+    t.index ["reversal_of_id"], name: "index_finance_journals_on_reversal_of_id", unique: true
+    t.check_constraint "(kind::text = ANY (ARRAY['manual'::character varying, 'opening'::character varying, 'reversal'::character varying]::text[])) AND (kind::text = 'reversal'::text) = (reversal_of_id IS NOT NULL)", name: "finance_journal_kind"
+  end
+
+  create_table "finance_lines", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "book_id", null: false
+    t.uuid "journal_id", null: false
+    t.uuid "account_id", null: false
+    t.string "side", null: false
+    t.bigint "amount_minor", null: false
+    t.index ["account_id"], name: "index_finance_lines_on_account_id"
+    t.index ["book_id"], name: "index_finance_lines_on_book_id"
+    t.index ["journal_id"], name: "index_finance_lines_on_journal_id"
+    t.check_constraint "amount_minor > 0 AND (side::text = ANY (ARRAY['debit'::character varying, 'credit'::character varying]::text[]))", name: "finance_line_amount"
+  end
+
+  create_table "finance_periods", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "book_id", null: false
+    t.date "starts_on", null: false
+    t.date "ends_on", null: false
+    t.boolean "closed", default: false, null: false
+    t.uuid "latest_decision_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id", "id"], name: "index_finance_periods_on_book_id_and_id", unique: true
+    t.index ["book_id"], name: "index_finance_periods_on_book_id"
+    t.check_constraint "ends_on >= starts_on AND (NOT closed OR latest_decision_id IS NOT NULL)", name: "finance_period_bounds"
+    t.exclusion_constraint "book_id WITH =, daterange(starts_on, ends_on, '[]'::text) WITH &&", using: :gist, name: "finance_period_no_overlap"
+  end
+
+  create_table "finance_requests", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "book_id", null: false
+    t.uuid "maker_id", null: false
+    t.uuid "reviewer_id"
+    t.uuid "evidence_id"
+    t.uuid "assignee_id"
+    t.string "kind", null: false
+    t.string "status", default: "draft", null: false
+    t.string "reason", limit: 500, null: false
+    t.jsonb "payload", default: {}, null: false
+    t.integer "version", default: 1, null: false
+    t.string "reviewed_digest"
+    t.string "review_note", limit: 500
+    t.datetime "reviewed_at"
+    t.datetime "executed_at"
+    t.date "due_on"
+    t.string "priority", default: "normal", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["assignee_id"], name: "index_finance_requests_on_assignee_id"
+    t.index ["book_id", "id"], name: "index_finance_requests_on_book_id_and_id", unique: true
+    t.index ["book_id"], name: "index_finance_requests_on_book_id"
+    t.index ["evidence_id"], name: "index_finance_requests_on_evidence_id"
+    t.index ["maker_id"], name: "index_finance_requests_on_maker_id"
+    t.index ["reviewer_id"], name: "index_finance_requests_on_reviewer_id"
+    t.check_constraint "maker_id IS DISTINCT FROM reviewer_id AND version >= 1 AND (status::text = ANY (ARRAY['draft'::character varying, 'submitted'::character varying, 'under_review'::character varying, 'changes_requested'::character varying, 'approved'::character varying, 'rejected'::character varying, 'withdrawn'::character varying, 'expired'::character varying, 'executed'::character varying]::text[])) AND ((status::text <> ALL (ARRAY['approved'::character varying, 'executed'::character varying]::text[])) OR reviewer_id IS NOT NULL AND reviewed_digest IS NOT NULL AND reviewed_at IS NOT NULL)", name: "finance_request_lifecycle"
+  end
+
+  create_table "finance_treasury_accounts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "book_id", null: false
+    t.uuid "campus_id"
+    t.uuid "account_id", null: false
+    t.string "name", null: false
+    t.string "kind", null: false
+    t.string "institution"
+    t.string "identifier_suffix", limit: 4
+    t.boolean "restricted", default: false, null: false
+    t.string "status", default: "unverified", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_finance_treasury_accounts_on_account_id", unique: true
+    t.index ["book_id", "id"], name: "index_finance_treasury_accounts_on_book_id_and_id", unique: true
+    t.index ["book_id"], name: "index_finance_treasury_accounts_on_book_id"
+    t.index ["campus_id"], name: "index_finance_treasury_accounts_on_campus_id"
+    t.check_constraint "(identifier_suffix IS NULL OR identifier_suffix::text ~ '^[0-9]{4}$'::text) AND (kind::text = ANY (ARRAY['bank'::character varying, 'mobile_money'::character varying, 'cash_office'::character varying, 'petty_cash'::character varying, 'provider_clearing'::character varying, 'other'::character varying]::text[])) AND (status::text = ANY (ARRAY['unverified'::character varying, 'archived'::character varying]::text[]))", name: "finance_treasury_kind"
   end
 
   create_table "guardian_relationships", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1614,6 +1764,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
   add_foreign_key "enrolments", "schools", column: ["school_id", "organisation_id"], primary_key: ["id", "organisation_id"], name: "fk_enrolments_school_organisation_ancestry"
   add_foreign_key "enrolments", "students"
   add_foreign_key "enrolments", "students", column: ["student_id", "school_id"], primary_key: ["id", "school_id"], name: "fk_enrolments_student_school_ancestry"
+  add_foreign_key "finance_accounts", "finance_accounts", column: ["book_id", "parent_id"], primary_key: ["book_id", "id"]
+  add_foreign_key "finance_accounts", "finance_books", column: "book_id"
+  add_foreign_key "finance_books", "finance_entities", column: "entity_id"
+  add_foreign_key "finance_entities", "schools"
+  add_foreign_key "finance_grants", "campuses"
+  add_foreign_key "finance_grants", "finance_books", column: "book_id"
+  add_foreign_key "finance_grants", "finance_treasury_accounts", column: ["book_id", "treasury_account_id"], primary_key: ["book_id", "id"]
+  add_foreign_key "finance_grants", "memberships"
+  add_foreign_key "finance_journals", "finance_books", column: "book_id"
+  add_foreign_key "finance_journals", "finance_journals", column: ["book_id", "reversal_of_id"], primary_key: ["book_id", "id"]
+  add_foreign_key "finance_journals", "finance_periods", column: ["book_id", "period_id"], primary_key: ["book_id", "id"]
+  add_foreign_key "finance_journals", "finance_requests", column: ["book_id", "request_id"], primary_key: ["book_id", "id"]
+  add_foreign_key "finance_lines", "finance_accounts", column: ["book_id", "account_id"], primary_key: ["book_id", "id"]
+  add_foreign_key "finance_lines", "finance_books", column: "book_id"
+  add_foreign_key "finance_lines", "finance_journals", column: ["book_id", "journal_id"], primary_key: ["book_id", "id"]
+  add_foreign_key "finance_periods", "finance_books", column: "book_id"
+  add_foreign_key "finance_periods", "finance_requests", column: ["book_id", "latest_decision_id"], primary_key: ["book_id", "id"]
+  add_foreign_key "finance_requests", "finance_books", column: "book_id"
+  add_foreign_key "finance_requests", "institutional_files", column: "evidence_id"
+  add_foreign_key "finance_requests", "memberships", column: "assignee_id"
+  add_foreign_key "finance_requests", "users", column: "maker_id"
+  add_foreign_key "finance_requests", "users", column: "reviewer_id"
+  add_foreign_key "finance_treasury_accounts", "campuses"
+  add_foreign_key "finance_treasury_accounts", "finance_accounts", column: ["book_id", "account_id"], primary_key: ["book_id", "id"]
+  add_foreign_key "finance_treasury_accounts", "finance_books", column: "book_id"
   add_foreign_key "guardian_relationships", "guardians"
   add_foreign_key "guardian_relationships", "guardians", column: ["guardian_id", "school_id"], primary_key: ["id", "school_id"], name: "fk_guardian_relationships_guardian_school_ancestry"
   add_foreign_key "guardian_relationships", "organisations"
@@ -1710,4 +1885,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
   add_foreign_key "timetable_teacher_availabilities", "timetable_calendars", column: "calendar_id"
   add_foreign_key "timetable_time_slots", "timetable_calendars", column: "calendar_id"
   add_foreign_key "timetable_versions", "timetable_calendars", column: "calendar_id"
+  require_relative "finance_integrity"
+  FinanceIntegrity.install(connection)
 end

@@ -1,0 +1,36 @@
+<%= render Ui::CardComponent.new(title: "Financial accounts", description: "Balances come from posted ledger entries. External balances are unverified.", icon: "wallet") do %>
+  <% if @treasury_accounts.empty? %>
+    <%= render Ui::EmptyStateComponent.new(title: "No visible financial accounts", description: "Accounts appear here once they are configured and within your scope.", icon: "wallet", compact: true) %>
+  <% else %>
+    <div class="es-finance-account-grid">
+      <% @treasury_accounts.each do |account| %>
+        <article class="es-finance-account">
+          <p class="es-field-hint"><%= account.kind.humanize %> · <%= account.status.humanize %></p>
+          <h3><%= account.name %></h3>
+          <p class="es-field-hint"><%= [account.institution, ("•••• #{account.identifier_suffix}" if account.identifier_suffix.present?), account.campus&.display_name, ("Restricted funds" if account.restricted)].compact.join(" · ") %></p>
+          <strong class="es-finance-money"><%= money(@balances.fetch(account.account_id, 0)) %></strong>
+          <% if account.status != "archived" && finance_allowed?("configure") %>
+            <%= button_to "Archive account", workspace_finance_treasury_account_path(account), method: :patch, class: "es-btn es-btn--ghost es-btn--sm", form: { data: { turbo_confirm: "Archive this financial account?" } } %>
+          <% end %>
+        </article>
+      <% end %>
+    </div>
+  <% end %>
+  <% if finance_allowed?("configure") && @accounts %>
+    <details class="es-finance-disclosure">
+      <summary>Add a financial account</summary>
+      <%= form_with url: workspace_finance_treasury_accounts_path, class: "es-finance-form" do %>
+        <div class="es-form-grid es-form-grid--2">
+          <%= render Ui::TextFieldComponent.new(name: "treasury_account[name]", label: "Account name", required: true, maxlength: 120) %>
+          <%= render Ui::SelectComponent.new(name: "treasury_account[kind]", label: "Account type", options: ::Finance::TreasuryAccount::KINDS.map { |kind| { value: kind, label: kind.humanize } }, required: true) %>
+          <%= render Ui::TextFieldComponent.new(name: "treasury_account[institution]", label: "Bank or provider", maxlength: 120) %>
+          <%= render Ui::TextFieldComponent.new(name: "treasury_account[identifier_suffix]", label: "Last four digits only", maxlength: 4, inputmode: "numeric", pattern: "[0-9]{4}") %>
+          <%= render Ui::SelectComponent.new(name: "treasury_account[account_id]", label: "Linked asset account", options: @accounts.select { |a| a.active && a.posting && a.classification == "asset" && a.usage != "control" }.map { |a| { value: a.id, label: "#{a.code} · #{a.name}" } }, required: true) %>
+          <%= render Ui::SelectComponent.new(name: "treasury_account[campus_id]", label: "Campus", placeholder: "School-wide", options: current_school.campuses.active.order(:display_name).map { |campus| { value: campus.id, label: campus.display_name } }) %>
+        </div>
+        <%= render Ui::CheckboxComponent.new(name: "treasury_account[restricted]", label: "Restricted funds", value: "1") %>
+        <div class="es-finance-actions"><%= render Ui::ButtonComponent.new(label: "Add financial account", type: :submit) %></div>
+      <% end %>
+    </details>
+  <% end %>
+<% end %>

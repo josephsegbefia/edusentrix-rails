@@ -1,0 +1,18 @@
+<% if @request.governance? %>
+  <%= button_to "Request verification code", verify_identity_workspace_finance_request_path(@request), class: "es-btn es-btn--secondary" %>
+<% end %>
+<%= form_with url: action_path, class: "es-finance-form" do %>
+  <%= hidden_field_tag :version, version[:version] %>
+  <% if @request.governance? %>
+    <%= render Ui::TextFieldComponent.new(name: "otp_code", label: "Verification code for approval", inputmode: "numeric", autocomplete: "one-time-code", maxlength: 6) %>
+  <% end %>
+  <%= render Ui::TextFieldComponent.new(name: "note", label: "Review note", hint: "Required when rejecting or asking for more information.", maxlength: 500) %>
+  <div class="es-finance-actions es-finance-actions--start">
+    <%= render Ui::ButtonComponent.new(label: "Approve", type: :submit, name: "decision", value: "approved") %>
+    <%= render Ui::ButtonComponent.new(label: "Request information", type: :submit, name: "decision", value: "changes_requested", variant: :secondary) %>
+    <%= render Ui::ButtonComponent.new(label: "Reject", type: :submit, name: "decision", value: "rejected", variant: :ghost) %>
+    <% if @request.status == "submitted" %>
+      <%= render Ui::ButtonComponent.new(label: "Start review", type: :submit, name: "decision", value: "under_review", variant: :ghost) %>
+    <% end %>
+  </div>
+<% end %>

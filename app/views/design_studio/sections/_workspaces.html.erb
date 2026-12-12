@@ -1,0 +1,135 @@
+<%= render Ui::PageHeaderComponent.new(
+      title: "Context-aware workspaces",
+      description: "Demonstration only. Shows Core and solution sidebars with the shared workspace switcher. Not connected to live institutions or entitlements."
+    ) %>
+
+<%= render Ui::AlertComponent.new(title: "Simulated navigation", tone: :info) do %>
+  These compositions reuse the application sidebar visual language. Operational access still depends on entitlement, authorization and route ownership in the live workspace.
+<% end %>
+
+<div style="height:1rem;"></div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Core workspace") %>
+<%= render Ui::CardComponent.new(title: "Institution Core", description: "Free Core navigation with marketplace and billing discovery. Subscribed solutions open through the switcher.") do %>
+  <div class="es-studio-workspace-demo" data-controller="workspace-switcher" data-workspace-switcher-open-class="is-open">
+    <div class="es-studio-workspace-demo__shell">
+      <aside class="es-studio-workspace-demo__sidebar" aria-label="Simulated Core navigation">
+        <div class="es-app-school">
+          <span class="es-app-school__avatar" aria-hidden="true">SA</span>
+          <div class="es-app-school__copy">
+            <span class="es-app-school__name">Sunrise Academy</span>
+            <span class="es-app-school__role">School Owner</span>
+          </div>
+        </div>
+        <div class="es-app-workspace">
+          <button type="button" class="es-app-workspace__trigger" data-workspace-switcher-target="trigger" data-action="workspace-switcher#toggle" aria-expanded="false" aria-controls="studio-core-switcher">
+            <span class="es-app-workspace__icon" aria-hidden="true"><%= render Ui::IconComponent.new(name: "layout-dashboard", size: :sm) %></span>
+            <span class="es-app-workspace__copy">
+              <span class="es-app-workspace__eyebrow">Workspace</span>
+              <span class="es-app-workspace__name">Core</span>
+            </span>
+            <span class="es-app-workspace__caret" aria-hidden="true"><%= render Ui::IconComponent.new(name: "chevrons-up-down", size: :sm) %></span>
+          </button>
+          <div id="studio-core-switcher" class="es-app-workspace__panel" data-workspace-switcher-target="panel" hidden>
+            <p class="es-app-workspace__section">Core</p>
+            <span class="es-app-workspace__option is-current"><span class="es-app-workspace__option-icon"><%= render Ui::IconComponent.new(name: "layout-dashboard", size: :sm) %></span><span class="es-app-workspace__option-label">Core workspace</span></span>
+            <p class="es-app-workspace__section">My Solutions</p>
+            <span class="es-app-workspace__option"><span class="es-app-workspace__option-icon"><%= render Ui::IconComponent.new(name: "wallet", size: :sm) %></span><span class="es-app-workspace__option-label">Finance</span></span>
+            <span class="es-app-workspace__option"><span class="es-app-workspace__option-icon"><%= render Ui::IconComponent.new(name: "calendar", size: :sm) %></span><span class="es-app-workspace__option-label">Timetable</span></span>
+            <p class="es-app-workspace__section">Discovery</p>
+            <span class="es-app-workspace__option"><span class="es-app-workspace__option-icon"><%= render Ui::IconComponent.new(name: "layout-grid", size: :sm) %></span><span class="es-app-workspace__option-label">Explore solutions</span></span>
+            <span class="es-app-workspace__option"><span class="es-app-workspace__option-icon"><%= render Ui::IconComponent.new(name: "file-text", size: :sm) %></span><span class="es-app-workspace__option-label">Manage subscriptions</span></span>
+          </div>
+        </div>
+        <nav class="es-app-nav" aria-label="Simulated Core links">
+          <div class="es-app-nav__group">
+            <span class="es-app-nav__link" aria-current="page"><span class="es-app-nav__icon"><%= render Ui::IconComponent.new(name: "layout-dashboard", size: :md) %></span><span class="es-app-nav__label">Home</span></span>
+            <span class="es-app-nav__link"><span class="es-app-nav__icon"><%= render Ui::IconComponent.new(name: "school", size: :md) %></span><span class="es-app-nav__label">School profile</span></span>
+            <span class="es-app-nav__link"><span class="es-app-nav__icon"><%= render Ui::IconComponent.new(name: "graduation-cap", size: :md) %></span><span class="es-app-nav__label">Students</span></span>
+            <span class="es-app-nav__link"><span class="es-app-nav__icon"><%= render Ui::IconComponent.new(name: "layout-grid", size: :md) %></span><span class="es-app-nav__label">Solutions</span></span>
+            <span class="es-app-nav__link"><span class="es-app-nav__icon"><%= render Ui::IconComponent.new(name: "file-text", size: :md) %></span><span class="es-app-nav__label">Billing</span></span>
+          </div>
+        </nav>
+      </aside>
+      <div class="es-studio-workspace-demo__canvas">
+        <p class="es-panel__hint">Core keeps institution setup, people, academic structure, marketplace and billing. Finance and Timetable are not duplicated here.</p>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<div style="height:1.25rem;"></div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "Finance workspace") %>
+<%= render Ui::CardComponent.new(title: "Finance sidebar", description: "Only ED2-08A destinations. Unfinished revenue and collections modules stay out of navigation.") do %>
+  <div class="es-studio-workspace-demo">
+    <div class="es-studio-workspace-demo__shell">
+      <aside class="es-studio-workspace-demo__sidebar" aria-label="Simulated Finance navigation">
+        <div class="es-app-workspace">
+          <div class="es-app-workspace__trigger" aria-hidden="true">
+            <span class="es-app-workspace__icon"><%= render Ui::IconComponent.new(name: "wallet", size: :sm) %></span>
+            <span class="es-app-workspace__copy">
+              <span class="es-app-workspace__eyebrow">Workspace</span>
+              <span class="es-app-workspace__name">Finance</span>
+            </span>
+            <span class="es-app-workspace__caret"><%= render Ui::IconComponent.new(name: "chevrons-up-down", size: :sm) %></span>
+          </div>
+        </div>
+        <nav class="es-app-nav">
+          <p class="es-app-nav__section">Workspace</p>
+          <span class="es-app-nav__link" aria-current="page"><span class="es-app-nav__icon"><%= render Ui::IconComponent.new(name: "layout-dashboard", size: :md) %></span><span class="es-app-nav__label">Overview</span></span>
+          <span class="es-app-nav__link"><span class="es-app-nav__icon"><%= render Ui::IconComponent.new(name: "clipboard-list", size: :md) %></span><span class="es-app-nav__label">Finance Inbox</span></span>
+          <span class="es-app-nav__link"><span class="es-app-nav__icon"><%= render Ui::IconComponent.new(name: "home", size: :md) %></span><span class="es-app-nav__label">Core workspace</span></span>
+        </nav>
+      </aside>
+      <div class="es-studio-workspace-demo__canvas">
+        <p class="es-panel__hint">Deep links to <code>/workspace/finance</code> restore this Finance sidebar after refresh.</p>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<div style="height:1.25rem;"></div>
+
+<%= render Ui::SectionHeaderComponent.new(title: "States to design against") %>
+<div class="es-demo-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem;">
+  <%= render Ui::CardComponent.new(title: "No subscribed solutions", description: "Switcher shows Core plus Explore solutions / Manage subscriptions when authorized.") %>
+  <%= render Ui::CardComponent.new(title: "Multiple solutions", description: "My Solutions lists only workspaces the user can open for the current institution.") %>
+  <%= render Ui::CardComponent.new(title: "Restricted employee", description: "Institution may subscribe while the person still lacks Finance visibility or grants.") %>
+  <%= render Ui::CardComponent.new(title: "Collapsed / mobile", description: "Switcher keeps the current workspace icon; panel and labels follow existing shell collapse rules.") %>
+</div>
+
+<% content_for :head do %>
+  <style>
+    .es-studio-workspace-demo__shell {
+      display: grid;
+      grid-template-columns: minmax(15rem, 17rem) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: stretch;
+    }
+    .es-studio-workspace-demo__sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      min-height: 22rem;
+      padding: 0.85rem;
+      border: 1px solid var(--es-color-border-default);
+      border-radius: var(--es-radius-lg);
+      background: var(--es-color-bg-surface);
+    }
+    .es-studio-workspace-demo__canvas {
+      display: grid;
+      place-items: center;
+      padding: 1.25rem;
+      border: 1px dashed var(--es-color-border-default);
+      border-radius: var(--es-radius-lg);
+      background: var(--es-color-bg-canvas);
+      text-align: center;
+    }
+    .es-studio-workspace-demo .es-app-workspace { margin: 0; }
+    .es-studio-workspace-demo .es-app-nav { overflow: visible; }
+    @media (max-width: 768px) {
+      .es-studio-workspace-demo__shell { grid-template-columns: 1fr; }
+    }
+  </style>
+<% end %>

@@ -1,0 +1,23 @@
+<%= render Ui::CardComponent.new(title: "Finance team", description: "Access changes need approval from another authorized owner.", icon: "users") do |card| %>
+  <% card.with_actions do %>
+    <%= render Ui::ButtonComponent.new(label: "Request access change", href: new_workspace_finance_request_path(kind: "grant_access"), variant: :secondary) %>
+  <% end %>
+  <% if @grants.any? %>
+    <%= render layout: "workspace/finance/table", locals: { label: "Finance team", headings: ["Staff member", "Role and permissions", "Scope", "Status"] } do %>
+      <% @grants.each do |grant| %>
+        <tr>
+          <td><%= grant.membership.user.display_name %></td>
+          <td><strong><%= grant.role.humanize %></strong><br><span class="es-field-hint"><%= grant.permissions.map { |permission| finance_permission_label(permission) }.join(" · ") %></span><% if grant.approval_limit_minor %><br>Approval limit <%= money(grant.approval_limit_minor) %><% end %></td>
+          <td><%= grant.treasury_account&.name || grant.campus&.display_name || "Accounting book" %></td>
+          <td><%= grant.revoked_at ? "Revoked" : grant.membership.active? ? "Granted" : "Membership inactive" %>
+            <% if !grant.revoked_at && grant.membership.user_id != current_user.id %>
+              <br><%= link_to "Request revocation", new_workspace_finance_request_path(kind: "revoke_access", grant_id: grant.id), class: "es-link-quiet" %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(title: "No delegated responsibilities yet", description: "Request roles for existing staff and set a limit for anyone who reviews journals.", compact: true, icon: "users") %>
+  <% end %>
+<% end %>

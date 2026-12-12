@@ -1,0 +1,45 @@
+<% content_for :title, finance_request_label(@request.kind) %>
+<% content_for :hide_page_header, "1" %>
+<% editing = @request.persisted? %>
+<% evidence_required = @request.kind.in?(%w[opening reopen_period]) && !@request.evidence %>
+<section class="es-finance-workspace">
+  <%= render Ui::PageHeaderComponent.new(title: finance_request_label(@request.kind), description: @book.entity.legal_name) %>
+  <%= render Ui::CardComponent.new(title: editing ? "Revise request" : "Prepare request", description: editing ? "Changes require a new independent review." : "Save a draft before sending it for independent review.", icon: "file-text") do %>
+    <%= form_with url: editing ? workspace_finance_request_path(@request) : workspace_finance_requests_path, method: editing ? :patch : :post, multipart: true, class: "es-finance-form" do %>
+      <%= hidden_field_tag "finance_request[kind]", @request.kind %>
+      <%= hidden_field_tag "finance_request[version]", @request.version %>
+      <%= render Ui::TextFieldComponent.new(name: "finance_request[reason]", label: "Reason for this request", value: @request.reason, required: true, maxlength: 500) %>
+
+      <% if @request.journal? %>
+        <div class="es-form-grid es-form-grid--2">
+          <%= render Ui::DatePickerComponent.new(name: "finance_request[posting_on]", label: "Posting date", value: @payload["posting_on"] || (@request.kind == "opening" ? @book.financial_year_start : Date.current), required: true) %>
+          <% unless @request.kind == "reversal" %>
+            <%= render Ui::TextFieldComponent.new(name: "finance_request[source_reference]", label: "Source reference", value: @payload["source_reference"], required: true, maxlength: 96) %>
+          <% end %>
+        </div>
+        <% if @request.kind == "reversal" %>
+          <%= hidden_field_tag "finance_request[reversal_of_id]", @payload["reversal_of_id"] %>
+          <p class="es-field-hint">The reversal will use the original lines with debits and credits swapped.</p>
+        <% else %>
+          <%= render "workspace/finance/requests/lines" %>
+        <% end %>
+      <% elsif @request.kind.in?(::Finance::Request::PERIOD_KINDS) %>
+        <%= render Ui::SelectComponent.new(name: "finance_request[period_id]", label: "Financial period", value: @payload["period_id"], options: @book.periods.order(:starts_on).map { |p| { value: p.id, label: "#{p.starts_on.to_fs(:long)} to #{p.ends_on.to_fs(:long)}" } }, required: true) %>
+      <% elsif @request.kind == "grant_access" %>
+        <%= render "workspace/finance/requests/grant" %>
+      <% else %>
+        <%= hidden_field_tag "finance_request[grant_id]", @payload["grant_id"] %>
+        <p>Access for <strong><%= @book.grants.find(@payload["grant_id"]).membership.user.display_name %></strong> will be revoked when the decision is applied.</p>
+      <% end %>
+      <div class="es-field">
+        <%= label_tag "finance_evidence", evidence_required ? "Supporting evidence (required)" : "Supporting evidence", class: "es-label" %>
+        <%= file_field_tag "finance_request[attachment]", id: "finance_evidence", accept: "application/pdf,image/png,image/jpeg,image/webp", required: evidence_required, class: "es-input" %>
+        <p class="es-field-hint">PDF, PNG, JPEG or WebP up to 10 MB.<%= " Existing evidence stays attached unless replaced." if @request.evidence %></p>
+      </div>
+      <div class="es-finance-actions">
+        <%= render Ui::ButtonComponent.new(label: "Cancel", href: workspace_finance_requests_path, variant: :ghost) %>
+        <%= render Ui::ButtonComponent.new(label: "Save draft", type: :submit) %>
+      </div>
+    <% end %>
+  <% end %>
+</section>

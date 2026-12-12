@@ -1,0 +1,15 @@
+<% rows = @payload["lines"].is_a?(Hash) ? @payload["lines"].values : Array(@payload["lines"]) %>
+<% options = @accounts.map { |account| { value: account.id, label: "#{account.code} · #{account.name}" } } %>
+<fieldset class="es-finance-lines">
+  <legend class="es-label">Journal lines · <%= @book.currency %></legend>
+  <% [rows.size, 6].max.times do |index| %>
+    <% line = rows[index] || {} %>
+    <% prefix = "finance_request[lines][#{index}]" %>
+    <% amount = line["amount"] || (money(line["amount_minor"]).delete(",").split.last if line["amount_minor"]) %>
+    <div class="es-finance-line">
+      <%= render Ui::SelectComponent.new(name: "#{prefix}[account_id]", label: "Account #{index + 1}", value: line["account_id"], options: options) %>
+      <%= render Ui::SelectComponent.new(name: "#{prefix}[side]", label: "Side #{index + 1}", value: line["side"] || (index == 1 ? "credit" : "debit"), options: [{ value: "debit", label: "Debit" }, { value: "credit", label: "Credit" }], clearable: false) %>
+      <%= render Ui::TextFieldComponent.new(name: "#{prefix}[amount]", label: "Amount #{index + 1}", inputmode: "decimal", maxlength: 22, value: amount) %>
+    </div>
+  <% end %>
+</fieldset>

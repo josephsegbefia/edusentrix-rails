@@ -1,0 +1,17 @@
+<div class="es-form-grid es-form-grid--2">
+  <%= render Ui::SelectComponent.new(name: "finance_request[membership_id]", label: "Staff membership", value: @payload["membership_id"], options: @eligible_memberships.reject { |member| member.user_id == current_user.id }.map { |member| { value: member.id, label: [member.user.display_name, member.campus&.display_name || member.scope_type.humanize].join(" · ") } }, required: true) %>
+  <%= render Ui::SelectComponent.new(name: "finance_request[role]", label: "Role template", value: @payload["role"], options: (::Finance::Access::TEMPLATES.keys + ["custom"]).map { |role| { value: role, label: role.humanize } }, required: true) %>
+  <%= render Ui::SelectComponent.new(name: "finance_request[campus_id]", label: "Limit to campus", value: @payload["campus_id"], placeholder: "Accounting book", options: current_school.campuses.active.order(:display_name).map { |c| { value: c.id, label: c.display_name } }) %>
+  <%= render Ui::SelectComponent.new(name: "finance_request[treasury_account_id]", label: "Limit to financial account", value: @payload["treasury_account_id"], placeholder: "All accounts in scope", options: @book.treasury_accounts.order(:name).map { |a| { value: a.id, label: a.name } }) %>
+  <%= render Ui::TextFieldComponent.new(name: "finance_request[approval_limit]", label: "Journal approval limit (#{@book.currency})", inputmode: "decimal", hint: "Required for roles that review journals.", value: @payload["approval_limit"] || (money(@payload["approval_limit_minor"]).delete(",").split.last if @payload["approval_limit_minor"])) %>
+</div>
+<details class="es-finance-disclosure" <%= "open" if @payload["role"] == "custom" %>>
+  <summary>Custom responsibilities</summary>
+  <p class="es-field-hint">Select the Custom role to use these permissions. Campus and account scopes support financial account viewing.</p>
+  <div class="es-form-grid es-form-grid--2">
+    <% (::Finance::Access::CUSTOM_PERMISSIONS + ["periods.reopen"]).each do |permission| %>
+      <% reopening = permission == "periods.reopen" %>
+      <%= render Ui::CheckboxComponent.new(name: reopening ? "finance_request[period_reopen]" : "finance_request[permissions][]", id: "finance_permission_#{permission.tr('.', '_')}", value: reopening ? "1" : permission, checked: Array(@payload["permissions"]).include?(permission), label: finance_permission_label(permission)) %>
+    <% end %>
+  </div>
+</details>

@@ -7,7 +7,7 @@
 **School day:** previous designer specs superseded by ED2-07B+ RESET — see `docs/reports/ED2-07B-PLUS-RESET_REMOVAL_REPORT.md`
 
 
-Navigation items remain Core unless a future solution-specific sidebar entry sets `solution_key`. Solution **operate** capabilities continue to live in this matrix / Resolver — not a competing registry. Adaptive institution chrome (Organisation / Schools / School profile / Campuses) is presentation-only via `Institutions::Experience` and never replaces Gate checks.
+Operational commercial solutions open through context-aware workspaces (`Navigation::WorkspaceCatalogue` — see `ED2_CONTEXT_AWARE_WORKSPACES.md`). Core retains marketplace and Billing discovery; solution sidebars are route-derived and must not duplicate unfinished modules. Solution **operate** capabilities continue to live in this matrix / Resolver — not a competing registry. Adaptive institution chrome (Organisation / Schools / School profile / Campuses) is presentation-only via `Institutions::Experience` and never replaces Gate checks.
 
 ## Distinctions (non-interchangeable)
 

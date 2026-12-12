@@ -18,6 +18,7 @@ class DesignStudioController < ApplicationController
     { id: "specialized", label: "Specialized", icon: "sparkles" },
     { id: "uploaders", label: "Uploaders", icon: "upload" },
     { id: "compositions", label: "Compositions", icon: "layout" },
+    { id: "workspaces", label: "Workspaces", icon: "panel-left" },
     { id: "playground", label: "Playground", icon: "layout" },
     { id: "coming-soon", label: "Later slices", icon: "settings" }
   ].freeze
@@ -36,6 +37,7 @@ class DesignStudioController < ApplicationController
     "specialized" => "design_studio/sections/specialized",
     "uploaders" => "design_studio/sections/uploaders",
     "compositions" => "design_studio/sections/compositions",
+    "workspaces" => "design_studio/sections/workspaces",
     "playground" => "design_studio/sections/playground",
     "coming-soon" => "design_studio/sections/coming_soon"
   }.freeze
